@@ -1,10 +1,14 @@
 import {run} from './runtime.mjs';
 
-function* instructions(blocks,depth=0){
+function* instructions(blocks,depth=0,condition=()=>false){
  if(depth>5)return;
  for(const block of blocks){
-  if(block.op==='forever'){while(true){yield* instructions(block.body??[],depth+1);yield {op:'yield'};}}
-  if(block.op==='repeat'){for(let i=0;i<Math.min(100,block.n);i++)yield* instructions(block.body??[],depth+1);}
+  if(block.op==='ifTouch'){
+   if(condition(block.target))yield* instructions(block.body??[],depth+1,condition);
+   continue;
+  }
+  if(block.op==='forever'){while(true){yield* instructions(block.body??[],depth+1,condition);yield {op:'yield'};}}
+  if(block.op==='repeat'){for(let i=0;i<Math.min(100,block.n);i++)yield* instructions(block.body??[],depth+1,condition);}
   else yield block;
  }
 }
@@ -14,9 +18,14 @@ function script(actor,event,message){
  let end=start+1;while(end<blocks.length&&!['flag','key','clicked','receive'].includes(blocks[end].op))end++;
  return blocks.slice(start+1,end);
 }
-export function createMotionScene(actors){
- const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[{iter:instructions(script(actor,'flag')),due:0}],speech:'',until:0}));
- function click(i,now){const s=sprites[i],blocks=s&&script(s.actor,'clicked');if(blocks?.length)s.threads.push({iter:instructions(blocks),due:now});}
+export function createMotionScene(actors,{random=Math.random}={}){
+ let pointer=null;
+ const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0}));
+ const condition=sprite=>target=>target==='edge'?Math.abs(sprite.x)>=230||Math.abs(sprite.y)>=170:Boolean(pointer&&Math.hypot(pointer.x-sprite.x,pointer.y-sprite.y)<=18);
+ const iterator=(sprite,blocks)=>instructions(blocks,0,condition(sprite));
+ for(const sprite of sprites)sprite.threads.push({iter:iterator(sprite,script(sprite.actor,'flag')),due:0});
+ function setPointer(point){pointer=point&&Number.isFinite(point.x)&&Number.isFinite(point.y)?point:null;}
+ function click(i,now){const s=sprites[i],blocks=s&&script(s.actor,'clicked');if(blocks?.length)s.threads.push({iter:iterator(s,blocks),due:now});}
  function tick(now){
   const exists=t=>sprites.some(sprite=>sprite.threads.includes(t));
   for(const sprite of sprites){
@@ -32,11 +41,13 @@ export function createMotionScene(actors){
       const listeners=[];
       for(const actor of sprites){const code=script(actor.actor,'receive',b.message);
        if(!code.length||actor.threads.length>=16)continue;
-       const child={iter:instructions(code),due:thread.due};actor.threads.push(child);listeners.push(child);
+       const child={iter:iterator(actor,code),due:thread.due};actor.threads.push(child);listeners.push(child);
       }
       if(b.op==='broadcastWait')thread.join=listeners;
       continue;
      }
+     if(b.op==='goPointer'){if(pointer){sprite.x=Math.max(-220,Math.min(220,pointer.x));sprite.y=Math.max(-160,Math.min(160,pointer.y));}continue;}
+     if(b.op==='goRandom'){sprite.x=Math.round(random()*440-220);sprite.y=Math.round(random()*320-160);continue;}
      if(b.op==='costume'){sprite.costume=b.costume;continue;}
      if(b.op==='yield'){thread.due+=16;continue;}
      if(b.op==='stopOther'){sprite.threads=[thread];continue;}
@@ -48,5 +59,5 @@ export function createMotionScene(actors){
    }
   }
  }
- return {sprites,tick,click};
+ return {sprites,tick,click,setPointer};
 }

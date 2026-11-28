@@ -12,6 +12,8 @@ export const scratchTools=[
  ['point','الحركة','اتجه نحو الاتجاه',n('direction','درجة',90,-180,180)],['edge','الحركة','ارتد إذا كنت عند الحافة'],
  ['move','الحركة','تحرّك',movement],['cw','الحركة','استدر يمينًا',degree],['ccw','الحركة','استدر يسارًا',degree],
  ['clicked','الأحداث','عند نقر هذا الكائن'],
+ ['ifTouch','الاستشعار','إذا كان ملامسًا',choice('target','الهدف','pointer',[['pointer','مؤشر الفأرة'],['edge','الحافة']])],
+ ['goPointer','الحركة','اذهب إلى مؤشر الفأرة'],['goRandom','الحركة','اذهب إلى موضع عشوائي'],
  ['ask','الاستشعار','اسأل وانتظر',{key:'text',type:'text',label:'السؤال',value:'كم عمرك؟'}],
  ['reply','الهيئة','قل إجابة مع نص',{key:'prefix',type:'text',label:'قبل الإجابة',value:'عمرك '},{key:'suffix',type:'text',label:'بعد الإجابة',value:' سنة'},time],
  ['ifAnswer','التحكم','إذا كانت الإجابة',choice('comparison','المقارنة','lt',[['lt','أقل من'],['eq','تساوي'],['gt','أكبر من']]),n('value','القيمة',50,-99999,99999)],
@@ -30,4 +32,4 @@ export const robotTools=[
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
 export const scenes={scratch:[['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['repeat','ifAnswer','forever'].includes(block.op))block.body=[];for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export function newBlock(def){const block={op:def[0]};if(['repeat','ifAnswer','forever','ifTouch'].includes(block.op))block.body=[];for(const field of def.slice(3))block[field.key]=field.value;return block;}

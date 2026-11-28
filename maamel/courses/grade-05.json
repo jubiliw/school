@@ -105,6 +105,13 @@
       "lesson": "رسائل البث",
       "start": 207,
       "end": 216
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "الاستشعار",
+      "start": 217,
+      "end": 224
     }
   ],
   "activities": [
@@ -282,6 +289,16 @@
       "program": "review",
       "task": "broadcast-events",
       "page": 215
+    },
+    {
+      "program": "scratch",
+      "task": "pointer-dodge",
+      "page": 222
+    },
+    {
+      "program": "review",
+      "task": "sensing-blocks",
+      "page": 223
     }
   ]
 }

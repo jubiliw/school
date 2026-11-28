@@ -1,6 +1,7 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['pointer-dodge','تجنب مؤشر الفأرة',222,'استخدم التكرار المستمر وشرط ملامسة مؤشر الفأرة لينتقل الكائن إلى موضع عشوائي عند ملامسته.'],
  ['space-dialog','حوار في سفينة الفضاء',216,'اختر سفينة الفضاء وأضف Pico وNano. اكتب حوارًا من اختيارك، واستخدم رسالة لانتقال الكلام من أحدهما إلى الآخر.'],
  ['catch-balls','اضغط على الكرة',204,'ابدأ بثلاث كرات متحركة ترتد عن الحافة. عند نقر أي كرة أوقف حركتها واجعلها تقول «لقد حصلت على الكرة».'],
  ['arrow-cat','تحريك القطة بالأسهم',205,'برمج القطة لتتحرك في الاتجاه الذي تضغط سهمه وتعلن اتجاهها. اختبر المفاتيح الأربعة على المنصة.'],
@@ -32,6 +33,13 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='pointer-dodge'){
+  const scene=createMotionScene([{...s,x:0,y:0}],{random:()=>.9});scene.tick(0);
+  const actor=scene.sprites[0],idle=actor.x===0&&actor.y===0;
+  scene.setPointer({x:200,y:150});scene.tick(20);const away=actor.x===0&&actor.y===0;
+  scene.setPointer({x:0,y:0});scene.tick(40);const moved=actor.x!==0||actor.y!==0;
+  return assess([['يبقى في مكانه دون ملامسة',idle&&away],['يتحرك عند ملامسة المؤشر',moved],['يكرر فحص الملامسة',s.blocks.some(b=>b.op==='forever'&&b.body?.some(c=>c.op==='ifTouch'&&c.target==='pointer'&&c.body?.some(d=>d.op==='goRandom')))]]);
+ }
  if(id==='space-dialog'){
   const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])].filter(Boolean);
   const checks=[['السفينة والكائنان',s?.scene==='spaceship'&&actors.length===2&&['pico','nano'].every(key=>actors.some(a=>a.costume===key))]];
