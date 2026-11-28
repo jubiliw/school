@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {overlapPixels} from './sensing.mjs';
+import {createMotionScene} from './continuous.mjs';
+test('الملامسة تتبع البكسلات المعتمة والألوان المطلوبة',()=>{
+ const orange=[230,146,86,255],green=[112,198,87,255],clear=[0,0,0,0];
+ assert.equal(overlapPixels(orange,green,null,'#70c657'),true);
+ assert.equal(overlapPixels(orange,green,'#e69256','#70c657'),true);
+ assert.equal(overlapPixels(orange,green,'#ffffff','#70c657'),false);
+ assert.equal(overlapPixels(orange,green,null,'#000000'),false);
+ assert.equal(overlapPixels([...orange,...clear],[...clear,...green]),false);
+});
+test('شرط اللون يعيد تقييم المشهد أثناء التكرار',()=>{
+ let touching=false;
+ const scene=createMotionScene([{blocks:[{op:'flag'},{op:'forever',body:[{op:'ifColor',color:'#70c657',body:[{op:'say',text:'أخضر',seconds:1}]}]}]}],{sensing:()=>touching});
+ scene.tick(0);assert.equal(scene.sprites[0].speech,'');
+ touching=true;scene.tick(20);assert.equal(scene.sprites[0].speech,'أخضر');
+ touching=false;scene.tick(1040);assert.equal(scene.sprites[0].speech,'');
+});

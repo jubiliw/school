@@ -3,8 +3,8 @@ import {run} from './runtime.mjs';
 function* instructions(blocks,depth=0,condition=()=>false){
  if(depth>5)return;
  for(const block of blocks){
-  if(block.op==='ifTouch'){
-   if(condition(block.target))yield* instructions(block.body??[],depth+1,condition);
+  if(['ifTouch','ifColor','ifColorPair'].includes(block.op)){
+   if(condition(block))yield* instructions(block.body??[],depth+1,condition);
    continue;
   }
   if(block.op==='forever'){while(true){yield* instructions(block.body??[],depth+1,condition);yield {op:'yield'};}}
@@ -18,10 +18,13 @@ function script(actor,event,message){
  let end=start+1;while(end<blocks.length&&!['flag','key','clicked','receive'].includes(blocks[end].op))end++;
  return blocks.slice(start+1,end);
 }
-export function createMotionScene(actors,{random=Math.random}={}){
+export function createMotionScene(actors,{random=Math.random,sensing=()=>false}={}){
  let pointer=null;
  const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0}));
- const condition=sprite=>target=>target==='edge'?Math.abs(sprite.x)>=230||Math.abs(sprite.y)>=170:Boolean(pointer&&Math.hypot(pointer.x-sprite.x,pointer.y-sprite.y)<=18);
+ const condition=sprite=>block=>{
+  if(block.op!=='ifTouch'||block.target==='sprite')return sensing(sprite,sprites,block);
+  return block.target==='edge'?Math.abs(sprite.x)>=230||Math.abs(sprite.y)>=170:Boolean(pointer&&Math.hypot(pointer.x-sprite.x,pointer.y-sprite.y)<=18);
+ };
  const iterator=(sprite,blocks)=>instructions(blocks,0,condition(sprite));
  for(const sprite of sprites)sprite.threads.push({iter:iterator(sprite,script(sprite.actor,'flag')),due:0});
  function setPointer(point){pointer=point&&Number.isFinite(point.x)&&Number.isFinite(point.y)?point:null;}

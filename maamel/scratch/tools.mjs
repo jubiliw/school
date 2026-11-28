@@ -12,7 +12,9 @@ export const scratchTools=[
  ['point','الحركة','اتجه نحو الاتجاه',n('direction','درجة',90,-180,180)],['edge','الحركة','ارتد إذا كنت عند الحافة'],
  ['move','الحركة','تحرّك',movement],['cw','الحركة','استدر يمينًا',degree],['ccw','الحركة','استدر يسارًا',degree],
  ['clicked','الأحداث','عند نقر هذا الكائن'],
- ['ifTouch','الاستشعار','إذا كان ملامسًا',choice('target','الهدف','pointer',[['pointer','مؤشر الفأرة'],['edge','الحافة']])],
+ ['ifColor','الاستشعار','إذا كان ملامسًا للون',{key:'color',label:'اللون',type:'color',value:'#70c657'}],
+ ['ifColorPair','الاستشعار','إذا كان اللون ملامسًا للون',{key:'source',label:'لون الكائن',type:'color',value:'#e69256'},{key:'color',label:'اللون الآخر',type:'color',value:'#70c657'}],
+ ['ifTouch','الاستشعار','إذا كان ملامسًا',choice('target','الهدف','pointer',[['pointer','مؤشر الفأرة'],['edge','الحافة'],['sprite','كائن آخر']])],
  ['goPointer','الحركة','اذهب إلى مؤشر الفأرة'],['goRandom','الحركة','اذهب إلى موضع عشوائي'],
  ['ask','الاستشعار','اسأل وانتظر',{key:'text',type:'text',label:'السؤال',value:'كم عمرك؟'}],
  ['reply','الهيئة','قل إجابة مع نص',{key:'prefix',type:'text',label:'قبل الإجابة',value:'عمرك '},{key:'suffix',type:'text',label:'بعد الإجابة',value:' سنة'},time],
@@ -32,4 +34,4 @@ export const robotTools=[
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
 export const scenes={scratch:[['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['repeat','ifAnswer','forever','ifTouch'].includes(block.op))block.body=[];for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export function newBlock(def){const block={op:def[0]};if(['repeat','ifAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];for(const field of def.slice(3))block[field.key]=field.value;return block;}
