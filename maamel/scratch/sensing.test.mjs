@@ -28,3 +28,19 @@ test('الأسهم أثناء تشغيل كائن آخر وإيقاف الكل �
  scene.click(1,30);scene.tick(30);const positions=scene.sprites.map(s=>s.x);
  scene.key('ArrowRight',40);scene.tick(500);assert.deepEqual(scene.sprites.map(s=>s.x),positions);
 });
+test('السؤال ينتظر الإجابة بينما تستمر الكائنات الأخرى ويختبر النص',()=>{
+ const scene=createMotionScene([{blocks:[{op:'flag'},{op:'ask',text:'اختر اللون'},{op:'ifTextAnswer',text:'أزرق',body:[{op:'costume',costume:'blueBalloon'}]},{op:'reply',prefix:'اخترت ',seconds:1}]},{blocks:[{op:'flag'},{op:'forever',body:[{op:'move',n:5}]}]}]);
+ scene.tick(0);const question=scene.pending(),x=scene.sprites[1].x;scene.tick(500);
+ assert.equal(question.text,'اختر اللون');assert.ok(scene.sprites[1].x>x);assert.equal(scene.sprites[0].costume,undefined);
+ assert.equal(scene.respond(question.id+1,'أزرق',500),false);assert.equal(scene.respond(question.id,'أزرق',500),true);
+ scene.tick(500);assert.equal(scene.sprites[0].costume,'blueBalloon');assert.equal(scene.sprites[0].speech,'اخترت أزرق');assert.equal(scene.pending(),null);
+});
+test('تُعرض الأسئلة المتزامنة بالترتيب وتقبل المقارنة الرقمية أرقامًا عربية',()=>{
+ const scene=createMotionScene([{blocks:[{op:'flag'},{op:'ask',text:'الأول'},{op:'ifAnswer',comparison:'gt',value:10,body:[{op:'move',n:10}]}]},{blocks:[{op:'flag'},{op:'ask',text:'الثاني'},{op:'reply',prefix:'',seconds:1}]}]);
+ scene.tick(0);const first=scene.pending();assert.equal(first.text,'الأول');scene.respond(first.id,'١٢',100);scene.tick(100);assert.equal(scene.sprites[0].x,10);
+ const next=scene.pending();assert.equal(next.text,'الثاني');scene.respond(next.id,'إجابة ثانية',120);scene.tick(120);assert.equal(scene.sprites[1].speech,'إجابة ثانية');
+});
+test('إيقاف الكل يلغي السؤال ولا يقبل إجابة متأخرة',()=>{
+ const scene=createMotionScene([{blocks:[{op:'flag'},{op:'ask',text:'انتظر'},{op:'move',n:10}]},{blocks:[{op:'flag'},{op:'wait',n:1},{op:'stopAll'}]}]);
+ scene.tick(0);const q=scene.pending();scene.tick(1100);assert.equal(scene.pending(),null);assert.equal(scene.respond(q.id,'نعم',1200),false);assert.equal(scene.sprites[0].x,0);
+});

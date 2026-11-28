@@ -132,6 +132,13 @@ export function mountEditor(host,previous,onChange,kind,initial){
    motion=createMotionScene(actors,{sensing:createSensing(state.scene)});motionStart=performance.now();status.textContent='قيد التنفيذ';
    const animate=now=>{if(!root.isConnected){stop();return;}motion.tick(now-motionStart);
     const display=motion.sprites.map(s=>({origin:{x:s.x,y:s.y,angle:s.angle},trace:s.costume?[{op:'costume',costume:s.costume,start:0}]:[]}));result=display[0];result.others=display.slice(1);redraw();bubble.textContent=motion.sprites.map(s=>s.speech).filter(Boolean).join(' · ');
+    const question=motion.pending();
+    if(promptForm&&String(question?.id)!==promptForm.dataset.questionId){promptForm.remove();promptForm=null;}
+    if(question&&!promptForm){
+     const current=motion,form=el('form'),input=el('input'),submit=el('button','إجابة');submit.type='submit';input.maxLength=180;form.dataset.questionId=String(question.id);
+     form.append(label(question.text,input),submit);view.append(form);promptForm=form;input.focus();status.textContent='بانتظار إجابتك';
+     form.onsubmit=e=>{e.preventDefault();if(motion!==current)return;if(current.respond(question.id,input.value,performance.now()-motionStart)){form.remove();promptForm=null;status.textContent='قيد التنفيذ';}};
+    }
     if(motion.sprites.some(s=>s.threads.length))frame=requestAnimationFrame(animate);else status.textContent='اكتمل التنفيذ';};
    animate(motionStart);return;
   }

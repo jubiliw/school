@@ -3,7 +3,7 @@ import {run} from './runtime.mjs';
 function* instructions(blocks,depth=0,condition=()=>false){
  if(depth>5)return;
  for(const block of blocks){
-  if(['ifTouch','ifColor','ifColorPair'].includes(block.op)){
+  if(['ifTouch','ifColor','ifColorPair','ifAnswer','ifTextAnswer'].includes(block.op)){
    if(condition(block))yield* instructions(block.body??[],depth+1,condition);
    continue;
   }
@@ -24,9 +24,16 @@ function scripts(actor,event,message){
  return groups;
 }
 export function createMotionScene(actors,{random=Math.random,sensing=()=>false}={}){
- let pointer=null,stopped=false;
+ let pointer=null,stopped=false,answer='',questionId=0;
+ const questions=[];
  const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0}));
  const condition=sprite=>block=>{
+  if(block.op==='ifTextAnswer')return answer.trim().toLocaleLowerCase()===String(block.text??'').trim().toLocaleLowerCase();
+  if(block.op==='ifAnswer'){
+   const digits=answer.trim().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.');
+   const a=digits===''?NaN:Number(digits),v=Number(block.value);
+   return Number.isFinite(a)&&Number.isFinite(v)&&(block.comparison==='lt'?a<v:block.comparison==='eq'?a===v:block.comparison==='gt'&&a>v);
+  }
   if(block.op!=='ifTouch'||!['pointer','edge'].includes(block.target))return sensing(sprite,sprites,block);
   return block.target==='edge'?Math.abs(sprite.x)>=230||Math.abs(sprite.y)>=170:Boolean(pointer&&Math.hypot(pointer.x-sprite.x,pointer.y-sprite.y)<=18);
  };
@@ -35,6 +42,8 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false}=
  function setPointer(point){pointer=point&&Number.isFinite(point.x)&&Number.isFinite(point.y)?point:null;}
  function key(value,now){if(stopped)return;for(const sprite of sprites)for(const code of scripts(sprite.actor,'key',value))if(sprite.threads.length<16)sprite.threads.push({iter:iterator(sprite,code),due:now});}
  function click(i,now){if(stopped)return;const s=sprites[i];if(!s)return;for(const code of scripts(s.actor,'clicked'))if(s.threads.length<16)s.threads.push({iter:iterator(s,code),due:now});}
+ function pending(){while(questions.length&&!questions[0].sprite.threads.includes(questions[0].thread))questions.shift();const q=questions[0];return q?{id:q.id,text:q.text}:null;}
+ function respond(id,value,now){const q=pending();if(stopped||!q||q.id!==id||!Number.isFinite(now))return false;const entry=questions.shift();answer=String(value??'').slice(0,180);entry.thread.waiting=false;entry.thread.due=now;return true;}
  function tick(now){
   const exists=t=>sprites.some(sprite=>sprite.threads.includes(t));
   for(const sprite of sprites){
@@ -42,10 +51,13 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false}=
    for(const thread of [...sprite.threads]){
     let budget=64;
     while(thread.due<=now&&budget--&&sprite.threads.includes(thread)){
+     if(thread.waiting)break;
      if(thread.join?.some(exists))break;
      if(thread.join){thread.due=now;delete thread.join;}
      const {done,value:b}=thread.iter.next();
      if(done){sprite.threads=sprite.threads.filter(t=>t!==thread);break;}
+     if(b.op==='ask'){thread.waiting=true;questions.push({id:++questionId,text:String(b.text??'').slice(0,180),sprite,thread});break;}
+     if(b.op==='reply'){sprite.speech=String(b.prefix??'')+answer+String(b.suffix??'');thread.due+=1000*Math.max(.1,Math.min(60,Number(b.seconds)||2));sprite.until=thread.due;continue;}
      if(b.op==='broadcast'||b.op==='broadcastWait'){
       const listeners=[];
       for(const actor of sprites)for(const code of scripts(actor.actor,'receive',b.message)){
@@ -59,7 +71,7 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false}=
      if(b.op==='goRandom'){sprite.x=Math.round(random()*440-220);sprite.y=Math.round(random()*320-160);continue;}
      if(b.op==='costume'){sprite.costume=b.costume;continue;}
      if(b.op==='yield'){thread.due+=16;continue;}
-     if(b.op==='stopAll'){stopped=true;for(const other of sprites)other.threads=[];return;}
+     if(b.op==='stopAll'){stopped=true;questions.length=0;for(const other of sprites)other.threads=[];return;}
      if(b.op==='stopOther'){sprite.threads=[thread];continue;}
      if(b.op==='say'){sprite.speech=String(b.text??'');thread.due+=1000*Math.max(.1,Math.min(60,Number(b.seconds)||2));sprite.until=thread.due;continue;}
      const r=run({x:sprite.x,y:sprite.y,blocks:[{op:'flag'},b]},'scratch',[],'flag',{x:sprite.x,y:sprite.y,angle:sprite.angle});
@@ -69,5 +81,5 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false}=
    }
   }
  }
- return {sprites,tick,click,key,setPointer};
+ return {sprites,tick,click,key,setPointer,pending,respond};
 }
