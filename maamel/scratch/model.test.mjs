@@ -7,6 +7,11 @@ const move=n=>({op:'move',n}),turn=(n,op='cw')=>({op,n}),say=(text,seconds=2)=>(
 const balloon=costume=>({costume,blocks:[{op:'clicked'},{op:'ask',text:'ما لوني؟'},{op:'reply',prefix:'لوني ',suffix:'',seconds:3}]});
 const ball=costume=>({costume,blocks:[flag,{op:'forever',body:[move(10),{op:'edge'}]},{op:'clicked'},{op:'stopOther'},say('لقد حصلت على الكرة')]});
 const examples={
+ 'basketball-loop':{costume:'basketBall',blocks:[flag,{op:'forever',body:[move(10),turn(15),{op:'edge'}]}]},
+ 'favorite-balloon':{costume:'blueBalloon',blocks:[{op:'clicked'},{op:'ask',text:'ما لونك المفضل؟'},...[['أزرق','blueBalloon'],['أصفر','yellowBalloon'],['بنفسجي','purpleBalloon']].map(([text,costume])=>({op:'ifTextAnswer',text,body:[{op:'costume',costume},say('لوني '+text,4)]}))]},
+ 'cat-mouse':{scene:'rays',costume:'cat2',x:-100,blocks:[flag,say('أهلًا',1),{op:'broadcastWait',message:'حوار'},{op:'broadcast',message:'لعب'},{op:'forever',body:[move(4),{op:'edge'}]}],others:[
+ {costume:'mouse1',blocks:[{op:'receive',message:'حوار'},say('لنبدأ',1),{op:'receive',message:'لعب'},{op:'forever',body:[{op:'ifTouch',target:'sprite',body:[{op:'stopAll'}]}]},...[[90,'ArrowRight'],[-90,'ArrowLeft'],[0,'ArrowUp'],[180,'ArrowDown']].flatMap(([direction,key])=>[{op:'key',key},{op:'point',direction},move(10)])]},
+ ...[-60,60].map(y=>({costume:'greenButton',y,blocks:[{op:'receive',message:'لعب'},{op:'forever',body:[turn(15),{op:'wait',n:.1}]}]}))]},
  'soccer-kick':{title:'لعبة كرة القدم',scene:'football',costume:'ben-a',x:-120,blocks:[flag,{op:'repeat',n:10,body:[move(10),{op:'ifTouch',target:'soccer',body:[{op:'costume',costume:'ben-b'},say('سجلت هدفًا')]}]}],others:[{costume:'soccer',x:0,blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'sprite',body:[move(10)]}]}]}]},
  'giga-talk':{costume:'giga-a',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[say('مرحبًا، اسمي Giga')]}]},flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'costume',costume:'giga-b'},{op:'wait',n:.3},{op:'costume',costume:'giga-a'},{op:'wait',n:.3}]}]}]},
  'color-bottles':{title:'لعبة الألوان',scene:'light',blocks:[flag,{op:'forever',body:[['#70c657','أخضر'],['#459bc9','أزرق'],['#7653aa','بنفسجي']].map(([color,text])=>({op:'ifColor',color,body:[say(text)]}))}],others:['greenBottle','blueBottle','purpleBottle'].map(costume=>({costume,blocks:[]}))},
@@ -54,4 +59,16 @@ test('لا يتابع المرسل قبل انتهاء مقطع المستقبِ
  const scene=createMotionScene([{blocks:[flag,{op:'broadcastWait',message:'دورك'},say('انتهى')]},{blocks:[{op:'receive',message:'دورك'},say('أجيب',1)]}]);
  scene.tick(0);scene.tick(500);assert.equal(scene.sprites[0].speech,'');assert.equal(scene.sprites[1].speech,'أجيب');
  scene.tick(1000);scene.tick(1016);assert.equal(scene.sprites[0].speech,'انتهى');
+});
+
+test('مقارنة الإجابة النصية تنتظر الإدخال ولا تنفذ فرعًا مختلفًا',()=>{
+ const state=examples['favorite-balloon'];
+ assert.ok(run(state,'scratch',[],'clicked').pending);
+ for(const text of ['أزرق','أصفر','بنفسجي']){const r=run(state,'scratch',[text],'clicked');assert.equal(r.trace.filter(e=>e.op==='costume').length,1);assert.equal(r.trace.filter(e=>e.op==='say').length,1);assert.equal(r.time,4000);}
+ assert.equal(run(state,'scratch',['أخضر'],'clicked').trace.filter(e=>e.op==='say').length,0);
+});
+
+test('مشروع المطاردة يفقد درجاته دون إيقاف أو ارتداد',()=>{
+ const original=examples['cat-mouse'];
+ for(const op of ['stopAll','edge']){const changed=JSON.parse(JSON.stringify(original));const remove=list=>list.filter(b=>b.op!==op).map(b=>({...b,...(b.body?{body:remove(b.body)}:{})}));for(const a of [changed,...changed.others])a.blocks=remove(a.blocks);assert.ok(grade(changed,'cat-mouse').score<100);}
 });

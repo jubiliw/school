@@ -53,6 +53,7 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
         if(answerIndex>=answers.length){pending={text:e.text,time,index:answerIndex};throw pending;}
         answer=String(answers[answerIndex++]).slice(0,180);break;
       case 'reply':e.op='say';e.text=String(b.prefix??'')+answer+String(b.suffix??'');time+=1000*number(b.seconds,2,.1,60);break;
+      case 'ifTextAnswer':if(answer.trim().toLocaleLowerCase()===String(b.text??'').trim().toLocaleLowerCase())execute(b.body,depth+1);break;
       case 'ifAnswer':{
         const digits=answer.trim().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.');
         const a=digits===''?NaN:Number(digits),v=Number(b.value);

@@ -4,7 +4,7 @@ const movement=n('n','خطوة',10,-480,480), degree=n('n','درجة',15,0,360),
 const distance=n('distance','المسافة (سم)',20,0,350), speed=n('speed','السرعة %',30,0,100);
 const direction=choice('direction','الاتجاه','forward',[['forward','إلى الأمام'],['back','إلى الخلف']]);
 export const sounds=[['bird','العصفور'],['bounce','ارتداد الكرة'],['door','صرير الباب'],['cat','مواء']];
-export const poses=[['orange','قطة برتقالية'],['slate','قطة رمادية'],['sand','قطة رملية'],['hen-c','دجاجة · hen-c'],['hen-d','دجاجة · hen-d'],['fish','سمكة المهرج'],['puffer','السمكة المنتفخة'],['jelly','قنديل البحر'],['giga-a','Giga · فم مغلق'],['giga-b','Giga · فم مفتوح'],['ben-a','Ben · يجري'],['ben-b','Ben · يركل'],['soccer','كرة القدم'],['greenBottle','زجاجة خضراء'],['blueBottle','زجاجة زرقاء'],['purpleBottle','زجاجة بنفسجية'],['pico','Pico · رائد الفضاء'],['nano','Nano · الرفيق'],['beachBall','كرة شاطئ'],['baseball','كرة بيسبول'],['basketBall','كرة سلة'],['blueBalloon','بالون أزرق'],['yellowBalloon','بالون أصفر'],['purpleBalloon','بالون بنفسجي']];
+export const poses=[['cat2','قطة المطاردة · Cat2'],['mouse1','فأر · Mouse1'],['greenButton','زر أخضر · Button'],['orange','قطة برتقالية'],['slate','قطة رمادية'],['sand','قطة رملية'],['hen-c','دجاجة · hen-c'],['hen-d','دجاجة · hen-d'],['fish','سمكة المهرج'],['puffer','السمكة المنتفخة'],['jelly','قنديل البحر'],['giga-a','Giga · فم مغلق'],['giga-b','Giga · فم مفتوح'],['ben-a','Ben · يجري'],['ben-b','Ben · يركل'],['soccer','كرة القدم'],['greenBottle','زجاجة خضراء'],['blueBottle','زجاجة زرقاء'],['purpleBottle','زجاجة بنفسجية'],['pico','Pico · رائد الفضاء'],['nano','Nano · الرفيق'],['beachBall','كرة شاطئ'],['baseball','كرة بيسبول'],['basketBall','كرة سلة'],['blueBalloon','بالون أزرق'],['yellowBalloon','بالون أصفر'],['purpleBalloon','بالون بنفسجي']];
 export const scratchTools=[
  ['flag','الأحداث','عند نقر العلم'],
  ...[['receive','عندما أتلقى'],['broadcast','بث'],['broadcastWait','بث وانتظر']].map(([op,label])=>[op,'الأحداث',label,{key:'message',label:'اسم الرسالة',type:'text',value:'رسالة 1'}]),
@@ -18,6 +18,7 @@ export const scratchTools=[
  ['goPointer','الحركة','اذهب إلى مؤشر الفأرة'],['goRandom','الحركة','اذهب إلى موضع عشوائي'],
  ['ask','الاستشعار','اسأل وانتظر',{key:'text',type:'text',label:'السؤال',value:'كم عمرك؟'}],
  ['reply','الهيئة','قل إجابة مع نص',{key:'prefix',type:'text',label:'قبل الإجابة',value:'عمرك '},{key:'suffix',type:'text',label:'بعد الإجابة',value:' سنة'},time],
+ ['ifTextAnswer','التحكم','إذا كانت الإجابة تساوي النص',{key:'text',type:'text',label:'النص',value:'أزرق'}],
  ['ifAnswer','التحكم','إذا كانت الإجابة',choice('comparison','المقارنة','lt',[['lt','أقل من'],['eq','تساوي'],['gt','أكبر من']]),n('value','القيمة',50,-99999,99999)],
  ['costume','الهيئة','غيّر المظهر إلى',choice('costume','المظهر','hen-c',poses)],
  ['say','الهيئة','قل',{key:'text',type:'text',label:'النص',value:'مرحبًا!'},time],
@@ -33,5 +34,5 @@ export const robotTools=[
  ['steer','الحدث','توجيه · Steer',direction,n('left','المحرك الأيسر %',50,0,100),n('right','المحرك الأيمن %',30,0,100),distance],
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
-export const scenes={scratch:[['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['repeat','ifAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export const scenes={scratch:[['rays','أشعة صفراء · Rays'],['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
+export function newBlock(def){const block={op:def[0]};if(['repeat','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];for(const field of def.slice(3))block[field.key]=field.value;return block;}

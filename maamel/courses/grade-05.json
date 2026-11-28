@@ -112,6 +112,27 @@
       "lesson": "الاستشعار",
       "start": 217,
       "end": 224
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "مشروع القطة والفأر",
+      "start": 225,
+      "end": 225
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "اختبر نفسك: تفسير برنامج البالون",
+      "start": 235,
+      "end": 235
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "اختبر نفسك: الحركة والبث والملامسة",
+      "start": 236,
+      "end": 237
     }
   ],
   "activities": [
@@ -314,6 +335,31 @@
       "program": "scratch",
       "task": "soccer-kick",
       "page": 224
+    },
+    {
+      "program": "scratch",
+      "task": "cat-mouse",
+      "page": 225
+    },
+    {
+      "program": "scratch",
+      "task": "favorite-balloon",
+      "page": 235
+    },
+    {
+      "program": "scratch",
+      "task": "basketball-loop",
+      "page": 236
+    },
+    {
+      "program": "review",
+      "task": "baseball-blanks",
+      "page": 237
+    },
+    {
+      "program": "review",
+      "task": "broadcast-match",
+      "page": 237
     }
   ]
 }

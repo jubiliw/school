@@ -1,6 +1,9 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['basketball-loop','كرة تتحرك حول المسرح',236,'استخدم العلم والتكرار المستمر. اجعل كرة السلة تتحرك ١٠ خطوات وتستدير ١٥ درجة وترتد عند الحافة.'],
+ ['favorite-balloon','بالون اللون المفضل',235,'عند نقر البالون اسأل عن اللون المفضل: أزرق أو أصفر أو بنفسجي. قارن الإجابة بالنص وغيّر المظهر إلى اللون المختار وقل اسم اللون أربع ثوانٍ.'],
+ ['cat-mouse','مشروع القطة والفأر',225,'أضف Cat2 وMouse1 وزرين أخضرين وخلفية الأشعة الصفراء. برمج حوارًا بالبث ثم حركة القطة وارتدادها، ودوران الزرين، والتحكم بالفأر بالأسهم. أوقف الكل عندما يلامس الفأر القطة أو أحد الزرين.'],
  ['soccer-kick','ركلة نحو الهدف',224,'سمّ المشروع لعبة كرة القدم وأضف Ben والكرة وملعب كرة القدم. اجعل اللاعب يجري ثم يركل عند ملامسة الكرة، وتتحرك الكرة عند ملامسة اللاعب.'],
  ['giga-talk','الكائن Giga يتكلم',224,'أضف Giga واجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
  ['color-bottles','لعبة الألوان',223,'سمّ المشروع لعبة الألوان. أضف الزجاجات الخضراء والزرقاء والبنفسجية وخلفية الضوء. اجعل القطة تمشي وتعلن لون السائل عند ملامسته، وجرّب ملامسة اللون ثم ملامسة لون للون.'],
@@ -36,6 +39,43 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='basketball-loop'){
+  const scene=createMotionScene([s]);const positions=[];for(let t=0;t<5000;t+=160){scene.tick(t);positions.push([scene.sprites[0].x,scene.sprites[0].y,scene.sprites[0].angle]);}
+  return assess([['كائن كرة السلة',s.costume==='basketBall'],['الحركة المستمرة',scene.sprites[0].threads.length>0&&positions.some(p=>p[0]!==positions[0][0]||p[1]!==positions[0][1])],['الاستدارة أثناء الحركة',positions.some(p=>p[2]!==positions[0][2])]]);
+ }
+ if(id==='favorite-balloon'){
+  const checks=[];
+  for(const [color,costume] of [['أزرق','blueBalloon'],['أصفر','yellowBalloon'],['بنفسجي','purpleBalloon']]){
+   const r=run(s,'scratch',[color],'clicked');
+   checks.push(['مظهر وكلام اللون '+color,r.valid&&r.trace.some(e=>e.op==='ask')&&r.trace.some(e=>e.op==='costume'&&e.costume===costume)&&r.trace.some(e=>e.op==='say'&&norm(e.text).includes(norm(color)))]);
+  }
+  const unknown=run(s,'scratch',['غير موجود'],'clicked');
+  checks.push(['لا يختار لونًا عند إجابة غير مطابقة',unknown.valid&&!unknown.trace.some(e=>e.op==='costume')]);
+  return assess(checks);
+ }
+ if(id==='cat-mouse'){
+  const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])];
+  const cat=actors.find(a=>a.costume==='cat2'),mouse=actors.find(a=>a.costume==='mouse1'),buttons=actors.filter(a=>a.costume==='greenButton');
+  const checks=[['خلفية الأشعة والقطة والفأر وزران',s.scene==='rays'&&Boolean(cat&&mouse)&&buttons.length===2]];
+  if(!cat||!mouse||buttons.length!==2)return assess(checks);
+  const order=[cat,mouse,...buttons];let touched='';
+  const scene=createMotionScene(order,{sensing:(sprite,_all,b)=>sprite.actor===mouse&&b.op==='ifTouch'&&Boolean(touched)&&(b.target===touched||b.target==='sprite')});
+  const spoken=new Set();let moved=false,rotated=[false,false],reversed=false,lastX=cat.x??0,lastDelta=0;
+  for(let t=0;t<=30000;t+=20){scene.tick(t);const dx=scene.sprites[0].x-lastX;if(dx&&lastDelta&&dx*lastDelta<0)reversed=true;if(dx)lastDelta=dx;lastX=scene.sprites[0].x;scene.sprites.forEach((a,i)=>{if(a.speech)spoken.add(i);});moved ||= scene.sprites[0].x!==(cat.x??0)||scene.sprites[0].y!==(cat.y??0);for(let i=0;i<2;i++)rotated[i] ||= scene.sprites[i+2].angle!==0;}
+  checks.push(['حوار القطة والفأر',spoken.has(0)&&spoken.has(1)],['حركة القطة ودوران الزرين',moved&&rotated.every(Boolean)],['استمرار القطة مع عكس اتجاهها',reversed]);
+  let arrows=true,time=30020;
+  for(const [key,axis,sign] of [['ArrowRight','x',1],['ArrowLeft','x',-1],['ArrowUp','y',-1],['ArrowDown','y',1]]){
+   const before=scene.sprites[1][axis];scene.key(key,time);for(let t=time;t<time+500;t+=20)scene.tick(t);arrows &&= (scene.sprites[1][axis]-before)*sign>0;time+=500;
+  }
+  checks.push(['التحكم بالفأر بالأسهم الأربعة',arrows]);
+  for(const target of ['cat2','greenButton']){
+   touched=target;const probe=createMotionScene(order,{sensing:(sprite,_all,b)=>sprite.actor===mouse&&b.op==='ifTouch'&&(b.target===touched||b.target==='sprite')});
+   for(let t=0;t<=14000;t+=20)probe.tick(t);
+   const before=probe.sprites.map(a=>[a.x,a.y,a.angle]);probe.key('ArrowRight',14020);probe.tick(14500);
+   checks.push(['إيقاف الكل عند ملامسة '+(target==='cat2'?'القطة':'الزر'),probe.sprites.every((a,i)=>!a.threads.length&&a.x===before[i][0]&&a.y===before[i][1]&&a.angle===before[i][2])]);
+  }
+  return assess(checks);
+ }
  if(id==='soccer-kick'){
   const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])],player=actors.find(a=>a?.costume==='ben-a'||a?.costume==='ben-b'),ball=actors.find(a=>a?.costume==='soccer');
   const checks=[['عنوان المشروع والملعب',norm(s?.title)==='لعبة كرة القدم'&&s?.scene==='football'],['اللاعب والكرة',Boolean(player&&ball)]];
