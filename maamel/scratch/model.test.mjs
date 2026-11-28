@@ -7,6 +7,7 @@ const move=n=>({op:'move',n}),turn=(n,op='cw')=>({op,n}),say=(text,seconds=2)=>(
 const balloon=costume=>({costume,blocks:[{op:'clicked'},{op:'ask',text:'ما لوني؟'},{op:'reply',prefix:'لوني ',suffix:'',seconds:3}]});
 const ball=costume=>({costume,blocks:[flag,{op:'forever',body:[move(10),{op:'edge'}]},{op:'clicked'},{op:'stopOther'},say('لقد حصلت على الكرة')]});
 const examples={
+ 'soccer-kick':{title:'لعبة كرة القدم',scene:'football',costume:'ben-a',x:-120,blocks:[flag,{op:'repeat',n:10,body:[move(10),{op:'ifTouch',target:'soccer',body:[{op:'costume',costume:'ben-b'},say('سجلت هدفًا')]}]}],others:[{costume:'soccer',x:0,blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'sprite',body:[move(10)]}]}]}]},
  'giga-talk':{costume:'giga-a',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[say('مرحبًا، اسمي Giga')]}]},flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'costume',costume:'giga-b'},{op:'wait',n:.3},{op:'costume',costume:'giga-a'},{op:'wait',n:.3}]}]}]},
  'color-bottles':{title:'لعبة الألوان',scene:'light',blocks:[flag,{op:'forever',body:[['#70c657','أخضر'],['#459bc9','أزرق'],['#7653aa','بنفسجي']].map(([color,text])=>({op:'ifColor',color,body:[say(text)]}))}],others:['greenBottle','blueBottle','purpleBottle'].map(costume=>({costume,blocks:[]}))},
  'pointer-dodge':{blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goRandom'}]}]}]},

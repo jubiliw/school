@@ -192,7 +192,7 @@ export function mountEditor(host,previous,onChange,kind,initial){
   for(const [i,key] of arrows.entries())pad.append(button(['↑ أعلى','↓ أسفل','← يسار','→ يمين'][i],()=>pressArrow(key)));
   view.append(pad);
  }
- function pressArrow(key){if(!promptForm&&[state,...(state.others??[])].some(actor=>actor.blocks.some(b=>b.op==='key'&&b.key===key))){play(null,key);return true;}return false;}
+ function pressArrow(key){if(motion){motion.key(key,performance.now()-motionStart);return true;}if(!promptForm&&[state,...(state.others??[])].some(actor=>actor.blocks.some(b=>b.op==='key'&&b.key===key))){play(null,key);return true;}return false;}
  const onKey=e=>{if(!robot&&arrows.includes(e.key)&&!e.target.closest('input,select,textarea')&&pressArrow(e.key))e.preventDefault();if(e.key==='Escape'){view.classList.remove('expanded');expand.textContent='تكبير المنصة';for(const m of root.querySelectorAll('.block-menu'))m.open=false;}};
  root.addEventListener('keydown',onKey);refresh();reset();return ()=>{root.removeEventListener('keydown',onKey);stop();audio?.close().catch(()=>{});};
 }

@@ -1,6 +1,7 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['soccer-kick','ركلة نحو الهدف',224,'سمّ المشروع لعبة كرة القدم وأضف Ben والكرة وملعب كرة القدم. اجعل اللاعب يجري ثم يركل عند ملامسة الكرة، وتتحرك الكرة عند ملامسة اللاعب.'],
  ['giga-talk','الكائن Giga يتكلم',224,'أضف Giga واجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
  ['color-bottles','لعبة الألوان',223,'سمّ المشروع لعبة الألوان. أضف الزجاجات الخضراء والزرقاء والبنفسجية وخلفية الضوء. اجعل القطة تمشي وتعلن لون السائل عند ملامسته، وجرّب ملامسة اللون ثم ملامسة لون للون.'],
  ['pointer-dodge','تجنب مؤشر الفأرة',222,'استخدم التكرار المستمر وشرط ملامسة مؤشر الفأرة لينتقل الكائن إلى موضع عشوائي عند ملامسته.'],
@@ -35,6 +36,17 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='soccer-kick'){
+  const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])],player=actors.find(a=>a?.costume==='ben-a'||a?.costume==='ben-b'),ball=actors.find(a=>a?.costume==='soccer');
+  const checks=[['عنوان المشروع والملعب',norm(s?.title)==='لعبة كرة القدم'&&s?.scene==='football'],['اللاعب والكرة',Boolean(player&&ball)]];
+  if(player&&ball){
+   let contact=false;const scene=createMotionScene([player,ball],{sensing:(sprite,_all,b)=>contact&&b.op==='ifTouch'&&(b.target==='sprite'||b.target===(sprite.actor===player?'soccer':'ben-a')||sprite.actor===ball&&b.target==='ben-b')});
+   scene.tick(0);const first=scene.sprites.map(a=>a.x);scene.tick(320);const running=scene.sprites[0].x!==first[0],waiting=scene.sprites[1].x===first[1];
+   contact=true;let kicked=false,said=false;for(let t=340;t<=3000;t+=20){scene.tick(t);kicked ||= scene.sprites[0].costume==='ben-b';said ||= norm(scene.sprites[0].speech).includes('هدف');}
+   checks.push(['يجري اللاعب ثم يركل ويعلن الهدف',running&&kicked&&said],['تتحرك الكرة عند الملامسة',waiting&&scene.sprites[1].x!==first[1]]);
+  }else checks.push(['حركة اللاعب والكرة',false]);
+  return assess(checks);
+ }
  if(id==='giga-talk'){
   const scene=createMotionScene([{...s,x:0,y:0}]);scene.tick(0);
   const silent=!scene.sprites[0].speech;scene.setPointer({x:0,y:0});

@@ -21,3 +21,10 @@ test('تشغيل مقطعين مستقلين عند العلم',()=>{
  const scene=createMotionScene([{blocks:[{op:'flag'},{op:'forever',body:[{op:'move',n:5}]},{op:'flag'},{op:'say',text:'أتحرك',seconds:2}]}]);
  scene.tick(0);assert.equal(scene.sprites[0].speech,'أتحرك');scene.tick(200);assert.ok(scene.sprites[0].x>=10);
 });
+test('الأسهم أثناء تشغيل كائن آخر وإيقاف الكل يمنع إعادة الحركة',()=>{
+ const scene=createMotionScene([{blocks:[{op:'flag'},{op:'forever',body:[{op:'move',n:2}]}]},{blocks:[{op:'key',key:'ArrowRight'},{op:'move',n:10},{op:'clicked'},{op:'stopAll'}]}]);
+ scene.tick(0);scene.key('ArrowLeft',10);scene.tick(10);assert.equal(scene.sprites[1].x,0);
+ scene.key('ArrowRight',20);scene.tick(20);assert.equal(scene.sprites[1].x,10);
+ scene.click(1,30);scene.tick(30);const positions=scene.sprites.map(s=>s.x);
+ scene.key('ArrowRight',40);scene.tick(500);assert.deepEqual(scene.sprites.map(s=>s.x),positions);
+});
