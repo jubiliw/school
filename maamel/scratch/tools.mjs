@@ -4,7 +4,7 @@ const movement=n('n','خطوة',10,-480,480), degree=n('n','درجة',15,0,360),
 const distance=n('distance','المسافة (سم)',20,0,350), speed=n('speed','السرعة %',30,0,100);
 const direction=choice('direction','الاتجاه','forward',[['forward','إلى الأمام'],['back','إلى الخلف']]);
 export const sounds=[['bird','العصفور'],['bounce','ارتداد الكرة'],['door','صرير الباب'],['cat','مواء']];
-export const poses=[['orange','قطة برتقالية'],['slate','قطة رمادية'],['sand','قطة رملية'],['hen-c','دجاجة · hen-c'],['hen-d','دجاجة · hen-d'],['fish','سمكة المهرج'],['puffer','السمكة المنتفخة'],['jelly','قنديل البحر'],['pico','Pico · رائد الفضاء'],['nano','Nano · الرفيق'],['beachBall','كرة شاطئ'],['baseball','كرة بيسبول'],['basketBall','كرة سلة'],['blueBalloon','بالون أزرق'],['yellowBalloon','بالون أصفر'],['purpleBalloon','بالون بنفسجي']];
+export const poses=[['orange','قطة برتقالية'],['slate','قطة رمادية'],['sand','قطة رملية'],['hen-c','دجاجة · hen-c'],['hen-d','دجاجة · hen-d'],['fish','سمكة المهرج'],['puffer','السمكة المنتفخة'],['jelly','قنديل البحر'],['giga-a','Giga · فم مغلق'],['giga-b','Giga · فم مفتوح'],['ben-a','Ben · يجري'],['ben-b','Ben · يركل'],['soccer','كرة القدم'],['greenBottle','زجاجة خضراء'],['blueBottle','زجاجة زرقاء'],['purpleBottle','زجاجة بنفسجية'],['pico','Pico · رائد الفضاء'],['nano','Nano · الرفيق'],['beachBall','كرة شاطئ'],['baseball','كرة بيسبول'],['basketBall','كرة سلة'],['blueBalloon','بالون أزرق'],['yellowBalloon','بالون أصفر'],['purpleBalloon','بالون بنفسجي']];
 export const scratchTools=[
  ['flag','الأحداث','عند نقر العلم'],
  ...[['receive','عندما أتلقى'],['broadcast','بث'],['broadcastWait','بث وانتظر']].map(([op,label])=>[op,'الأحداث',label,{key:'message',label:'اسم الرسالة',type:'text',value:'رسالة 1'}]),
@@ -14,7 +14,7 @@ export const scratchTools=[
  ['clicked','الأحداث','عند نقر هذا الكائن'],
  ['ifColor','الاستشعار','إذا كان ملامسًا للون',{key:'color',label:'اللون',type:'color',value:'#70c657'}],
  ['ifColorPair','الاستشعار','إذا كان اللون ملامسًا للون',{key:'source',label:'لون الكائن',type:'color',value:'#e69256'},{key:'color',label:'اللون الآخر',type:'color',value:'#70c657'}],
- ['ifTouch','الاستشعار','إذا كان ملامسًا',choice('target','الهدف','pointer',[['pointer','مؤشر الفأرة'],['edge','الحافة'],['sprite','كائن آخر']])],
+ ['ifTouch','الاستشعار','إذا كان ملامسًا',choice('target','الهدف','pointer',[['pointer','مؤشر الفأرة'],['edge','الحافة'],['sprite','كائن آخر'],...poses.map(([id,title])=>[id,title])])],
  ['goPointer','الحركة','اذهب إلى مؤشر الفأرة'],['goRandom','الحركة','اذهب إلى موضع عشوائي'],
  ['ask','الاستشعار','اسأل وانتظر',{key:'text',type:'text',label:'السؤال',value:'كم عمرك؟'}],
  ['reply','الهيئة','قل إجابة مع نص',{key:'prefix',type:'text',label:'قبل الإجابة',value:'عمرك '},{key:'suffix',type:'text',label:'بعد الإجابة',value:' سنة'},time],

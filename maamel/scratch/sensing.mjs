@@ -20,7 +20,7 @@ export function createSensing(scene){
  return (sprite,sprites,block)=>{
   prepare(own);actor(own,sprite);prepare(other);
   if(block.op!=='ifTouch')paintBackdrop(other,'scratch',scene);
-  for(const candidate of sprites)if(candidate!==sprite)actor(other,candidate);
+  for(const candidate of sprites)if(candidate!==sprite&&(block.op!=='ifTouch'||block.target==='sprite'||(candidate.costume??candidate.actor.costume)===block.target))actor(other,candidate);
   return overlapPixels(own.getImageData(0,0,480,360).data,other.getImageData(0,0,480,360).data,block.op==='ifColorPair'?block.source:null,block.op==='ifColor'||block.op==='ifColorPair'?block.color:null);
  };
 }

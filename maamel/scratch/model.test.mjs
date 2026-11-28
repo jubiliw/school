@@ -7,6 +7,8 @@ const move=n=>({op:'move',n}),turn=(n,op='cw')=>({op,n}),say=(text,seconds=2)=>(
 const balloon=costume=>({costume,blocks:[{op:'clicked'},{op:'ask',text:'ما لوني؟'},{op:'reply',prefix:'لوني ',suffix:'',seconds:3}]});
 const ball=costume=>({costume,blocks:[flag,{op:'forever',body:[move(10),{op:'edge'}]},{op:'clicked'},{op:'stopOther'},say('لقد حصلت على الكرة')]});
 const examples={
+ 'giga-talk':{costume:'giga-a',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[say('مرحبًا، اسمي Giga')]}]},flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'costume',costume:'giga-b'},{op:'wait',n:.3},{op:'costume',costume:'giga-a'},{op:'wait',n:.3}]}]}]},
+ 'color-bottles':{title:'لعبة الألوان',scene:'light',blocks:[flag,{op:'forever',body:[['#70c657','أخضر'],['#459bc9','أزرق'],['#7653aa','بنفسجي']].map(([color,text])=>({op:'ifColor',color,body:[say(text)]}))}],others:['greenBottle','blueBottle','purpleBottle'].map(costume=>({costume,blocks:[]}))},
  'pointer-dodge':{blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goRandom'}]}]}]},
  'space-dialog':{costume:'pico',scene:'spaceship',blocks:[flag,say('مرحبًا'),{op:'broadcastWait',message:'ابدأ'}],others:[{costume:'nano',blocks:[{op:'receive',message:'ابدأ'},say('أهلًا')]}]},
  'catch-balls':{...ball('beachBall'),others:[ball('baseball'),ball('basketBall')]},

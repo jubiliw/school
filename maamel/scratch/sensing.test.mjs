@@ -17,3 +17,7 @@ test('شرط اللون يعيد تقييم المشهد أثناء التكرا
  touching=true;scene.tick(20);assert.equal(scene.sprites[0].speech,'أخضر');
  touching=false;scene.tick(1040);assert.equal(scene.sprites[0].speech,'');
 });
+test('تشغيل مقطعين مستقلين عند العلم',()=>{
+ const scene=createMotionScene([{blocks:[{op:'flag'},{op:'forever',body:[{op:'move',n:5}]},{op:'flag'},{op:'say',text:'أتحرك',seconds:2}]}]);
+ scene.tick(0);assert.equal(scene.sprites[0].speech,'أتحرك');scene.tick(200);assert.ok(scene.sprites[0].x>=10);
+});

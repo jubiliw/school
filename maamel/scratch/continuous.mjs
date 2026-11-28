@@ -12,23 +12,28 @@ function* instructions(blocks,depth=0,condition=()=>false){
   else yield block;
  }
 }
-function script(actor,event,message){
- const blocks=actor.blocks??[],start=blocks.findIndex(b=>b.op===event&&(event!=='receive'||b.message===message));
- if(start<0)return [];
- let end=start+1;while(end<blocks.length&&!['flag','key','clicked','receive'].includes(blocks[end].op))end++;
- return blocks.slice(start+1,end);
+function scripts(actor,event,message){
+ const groups=[];
+ let current=null;
+ for(const block of actor.blocks??[]){
+  if(['flag','key','clicked','receive'].includes(block.op)){
+   current=block.op===event&&(event!=='receive'||block.message===message)?[]:null;
+   if(current)groups.push(current);
+  }else if(current)current.push(block);
+ }
+ return groups;
 }
 export function createMotionScene(actors,{random=Math.random,sensing=()=>false}={}){
  let pointer=null;
  const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0}));
  const condition=sprite=>block=>{
-  if(block.op!=='ifTouch'||block.target==='sprite')return sensing(sprite,sprites,block);
+  if(block.op!=='ifTouch'||!['pointer','edge'].includes(block.target))return sensing(sprite,sprites,block);
   return block.target==='edge'?Math.abs(sprite.x)>=230||Math.abs(sprite.y)>=170:Boolean(pointer&&Math.hypot(pointer.x-sprite.x,pointer.y-sprite.y)<=18);
  };
  const iterator=(sprite,blocks)=>instructions(blocks,0,condition(sprite));
- for(const sprite of sprites)sprite.threads.push({iter:iterator(sprite,script(sprite.actor,'flag')),due:0});
+ for(const sprite of sprites)for(const code of scripts(sprite.actor,'flag'))sprite.threads.push({iter:iterator(sprite,code),due:0});
  function setPointer(point){pointer=point&&Number.isFinite(point.x)&&Number.isFinite(point.y)?point:null;}
- function click(i,now){const s=sprites[i],blocks=s&&script(s.actor,'clicked');if(blocks?.length)s.threads.push({iter:iterator(s,blocks),due:now});}
+ function click(i,now){const s=sprites[i];if(!s)return;for(const code of scripts(s.actor,'clicked'))if(s.threads.length<16)s.threads.push({iter:iterator(s,code),due:now});}
  function tick(now){
   const exists=t=>sprites.some(sprite=>sprite.threads.includes(t));
   for(const sprite of sprites){
@@ -42,7 +47,7 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false}=
      if(done){sprite.threads=sprite.threads.filter(t=>t!==thread);break;}
      if(b.op==='broadcast'||b.op==='broadcastWait'){
       const listeners=[];
-      for(const actor of sprites){const code=script(actor.actor,'receive',b.message);
+      for(const actor of sprites)for(const code of scripts(actor.actor,'receive',b.message)){
        if(!code.length||actor.threads.length>=16)continue;
        const child={iter:iterator(actor,code),due:thread.due};actor.threads.push(child);listeners.push(child);
       }

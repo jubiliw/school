@@ -299,6 +299,16 @@
       "program": "review",
       "task": "sensing-blocks",
       "page": 223
+    },
+    {
+      "program": "scratch",
+      "task": "color-bottles",
+      "page": 223
+    },
+    {
+      "program": "scratch",
+      "task": "giga-talk",
+      "page": 224
     }
   ]
 }

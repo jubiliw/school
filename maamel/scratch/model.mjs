@@ -1,6 +1,8 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['giga-talk','الكائن Giga يتكلم',224,'أضف Giga واجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
+ ['color-bottles','لعبة الألوان',223,'سمّ المشروع لعبة الألوان. أضف الزجاجات الخضراء والزرقاء والبنفسجية وخلفية الضوء. اجعل القطة تمشي وتعلن لون السائل عند ملامسته، وجرّب ملامسة اللون ثم ملامسة لون للون.'],
  ['pointer-dodge','تجنب مؤشر الفأرة',222,'استخدم التكرار المستمر وشرط ملامسة مؤشر الفأرة لينتقل الكائن إلى موضع عشوائي عند ملامسته.'],
  ['space-dialog','حوار في سفينة الفضاء',216,'اختر سفينة الفضاء وأضف Pico وNano. اكتب حوارًا من اختيارك، واستخدم رسالة لانتقال الكلام من أحدهما إلى الآخر.'],
  ['catch-balls','اضغط على الكرة',204,'ابدأ بثلاث كرات متحركة ترتد عن الحافة. عند نقر أي كرة أوقف حركتها واجعلها تقول «لقد حصلت على الكرة».'],
@@ -33,6 +35,28 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='giga-talk'){
+  const scene=createMotionScene([{...s,x:0,y:0}]);scene.tick(0);
+  const silent=!scene.sprites[0].speech;scene.setPointer({x:0,y:0});
+  const poses=new Set();let spoke=false;
+  for(let t=20;t<2100;t+=20){scene.tick(t);const sprite=scene.sprites[0];if(sprite.speech.includes('Giga')){spoke=true;poses.add(sprite.costume??s.costume);}}
+  return assess([['الكائن Giga',s?.costume==='giga-a'||s?.costume==='giga-b'],['يتحدث عند ملامسة المؤشر',silent&&spoke],['يفتح فمه ويغلقه أثناء كلامه',poses.has('giga-a')&&poses.has('giga-b')]]);
+ }
+ if(id==='color-bottles'){
+  const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])];
+  const cat=actors.find(a=>['orange','slate','sand'].includes(a?.costume??'orange'));
+  const colors=[['greenBottle','#70c657','اخضر'],['blueBottle','#459bc9','ازرق'],['purpleBottle','#7653aa','بنفسج']];
+  const checks=[['عنوان المشروع وخلفية الضوء',norm(s?.title)==='لعبة الالوان'&&s?.scene==='light']];
+  for(const [costume,color,label] of colors){
+   checks.push(['وجود '+label,actors.some(a=>a?.costume===costume)]);
+   let touched=false;const seen=[];
+   const scene=createMotionScene(cat?[cat]:[],{sensing:(_s,_all,b)=>touched&&b.color?.toLowerCase()===color&&(b.op==='ifColor'||b.op==='ifColorPair'&&b.source?.toLowerCase()==='#e69256')});
+   scene.tick(0);const quiet=!scene.sprites[0]?.speech;
+   touched=true;for(let t=20;t<2200;t+=20){scene.tick(t);seen.push(norm(scene.sprites[0]?.speech));}
+   checks.push(['تعرف '+label+' عند الملامسة',quiet&&seen.some(text=>text.includes(label))]);
+  }
+  return assess(checks);
+ }
  if(id==='pointer-dodge'){
   const scene=createMotionScene([{...s,x:0,y:0}],{random:()=>.9});scene.tick(0);
   const actor=scene.sprites[0],idle=actor.x===0&&actor.y===0;
