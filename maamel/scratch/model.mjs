@@ -1,6 +1,7 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['baseball-catch','الكرة والقفاز',237,'أضف كرة البيسبول والقفاز. عند ضغط المسافة حرّك الكرة ٢٠٠ خطوة، ثم اختبر ملامسة القفاز وغيّر مظهر الكرة إلى Ball-a إذا تحقق الشرط.'],
  ['basketball-loop','كرة تتحرك حول المسرح',236,'استخدم العلم والتكرار المستمر. اجعل كرة السلة تتحرك ١٠ خطوات وتستدير ١٥ درجة وترتد عند الحافة.'],
  ['favorite-balloon','بالون اللون المفضل',235,'عند نقر البالون اسأل عن اللون المفضل: أزرق أو أصفر أو بنفسجي. قارن الإجابة بالنص وغيّر المظهر إلى اللون المختار وقل اسم اللون أربع ثوانٍ.'],
  ['cat-mouse','مشروع القطة والفأر',225,'أضف Cat2 وMouse1 وزرين أخضرين وخلفية الأشعة الصفراء. برمج حوارًا بالبث ثم حركة القطة وارتدادها، ودوران الزرين، والتحكم بالفأر بالأسهم. أوقف الكل عندما يلامس الفأر القطة أو أحد الزرين.'],
@@ -39,6 +40,19 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='baseball-catch'){
+  const actors=[s,...(s.others??[])],ball=actors.find(a=>a.costume==='baseball'),glove=actors.find(a=>a.costume==='glove');
+  const checks=[['الكرة والقفاز',Boolean(ball&&glove)]];
+  if(!ball||!glove)return assess(checks);
+  for(const contact of [false,true]){
+   const scene=createMotionScene([ball,glove],{event:'key',message:' ',sensing:(sprite,_all,b)=>sprite.actor===ball&&contact&&b.op==='ifTouch'&&['glove','sprite'].includes(b.target)});
+   for(let t=0;t<=1000;t+=20)scene.tick(t);
+   const result=scene.sprites[0];
+   checks.push([contact?'يتغير المظهر عند ملامسة القفاز':'لا يتغير المظهر دون ملامسة',contact?result.costume==='ball-a':result.costume===undefined||result.costume==='baseball']);
+   if(contact)checks.push(['حركة ٢٠٠ خطوة بالمسافة',Math.abs(Math.hypot(result.x-(ball.x??0),result.y-(ball.y??0))-200)<1]);
+  }
+  return assess(checks);
+ }
  if(id==='basketball-loop'){
   const scene=createMotionScene([s]);const positions=[];for(let t=0;t<5000;t+=160){scene.tick(t);positions.push([scene.sprites[0].x,scene.sprites[0].y,scene.sprites[0].angle]);}
   return assess([['كائن كرة السلة',s.costume==='basketBall'],['الحركة المستمرة',scene.sprites[0].threads.length>0&&positions.some(p=>p[0]!==positions[0][0]||p[1]!==positions[0][1])],['الاستدارة أثناء الحركة',positions.some(p=>p[2]!==positions[0][2])]]);

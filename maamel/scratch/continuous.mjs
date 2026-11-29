@@ -23,7 +23,7 @@ function scripts(actor,event,message){
  }
  return groups;
 }
-export function createMotionScene(actors,{random=Math.random,sensing=()=>false}={}){
+export function createMotionScene(actors,{random=Math.random,sensing=()=>false,event='flag',message,actorIndex=null}={}){
  let pointer=null,stopped=false,answer='',questionId=0;
  const questions=[];
  const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0}));
@@ -38,7 +38,7 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false}=
   return block.target==='edge'?Math.abs(sprite.x)>=230||Math.abs(sprite.y)>=170:Boolean(pointer&&Math.hypot(pointer.x-sprite.x,pointer.y-sprite.y)<=18);
  };
  const iterator=(sprite,blocks)=>instructions(blocks,0,condition(sprite));
- for(const sprite of sprites)for(const code of scripts(sprite.actor,'flag'))sprite.threads.push({iter:iterator(sprite,code),due:0});
+ for(const [i,sprite] of sprites.entries())for(const code of scripts(sprite.actor,event==='clicked'&&i!==actorIndex?'inactive':event,message))sprite.threads.push({iter:iterator(sprite,code),due:0});
  function setPointer(point){pointer=point&&Number.isFinite(point.x)&&Number.isFinite(point.y)?point:null;}
  function key(value,now){if(stopped)return;for(const sprite of sprites)for(const code of scripts(sprite.actor,'key',value))if(sprite.threads.length<16)sprite.threads.push({iter:iterator(sprite,code),due:now});}
  function click(i,now){if(stopped)return;const s=sprites[i];if(!s)return;for(const code of scripts(s.actor,'clicked'))if(s.threads.length<16)s.threads.push({iter:iterator(s,code),due:now});}

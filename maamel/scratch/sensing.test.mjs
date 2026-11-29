@@ -44,3 +44,13 @@ test('إيقاف الكل يلغي السؤال ولا يقبل إجابة مت�
  const scene=createMotionScene([{blocks:[{op:'flag'},{op:'ask',text:'انتظر'},{op:'move',n:10}]},{blocks:[{op:'flag'},{op:'wait',n:1},{op:'stopAll'}]}]);
  scene.tick(0);const q=scene.pending();scene.tick(1100);assert.equal(scene.pending(),null);assert.equal(scene.respond(q.id,'نعم',1200),false);assert.equal(scene.sprites[0].x,0);
 });
+test('حدث المسافة يبدأ المقطع المحدد دون تشغيل العلم',()=>{
+ const actor={blocks:[{op:'flag'},{op:'move',n:50},{op:'key',key:' '},{op:'move',n:20}]};
+ const scene=createMotionScene([actor],{event:'key',message:' '});scene.tick(0);assert.equal(scene.sprites[0].x,20);
+ scene.tick(1000);scene.key(' ',1100);scene.tick(1100);assert.equal(scene.sprites[0].x,40);
+});
+test('نقر الكائن بعد خمول المقاطع يبقى فعالًا ويستهدف الكائن المختار',()=>{
+ const actors=[0,1].map(()=>({blocks:[{op:'clicked'},{op:'move',n:10}]}));
+ const scene=createMotionScene(actors,{event:'clicked',actorIndex:1});scene.tick(0);assert.deepEqual(scene.sprites.map(a=>a.x),[0,10]);
+ scene.tick(1000);scene.click(0,1100);scene.tick(1100);assert.deepEqual(scene.sprites.map(a=>a.x),[10,10]);
+});

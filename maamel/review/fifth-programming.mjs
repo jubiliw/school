@@ -3,7 +3,7 @@ export const fifthProgramming=[
  {id:'baseball-blanks',title:'أكمل برنامج الكرة والقفاز',page:237,questions:[
   {prompt:'أي مفتاح يبدأ حركة كرة البيسبول في هذه اللعبة؟',options:['السهم الأعلى','المسافة Space','السهم الأيسر'],correct:1},
   {prompt:'بعد تحريك الكرة ٢٠٠ خطوة، ملامسة أي كائن يجب اختبارها؟',options:['القفاز','مؤشر الفأرة','الحافة'],correct:0},
-  {prompt:'إلى أي مظهر يتغير القفاز عند ملامسة الكرة بحسب النشاط؟',options:['Ball-a','balloon1-a','Cat2'],correct:0}
+  {prompt:'ما اسم المظهر المطلوب في لبنة تغيير المظهر عند الملامسة؟',options:['Ball-a','balloon1-a','Cat2'],correct:0}
  ]},
  {id:'broadcast-match',title:'صل رسائل البث بوظائفها',page:237,questions:[
   {prompt:'تبدأ تنفيذ المقطع كلما استلمت الرسالة المحددة.',options:['بث وانتظر','بث','عندما أتلقى'],correct:2},

@@ -7,6 +7,7 @@ const move=n=>({op:'move',n}),turn=(n,op='cw')=>({op,n}),say=(text,seconds=2)=>(
 const balloon=costume=>({costume,blocks:[{op:'clicked'},{op:'ask',text:'ما لوني؟'},{op:'reply',prefix:'لوني ',suffix:'',seconds:3}]});
 const ball=costume=>({costume,blocks:[flag,{op:'forever',body:[move(10),{op:'edge'}]},{op:'clicked'},{op:'stopOther'},say('لقد حصلت على الكرة')]});
 const examples={
+ 'baseball-catch':{costume:'baseball',x:-100,blocks:[{op:'key',key:' '},move(200),{op:'ifTouch',target:'glove',body:[{op:'costume',costume:'ball-a'}]}],others:[{costume:'glove',x:100,blocks:[]}]},
  'basketball-loop':{costume:'basketBall',blocks:[flag,{op:'forever',body:[move(10),turn(15),{op:'edge'}]}]},
  'favorite-balloon':{costume:'blueBalloon',blocks:[{op:'clicked'},{op:'ask',text:'ما لونك المفضل؟'},...[['أزرق','blueBalloon'],['أصفر','yellowBalloon'],['بنفسجي','purpleBalloon']].map(([text,costume])=>({op:'ifTextAnswer',text,body:[{op:'costume',costume},say('لوني '+text,4)]}))]},
  'cat-mouse':{scene:'rays',costume:'cat2',x:-100,blocks:[flag,say('أهلًا',1),{op:'broadcastWait',message:'حوار'},{op:'broadcast',message:'لعب'},{op:'forever',body:[move(4),{op:'edge'}]}],others:[

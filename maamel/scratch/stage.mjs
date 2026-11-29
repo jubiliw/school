@@ -36,6 +36,10 @@ export function paintSprite(c,kind,x,y,angle,scale=1,costume){
   c.fillStyle='#293a45';c.fillRect(-14,-13,25,5);c.fillRect(-14,8,25,5);
   c.fillStyle='#ffbc53';c.fillRect(-15,-8,30,16);c.fillStyle='#344950';c.fillRect(-7,-6,12,12);
   c.fillStyle='#f1fffa';circle(c,12,-4,2,true);circle(c,12,4,2,true);
+ }else if(costume==='glove'){
+  c.fillStyle='#c25371';c.fillRect(-13,-4,26,23);for(let i=0;i<4;i++){c.beginPath();c.ellipse(-10+i*7,-13,4,14-i%2*3,0,0,TAU);c.fill();}c.beginPath();c.ellipse(17,2,5,12,.7,0,TAU);c.fill();c.strokeStyle='#743c52';c.lineWidth=2;c.strokeRect(-10,10,20,8);
+ }else if(costume==='ball-a'){
+  c.fillStyle='#f0a948';circle(c,0,0,14,true);c.strokeStyle='#aa6435';c.lineWidth=2;path(c,[[-13,0],[13,0]]);circle(c,0,0,14,false);
  }else if(costume==='cat2'){
   c.fillStyle='#e8a14c';c.beginPath();c.ellipse(0,0,19,11,0,0,TAU);c.fill();circle(c,16,0,10,true);path(c,[[10,-6],[10,-15],[18,-8]],true);path(c,[[19,-7],[26,-12],[25,-1]],true);c.strokeStyle='#9d602f';c.lineWidth=4;path(c,[[-17,0],[-26,-3],[-29,-12]]);c.fillStyle='#263743';circle(c,20,-3,1.7,true);circle(c,20,3,1.7,true);
  }else if(costume==='greenButton'){

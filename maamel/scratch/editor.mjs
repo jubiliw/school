@@ -128,8 +128,9 @@ export function mountEditor(host,previous,onChange,kind,initial){
   const oldRuns=result?[result,...(result.others??[])]:[];
   stop();clock=0;
   const actors=robot?[state]:[state,...(state.others??[])],answers=actors.map(()=>[]);
-  if(!robot&&!key&&!Number.isInteger(click)&&actors.some(a=>a.blocks.some(b=>['forever','receive','broadcast','broadcastWait'].includes(b.op)))){
-   motion=createMotionScene(actors,{sensing:createSensing(state.scene)});motionStart=performance.now();status.textContent='قيد التنفيذ';
+  const needsScene=list=>list.some(b=>['forever','receive','broadcast','broadcastWait','ifTouch','ifColor','ifColorPair'].includes(b.op)||Array.isArray(b.body)&&needsScene(b.body));
+  if(!robot&&actors.some(a=>needsScene(a.blocks))){
+   motion=createMotionScene(actors,{sensing:createSensing(state.scene),event:key?'key':Number.isInteger(click)?'clicked':'flag',message:key,actorIndex:click});motionStart=performance.now();status.textContent='قيد التنفيذ';
    const animate=now=>{if(!root.isConnected){stop();return;}motion.tick(now-motionStart);
     const display=motion.sprites.map(s=>({origin:{x:s.x,y:s.y,angle:s.angle},trace:s.costume?[{op:'costume',costume:s.costume,start:0}]:[]}));result=display[0];result.others=display.slice(1);redraw();bubble.textContent=motion.sprites.map(s=>s.speech).filter(Boolean).join(' · ');
     const question=motion.pending();
@@ -139,7 +140,7 @@ export function mountEditor(host,previous,onChange,kind,initial){
      form.append(label(question.text,input),submit);view.append(form);promptForm=form;input.focus();status.textContent='بانتظار إجابتك';
      form.onsubmit=e=>{e.preventDefault();if(motion!==current)return;if(current.respond(question.id,input.value,performance.now()-motionStart)){form.remove();promptForm=null;status.textContent='قيد التنفيذ';}};
     }
-    if(motion.sprites.some(s=>s.threads.length))frame=requestAnimationFrame(animate);else status.textContent='اكتمل التنفيذ';};
+    if(!motion.sprites.some(s=>s.threads.length))status.textContent='جاهز لاستقبال الأحداث';frame=requestAnimationFrame(animate);};
    animate(motionStart);return;
   }
   let runs,duration,sounds;
@@ -192,11 +193,11 @@ export function mountEditor(host,previous,onChange,kind,initial){
   cmds.append(up,down,button('مضاعفة',()=>{if(total(state.blocks)+total([b])>160)return;list.splice(i+1,0,structuredClone(b));changed();refresh();}),button('حذف',()=>{list.splice(i,1);target=state.blocks;changed();refresh();}));const edit=el('details');edit.className='block-commands';const more=el('summary','خيارات اللبنة');edit.append(more,cmds);node.append(edit);node.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();edit.open=true;};
   if(['repeat','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)){const nest=el('div');nest.className='nest';if(depth<5){nest.append(button(!['ifAnswer','ifTextAnswer','ifTouch','ifColor','ifColorPair'].includes(b.op)?'أضف لبنات داخل التكرار':'أضف لبنات عند تحقق الشرط',()=>{target=b.body;refresh();}));drop(b.body,nest);}renderList(b.body,nest,depth+1);node.append(nest);}parent.append(node);
  }}
- const arrows=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
+ const arrows=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '];
  if(!robot){
   canvas.tabIndex=0;
   const pad=el('div');pad.className='bar';pad.setAttribute('aria-label','مفاتيح المنصة');
-  for(const [i,key] of arrows.entries())pad.append(button(['↑ أعلى','↓ أسفل','← يسار','→ يمين'][i],()=>pressArrow(key)));
+  for(const [i,key] of arrows.entries())pad.append(button(['↑ أعلى','↓ أسفل','← يسار','→ يمين','مسافة'][i],()=>pressArrow(key)));
   view.append(pad);
  }
  function pressArrow(key){if(motion){motion.key(key,performance.now()-motionStart);return true;}if(!promptForm&&[state,...(state.others??[])].some(actor=>actor.blocks.some(b=>b.op==='key'&&b.key===key))){play(null,key);return true;}return false;}
