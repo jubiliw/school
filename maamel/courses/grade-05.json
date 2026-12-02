@@ -140,6 +140,13 @@
       "lesson": "الإنترنت والشبكة العنكبوتية",
       "start": 245,
       "end": 254
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "الإنترنت وأدوات التواصل",
+      "start": 255,
+      "end": 268
     }
   ],
   "activities": [
@@ -392,6 +399,21 @@
       "program": "web",
       "task": "search-translation",
       "page": 254
+    },
+    {
+      "program": "word",
+      "task": "traditional-food",
+      "page": 253
+    },
+    {
+      "program": "review",
+      "task": "teams-basics",
+      "page": 266
+    },
+    {
+      "program": "review",
+      "task": "teams-controls",
+      "page": 267
     }
   ]
 }

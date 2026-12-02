@@ -1,6 +1,7 @@
 import {spellingIssues} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'traditional-food',title:'وجبات الطعام التقليدية',page:253,instructions:'ابحث عن أطعمة من بلدك. أدرج الصور في مستند وضع تحت كل صورة وصفًا للوجبة. اكتب عنوان المصدر ورابطه في نهاية المستند، ثم احفظه باسم وجبات الطعام التقليدية.'},
  {id:'research-project',title:'مشروع البحث المصوّر',page:97,instructions:'اختر موضوعًا عن السياحة في مدينتك أو توسعة الحرمين أو المنتخب السعودي. اجمع المعلومات واكتبها في مستند. نسّق الفقرات وأدرج صورة ورسمًا توضيحيًا ثم راجع المستند واحفظه. اعرضه على مجموعتك.'},
  {id:'security-proof',title:'تدقيق نص عن أمان الإنترنت',page:94,instructions:'راجع النص التدريبي البديل وصحّح الأخطاء الإملائية والنحوية. استخدم تبويب مراجعة أو حرّر النص مباشرة.'},
  {id:'mosque-proof',title:'مراجعة نص المسجد العائم',page:95,instructions:'افحص النص التدريبي البديل عن المسجد العائم. قارن اقتراحات التصحيح ثم أصلح الأخطاء في مواضعها.'},
@@ -23,6 +24,19 @@ function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').repla
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ if(id==='traditional-food'){
+  const captions=[];
+  for(const [index,paragraph] of ps.entries()){
+   const runs=paragraph.runs??[];
+   for(const [position,run] of runs.entries()){
+    if(run.kind!=='picture'||!run.src?.startsWith('data:image/jpeg;base64,'))continue;
+    const following=runs.slice(position+1).map(part=>part.text??'').join('').trim()||plain(ps[index+1]).trim();
+    captions.push(following.length>=3&&!following.includes('://'));
+   }
+  }
+  const last=lines.filter(line=>line.trim()).slice(-2).join(' ');
+  return result([[captions.length>=2,'إدراج صور الوجبات'],[captions.length>=2&&captions.every(Boolean),'كتابة وصف بعد كل صورة'],[/https?:\/\/[^\s]+/.test(last),'ذكر رابط المصدر في نهاية المستند'],[named(state)&&normalize(state.name).includes('وجبات الطعام التقليدية'),'حفظ أحدث نسخة باسم النشاط']]);
+ }
  if(id==='research-project'){
   const body=ps.filter(p=>!p.type&&plain(p).trim().length>=18);
   const drawings=ps.filter(p=>p.type==='diagram');
