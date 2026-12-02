@@ -414,6 +414,11 @@
       "program": "review",
       "task": "teams-controls",
       "page": 267
+    },
+    {
+      "program": "teams",
+      "task": "class-chat",
+      "page": 268
     }
   ]
 }
