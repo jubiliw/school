@@ -34,3 +34,24 @@ test('color assessment honors the visible default sphere color',()=>{
  const s={objects:[{...solid('box'),color:'green'},{...solid('cylinder'),color:'red'},solid('sphere')]};
  assert.equal(grade(s,'color-solids').score,100);
 });
+test('hexagonal cutter creates persistent walls inside the box',async()=>{
+ const {applyCut}=await import('./model.mjs');
+ const box=solid('box'),hole={...solid('polygon'),hole:true,width:12,length:12};
+ assert(applyCut(box,hole));assert(faces(box).length>6);
+ assert.equal(grade({objects:[box]},'hex-opening').score,100);
+ box.x=40;assert(faces(box).flat().every(([x])=>x>=30-1e-7&&x<=50+1e-7));
+});
+test('rotated wedge and its centered duplicate form a hollow holder',async()=>{
+ const {applyCut}=await import('./model.mjs');
+ const wedge={...solid('wedge'),length:30,rz:180,z:2};
+ const inside={...wedge,hole:true,width:18,length:28};assert(applyCut(wedge,inside));
+ assert.equal(grade({objects:[wedge]},'drink-holder').score,100);
+});
+test('Kingdom Centre requires a through-opening below the skybridge',async()=>{
+ const {applyCut}=await import('./model.mjs');
+ const tower={...solid('cylinder'),height:100,length:45,width:24};
+ const slot={...solid('parabola'),length:32,width:28,z:65,height:30,hole:true};
+ assert(applyCut(tower,slot));assert.equal(grade({objects:[tower]},'kingdom-centre').score,100);
+ const openTop={...tower,cut:null};slot.z=75;assert(applyCut(openTop,slot));
+ assert.equal(grade({objects:[openTop]},'kingdom-centre').score,40);
+});

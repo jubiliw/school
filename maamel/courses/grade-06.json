@@ -14,6 +14,13 @@
       "lesson": "معالجة الأشكال ثلاثية الأبعاد",
       "start": 36,
       "end": 55
+    },
+    {
+      "term": 1,
+      "unit": "التصميم ثلاثي الأبعاد",
+      "lesson": "مشروع الوحدة",
+      "start": 56,
+      "end": 56
     }
   ],
   "activities": [
@@ -61,6 +68,21 @@
       "program": "cad",
       "task": "stack-solids",
       "page": 54
+    },
+    {
+      "program": "cad",
+      "task": "drink-holder",
+      "page": 51
+    },
+    {
+      "program": "cad",
+      "task": "hex-opening",
+      "page": 55
+    },
+    {
+      "program": "cad",
+      "task": "kingdom-centre",
+      "page": 56
     }
   ]
 }

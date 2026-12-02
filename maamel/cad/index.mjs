@@ -1,4 +1,4 @@
-import {cutOpening,defaultColors,faces,initial,labels,solid} from './model.mjs';
+import {applyCut,defaultColors,faces,initial,labels,solid} from './model.mjs';
 export function mount(host,input,onChange){
  const state=structuredClone(input??initial()),root=document.createElement('section');
  root.dir='rtl';root.className='cad-lab';
@@ -23,14 +23,14 @@ export function mount(host,input,onChange){
   const list=document.createElement('select');list.setAttribute('aria-label','العنصر المحدد');state.objects.forEach((s,i)=>list.add(new Option(labels[s.kind]+' '+(i+1),s.id)));list.value=o.id;panel.append(list);list.onchange=()=>{selected=list.value;controls();draw();};
   const label=document.createElement('label'),paint=document.createElement('select');label.textContent='اللون';label.append(paint);panel.append(label);
   paint.add(new Option('لون الشكل',''));for(const [value,[,name]] of Object.entries(palette))paint.add(new Option(name,value));paint.value=o.color||defaultColors[o.kind];paint.onchange=()=>{o.color=paint.value;save();draw();};
-  if(['box','cylinder'].includes(o.kind)){
+  if(!o.bore&&!o.cut){
    button(panel,o.hole?'تحويل إلى مجسّم':'تحويل إلى فراغ',()=>{o.hole=!o.hole;save();controls();draw();});
    if(o.hole){
-    const targets=state.objects.filter(a=>a.id!==o.id&&!a.hole&&a.kind===o.kind);
+    const targets=state.objects.filter(a=>a.id!==o.id&&!a.hole&&!a.cut&&!a.bore);
     const pair=document.createElement('select');pair.setAttribute('aria-label','المجسّم المراد محاذاته');targets.forEach(a=>pair.add(new Option(labels[a.kind]+' '+(state.objects.indexOf(a)+1),a.id)));if(targets.some(a=>a.id===targetId))pair.value=targetId;pair.onchange=()=>{targetId=pair.value;};panel.append(pair);
     const target=()=>targets.find(a=>a.id===pair.value);
     button(panel,'محاذاة المركز',()=>{const t=target();if(t){o.x=t.x;o.y=t.y;save();controls();draw();}});
-    button(panel,'تجميع',()=>{const t=target();if(!cutOpening(t,o)){root.querySelector('output').textContent='حدّد مجسمًا من النوع نفسه، وحاذِ مركز الفراغ وتحقق من أبعاده وارتفاعه.';return;}root.querySelector('output').textContent='تم إنشاء التجويف.';state.objects=state.objects.filter(a=>a.id!==o.id);selected=t.id;save();controls();draw();});
+    button(panel,'تجميع',()=>{const t=target();if(!applyCut(t,o)){root.querySelector('output').textContent='حدّد مجسمًا يتقاطع مع الفراغ، وحاذِ مركز الفراغ وتحقق من أبعاده وارتفاعه.';return;}root.querySelector('output').textContent='تم إنشاء التجويف.';state.objects=state.objects.filter(a=>a.id!==o.id);selected=t.id;save();controls();draw();});
    }
   }
   if(!o.hole&&state.objects.length>1){
