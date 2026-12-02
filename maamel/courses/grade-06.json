@@ -63,6 +63,27 @@
       "lesson": "مشروع الوحدة",
       "start": 127,
       "end": 127
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "التكرار في سكراتش",
+      "start": 134,
+      "end": 141
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "برمجة العمليات الحسابية",
+      "start": 142,
+      "end": 152
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "اتخاذ القرارات",
+      "start": 153,
+      "end": 155
     }
   ],
   "activities": [
@@ -195,6 +216,31 @@
       "program": "sheets",
       "task": "produce-database",
       "page": 127
+    },
+    {
+      "program": "scratch",
+      "task": "until-space",
+      "page": 140
+    },
+    {
+      "program": "scratch",
+      "task": "until-s",
+      "page": 140
+    },
+    {
+      "program": "scratch",
+      "task": "turn-until-key",
+      "page": 140
+    },
+    {
+      "program": "scratch",
+      "task": "sum-inputs",
+      "page": 148
+    },
+    {
+      "program": "scratch",
+      "task": "choose-turn",
+      "page": 154
     }
   ]
 }

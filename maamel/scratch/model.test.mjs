@@ -7,6 +7,11 @@ const move=n=>({op:'move',n}),turn=(n,op='cw')=>({op,n}),say=(text,seconds=2)=>(
 const balloon=costume=>({costume,blocks:[{op:'clicked'},{op:'ask',text:'ما لوني؟'},{op:'reply',prefix:'لوني ',suffix:'',seconds:3}]});
 const ball=costume=>({costume,blocks:[flag,{op:'forever',body:[move(10),{op:'edge'}]},{op:'clicked'},{op:'stopOther'},say('لقد حصلت على الكرة')]});
 const examples={
+ 'until-space':[{op:'untilKey',key:' ',body:[move(10)]}],
+ 'until-s':[{op:'untilKey',key:'s',body:[move(10)]}],
+ 'turn-until-key':[{op:'untilKey',key:'any',body:[turn(30)]}],
+ 'choose-turn':[{op:'ask',text:'إلى أين؟'},{op:'ifElseText',text:'يمين',body:[{op:'untilKey',key:'m',body:[turn(15)]}],otherwise:[{op:'untilKey',key:'w',body:[turn(15,'ccw')]}]}],
+ 'sum-inputs':[{op:'ask',text:'العدد الأول؟'},{op:'setVar',name:'x',operand:'الإجابة'},{op:'ask',text:'العدد الثاني؟'},{op:'setVar',name:'y',operand:'الإجابة'},{op:'calculate',name:'sum',operator:'+',left:'x',right:'y'},{op:'sayVar',name:'sum'}],
  'baseball-catch':{costume:'baseball',x:-100,blocks:[{op:'key',key:' '},move(200),{op:'ifTouch',target:'glove',body:[{op:'costume',costume:'ball-a'}]}],others:[{costume:'glove',x:100,blocks:[]}]},
  'basketball-loop':{costume:'basketBall',blocks:[flag,{op:'forever',body:[move(10),turn(15),{op:'edge'}]}]},
  'favorite-balloon':{costume:'blueBalloon',blocks:[{op:'clicked'},{op:'ask',text:'ما لونك المفضل؟'},...[['أزرق','blueBalloon'],['أصفر','yellowBalloon'],['بنفسجي','purpleBalloon']].map(([text,costume])=>({op:'ifTextAnswer',text,body:[{op:'costume',costume},say('لوني '+text,4)]}))]},

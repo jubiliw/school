@@ -1,6 +1,11 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['choose-turn','الدوران باتخاذ قرار',154,'اسأل عن اتجاه الدوران. عند كتابة «يمين» استدر يمينًا ١٥ درجة حتى ضغط m، ولأي إجابة أخرى استدر يسارًا حتى ضغط w.'],
+ ['sum-inputs','جمع عددين باستخدام المتغيرات',148,'اسأل عن عددين وخزّن كل إجابة في متغير مختلف. اجمع القيمتين في متغير ثالث ثم اجعل الكائن يقول النتيجة.'],
+ ['until-space','توقف الحركة عند ضغط المسافة',140,'عند نقر العلم كرّر التحرك ١٠ خطوات إلى أن يضغط اللاعب مفتاح المسافة.'],
+ ['until-s','توقف الحركة بالحرف S',140,'غيّر شرط التكرار ليوقف الحركة عند ضغط المفتاح S، وجرّب المسافة أيضًا للتحقق من الفرق.'],
+ ['turn-until-key','دوران حتى ضغط أي مفتاح',140,'عند نقر العلم استدر ٣٠ درجة في كل دورة، وتوقف عند ضغط أي مفتاح.'],
  ['baseball-catch','الكرة والقفاز',237,'أضف كرة البيسبول والقفاز. عند ضغط المسافة حرّك الكرة ٢٠٠ خطوة، ثم اختبر ملامسة القفاز وغيّر مظهر الكرة إلى Ball-a إذا تحقق الشرط.'],
  ['basketball-loop','كرة تتحرك حول المسرح',236,'استخدم العلم والتكرار المستمر. اجعل كرة السلة تتحرك ١٠ خطوات وتستدير ١٥ درجة وترتد عند الحافة.'],
  ['favorite-balloon','بالون اللون المفضل',235,'عند نقر البالون اسأل عن اللون المفضل: أزرق أو أصفر أو بنفسجي. قارن الإجابة بالنص وغيّر المظهر إلى اللون المختار وقل اسم اللون أربع ثوانٍ.'],
@@ -40,6 +45,44 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='choose-turn'){
+  const checks=[];
+  for(const [answer,sign,exit,other] of [['يمين',1,'m','w'],['يسار',-1,'w','m'],['اتجاه آخر',-1,'w','m']]){
+   const scene=createMotionScene([s]);scene.tick(0);const q=scene.pending();
+   if(q)scene.respond(q.id,answer,0);
+   scene.tick(0);const sprite=scene.sprites[0],first=sprite.angle;
+   scene.key(other,1);for(let t=20;t<=220;t+=20)scene.tick(t);
+   const before=sprite.angle;scene.release(other);scene.key(exit,221);
+   for(let t=240;t<=600;t+=20)scene.tick(t);
+   checks.push(['اتجاه الدوران بعد «'+answer+'»',!!q&&first===sign*15&&sign*before>15],
+    ['توقف الفرع بالمفتاح '+exit,sign*before>15&&sprite.angle===before]);
+  }
+  return assess(checks);
+ }
+ if(id==='sum-inputs'){
+  const checks=[];
+  for(const [left,right] of [[3,8],[-2,7],[1.5,4]]){
+   const scene=createMotionScene([s]);scene.tick(0);
+   let n=0;
+   for(const v of [left,right]){const q=scene.pending();if(!q)break;scene.respond(q.id,v,0);scene.tick(0);n++;}
+   checks.push(['تخزين العددين والناتج',n===2&&scene.variables.size>=3&&[left,right,left+right].every(v=>[...scene.variables.values()].some(x=>Number(x)===v))],
+    ['قول مجموع '+left+' و'+right,n===2&&scene.sprites[0].speech===String(left+right)]);
+  }
+  return assess(checks);
+ }
+ if(['until-space','until-s','turn-until-key'].includes(id)){
+  const turning=id==='turn-until-key',expected=id==='until-s'?'s':' ';
+  const trials=turning?[['s',true],['ArrowDown',true]]:[[expected,true],[expected===' '?'s':' ',false]];
+  const checks=[];
+  for(const [key,stop] of trials){
+   const scene=createMotionScene([{...s,x:0,y:0}]),sprite=scene.sprites[0],measure=()=>turning?sprite.angle:sprite.x;
+   scene.tick(0);const first=measure();for(let t=20;t<=200;t+=20)scene.tick(t);
+   const before=measure();checks.push(['مقدار الحركة وتكرارها',Math.abs(first)===(turning?30:10)&&Math.abs(before)>Math.abs(first)]);
+   scene.key(key,201);for(let t=220;t<=600;t+=20)scene.tick(t);
+   checks.push([stop?'توقف عند المفتاح المطلوب':'استمرار مع مفتاح مختلف',Math.abs(first)>0&&(stop?measure()===before:Math.abs(measure())>Math.abs(before))]);
+  }
+  return assess(checks);
+ }
  if(id==='baseball-catch'){
   const actors=[s,...(s.others??[])],ball=actors.find(a=>a.costume==='baseball'),glove=actors.find(a=>a.costume==='glove');
   const checks=[['الكرة والقفاز',Boolean(ball&&glove)]];

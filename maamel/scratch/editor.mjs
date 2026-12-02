@@ -7,7 +7,7 @@ import {chromeStyle} from './chrome-style.mjs';
 import {backdropLibrary,costumePane,menu,modal,soundPane} from './chrome.mjs';
 import {newBlock,poses,scenes,scratchTools,robotTools} from './tools.mjs';
 import {renderStage,playSound} from './stage.mjs';
-const colors={'الاستشعار':'#177a92','الأحداث':'#aa6414','الحركة':'#28689b','الهيئة':'#69488e','الصوت':'#964781','التحكم':'#9b5322','القلم':'#1c7065','الحدث':'#a15329'};
+const colors={'المتغيرات':'#ac5007','العمليات':'#398442','الاستشعار':'#177a92','الأحداث':'#aa6414','الحركة':'#28689b','الهيئة':'#69488e','الصوت':'#964781','التحكم':'#9b5322','القلم':'#1c7065','الحدث':'#a15329'};
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const button=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b;};
 const label=(text,field)=>{const l=el('label',text+' ');l.append(field);return l;};
@@ -135,17 +135,18 @@ export function mountEditor(host,previous,onChange,kind,initial){
  function containsSound(blocks,id){return blocks.some(b=>b.op==='sound'&&b.sound===id||Array.isArray(b.body)&&containsSound(b.body,id));}
  function changed(){reset();persist();}
  let promptForm=null;
- function stop(){if(oscillator){try{oscillator.stop();}catch{}oscillator=null;}motion=null;promptForm?.remove();promptForm=null;cancelAnimationFrame(frame);frame=0;status.textContent='متوقف';}
+ function stop(){view.querySelector('.variable-monitor')?.remove();if(oscillator){try{oscillator.stop();}catch{}oscillator=null;}motion=null;promptForm?.remove();promptForm=null;cancelAnimationFrame(frame);frame=0;status.textContent='متوقف';}
  function redraw(){bubble.textContent=renderStage(canvas,state,kind,result,clock,showSensors);}
  function reset(){stop();lcdReset();result=null;clock=0;status.textContent='جاهز للتشغيل';positions.x.value=state.x;positions.y.value=-state.y;redraw();}
  function play(click,key){
   const oldRuns=result?[result,...(result.others??[])]:[];
   stop();clock=0;
   const actors=robot?[state]:[state,...(state.others??[])],answers=actors.map(()=>[]);
-  const needsScene=list=>list.some(b=>['forever','receive','broadcast','broadcastWait','ifTouch','ifColor','ifColorPair'].includes(b.op)||Array.isArray(b.body)&&needsScene(b.body));
+  const needsScene=list=>list.some(b=>['ifElseText','setVar','calculate','changeVar','sayVar','untilKey','forever','receive','broadcast','broadcastWait','ifTouch','ifColor','ifColorPair'].includes(b.op)||Array.isArray(b.body)&&needsScene(b.body));
   if(!robot&&actors.some(a=>needsScene(a.blocks))){
    motion=createMotionScene(actors,{sensing:createSensing(state.scene),event:key?'key':Number.isInteger(click)?'clicked':'flag',message:key,actorIndex:click});motionStart=performance.now();status.textContent='قيد التنفيذ';
-   const animate=now=>{if(!root.isConnected){stop();return;}motion.tick(now-motionStart);
+   const monitor=el('output');monitor.className='variable-monitor';view.append(monitor);
+   const animate=now=>{if(!root.isConnected){stop();return;}motion.tick(now-motionStart);monitor.textContent=[...motion.variables].map(([k,v])=>k+' = '+v).join(' · ');
     const display=motion.sprites.map(s=>({origin:{x:s.x,y:s.y,angle:s.angle},trace:s.costume?[{op:'costume',costume:s.costume,start:0}]:[]}));result=display[0];result.others=display.slice(1);redraw();bubble.textContent=motion.sprites.map(s=>s.speech).filter(Boolean).join(' · ');
     const question=motion.pending();
     if(promptForm&&String(question?.id)!==promptForm.dataset.questionId){promptForm.remove();promptForm=null;}
@@ -182,12 +183,12 @@ export function mountEditor(host,previous,onChange,kind,initial){
   tick(started);
  }
  function add(op,list=target,at){const def=byOp.get(op);if(!def)return;if(total(state.blocks)>=160){status.textContent='بلغ المقطع الحد الأقصى للبنات.';return;}const block=newBlock(def);if(op==='sound')block.sound=(state.clips??['cat'])[0]??'cat';list.splice(at??list.length,0,block);changed();refresh();}
- function total(items){return items.reduce((sum,b)=>sum+1+(Array.isArray(b.body)?total(b.body):0),0);}
- function isProject(p){function valid(list,depth){return depth<=5&&Array.isArray(list)&&list.length<=160&&list.every(b=>b&&byOp.has(b.op)&&(!['repeat','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)||valid(b.body,depth+1))&&byOp.get(b.op).slice(3).every(f=>f.type==='text'?typeof b[f.key]==='string'&&b[f.key].length<=180:f.type==='color'?/^#[0-9a-f]{6}$/i.test(b[f.key]):f.type==='select'?f.options.some(([k])=>k===b[f.key]):Number.isFinite(b[f.key])&&b[f.key]>=f.min&&b[f.key]<=f.max));}
+ function total(items){return items.reduce((sum,b)=>sum+1+(Array.isArray(b.body)?total(b.body):0)+(Array.isArray(b.otherwise)?total(b.otherwise):0),0);}
+ function isProject(p){function valid(list,depth){return depth<=5&&Array.isArray(list)&&list.length<=160&&list.every(b=>b&&byOp.has(b.op)&&(!['ifElseText','repeat','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)||valid(b.body,depth+1))&&(b.op!=='ifElseText'||valid(b.otherwise,depth+1))&&byOp.get(b.op).slice(3).every(f=>f.type==='text'?typeof b[f.key]==='string'&&b[f.key].length<=180:f.type==='color'?/^#[0-9a-f]{6}$/i.test(b[f.key]):f.type==='select'?f.options.some(([k])=>k===b[f.key]):Number.isFinite(b[f.key])&&b[f.key]>=f.min&&b[f.key]<=f.max));}
  return p&&validPlan(p.plan)&&(p.others===undefined||!robot&&Array.isArray(p.others)&&p.others.length<=11&&p.others.every(a=>a&&a.others===undefined&&isProject({...a,scene:p.scene,title:p.title})))&&(!robot||validObjects(p.objects))&&(p.clips===undefined||Array.isArray(p.clips)&&p.clips.length<=4&&p.clips.every(v=>['bird','bounce','cat','door'].includes(v)))&&(p.costume===undefined||poses.some(([id])=>id===p.costume))&&typeof p.title==='string'&&p.title.length<=80&&Number.isFinite(p.x)&&Math.abs(p.x)<=220&&Number.isFinite(p.y)&&Math.abs(p.y)<=160&&scenes[kind].some(([k])=>k===p.scene)&&valid(p.blocks,0)&&total(p.blocks)<=160;}
  function drop(list,container,at){container.ondragover=e=>{e.preventDefault();e.stopPropagation();};container.ondrop=e=>{e.preventDefault();e.stopPropagation();const op=e.dataTransfer.getData('application/x-maamel-op');
  if(dragged&&e.dataTransfer.getData('application/x-maamel-move')){
-  const {list:old,block}=dragged;dragged=null;const inside=b=>b?.body===list||b?.body?.some(inside);
+  const {list:old,block}=dragged;dragged=null;const inside=b=>b?.body===list||b?.body?.some(inside)||b?.otherwise===list||b?.otherwise?.some(inside);
   if(inside(block))return;
   const position=old.indexOf(block);if(position<0)return;let dest=at??list.length;
   if(old===list&&position<dest)dest--;old.splice(position,1);list.splice(dest,0,block);if(!isProject(state)){list.splice(dest,1);old.splice(position,0,block);return;}changed();refresh();
@@ -197,7 +198,7 @@ export function mountEditor(host,previous,onChange,kind,initial){
   for(const d of defs.filter(d=>d[1]===group)){const b=button(d[2],()=>add(d[0]));b.className='tile';b.style.setProperty('--ink',colors[d[1]]);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('application/x-maamel-op',d[0]);palette.append(b);}
   tree.replaceChildren();renderList(state.blocks,tree,0);targetLabel.textContent=target===state.blocks?'الإضافة إلى المقطع الرئيسي':'الإضافة داخل اللبنة المحددة';drop(state.blocks,workspace);
  }
- function hasPen(){return state.pen||state.blocks.some(function used(b){return byOp.get(b.op)?.[1]==='القلم'||b.body?.some(used);});}
+ function hasPen(){return state.pen||state.blocks.some(function used(b){return byOp.get(b.op)?.[1]==='القلم'||b.body?.some(used)||b.otherwise?.some(used);});}
  function renderList(list,parent,depth){for(const [i,b] of list.entries()){
   const d=byOp.get(b.op);if(!d)continue;const node=el('div');node.className='node';node.style.setProperty('--ink',colors[d[1]]);const heading=el('strong',d[2]);heading.draggable=true;heading.title='اسحب لإعادة ترتيب اللبنة';heading.ondragstart=e=>{dragged={list,block:b};e.dataTransfer.setData('application/x-maamel-move','block');};heading.ondragend=()=>{dragged=null;};node.append(heading);drop(list,node,i);
   const params=el('div');params.className='params';node.append(params);
@@ -206,16 +207,24 @@ export function mountEditor(host,previous,onChange,kind,initial){
    params.append(label(spec.label,input));}
   const cmds=el('div');cmds.className='commands';const swap=delta=>{[list[i],list[i+delta]]=[list[i+delta],list[i]];changed();refresh();};const up=button('↑',()=>swap(-1)),down=button('↓',()=>swap(1));up.ariaLabel='انقل اللبنة للأعلى';down.ariaLabel='انقل اللبنة للأسفل';up.disabled=i===0;down.disabled=i===list.length-1;
   cmds.append(up,down,button('مضاعفة',()=>{if(total(state.blocks)+total([b])>160)return;list.splice(i+1,0,structuredClone(b));changed();refresh();}),button('حذف',()=>{list.splice(i,1);target=state.blocks;changed();refresh();}));const edit=el('details');edit.className='block-commands';const more=el('summary','خيارات اللبنة');edit.append(more,cmds);node.append(edit);node.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();edit.open=true;};
-  if(['repeat','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)){const nest=el('div');nest.className='nest';if(depth<5){nest.append(button(!['ifAnswer','ifTextAnswer','ifTouch','ifColor','ifColorPair'].includes(b.op)?'أضف لبنات داخل التكرار':'أضف لبنات عند تحقق الشرط',()=>{target=b.body;refresh();}));drop(b.body,nest);}renderList(b.body,nest,depth+1);node.append(nest);}parent.append(node);
+  if(['ifElseText','repeat','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)){const nest=el('div');nest.className='nest';if(depth<5){nest.append(button(!['ifElseText','ifAnswer','ifTextAnswer','ifTouch','ifColor','ifColorPair'].includes(b.op)?'أضف لبنات داخل التكرار':'أضف لبنات عند تحقق الشرط',()=>{target=b.body;refresh();}));drop(b.body,nest);}renderList(b.body,nest,depth+1);node.append(nest);}
+  if(b.op==='ifElseText'){const nest=el('div');nest.className='nest';nest.append(el('strong','وإلا'));if(depth<5){nest.append(button('أضف لبنات عند عدم تحقق الشرط',()=>{target=b.otherwise;refresh();}));drop(b.otherwise,nest);}renderList(b.otherwise,nest,depth+1);node.append(nest);}parent.append(node);
  }}
  const arrows=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '];
  if(!robot){
   canvas.tabIndex=0;
   const pad=el('div');pad.className='bar';pad.setAttribute('aria-label','مفاتيح المنصة');
-  for(const [i,key] of arrows.entries())pad.append(button(['↑ أعلى','↓ أسفل','← يسار','→ يمين','مسافة'][i],()=>pressArrow(key)));
+  for(const [i,key] of [...arrows,'s','m','w'].entries()){
+   const btn=button(['↑ أعلى','↓ أسفل','← يسار','→ يمين','مسافة','S','M','W'][i],()=>{});
+   btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);pressArrow(key);};
+   btn.onlostpointercapture=()=>motion?.release(key);
+   btn.onclick=e=>{if(e.detail===0){pressArrow(key);const scene=motion;setTimeout(()=>scene?.release(key),250);}};
+   pad.append(btn);
+  }
   view.append(pad);
  }
  function pressArrow(key){if(motion){motion.key(key,performance.now()-motionStart);return true;}if(!promptForm&&[state,...(state.others??[])].some(actor=>actor.blocks.some(b=>b.op==='key'&&b.key===key))){play(null,key);return true;}return false;}
- const onKey=e=>{if(!robot&&arrows.includes(e.key)&&!e.target.closest('input,select,textarea')&&pressArrow(e.key))e.preventDefault();if(e.key==='Escape'){view.classList.remove('expanded');expand.textContent='تكبير المنصة';for(const m of root.querySelectorAll('.block-menu'))m.open=false;}};
- root.addEventListener('keydown',onKey);refresh();reset();return ()=>{root.removeEventListener('keydown',onKey);stop();audio?.close().catch(()=>{});};
+ const onKey=e=>{if(!robot&&(arrows.includes(e.key)||e.key.length===1)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select,textarea')&&pressArrow(e.key.length===1?e.key.toLowerCase():e.key))e.preventDefault();if(e.key==='Escape'){view.classList.remove('expanded');expand.textContent='تكبير المنصة';for(const m of root.querySelectorAll('.block-menu'))m.open=false;}};
+ const release=e=>motion?.release(e.key.length===1?e.key.toLowerCase():e.key),blur=()=>motion?.releaseAll();window.addEventListener('keyup',release);window.addEventListener('blur',blur);
+ root.addEventListener('keydown',onKey);refresh();reset();return ()=>{root.removeEventListener('keydown',onKey);window.removeEventListener('keyup',release);window.removeEventListener('blur',blur);stop();audio?.close().catch(()=>{});};
 }

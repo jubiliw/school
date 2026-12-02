@@ -18,11 +18,17 @@ export const scratchTools=[
  ['goPointer','الحركة','اذهب إلى مؤشر الفأرة'],['goRandom','الحركة','اذهب إلى موضع عشوائي'],
  ['ask','الاستشعار','اسأل وانتظر',{key:'text',type:'text',label:'السؤال',value:'كم عمرك؟'}],
  ['reply','الهيئة','قل إجابة مع نص',{key:'prefix',type:'text',label:'قبل الإجابة',value:'عمرك '},{key:'suffix',type:'text',label:'بعد الإجابة',value:' سنة'},time],
+ ['ifElseText','التحكم','إذا كانت الإجابة تساوي … وإلا',{key:'text',type:'text',label:'قيمة الإجابة',value:'يمين'}],
  ['ifTextAnswer','التحكم','إذا كانت الإجابة تساوي النص',{key:'text',type:'text',label:'النص',value:'أزرق'}],
  ['ifAnswer','التحكم','إذا كانت الإجابة',choice('comparison','المقارنة','lt',[['lt','أقل من'],['eq','تساوي'],['gt','أكبر من']]),n('value','القيمة',50,-99999,99999)],
  ['costume','الهيئة','غيّر المظهر إلى',choice('costume','المظهر','hen-c',poses)],
  ['say','الهيئة','قل',{key:'text',type:'text',label:'النص',value:'مرحبًا!'},time],
  ['sound','الصوت','شغّل الصوت حتى انتهائه',choice('sound','الصوت','bird',sounds)],
+ ['setVar','المتغيرات','اجعل قيمة المتغير',{key:'name',type:'text',label:'اسم المتغير',value:'x'},{key:'operand',type:'text',label:'عدد أو اسم متغير أو الإجابة',value:'0'}],
+ ['changeVar','المتغيرات','غيّر المتغير بمقدار',{key:'name',type:'text',label:'اسم المتغير',value:'counter'},{key:'operand',type:'text',label:'المقدار',value:'1'}],
+ ['calculate','العمليات','خزّن نتيجة العملية',{key:'name',type:'text',label:'المتغير',value:'sum'},{key:'left',type:'text',label:'الحد الأول',value:'x'},choice('operator','العملية','+',[['+','جمع'],['-','طرح'],['*','ضرب'],['/','قسمة']]),{key:'right',type:'text',label:'الحد الثاني',value:'y'}],
+ ['sayVar','الهيئة','قل قيمة المتغير',{key:'name',type:'text',label:'اسم المتغير',value:'sum'},time],
+ ['untilKey','التحكم','كرّر حتى ضغط المفتاح',choice('key','المفتاح',' ',[[' ','المسافة'],['s','s'],['m','m'],['w','w'],['any','أي مفتاح'],['ArrowUp','السهم الأعلى'],['ArrowDown','السهم الأسفل'],['ArrowLeft','السهم الأيسر'],['ArrowRight','السهم الأيمن']])],
  ['forever','التحكم','كرّر باستمرار'],['stopAll','التحكم','أوقف الكل'],['stopOther','التحكم','أوقف المقاطع الأخرى في الكائن'],
  ['repeat','التحكم','كرّر',n('n','مرة',10,0,100)],['wait','التحكم','انتظر',n('n','ثانية',1,0,60)],
  ['down','القلم','أنزل القلم'],['up','القلم','ارفع القلم'],['erase','القلم','امسح الكل'],['stamp','القلم','اطبع'],
@@ -40,4 +46,4 @@ export const robotTools=[
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
 export const scenes={scratch:[['rays','أشعة صفراء · Rays'],['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['repeat','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export function newBlock(def){const block={op:def[0]};if(['repeat','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(block.op==='ifElseText'){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}
