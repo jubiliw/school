@@ -28,6 +28,13 @@ export function paintBackdrop(c,kind,scene) {
   c.strokeRect(-218,-150,436,300);path(c,[[0,-150],[0,150]]);circle(c,0,0,42,false);
   for(const side of [-1,1]){c.save();c.scale(side,1);c.strokeRect(155,-68,63,136);if(scene==='basketball'){c.beginPath();c.arc(218,0,110,Math.PI/2,3*Math.PI/2);c.stroke();}c.restore();}
  }
+ if(scene==='xy'){
+  c.fillStyle='white';c.fillRect(-240,-180,480,360);c.strokeStyle='#d9e5ea';c.lineWidth=1;
+  for(let x=-240;x<=240;x+=20)path(c,[[x,-180],[x,180]]);
+  for(let y=-180;y<=180;y+=20)path(c,[[-240,y],[240,y]]);
+  c.strokeStyle='#587286';path(c,[[-240,0],[240,0]]);path(c,[[0,-180],[0,180]]);
+  c.fillStyle='#334c60';c.font='10px sans-serif';for(const n of [-100,0,100]){c.fillText(String(n),n+2,12);if(n)c.fillText(String(n),4,-n-2);}
+ }
  if(kind==='robot'&&scene==='grid'){c.strokeStyle='#8eb5ab45';c.lineWidth=.8;for(let x=-240;x<=240;x+=20)path(c,[[x,-180],[x,180]]);for(let y=-180;y<=180;y+=20)path(c,[[-240,y],[240,y]]);}
 }
 export function paintSprite(c,kind,x,y,angle,scale=1,costume){

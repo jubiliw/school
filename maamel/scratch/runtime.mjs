@@ -40,6 +40,20 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       const e={op:b.op,start:time,x,y,angle,n};
       trace.push(e);
       switch(b.op){
+      case 'sayPosition':e.op='say';e.text=String(Math.round(b.axis==='y'?-y:x));time+=1000*number(b.seconds,2,.1,60);break;
+      case 'gotoXY':case 'glideXY':case 'setX':case 'setY':case 'changeX':case 'changeY':case 'goRandom':{
+       const from={x,y},start=time;
+       if(b.op==='goRandom'){x=Math.round(Math.random()*440-220);y=Math.round(Math.random()*320-160);}
+       else if(b.op==='gotoXY'||b.op==='glideXY'){x=number(b.x,0,-240,240);y=-number(b.y,0,-180,180);}
+       else if(b.op==='setX')x=clamp(n,-240,240);
+       else if(b.op==='setY')y=-clamp(n,-180,180);
+       else if(b.op==='changeX')x=clamp(x+n,-240,240);
+       else y=clamp(y-n,-180,180);
+       if(b.op==='glideXY')time+=1000*number(b.seconds,1,.1,60);
+       frames.push({x,y,angle,startTime:start,time});
+       if(down&&(x!==from.x||y!==from.y))segments.push({from,to:{x,y},color,width,start,time});
+       break;
+      }
       case 'point':move(0,number(b.direction,90,-180,180)-90-angle,0);break;
       case 'edge':{
         let dx=Math.cos(rad(angle)),dy=Math.sin(rad(angle));

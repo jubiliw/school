@@ -84,6 +84,20 @@
       "lesson": "اتخاذ القرارات",
       "start": 153,
       "end": 155
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "الإحداثيات في سكراتش",
+      "start": 160,
+      "end": 171
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "المعاملات المنطقية في سكراتش",
+      "start": 172,
+      "end": 179
     }
   ],
   "activities": [
@@ -241,6 +255,31 @@
       "program": "scratch",
       "task": "choose-turn",
       "page": 154
+    },
+    {
+      "program": "scratch",
+      "task": "instant-origin",
+      "page": 164
+    },
+    {
+      "program": "scratch",
+      "task": "glide-origin",
+      "page": 164
+    },
+    {
+      "program": "scratch",
+      "task": "place-sports",
+      "page": 170
+    },
+    {
+      "program": "scratch",
+      "task": "wait-pointer",
+      "page": 176
+    },
+    {
+      "program": "scratch",
+      "task": "two-keys-stamp",
+      "page": 179
     }
   ]
 }

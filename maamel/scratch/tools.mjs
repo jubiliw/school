@@ -5,11 +5,19 @@ const distance=n('distance','المسافة (سم)',20,0,350), speed=n('speed','
 const direction=choice('direction','الاتجاه','forward',[['forward','إلى الأمام'],['back','إلى الخلف']]);
 export const sounds=[['bird','العصفور'],['bounce','ارتداد الكرة'],['door','صرير الباب'],['cat','مواء']];
 export const poses=[['glove','قفاز'],['ball-a','كرة ملتقطة · Ball-a'],['cat2','قطة المطاردة · Cat2'],['mouse1','فأر · Mouse1'],['greenButton','زر أخضر · Button'],['orange','قطة برتقالية'],['slate','قطة رمادية'],['sand','قطة رملية'],['hen-c','دجاجة · hen-c'],['hen-d','دجاجة · hen-d'],['fish','سمكة المهرج'],['puffer','السمكة المنتفخة'],['jelly','قنديل البحر'],['giga-a','Giga · فم مغلق'],['giga-b','Giga · فم مفتوح'],['ben-a','Ben · يجري'],['ben-b','Ben · يركل'],['soccer','كرة القدم'],['greenBottle','زجاجة خضراء'],['blueBottle','زجاجة زرقاء'],['purpleBottle','زجاجة بنفسجية'],['pico','Pico · رائد الفضاء'],['nano','Nano · الرفيق'],['beachBall','كرة شاطئ'],['baseball','كرة بيسبول'],['basketBall','كرة سلة'],['blueBalloon','بالون أزرق'],['yellowBalloon','بالون أصفر'],['purpleBalloon','بالون بنفسجي']];
+const contactOptions=[['pointer','ملامسة مؤشر الفأرة'],['edge','ملامسة الحافة'],['sprite','ملامسة كائن آخر'],[' ','ضغط المسافة'],['ArrowRight','ضغط السهم الأيمن'],['ArrowUp','ضغط السهم العلوي'],['ArrowLeft','ضغط السهم الأيسر'],['ArrowDown','ضغط السهم السفلي']];
+const logicFields=[choice('left','الشرط الأول',' ',contactOptions),choice('operator','المعامل','and',[['and','و'],['or','أو'],['not','ليس الشرط الأول'],['one','الشرط الأول فقط']]),choice('right','الشرط الثاني','ArrowRight',contactOptions)];
 export const scratchTools=[
+ ['waitCondition','التحكم','انتظر حتى',...logicFields],
+ ['untilCondition','التحكم','كرّر حتى',...logicFields],
  ['flag','الأحداث','عند نقر العلم'],
  ...[['receive','عندما أتلقى'],['broadcast','بث'],['broadcastWait','بث وانتظر']].map(([op,label])=>[op,'الأحداث',label,{key:'message',label:'اسم الرسالة',type:'text',value:'رسالة 1'}]),
  ['key','الأحداث','عند ضغط مفتاح',choice('key','المفتاح','ArrowUp',[[' ','المسافة'],['ArrowUp','السهم الأعلى'],['ArrowDown','السهم الأسفل'],['ArrowRight','السهم الأيمن'],['ArrowLeft','السهم الأيسر']])],
  ['point','الحركة','اتجه نحو الاتجاه',n('direction','درجة',90,-180,180)],['edge','الحركة','ارتد إذا كنت عند الحافة'],
+ ['gotoXY','الحركة','اذهب إلى الموضع',n('x','س',0,-240,240),n('y','ص',0,-180,180)],
+ ['glideXY','الحركة','انزلق إلى الموضع',time,n('x','س',0,-240,240),n('y','ص',0,-180,180)],
+ ...[['setX','اجعل س مساويًا'],['setY','اجعل ص مساويًا'],['changeX','غيّر س بمقدار'],['changeY','غيّر ص بمقدار']].map(([op,label])=>[op,'الحركة',label,n('n','القيمة',10,-480,480)]),
+ ['sayPosition','الهيئة','قل موضع الكائن',choice('axis','الإحداثي','x',[['x','س'],['y','ص']]),time],
  ['move','الحركة','تحرّك',movement],['cw','الحركة','استدر يمينًا',degree],['ccw','الحركة','استدر يسارًا',degree],
  ['clicked','الأحداث','عند نقر هذا الكائن'],
  ['ifColor','الاستشعار','إذا كان ملامسًا للون',{key:'color',label:'اللون',type:'color',value:'#70c657'}],
@@ -45,5 +53,5 @@ export const robotTools=[
  ['steer','الحدث','توجيه · Steer',direction,n('left','المحرك الأيسر %',50,0,100),n('right','المحرك الأيمن %',30,0,100),distance],
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
-export const scenes={scratch:[['rays','أشعة صفراء · Rays'],['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['repeat','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(block.op==='ifElseText'){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export const scenes={scratch:[['xy','شبكة الإحداثيات'],['rays','أشعة صفراء · Rays'],['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
+export function newBlock(def){const block={op:def[0]};if(['repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(block.op==='ifElseText'){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}

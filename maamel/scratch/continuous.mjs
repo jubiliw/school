@@ -10,7 +10,8 @@ function* instructions(blocks,depth=0,condition=()=>false){
    if(condition(block))yield* instructions(block.body??[],depth+1,condition);
    continue;
   }
-  if(block.op==='untilKey'){
+  if(block.op==='waitCondition'){while(!condition(block))yield {op:'yield'};continue;}
+  if(block.op==='untilKey'||block.op==='untilCondition'){
    while(!condition(block)){yield* instructions(block.body??[],depth+1,condition);yield {op:'yield'};}
    continue;
   }
@@ -39,8 +40,12 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false,e
   return variables.has(key)?variables.get(key):key;
  };
  const numeric=v=>Number(String(v).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.'))||0;
- const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0}));
+ const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0,stamps:[]}));
  const condition=sprite=>block=>{
+  if(block.op==='waitCondition'||block.op==='untilCondition'){
+   const sensor=k=>['pointer','edge','sprite'].includes(k)?condition(sprite)({op:'ifTouch',target:k}):held.has(k);
+   const left=sensor(block.left);return block.operator==='one'?left:block.operator==='not'?!left:block.operator==='or'?left||sensor(block.right):left&&sensor(block.right);
+  }
   if(block.op==='untilKey')return block.key==='any'?held.size>0:held.has(block.key);
   if(block.op==='ifTextAnswer'||block.op==='ifElseText')return answer.trim().toLocaleLowerCase()===String(block.text??'').trim().toLocaleLowerCase();
   if(block.op==='ifAnswer'){
@@ -61,6 +66,10 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false,e
  function tick(now){
   const exists=t=>sprites.some(sprite=>sprite.threads.includes(t));
   for(const sprite of sprites){
+   if(sprite.glide){
+    const {from,to,start,end}=sprite.glide,t=Math.min(1,Math.max(0,(now-start)/(end-start)));
+    sprite.x=from.x+(to.x-from.x)*t;sprite.y=from.y+(to.y-from.y)*t;if(t===1)delete sprite.glide;
+   }
    if(now>=sprite.until)sprite.speech='';
    for(const thread of [...sprite.threads]){
     let budget=64;
@@ -92,10 +101,18 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false,e
      }
      if(b.op==='goPointer'){if(pointer){sprite.x=Math.max(-220,Math.min(220,pointer.x));sprite.y=Math.max(-160,Math.min(160,pointer.y));}continue;}
      if(b.op==='goRandom'){sprite.x=Math.round(random()*440-220);sprite.y=Math.round(random()*320-160);continue;}
+     if(b.op==='stamp'){if(sprite.stamps.length>=1200)sprite.stamps.shift();sprite.stamps.push({x:sprite.x,y:sprite.y,angle:sprite.angle,costume:sprite.costume??sprite.actor.costume,time:0});continue;}
+     if(b.op==='erase'){for(const a of sprites)a.stamps=[];continue;}
      if(b.op==='costume'){sprite.costume=b.costume;continue;}
      if(b.op==='yield'){thread.due+=16;continue;}
      if(b.op==='stopAll'){stopped=true;questions.length=0;for(const other of sprites)other.threads=[];return;}
      if(b.op==='stopOther'){sprite.threads=[thread];continue;}
+     if(b.op==='glideXY'){
+      const end=thread.due+1000*Math.max(.1,Math.min(60,Number(b.seconds)||1));
+      sprite.glide={from:{x:sprite.x,y:sprite.y},to:{x:Math.max(-240,Math.min(240,Number(b.x)||0)),y:-Math.max(-180,Math.min(180,Number(b.y)||0))},start:thread.due,end};
+      thread.due=end;continue;
+     }
+     if(b.op==='sayPosition'){sprite.speech=String(Math.round(b.axis==='y'?-sprite.y:sprite.x));thread.due+=1000*Math.max(.1,Math.min(60,Number(b.seconds)||2));sprite.until=thread.due;continue;}
      if(b.op==='say'){sprite.speech=String(b.text??'');thread.due+=1000*Math.max(.1,Math.min(60,Number(b.seconds)||2));sprite.until=thread.due;continue;}
      const r=run({x:sprite.x,y:sprite.y,blocks:[{op:'flag'},b]},'scratch',[],'flag',{x:sprite.x,y:sprite.y,angle:sprite.angle});
      if(!r.valid){sprite.threads=sprite.threads.filter(t=>t!==thread);break;}

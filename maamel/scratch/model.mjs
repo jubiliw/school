@@ -1,6 +1,11 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['wait-pointer','الانتظار حتى يلمس المؤشر القطة',176,'عند نقر العلم انتظر ملامسة مؤشر الفأرة، ثم غيّر مظهر الكائن وتحرك ٣٠ خطوة.'],
+ ['two-keys-stamp','الطباعة بشرط مفتاحين',179,'انتظر ضغط المسافة والسهم الأيمن معًا. كرّر خمس مرات: اطبع الكائن ثم تحرك ٤٥ خطوة.'],
+ ['instant-origin','الانتقال إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم اذهب مباشرة إلى س = ٠، ص = ٠.'],
+ ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
+ ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
  ['choose-turn','الدوران باتخاذ قرار',154,'اسأل عن اتجاه الدوران. عند كتابة «يمين» استدر يمينًا ١٥ درجة حتى ضغط m، ولأي إجابة أخرى استدر يسارًا حتى ضغط w.'],
  ['sum-inputs','جمع عددين باستخدام المتغيرات',148,'اسأل عن عددين وخزّن كل إجابة في متغير مختلف. اجمع القيمتين في متغير ثالث ثم اجعل الكائن يقول النتيجة.'],
  ['until-space','توقف الحركة عند ضغط المسافة',140,'عند نقر العلم كرّر التحرك ١٠ خطوات إلى أن يضغط اللاعب مفتاح المسافة.'],
@@ -45,6 +50,30 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='wait-pointer'||id==='two-keys-stamp'){
+  const start={...s,x:-100,y:0},scene=createMotionScene([start]),sprite=scene.sprites[0];scene.tick(0);
+  if(id==='wait-pointer'){
+   scene.setPointer({x:100,y:30});scene.tick(200);const waiting=sprite.x===-100&&!sprite.costume;
+   scene.setPointer({x:-100,y:0});for(let t=220;t<=600;t+=20)scene.tick(t);
+   return assess([['ينتظر الملامسة أولًا',waiting&&sprite.x!==-100],['حركة ٣٠ خطوة',sprite.x===-70],['تغيّر المظهر',Boolean(sprite.costume&&sprite.costume!==s.costume)]]);
+  }
+  scene.key(' ',1);scene.tick(160);const spaceOnly=!sprite.stamps.length;
+  scene.release(' ');scene.key('ArrowRight',161);scene.tick(320);const arrowOnly=!sprite.stamps.length;
+  scene.key(' ',321);for(let t=340;t<=1800;t+=20)scene.tick(t);
+  return assess([['الحاجة إلى المفتاحين في الوقت نفسه',spaceOnly&&arrowOnly&&sprite.stamps.length>0],['خمس طبعات متباعدة ٤٥ خطوة',sprite.stamps.length===5&&sprite.stamps.every((p,i)=>p.x===-100+45*i&&p.y===0)],['موضع نهاية الحركة',sprite.x===125]]);
+ }
+ if(id==='instant-origin'||id==='glide-origin'){
+  const trace=result.trace,idx=trace.findIndex(e=>e.op==='goRandom'),dest=trace.at(-1);
+  return assess([['نقطة بداية عشوائية',idx>=0],['انتظار ثانية قبل العودة',idx>=0&&trace.slice(idx+1,-1).some(e=>e.op==='wait'&&e.end-e.start===1000)],
+   ['عودة إلى الأصل بالتوقيت المطلوب',dest?.op===(id==='glide-origin'?'glideXY':'gotoXY')&&dest.toX===0&&dest.toY===0&&dest.end-dest.start===(id==='glide-origin'?1000:0)]]);
+ }
+ if(id==='place-sports'){
+  return assess([['basketBall',-50],['baseball',-80]].map(([costume,x])=>{
+   const actor=[s,...(s.others??[])].find(o=>o.costume===costume);
+   const ok=actor&&[[0,0],[100,-50]].every(([a,b])=>{const r=run({...actor,x:a,y:b},'scratch');return r.valid&&r.x===x&&r.y===20;});
+   return [costume==='basketBall'?'موضع كرة السلة':'موضع كرة البيسبول',ok];
+  }));
+ }
  if(id==='choose-turn'){
   const checks=[];
   for(const [answer,sign,exit,other] of [['يمين',1,'m','w'],['يسار',-1,'w','m'],['اتجاه آخر',-1,'w','m']]){
