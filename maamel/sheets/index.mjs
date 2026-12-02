@@ -1,3 +1,4 @@
+import {shiftSheet,mergedRow,fillDown} from './structure.mjs';
 import {readCSV,writeCSV} from './csv.mjs';
 import {chartData,drawChart} from './charts.mjs';
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
@@ -14,9 +15,9 @@ export function mount(host,input,onChange,task){
  function write(text){cell().raw=text.slice(0,350);ui.touch();drawGrid();}
  function range(){const a=cols.indexOf(active[0]),b=cols.indexOf(anchor[0]),r=Number(active.slice(1)),s=Number(anchor.slice(1)),ids=[];for(let row=Math.min(r,s);row<=Math.max(r,s);row++)for(let c=Math.min(a,b);c<=Math.max(a,b);c++)ids.push(cols[c]+row);return ids;}
  function format(prop,value){for(const a of range()){state.body.cells[a]||={raw:''};state.body.cells[a][prop]=value;}ui.touch();drawGrid();}
- function choose(a,extend=false){if(!extend)anchor=a;active=a;reveal(Number(a.slice(1)));edit=false;drawGrid();grid.querySelector('[data-address="'+active+'"]')?.focus();}
+ function choose(a,extend=false){const merge=(state.body.merges||[]).find(r=>{const [l,h]=r.split(':');return l.slice(1)===a.slice(1)&&a[0]>=l[0]&&a[0]<=h[0];});if(merge&&!extend)a=merge.split(':')[0];if(!extend)anchor=a;active=a;reveal(Number(a.slice(1)));edit=false;drawGrid();grid.querySelector('[data-address="'+active+'"]')?.focus();}
  function editCell(a,seed){anchor=active=a;edit=true;drawGrid();const i=grid.querySelector('input');i.focus();if(seed!==undefined){i.value=seed;}else i.select();}
- function move(dx,dy,extend=false){const c=Math.max(0,Math.min(cols.length-1,cols.indexOf(active[0])+dx)),row=Math.max(1,Math.min(10000,Number(active.slice(1))+dy));choose(cols[c]+row,extend);}
+ function move(dx,dy,extend=false){const span=(state.body.merges||[]).find(r=>r.startsWith(active+':'));const base=span&&dx>0&&!extend?span.split(':')[1]:active;const c=Math.max(0,Math.min(cols.length-1,cols.indexOf(base[0])+dx)),row=Math.max(1,Math.min(10000,Number(active.slice(1))+dy));choose(cols[c]+row,extend);}
  function drawGrid(){
   paintCharts();
   pos.value=active;bar.value=state.body.cells[active]?.raw||'';grid.replaceChildren();grid.dir=state.body.dir;
@@ -29,7 +30,7 @@ export function mount(host,input,onChange,task){
   for(const c of cols){const th=el('th',c);th.scope='col';th.style.minWidth=(state.body.widths[c]||85)+'px';if(active[0]===c)th.className='head-active';th.onclick=()=>{anchor=c+'1';choose(c+rows,true);};grip(th,true,c);header.append(th);}grid.append(header);
   const cache=new Map();
   for(let row=firstRow;row<firstRow+50;row++){const tr=el('tr'),rh=el('th',String(row));rh.scope='row';if(+active.slice(1)===row)rh.className='head-active';rh.onclick=()=>{anchor='A'+row;choose('Z'+row,true);};grip(rh,false,row);tr.append(rh);tr.style.height=(state.body.heights[row]||30)+'px';
-   for(const c of cols){const a=c+row,td=el('td'),record=state.body.cells[a]||{};td.tabIndex=a===active?0:-1;td.dataset.address=a;td.setAttribute('aria-label',a);td.style.cssText='cursor:cell;border:1px solid #d1dadd;padding:2px 6px;white-space:nowrap;max-width:270px;overflow:hidden;text-overflow:ellipsis;color:#1c313a';
+   for(const c of cols){const a=c+row;const merged=(state.body.merges||[]).find(r=>{const [lo,hi]=r.split(':');return lo.slice(1)===String(row)&&lo[0]<=c&&hi[0]>=c;});if(merged&&!merged.startsWith(a+':'))continue;const td=el('td'),record=state.body.cells[a]||{};if(merged)td.colSpan=merged.split(':')[1].charCodeAt(0)-c.charCodeAt(0)+1;td.tabIndex=a===active?0:-1;td.dataset.address=a;td.setAttribute('aria-label',a);td.style.cssText='cursor:cell;border:1px solid #d1dadd;padding:2px 6px;white-space:nowrap;max-width:270px;overflow:hidden;text-overflow:ellipsis;color:#1c313a';
     td.style.textAlign=record.align||(typeof evaluate(state.body.cells,a,new Set(),cache)==='number'?'left':'right');td.style.backgroundColor=record.fill||'white';td.style.color=record.color||'';td.style.fontWeight=record.bold?'700':'400';td.style.fontFamily=record.font||'inherit';td.style.fontStyle=record.italic?'italic':'normal';td.style.textDecoration=record.underline?'underline':'';if(selected.has(a)&&a!==active)td.style.boxShadow='inset 0 0 0 100px #46916d26';td.style.fontSize=(record.size||14)+'px';
     if(record.wrap){td.style.whiteSpace='normal';td.style.overflowWrap='anywhere';td.style.width=(state.body.widths[c]||85)+'px';td.style.maxWidth=td.style.width;}
     if(a===active){td.style.outline='2px solid #148266';td.style.outlineOffset='-2px';}
@@ -39,7 +40,8 @@ export function mount(host,input,onChange,task){
      inp.onblur=()=>{commit();queueMicrotask(()=>{if(!edit&&grid.contains(inp))drawGrid();});};
      inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit();move(e.key==='Tab'?1:0,e.key==='Enter'?1:0);}else if(e.key==='Escape'){e.preventDefault();ended=true;choose(a);}};td.append(inp);
     }else {
-     td.textContent=String(evaluate(state.body.cells,a,new Set(),cache));if(record.angle){const label=el('span',td.textContent);label.style.display='inline-block';label.style.transform='rotate('+Number(record.angle)+'deg)';td.replaceChildren(label);}
+     const value=evaluate(state.body.cells,a,new Set(),cache);
+     td.textContent=typeof value==='number'&&Number.isInteger(record.decimals)?value.toFixed(Math.max(0,Math.min(10,record.decimals))):String(value);if(record.angle){const label=el('span',td.textContent);label.style.display='inline-block';label.style.transform='rotate('+Number(record.angle)+'deg)';td.replaceChildren(label);}
      td.onclick=e=>{if(extendByTouch){extendByTouch=false;rangeButton.setAttribute('aria-pressed','false');choose(a,true);}else if(e.shiftKey||active!==a)choose(a,e.shiftKey);else editCell(a);};td.ondblclick=()=>editCell(a);
      td.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const dir=state.body.dir==='rtl'?-1:1;
       const moves={ArrowLeft:[-dir,0],ArrowRight:[dir,0],ArrowUp:[0,-1],ArrowDown:[0,1],Tab:[e.shiftKey?-1:1,0]};
@@ -48,6 +50,13 @@ export function mount(host,input,onChange,task){
       else if(e.key==='Enter'||e.key==='F2'){e.preventDefault();editCell(a);}
       else if(e.key.length===1){e.preventDefault();editCell(a,e.key);}
      };
+    }
+    if(a===active&&!edit){
+     const handle=el('span');handle.title='اسحب لأسفل للتعبئة';handle.style.cssText='position:absolute;bottom:0;inset-inline-end:0;width:9px;height:9px;background:#167953;cursor:crosshair;touch-action:none';td.style.position='relative';td.append(handle);
+     handle.onclick=e=>e.stopPropagation();
+     handle.onpointerdown=e=>{e.preventDefault();e.stopPropagation();handle.setPointerCapture(e.pointerId);};
+     handle.onpointerup=e=>{const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('td[data-address]');if(!grid.contains(target)||!target)return;
+      const end=a[0]+target.dataset.address.slice(1);if(+end.slice(1)<=row)return;state.body.cells=fillDown(state.body.cells,a,end);anchor=a;active=end;ui.touch();drawGrid();};
     }
     tr.append(td);
    }grid.append(tr);
@@ -59,10 +68,20 @@ export function mount(host,input,onChange,task){
  function paste(){if(!clipboard?.length){ui.notify('انسخ خلية أو نطاقًا أولًا.');return;}const origin=clipboard[0].a;
   for(const {a,c} of clipboard){const col=cols.indexOf(active[0])+cols.indexOf(a[0])-cols.indexOf(origin[0]),row=+active.slice(1)+Number(a.slice(1))-Number(origin.slice(1));if(row>=1&&row<=10000&&col>=0&&col<cols.length){const fresh=structuredClone(c);if(fresh.raw.startsWith('='))fresh.raw=fresh.raw.replace(/\b[A-Z][1-9]\d*\b/gi,ref=>{const col2=cols.indexOf(ref[0].toUpperCase())+col-cols.indexOf(a[0]),row2=+ref.slice(1)+row-Number(a.slice(1));return col2<0||col2>=cols.length||row2<1||row2>10000?'#REF!':cols[col2]+row2;});state.body.cells[cols[col]+row]=fresh;}}
   ui.touch();drawGrid();}
+ function mergeSelection(){
+  const previous=(state.body.merges||[]).find(r=>r.startsWith(active+':'));
+  if(previous){state.body.merges=state.body.merges.filter(r=>r!==previous);}
+  else{try{state.body=mergedRow(state.body,anchor,active);active=anchor=[anchor,active].sort()[0];}catch(err){ui.notify(err.message);return;}}
+  ui.touch();drawGrid();
+ }
+ function structure(axis,insert){
+  const at=axis==='row'?Number(active.slice(1)):active.charCodeAt(0)-64;
+  try{state.body=shiftSheet(state.body,axis,at,insert);anchor=active;ui.touch();drawGrid();}catch(err){ui.notify(err.message);}
+ }
  function home(){const rb=ui.ribbon;rb.append(group('الحافظة',command('لصق','▤',paste),command('نسخ','▥',copy,true)),
-  group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
-  group('محاذاة',button('التفاف النص',()=>format('wrap',!cell().wrap)),field('اتجاه النص',select('زاوية النص',[0,45,-45,90,-90].map(n=>[n,n+'°']),v=>format('angle',Number(v)))),...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
-  group('خلايا',sizeField(true),sizeField(false),button('احتواء تلقائي لعرض العمود',autoFitColumns)));}
+  group('تعبئة ورقم',button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
+  group('محاذاة',button('دمج وتوسيط / إلغاء الدمج',mergeSelection),button('التفاف النص',()=>format('wrap',!cell().wrap)),field('اتجاه النص',select('زاوية النص',[0,45,-45,90,-90].map(n=>[n,n+'°']),v=>format('angle',Number(v)))),...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
+  group('خلايا',button('إدراج صف',()=>structure('row',true)),button('إدراج عمود',()=>structure('column',true)),button('حذف صف',()=>structure('row',false)),button('حذف عمود',()=>structure('column',false)),sizeField(true),sizeField(false),button('احتواء تلقائي لعرض العمود',autoFitColumns)));}
  function autoFitColumns(){
   const measure=document.createElement('canvas').getContext('2d'), selected=cols.slice(Math.min(cols.indexOf(active[0]),cols.indexOf(anchor[0])),Math.max(cols.indexOf(active[0]),cols.indexOf(anchor[0]))+1);
   const cache=new Map();
@@ -98,7 +117,7 @@ export function mount(host,input,onChange,task){
     if(file.size>650000)throw Error('تجاوز الملف حجم الاستيراد.');
     const cells=readCSV(await file.text());if(!host.isConnected)return;
     ui.dialog('استيراد CSV',[el('p','سيحل محتوى الملف محل خلايا الورقة الحالية. يمكنك إلغاء الاستيراد لحفظها أولًا.')],[['استيراد',()=>{
-     state.body.cells=cells;state.body.charts=[];active=anchor='A1';firstRow=1;ui.touch();render();
+     state.body.cells=cells;state.body.merges=[];state.body.charts=[];active=anchor='A1';firstRow=1;ui.touch();render();
     }]]);
    }catch(err){ui.notify(err.message);}finally{input.value='';}
   };
@@ -114,7 +133,7 @@ export function mount(host,input,onChange,task){
   for(const chart of state.body.charts||[]){
    const section=el('section'),plot=el('div',null,'sheet-chart');
    section.append(el('h3',chart.title),plot,button('تعديل المخطط',()=>chartDialog(chart)),button('حذف المخطط',()=>{state.body.charts.splice(state.body.charts.indexOf(chart),1);ui.touch();paintCharts()}));
-   chartHost.append(section);drawChart(plot,chart,chartData(state.body.cells,chart.source));
+   chartHost.append(section);try{drawChart(plot,chart,chartData(state.body.cells,chart.source));}catch(err){plot.textContent='راجع نطاق بيانات المخطط.';}
   }
  }
  function chartDialog(existing){

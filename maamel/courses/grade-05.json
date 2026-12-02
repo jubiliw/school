@@ -174,7 +174,21 @@
       "unit": "جداول البيانات",
       "lesson": "العمليات الحسابية",
       "start": 303,
-      "end": 304
+      "end": 314
+    },
+    {
+      "term": 2,
+      "unit": "جداول البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 315,
+      "end": 315
+    },
+    {
+      "term": 2,
+      "unit": "وسائل التواصل الاجتماعي",
+      "lesson": "التدوين",
+      "start": 326,
+      "end": 341
     }
   ],
   "activities": [
@@ -497,6 +511,51 @@
       "program": "sheets",
       "task": "marks-sum",
       "page": 304
+    },
+    {
+      "program": "sheets",
+      "task": "marks-merge",
+      "page": 291
+    },
+    {
+      "program": "sheets",
+      "task": "marks-summary",
+      "page": 311
+    },
+    {
+      "program": "review",
+      "task": "sheet-editing",
+      "page": 299
+    },
+    {
+      "program": "review",
+      "task": "sheet-fit",
+      "page": 300
+    },
+    {
+      "program": "review",
+      "task": "sheet-structure",
+      "page": 301
+    },
+    {
+      "program": "review",
+      "task": "sheet-functions",
+      "page": 312
+    },
+    {
+      "program": "sheets",
+      "task": "population-workbook",
+      "page": 315
+    },
+    {
+      "program": "blog",
+      "task": "create-blog",
+      "page": 330
+    },
+    {
+      "program": "blog",
+      "task": "publish-post",
+      "page": 341
     }
   ]
 }

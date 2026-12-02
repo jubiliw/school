@@ -5,6 +5,9 @@ const marks=[
  ['الرياضيات',94,95,93,94],['العلوم',97,96,100,98],['الدراسات الاجتماعية',99,100,100,100],['التربية الفنية',100,99,98,100]
 ];
 export const tasks=[
+ {id:'population-workbook',title:'تحليل سكان الرياض وجدة ومكة',page:315,instructions:'ابحث في مصادر موثوقة عن سكان المدن الثلاث للأعوام ٢٠١٨–٢٠٢٢. أدخل الأعداد في B2:F4 واحسب المجموع والمتوسط لكل مدينة في G وH، ثم أعلى وأقل تعداد لكل سنة في الصفين ٥ و٦. دوّن المصدر والاستنتاج وقدّم الجدول. يراجع المعلم صحة الأعداد والاستنتاج.'},
+ {id:'marks-summary',title:'ملخص درجات المواد',page:311,instructions:'استخدم SUM وAVERAGE في F3 وG3 وعبّئ الصيغ حتى الصف ١٠. اعرض المتوسطات بمنزلة عشرية واحدة، ثم احسب أصغر متوسط في B12 وأكبر متوسط في B13 باستخدام MIN وMAX.'},
+ {id:'marks-merge',title:'توسيط عنوان الدرجات',page:291,instructions:'حدّد A1:F1 ثم اختر دمج وتوسيط ليظهر عنوان درجات سعد في وسط الجدول.'},
  {id:'marks-format',title:'تنسيق خلايا جدول الدرجات',page:298,instructions:'ارفع ارتفاع الصفوف ٣–٩، وفعّل التفاف النص في E2. وسّط الدرجات في B3:E9. اكتب Max في A11 وMin في A12 واضبط زاوية النص للخليتين على ٤٥ درجة.'},
  {id:'marks-sum',title:'مجموع درجات المادة',page:304,instructions:'في F3 استخدم دالة SUM لجمع درجات المادة من B3 إلى E3. غيّر إحدى الدرجات ولاحظ تحديث المجموع.'},
  {id:'marks-table',title:'إنشاء جدول درجات سعد',page:287,instructions:'أعد إنشاء جدول الدرجات المعروض في الصفحة ٢٨٧، ابتداءً من A1. لوّن صف رؤوس الأعمدة واترك خلايا مجموع الدرجات فارغة.'},
@@ -17,8 +20,19 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
- if(['marks-width','marks-format','marks-sum'].includes(id)){marks.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEF'[j]+(i+1)]={raw:String(v)}));}
+ if(['marks-width','marks-format','marks-sum','marks-merge','marks-summary'].includes(id)){marks.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEF'[j]+(i+1)]={raw:String(v)}));}
  if(['travel','votes','cost'].includes(id)){trip.forEach((row,i)=>row.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:String(v)}));}
+ if(id==='population-workbook'){
+  const labels={A1:'المدينة',A2:'الرياض',A3:'جدة',A4:'مكة',A5:'أعلى تعداد',A6:'أقل تعداد',A8:'المصدر',A9:'الاستنتاج',G1:'المجموع',H1:'المتوسط'};
+  for(const [i,col] of [...'BCDEF'].entries())labels[col+'1']=String(2018+i);
+  for(const [a,raw] of Object.entries(labels))cells[a]={raw};
+ }
+ if(id==='marks-summary'){
+  cells.G2={raw:'متوسط الدرجات'};cells.A9={raw:'المهارات الرقمية'};cells.A10={raw:'التربية الفنية'};
+  [100,99,98,100].forEach((v,i)=>cells['BCDE'[i]+'9']={raw:String(v)});
+  [98,99,99,100].forEach((v,i)=>cells['BCDE'[i]+'10']={raw:String(v)});
+  cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
+ }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
  return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',cells,widths:{A:146},heights:{}}};
 }
@@ -31,6 +45,7 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  if(typeof value!=='string'||value.length>350)return error.value;
  const src=arabicDigits(value.trim());
  if(!src.startsWith('='))return src!==''&&Number.isFinite(Number(src))?Number(src):value;
+ if(src.includes('#REF!'))return error.ref;
  const tokens=src.slice(1).toUpperCase().match(/[A-Z]+[1-9]\d*|[A-Z]+|(?:\d*\.\d+|\d+)|[^\s]/g)||[];
  let pos=0;stack.add(address);
  function aggregate(name){
@@ -90,9 +105,40 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
- if(id==='marks-table'){
+ if(id==='population-workbook'){
+  for(const row of [2,3,4]){
+   const inputs=[...'BCDEF'].map(col=>col+row);
+   checks.push([inputs.every(a=>evaluate(cells,a)>0&&Number.isInteger(evaluate(cells,a))),'بيانات المدينة في الصف '+row],[formulaWorks(cells,'G'+row,inputs,sum),'المجموع في G'+row],[formulaWorks(cells,'H'+row,inputs,x=>sum(x)/x.length),'المتوسط في H'+row]);
+  }
+  for(const col of 'BCDEF'){
+   for(const [row,fn] of [[5,Math.max],[6,Math.min]]){
+    const key=col+row,addresses=[2,3,4].map(i=>col+i),values=addresses.map(a=>evaluate(cells,a));
+    const works=values.every(Number.isFinite)&&cells[key]?.raw?.startsWith('=')&&evaluate(cells,key)===fn(...values)&&addresses.every(a=>{const v=fn===Math.max?Math.max(...values)+100:Math.min(...values)-100;return evaluate({...cells,[a]:{raw:String(v)}},key)===v;});
+    checks.push([works,'تحديد القيمة في '+key]);
+   }
+  }
+  checks.push([Boolean(cells.B8?.raw?.trim()),'تدوين المصدر بجوار عنوانه'],[Boolean(cells.B9?.raw?.trim()),'تدوين الاستنتاج بجوار عنوانه']);
+ }else if(id==='marks-table'){
   marks.forEach((row,i)=>row.forEach((v,j)=>{const a='ABCDEF'[j]+(i+1);checks.push([String(evaluate(cells,a)).trim()===String(v),a]);}));
   checks.push([[...'ABCDEF'].every(c=>cells[c+'2']?.fill&&cells[c+'2'].fill!=='#ffffff'),'تعبئة صف الرؤوس'],[Array.from({length:7},(_,i)=>cells['F'+(i+3)]?.raw??'').every(v=>v===''),'ترك عمود المجموع فارغًا']);
+ }else if(id==='marks-merge'){
+  checks.push([state?.body?.merges?.includes('A1:F1')&&cells.A1?.align==='center','دمج A1:F1 وتوسيط العنوان'],[cells.A1?.raw==='درجات سعد','عنوان جدول الدرجات']);
+ }else if(id==='marks-summary'){
+  const means=[];
+  for(let row=3;row<=10;row++){
+   const inputs=[...'BCDE'].map(c=>c+row);
+   for(const [col,fn,expected] of [['F','SUM',sum],['G','AVERAGE',xs=>sum(xs)/xs.length]]){
+    const key=col+row;
+    checks.push([cells[key]?.raw?.toUpperCase().includes(fn+'(')&&formulaWorks(cells,key,inputs,expected),fn+' '+key]);
+   }
+   means.push('G'+row);
+  }
+  checks.push([means.every(a=>cells[a]?.decimals===1),'عرض المتوسطات بمنزلة عشرية']);
+  for(const [key,fn,calc] of [['B12','MIN',Math.min],['B13','MAX',Math.max]]){
+   const expected=calc(...means.map(a=>evaluate(cells,a)));
+   const probe={...cells,G3:{raw:fn==='MIN'?'-1000':'1000'}};
+   checks.push([cells[key]?.raw?.toUpperCase().includes(fn+'(')&&evaluate(cells,key)===expected&&evaluate(probe,key)===(fn==='MIN'?-1000:1000),fn+' '+key]);
+  }
  }else if(id==='marks-sum'){
   checks.push([/^=\s*SUM\s*\(/i.test(cells.F3?.raw||''),'استخدام دالة SUM'],[formulaWorks(cells,'F3',['B3','C3','D3','E3'],sum),'جمع درجات المادة الأربع وتحديث النتيجة عند تغيرها']);
  }else if(id==='marks-format'){
