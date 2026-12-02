@@ -1,4 +1,4 @@
-import {initial,peers,questions,connect,send} from './model.mjs';
+import {initial,peers,questions,connect,send,makeGroup,presenceOptions} from './model.mjs';
 export function mount(host,state,onChange){
  let s={...initial(),...state},mode='chat',call=null;
  const root=document.createElement('section');root.className='mx-teams';root.dir='rtl';
@@ -10,16 +10,25 @@ export function mount(host,state,onChange){
  function save(next){s=next;onChange(s);}
  function change(next){save(next);draw();}
  function page(name){mode=name;draw();}
- for(const [name,label] of [['chat','الدردشة'],['new','محادثة جديدة'],['requests','الطلبات'],['notes','دفتر الإجابات']])button(nav,label,()=>page(name));
+ for(const [name,label] of [['chat','الدردشة'],['new','محادثة جديدة'],['group','محادثة جماعية'],['requests','الطلبات'],['notes','دفتر الإجابات']])button(nav,label,()=>page(name));
  function draw(){
  side.replaceChildren();area.replaceChildren();
+ const presence=node(side,'select');presence.setAttribute('aria-label','حالة الاتصال');
+ for(const v of presenceOptions)node(presence,'option',v);presence.value=s.presence;presence.onchange=()=>save({...s,presence:presence.value});
+ const title=id=>s.threads[id]?.name||peers.find(p=>p.id===id)?.name;
  if(call){
-  node(area,'h3',(call.video?'مكالمة فيديو':'مكالمة صوتية')+' تدريبية · '+peers.find(p=>p.id===call.id).name);
+  node(area,'h3',(call.video?'مكالمة فيديو':'مكالمة صوتية')+' تدريبية · '+title(call.id));
   button(area,call.muted?'تشغيل الميكروفون':'كتم الميكروفون',()=>{call.muted=!call.muted;draw();});
   button(area,call.video?'إيقاف الكاميرا':'تشغيل الكاميرا',()=>{call.video=!call.video;draw();});
   button(area,'إنهاء المكالمة',()=>{const record={...call};call=null;change({...s,calls:[...s.calls,record].slice(-20)});});return;
  }
- for(const p of peers.filter(p=>s.threads[p.id]))button(side,p.name,()=>{mode='chat';change({...s,selected:p.id});});
+ for(const id of Object.keys(s.threads))button(side,title(id),()=>{mode='chat';change({...s,selected:id});});
+ if(mode==='group'){
+  node(area,'h3','محادثة جماعية جديدة');const form=node(area,'form'),label=node(form,'label','اسم المجموعة'),name=node(label,'input');name.required=true;name.maxLength=80;
+  const members=peers.map(p=>{const label=node(form,'label',p.name),box=node(label,'input');box.type='checkbox';box.value=p.id;return box;});
+  node(form,'button','إنشاء المجموعة').type='submit';const status=node(form,'output');
+  form.onsubmit=e=>{e.preventDefault();const next=makeGroup(s,name.value,members.filter(b=>b.checked).map(b=>b.value));if(next===s){status.textContent='أدخل اسم المجموعة وحدد مشاركين على الأقل.';return;}mode='chat';change(next);};return;
+ }
  if(mode==='new'){
   node(area,'h3','إلى · دليل الفصل التدريبي');const search=node(area,'input');search.placeholder='ابحث بالاسم أو البريد';search.setAttribute('aria-label',search.placeholder);const list=node(area,'div');
   const refresh=()=>{list.replaceChildren();for(const p of peers.filter(p=>(p.name+' '+p.email).toLowerCase().includes(search.value.trim().toLowerCase())))button(list,p.name+' · '+p.email,()=>{if(s.threads[p.id]){mode='chat';change({...s,selected:p.id});}else if(s.incoming.includes(p.id))page('requests');else{mode='chat';change(connect(s,p.id));}});};search.oninput=refresh;refresh();return;
@@ -27,7 +36,15 @@ export function mount(host,state,onChange){
  if(mode==='requests'){node(area,'h3','طلبات المحادثة');for(const id of s.incoming)button(area,'قبول · '+peers.find(p=>p.id===id).name,()=>{mode='chat';change(connect(s,id,true));});if(!s.incoming.length)node(area,'p','لا توجد طلبات معلقة');return;}
  if(mode==='notes'){questions.forEach((q,i)=>{const label=node(area,'label',q),input=node(label,'textarea');input.maxLength=1000;input.value=s.answers[i]||'';input.oninput=()=>{const answers=[...s.answers];answers[i]=input.value;save({...s,answers});};});return;}
  const thread=s.threads[s.selected];if(!thread){node(area,'p','اختر محادثة جديدة أو افتح طلبات المحادثة.');return;}
- node(area,'h3',peers.find(p=>p.id===s.selected).name);
+ node(area,'h3',title(s.selected));
+ if(thread.members){
+  const update=patch=>change({...s,threads:{...s.threads,[s.selected]:{...thread,...patch}}});
+  node(area,'p',peers.filter(p=>thread.members.includes(p.id)).map(p=>p.name).join('، '));
+  for(const p of peers.filter(p=>!thread.members.includes(p.id)))button(area,'إضافة '+p.name,()=>update({members:[...thread.members,p.id]}));
+  const name=node(area,'input');name.value=thread.name;name.maxLength=80;name.setAttribute('aria-label','اسم المجموعة');
+  button(area,'تغيير الاسم',()=>{if(name.value.trim())update({name:name.value.trim()});});
+  button(area,thread.muted?'تشغيل الإشعارات':'تجاهل الإشعارات',()=>update({muted:!thread.muted}));
+ }
  for(const [video,label] of [[false,'اتصال صوتي'],[true,'اتصال فيديو']])button(area,label,()=>{call={id:s.selected,video,muted:false};draw();});
  const history=node(area,'ol');for(const m of thread.messages)node(history,'li',(m.author==='me'?'أنت':'المجموعة التدريبية')+' · '+m.body);
  const form=node(area,'form'),input=node(form,'input');input.maxLength=1200;input.required=true;input.placeholder='اكتب رسالة';input.setAttribute('aria-label',input.placeholder);node(form,'button','إرسال').type='submit';

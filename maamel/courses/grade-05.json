@@ -147,6 +147,13 @@
       "lesson": "الإنترنت وأدوات التواصل",
       "start": 255,
       "end": 268
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "مشاركة الملفات",
+      "start": 269,
+      "end": 280
     }
   ],
   "activities": [
@@ -419,6 +426,31 @@
       "program": "teams",
       "task": "class-chat",
       "page": 268
+    },
+    {
+      "program": "teams",
+      "task": "group-chat",
+      "page": 263
+    },
+    {
+      "program": "cloud",
+      "task": "shared-meals",
+      "page": 277
+    },
+    {
+      "program": "review",
+      "task": "drive-basics",
+      "page": 276
+    },
+    {
+      "program": "review",
+      "task": "drive-access",
+      "page": 277
+    },
+    {
+      "program": "review",
+      "task": "account-terms",
+      "page": 278
     }
   ]
 }
