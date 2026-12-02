@@ -224,6 +224,20 @@
       "lesson": "الذكاء الاصطناعي في الواقع العملي",
       "start": 411,
       "end": 417
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "مشروع الوحدة",
+      "start": 409,
+      "end": 409
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "تقويم الفصل الدراسي الثاني",
+      "start": 419,
+      "end": 426
     }
   ],
   "activities": [
@@ -646,6 +660,51 @@
       "program": "clipchamp",
       "task": "compose-film",
       "page": 417
+    },
+    {
+      "program": "robot",
+      "task": "house-tree",
+      "page": 409
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-419",
+      "page": 419
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-420",
+      "page": 420
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-421",
+      "page": 421
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-422",
+      "page": 422
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-423",
+      "page": 423
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-424",
+      "page": 424
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-425",
+      "page": 425
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-426",
+      "page": 426
     }
   ]
 }

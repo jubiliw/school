@@ -1,0 +1,24 @@
+{
+  "grade": 6,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "التصميم ثلاثي الأبعاد",
+      "lesson": "تصميم الأشكال ثلاثية الأبعاد",
+      "start": 34,
+      "end": 35
+    }
+  ],
+  "activities": [
+    {
+      "program": "cad",
+      "task": "size-solids",
+      "page": 34
+    },
+    {
+      "program": "cad",
+      "task": "turn-solids",
+      "page": 35
+    }
+  ]
+}
