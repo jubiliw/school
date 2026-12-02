@@ -6,7 +6,11 @@ const drive=(distance,speed=50,direction='forward')=>({op:'drive',distance,speed
 const steer=(left,right,distance)=>({op:'steer',left,right,distance,direction:'forward'});
 const circle=(left,right)=>steer(left,right,Math.PI*2*18.5*((left+right)/2)/Math.abs(left-right));
 const square=Array.from({length:4},()=>[drive(60),{op:'turn',n:90,direction:'right',speed:30}]).flat();
-const examples={return:[drive(100,30),drive(100,30,'back')],speed:[drive(50),drive(50,100)],steering:[drive(80),steer(100,40,68),steer(50,50,80),steer(65,20,50)],circle:[circle(70,20)],'two-circles':[drive(20),circle(90,15),drive(40),circle(70,25),drive(20)],square};
+const corner=n=>({op:'turn',n,direction:'right',speed:30});
+const loop=(n,...body)=>[{op:'repeat',n,body}];
+const tone={op:'tone',hz:300,ms:100},message=text=>({op:'lcd',text}),pause=ms=>({op:'pauseMs',ms});
+const polygon=(sides,name)=>[message(name),pause(3000),...loop(sides,drive(30),corner(360/sides),tone)];
+const examples={pentagon:polygon(5,'مضلع خماسي'),octagon:polygon(8,'مضلع ثماني'),cube:[corner(30),...loop(6,drive(40),corner(60),tone),message('اكتمل المضلع السداسي'),pause(2000),{op:'clearLCD'},...loop(2,drive(40),corner(120),drive(40),corner(60),tone),message('اكتمل المكعب')],'wheel-circle':[circle(60,28)],'loop-triangle':loop(3,drive(80),corner(120)),'loop-rectangle':loop(2,drive(100),corner(90),drive(50),corner(90)),'loop-hexagon':loop(6,drive(40),corner(60),{op:'tone',hz:300,ms:100}),return:[drive(100,30),drive(100,30,'back')],speed:[drive(50),drive(50,100)],steering:[drive(80),steer(100,40,68),steer(50,50,80),steer(65,20,50)],circle:[circle(70,20)],'two-circles':[drive(20),circle(90,15),drive(40),circle(70,25),drive(20)],square};
 for(const t of tasks)test('EV3 textbook p'+t.page+' '+t.id,()=>{const s={...initial(),blocks:examples[t.id]};assert.equal(grade(JSON.parse(JSON.stringify(s)),t.id).score,100);assert.equal(grade(initial(),t.id).score,0);});
 test('unequal speeds produce curvature, reverse restores pose, zero speed is stationary',()=>{
  const a=steer(75,25,50);const r=run({...initial(),blocks:[a,{...a,direction:'back'},drive(50,0)]},'robot');assert.ok(r.valid);assert.ok(Math.abs(r.x)+Math.abs(r.y)+Math.abs(r.angle)<1e-6);assert.ok(r.frames.some(f=>Math.abs(f.y)>20));

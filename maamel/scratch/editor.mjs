@@ -60,7 +60,10 @@ export function mountEditor(host,previous,onChange,kind,initial){
  playButton.className='start-run';stopButton.className='stop-run';
  const expand=button('تكبير المنصة',()=>{const active=view.classList.toggle('expanded');expand.textContent=active?'تصغير المنصة':'تكبير المنصة';expand.setAttribute('aria-pressed',String(active));});
  controls.append(playButton,stopButton,button('إعادة الضبط',reset),expand);
- if(robot)view.append(stage,controls);else view.append(controls,stage);
+ if(robot){
+  controls.append(button('إظهار أو إخفاء المسار',()=>{state.trail=state.trail===false;persist();redraw();}),button('شاشة EV3',()=>{lcd.hidden=!lcd.hidden;}));
+  view.append(stage,controls);
+ }else view.append(controls,stage);
  const fields=el('div');fields.className='stage-fields';const sceneSelect=select(scenes[kind],state.scene,value=>{state.scene=value;changed();});fields.append(label('الخلفية',sceneSelect));
  const positions={};for(const [key,max,t] of [['x',220,'س'],['y',160,'ص']]){const input=el('input');positions[key]=input;input.type='number';input.min=-max;input.max=max;input.step='1';input.value=key==='y'?-state[key]:state[key];input.onchange=()=>{let v=Math.max(-max,Math.min(max,Number(input.value)||0));state[key]=key==='y'?-v:v;changed();};fields.append(label(t,input));}
  if(!robot)fields.append(button('اختيار خلفية',()=>backdropLibrary(root,state.scene,value=>{state.scene=value;sceneSelect.value=value;changed();})));
@@ -81,6 +84,17 @@ export function mountEditor(host,previous,onChange,kind,initial){
  }
  view.append(fields,status);
  const sceneEditor=robot?sceneControls(view,()=>state,changed):null;
+ const lcd=el('pre');lcd.setAttribute('aria-label','شاشة EV3');lcd.style.cssText='direction:ltr;text-align:left;background:#d7dfc9;color:#26311c;min-height:3em;padding:.5em';if(robot)view.append(lcd);
+ let oscillator=null,displayEvents=[],displayIndex=0,displayRows=[];
+ function lcdReset(){displayIndex=0;displayRows=Array(8).fill(' '.repeat(18));lcd.textContent='';}
+ function lcdTick(){
+  while(displayIndex<displayEvents.length&&displayEvents[displayIndex].start<=clock){
+   const e=displayEvents[displayIndex++];
+   if(e.op==='clearLCD')displayRows.fill(' '.repeat(18));
+   else{const line=displayRows[e.row],text=e.text.slice(0,18-e.column);displayRows[e.row]=line.slice(0,e.column)+text+line.slice(e.column+text.length);}
+   lcd.textContent=displayRows.join('\n').trimEnd();
+  }
+ }
  const sensorLine=el('small');if(robot)view.append(sensorLine);
  function showSensors(pose){if(!robot||!showReadings)return;const reading=sensors(state.objects,pose);sensorLine.textContent='مسافة أمامية: '+(reading.range===null?'أبعد من ٢٠٠ سم':reading.range+' سم')+' · لمس: '+(reading.touch?'نعم':'لا')+' · دوران: '+reading.gyro+'° · لون السطح: '+reading.color;}
  let motion=null,motionStart=0,press=null;
@@ -121,9 +135,9 @@ export function mountEditor(host,previous,onChange,kind,initial){
  function containsSound(blocks,id){return blocks.some(b=>b.op==='sound'&&b.sound===id||Array.isArray(b.body)&&containsSound(b.body,id));}
  function changed(){reset();persist();}
  let promptForm=null;
- function stop(){motion=null;promptForm?.remove();promptForm=null;cancelAnimationFrame(frame);frame=0;status.textContent='متوقف';}
+ function stop(){if(oscillator){try{oscillator.stop();}catch{}oscillator=null;}motion=null;promptForm?.remove();promptForm=null;cancelAnimationFrame(frame);frame=0;status.textContent='متوقف';}
  function redraw(){bubble.textContent=renderStage(canvas,state,kind,result,clock,showSensors);}
- function reset(){stop();result=null;clock=0;status.textContent='جاهز للتشغيل';positions.x.value=state.x;positions.y.value=-state.y;redraw();}
+ function reset(){stop();lcdReset();result=null;clock=0;status.textContent='جاهز للتشغيل';positions.x.value=state.x;positions.y.value=-state.y;redraw();}
  function play(click,key){
   const oldRuns=result?[result,...(result.others??[])]:[];
   stop();clock=0;
@@ -150,7 +164,8 @@ export function mountEditor(host,previous,onChange,kind,initial){
     return run(start,kind,answers[i],key??(Number.isInteger(click)?(i===click?'clicked':'inactive'):'flag'));
    });result=runs[0];result.others=runs.slice(1);
    duration=Math.max(0,...runs.filter(r=>r.valid).map(r=>r.time));
-   sounds=runs.filter(r=>r.valid).flatMap(r=>r.trace.filter(e=>e.op==='sound')).sort((a,b)=>a.start-b.start);
+   if(robot){lcdReset();displayEvents=result.trace.filter(e=>e.op==='lcd'||e.op==='clearLCD');}
+   sounds=runs.filter(r=>r.valid).flatMap(r=>r.trace.filter(e=>e.op==='sound'||e.op==='tone')).sort((a,b)=>a.start-b.start);
   }
   simulate();
   if(!runs.some(r=>r.valid&&r.trace.length)){status.textContent=result.error?'تعذر تنفيذ المقطع؛ راجع عدد التكرارات واللبنات.':robot?'أضف لبنة حركة أولًا.':'ضع لبنة العلم في بداية المقطع.';redraw();return;}
@@ -162,8 +177,8 @@ export function mountEditor(host,previous,onChange,kind,initial){
    form.append(label(question.text,input),submit);view.append(form);promptForm=form;input.focus();status.textContent='بانتظار إجابتك';
    form.onsubmit=e=>{e.preventDefault();answers[question.i].push(input.value);form.remove();promptForm=null;simulate();started=performance.now()-clock;status.textContent='قيد التنفيذ';frame=requestAnimationFrame(tick);};return;
   }
-  while(ix<sounds.length&&sounds[ix].start<=clock){playSound(audio,sounds[ix++].sound);}
-  redraw();if(clock<duration)frame=requestAnimationFrame(tick);else{frame=0;status.textContent='اكتمل التنفيذ';}}
+  while(ix<sounds.length&&sounds[ix].start<=clock){const e=sounds[ix++];if(e.op==='tone'&&audio){const osc=audio.createOscillator(),amp=audio.createGain();amp.gain.value=.06;osc.frequency.value=e.hz;osc.connect(amp);amp.connect(audio.destination);oscillator=osc;osc.onended=()=>{amp.disconnect();osc.disconnect();if(oscillator===osc)oscillator=null;};osc.start();osc.stop(audio.currentTime+e.ms/1000);}else if(e.op==='sound')playSound(audio,e.sound);}
+  if(robot)lcdTick();redraw();if(clock<duration)frame=requestAnimationFrame(tick);else{frame=0;status.textContent='اكتمل التنفيذ';}}
   tick(started);
  }
  function add(op,list=target,at){const def=byOp.get(op);if(!def)return;if(total(state.blocks)>=160){status.textContent='بلغ المقطع الحد الأقصى للبنات.';return;}const block=newBlock(def);if(op==='sound')block.sound=(state.clips??['cat'])[0]??'cat';list.splice(at??list.length,0,block);changed();refresh();}

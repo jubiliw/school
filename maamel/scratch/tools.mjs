@@ -30,7 +30,12 @@ export const scratchTools=[
  ['size','القلم','اجعل حجم القلم',n('n','السُمك',1,1,80)],['sizeBy','القلم','غيّر حجم القلم',n('n','التغيير',1,-80,80)]
 ];
 export const robotTools=[
+ ['lcd','الحدث','عرض نص · show text',{key:'text',label:'النص',type:'text',value:'Hello'},n('column','العمود',0,0,17),n('row','السطر',0,0,7)],
+ ['clearLCD','الحدث','مسح شاشة الروبوت'],
+ ['pauseMs','التحكم','انتظر',n('ms','مللي ثانية',2000,1,60000)],
  ['drive','الحدث','قيادة · Drive',direction,speed,distance],
+ ['tone','الصوت','تشغيل نغمة',n('hz','التردد Hz',300,20,10000),n('ms','المدة ms',100,1,5000)],
+ ['repeat','التحكم','كرّر · repeat',n('n','مرة',2,0,100)],
  ['steer','الحدث','توجيه · Steer',direction,n('left','المحرك الأيسر %',50,0,100),n('right','المحرك الأيمن %',30,0,100),distance],
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];

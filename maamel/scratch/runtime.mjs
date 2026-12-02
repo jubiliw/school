@@ -35,8 +35,8 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       if(++visits>1200||frames.length>6000||time>600000) throw Error('limit');
       if(!b||typeof b.op!=='string') throw Error('block');
       const n=number(b.n,10,-480,480);
-      if(robot && !['drive','steer','turn'].includes(b.op)) throw Error('unknown');
-      if(!robot && ['drive','steer','turn'].includes(b.op)) throw Error('unknown');
+      if(robot && !['drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(!robot && ['drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
       const e={op:b.op,start:time,x,y,angle,n};
       trace.push(e);
       switch(b.op){
@@ -75,6 +75,10 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       case 'size':width=number(b.n,1,1,80);break;
       case 'sizeBy':width=clamp(width+n,1,80);break;
       case 'stamp':stamps.push({x,y,angle,time,costume});break;
+      case 'tone':e.hz=number(b.hz,300,20,10000);e.ms=number(b.ms,100,1,5000);time+=e.ms;break;
+      case 'pauseMs':time+=number(b.ms,2000,1,60000);break;
+      case 'lcd':e.text=String(b.text??'').slice(0,180);e.column=Math.floor(number(b.column,0,0,17));e.row=Math.floor(number(b.row,0,0,7));break;
+      case 'clearLCD':break;
       case 'drive':case 'steer':{
         const distance=number(b.distance,20,0,350);
         const left=number(b.op==='drive'?b.speed:b.left,30,0,100);

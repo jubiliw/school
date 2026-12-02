@@ -202,7 +202,28 @@
       "unit": "برمجة الروبوت",
       "lesson": "الروبوتات في حياتنا اليومية",
       "start": 359,
-      "end": 362
+      "end": 367
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "استخدام التكرارات",
+      "start": 368,
+      "end": 382
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "رسم مكعب",
+      "start": 383,
+      "end": 408
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي في الواقع العملي",
+      "start": 411,
+      "end": 417
     }
   ],
   "activities": [
@@ -585,6 +606,46 @@
       "program": "robot",
       "task": "circle",
       "page": 362
+    },
+    {
+      "program": "robot",
+      "task": "wheel-circle",
+      "page": 367
+    },
+    {
+      "program": "robot",
+      "task": "loop-triangle",
+      "page": 372
+    },
+    {
+      "program": "robot",
+      "task": "loop-rectangle",
+      "page": 378
+    },
+    {
+      "program": "robot",
+      "task": "loop-hexagon",
+      "page": 389
+    },
+    {
+      "program": "robot",
+      "task": "cube",
+      "page": 400
+    },
+    {
+      "program": "robot",
+      "task": "pentagon",
+      "page": 405
+    },
+    {
+      "program": "robot",
+      "task": "octagon",
+      "page": 405
+    },
+    {
+      "program": "clipchamp",
+      "task": "compose-film",
+      "page": 417
     }
   ]
 }

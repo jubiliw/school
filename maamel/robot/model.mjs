@@ -1,6 +1,13 @@
 import {defaultObjects} from './scene.mjs';
 import {run,assess,near} from '../scratch/runtime.mjs';
 export const tasks=[
+ ['cube','رسم مكعب ورسائل شاشة EV3',400,'استدر ٣٠ درجة وارسم سداسيًا طول ضلعه ٤٠ سم. اعرض «اكتمل المضلع السداسي» لمدة ٢٠٠٠ مللي ثانية وامسح الشاشة. ارسم المعين بزاويتي ١٢٠ و٦٠، وأصدر النغمات وفق الشكل ثم اعرض «اكتمل المكعب».'],
+ ['pentagon','الرسم الخماسي',405,'اعرض اسم المضلع الخماسي لمدة ٣٠٠٠ مللي ثانية. ارسم خمسة أضلاع طول كل منها ٣٠ سم، واستدر ٧٢ درجة وأصدر نغمة بعد كل انعطاف.'],
+ ['octagon','الرسم الثماني',405,'اعرض اسم المضلع الثماني لمدة ٣٠٠٠ مللي ثانية. ارسم ثمانية أضلاع طول كل منها ٣٠ سم، واستدر ٤٥ درجة وأصدر نغمة بعد كل انعطاف.'],
+ ['wheel-circle','دائرة بسرعتين محددتين',367,'وجّه الروبوت للأمام بسرعة ٦٠ للمحرك الأيسر و٢٨ للأيمن. عدّل المسافة حتى يعود إلى البداية بعد دورة واحدة.'],
+ ['loop-triangle','مثلث باستخدام التكرار',372,'كرّر التقدم ٨٠ سم والاستدارة يمينًا ١٢٠ درجة ثلاث مرات لرسم مثلث مغلق.'],
+ ['loop-rectangle','مستطيل باستخدام التكرار',378,'كرّر مرتين: تقدم ١٠٠ سم، استدر يمينًا ٩٠ درجة، تقدم ٥٠ سم، ثم استدر يمينًا ٩٠ درجة.'],
+ ['loop-hexagon','رسم الشكل السداسي',389,'كرّر التقدم ٤٠ سم والاستدارة يمينًا ٦٠ درجة ثم إصدار نغمة، حتى ترسم ستة أضلاع متساوية.'],
  ['return','الذهاب والعودة',287,'تحرك للأمام ١٠٠ سم بسرعة ٣٠، ثم عُد إلى موضع البداية بالسرعة والمسافة نفسيهما.'],
  ['speed','غيّر سرعة الروبوت',291,'تقدّم ٥٠ سم بسرعة ٥٠، ثم تابع ٥٠ سم أخرى بسرعة ١٠٠.'],
  ['steering','منعطفا المسار',295,'تقدم ٨٠ سم بسرعة ٥٠. وجّه لمسافة ٦٨ سم بالسرعتين ١٠٠ و٤٠ للمحركين الأيسر والأيمن. تابع ٨٠ سم بسرعتين متساويتين ٥٠، ثم وجّه لمسافة ٥٠ سم بسرعتي ٦٥ و٢٠.'],
@@ -10,7 +17,7 @@ export const tasks=[
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const initial=()=>({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:defaultObjects(),blocks:[]});
 export function grade(s,id){
- const r=run(s,'robot'),tr=r.trace;
+ const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
  if(!r.valid||!tr.length)return {score:0,feedback:'أضف لبنات حركة صحيحة ثم اختبر المسار.'};
  const back=Math.hypot(r.x-r.origin.x,r.y-r.origin.y)<2;
  const drive=(e,n,v,d)=>e&&e.direction===d&&e.distance===n&&e.left===v&&e.right===v;
@@ -18,6 +25,25 @@ export function grade(s,id){
  const circle=e=>e?.op==='steer'&&Math.abs(Math.abs(e.toAngle-e.angle)-360)<6 && Math.hypot(e.toX-e.x,e.toY-e.y)<3;
  let c;
  switch(id){
+ case 'cube':{
+  const motion=tr.slice(1),edges=motion.filter((_,i)=>i%2===0),turns=motion.filter((_,i)=>i%2);
+  const angles=[60,60,60,60,60,60,120,60,120,60];
+  const firstText=r.trace.find(e=>e.op==='lcd'&&e.text==='اكتمل المضلع السداسي'),last=r.trace.at(-1),clear=r.trace.find(e=>e.op==='clearLCD');
+  c=[['الاتجاه الأولي للسداسي',tr[0]?.op==='turn'&&near(tr[0].toAngle-tr[0].angle,30)],['عشرة أضلاع بطول ٤٠',edges.length===10&&edges.every(e=>forward(e)&&e.distance===40)],['زوايا السداسي والمعين',turns.length===10&&turns.every((e,i)=>e.op==='turn'&&near(e.toAngle-e.angle,angles[i]))&&back],['رسالة السداسي ثم انتظار ومسح',firstText&&turns.length===10&&firstText.start>=turns[5].end&&clear&&clear.start-firstText.start===2000&&clear.start<=edges[6].start],['النغمات أثناء الرسم',r.trace.filter(e=>e.op==='tone').length===8],['رسالة النهاية',last?.op==='lcd'&&last.text==='اكتمل المكعب']];break;
+ }
+ case 'pentagon':case 'octagon':{
+  const count=id==='pentagon'?5:8,edges=tr.filter((_,i)=>i%2===0),turns=tr.filter((_,i)=>i%2),events=r.trace.filter(e=>e.op!=='repeat'),name=count===5?'خماسي':'ثماني';
+  c=[['اسم الشكل على الشاشة قبل الحركة',events[0]?.op==='lcd'&&events[0].text.includes(name)&&tr[0].start-events[0].start===3000],['عدد الأضلاع وأطوالها',edges.length===count&&edges.every(e=>forward(e)&&e.distance===30)],['زوايا المضلع وإغلاقه',back&&turns.length===count&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,360/count))],['نغمة بعد كل انعطاف',turns.length===count&&turns.every(e=>events[events.indexOf(e)+1]?.op==='tone')]];break;
+ }
+ case 'wheel-circle':c=[['سرعتا المحركين ٦٠ و٢٨',tr.length===1&&tr[0].op==='steer'&&tr[0].direction==='forward'&&tr[0].left===60&&tr[0].right===28],['دائرة مغلقة واحدة',tr.length===1&&circle(tr[0])]];break;
+ case 'loop-triangle':case 'loop-rectangle':case 'loop-hexagon':{
+  const rectangle=id==='loop-rectangle',hex=id==='loop-hexagon',sides=rectangle?4:hex?6:3,count=rectangle?2:sides;
+  const lengths=rectangle?[100,50]:hex?[40]:[80];
+  const moves=hex&&tr[0]?.op==='turn'&&near(tr[0].toAngle-tr[0].angle,30)?tr.slice(1):tr;
+  const turns=moves.filter((_,i)=>i%2),edges=moves.filter((_,i)=>i%2===0);
+  c=[['لبنة تكرار تحيط بالحركات',s.blocks.some(b=>b.op==='repeat'&&b.n===count&&b.body?.some(a=>a.op==='drive')&&b.body?.some(a=>a.op==='turn'))],['أطوال الأضلاع',edges.length===sides&&edges.every((e,i)=>forward(e)&&near(e.distance,lengths[i%lengths.length]))],['زوايا الاستدارة وإغلاق المسار',back&&turns.length===sides&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,360/sides))]];
+  if(hex)c.push(['نغمة عند كل رأس',r.trace.filter(e=>e.op==='tone').length===6&&s.blocks.some(b=>b.op==='repeat'&&b.body?.at(-1)?.op==='tone')]);break;
+ }
  case 'return':c=[['قيادة للأمام',drive(tr[0],100,30,'forward')],['قيادة للخلف',drive(tr[1],100,30,'back')],['العودة بنهاية حركتين',tr.length===2&&back]];break;
  case 'speed':c=[['الجزء الأول',drive(tr[0],50,50,'forward')],['الجزء الثاني',drive(tr[1],50,100,'forward')],['المسافة الإجمالية ١٠٠ سم',tr.length===2&&near(r.x-r.origin.x,100)]];break;
  case 'steering':c=[['تقدم ٨٠ سم',drive(tr[0],80,50,'forward')],['الانعطاف الأول',tr[1]?.op==='steer'&&tr[1].left===100&&tr[1].right===40&&tr[1].distance===68&&tr[1].direction==='forward'],['تقدم بعد المنعطف',drive(tr[2],80,50,'forward')],['الانعطاف الثاني',tr.length===4&&tr[3]?.left===65&&tr[3]?.right===20&&tr[3]?.distance===50&&tr[3]?.direction==='forward']];break;
