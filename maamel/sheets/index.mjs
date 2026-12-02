@@ -31,6 +31,7 @@ export function mount(host,input,onChange,task){
   for(let row=firstRow;row<firstRow+50;row++){const tr=el('tr'),rh=el('th',String(row));rh.scope='row';if(+active.slice(1)===row)rh.className='head-active';rh.onclick=()=>{anchor='A'+row;choose('Z'+row,true);};grip(rh,false,row);tr.append(rh);tr.style.height=(state.body.heights[row]||30)+'px';
    for(const c of cols){const a=c+row,td=el('td'),record=state.body.cells[a]||{};td.tabIndex=a===active?0:-1;td.dataset.address=a;td.setAttribute('aria-label',a);td.style.cssText='cursor:cell;border:1px solid #d1dadd;padding:2px 6px;white-space:nowrap;max-width:270px;overflow:hidden;text-overflow:ellipsis;color:#1c313a';
     td.style.textAlign=record.align||(typeof evaluate(state.body.cells,a,new Set(),cache)==='number'?'left':'right');td.style.backgroundColor=record.fill||'white';td.style.color=record.color||'';td.style.fontWeight=record.bold?'700':'400';td.style.fontFamily=record.font||'inherit';td.style.fontStyle=record.italic?'italic':'normal';td.style.textDecoration=record.underline?'underline':'';if(selected.has(a)&&a!==active)td.style.boxShadow='inset 0 0 0 100px #46916d26';td.style.fontSize=(record.size||14)+'px';
+    if(record.wrap){td.style.whiteSpace='normal';td.style.overflowWrap='anywhere';td.style.width=(state.body.widths[c]||85)+'px';td.style.maxWidth=td.style.width;}
     if(a===active){td.style.outline='2px solid #148266';td.style.outlineOffset='-2px';}
     if(a===active&&edit){
      const inp=el('input');inp.maxLength=350;inp.value=record.raw||'';inp.style.width='100%';inp.setAttribute('aria-label','تحرير '+a);let ended=false;
@@ -38,7 +39,8 @@ export function mount(host,input,onChange,task){
      inp.onblur=()=>{commit();queueMicrotask(()=>{if(!edit&&grid.contains(inp))drawGrid();});};
      inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit();move(e.key==='Tab'?1:0,e.key==='Enter'?1:0);}else if(e.key==='Escape'){e.preventDefault();ended=true;choose(a);}};td.append(inp);
     }else {
-     td.textContent=String(evaluate(state.body.cells,a,new Set(),cache));td.onclick=e=>{if(extendByTouch){extendByTouch=false;rangeButton.setAttribute('aria-pressed','false');choose(a,true);}else if(e.shiftKey||active!==a)choose(a,e.shiftKey);else editCell(a);};td.ondblclick=()=>editCell(a);
+     td.textContent=String(evaluate(state.body.cells,a,new Set(),cache));if(record.angle){const label=el('span',td.textContent);label.style.display='inline-block';label.style.transform='rotate('+Number(record.angle)+'deg)';td.replaceChildren(label);}
+     td.onclick=e=>{if(extendByTouch){extendByTouch=false;rangeButton.setAttribute('aria-pressed','false');choose(a,true);}else if(e.shiftKey||active!==a)choose(a,e.shiftKey);else editCell(a);};td.ondblclick=()=>editCell(a);
      td.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const dir=state.body.dir==='rtl'?-1:1;
       const moves={ArrowLeft:[-dir,0],ArrowRight:[dir,0],ArrowUp:[0,-1],ArrowDown:[0,1],Tab:[e.shiftKey?-1:1,0]};
       if(moves[e.key]){e.preventDefault();move(...moves[e.key],e.shiftKey&&e.key!=='Tab');}
@@ -59,9 +61,23 @@ export function mount(host,input,onChange,task){
   ui.touch();drawGrid();}
  function home(){const rb=ui.ribbon;rb.append(group('الحافظة',command('لصق','▤',paste),command('نسخ','▥',copy,true)),
   group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
-  group('محاذاة',...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
-  group('خلايا',sizeField(true),sizeField(false)));}
- function sizeField(horizontal){const title=horizontal?'عرض العمود':'ارتفاع الصف',options=horizontal?[85,110,145,185,230]:[30,40,55,70];return field(title,select(title,options.map(n=>[n,n]),v=>{if(horizontal)state.body.widths[active[0]]=+v;else state.body.heights[active.slice(1)]=+v;ui.touch();drawGrid();}));}
+  group('محاذاة',button('التفاف النص',()=>format('wrap',!cell().wrap)),field('اتجاه النص',select('زاوية النص',[0,45,-45,90,-90].map(n=>[n,n+'°']),v=>format('angle',Number(v)))),...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
+  group('خلايا',sizeField(true),sizeField(false),button('احتواء تلقائي لعرض العمود',autoFitColumns)));}
+ function autoFitColumns(){
+  const measure=document.createElement('canvas').getContext('2d'), selected=cols.slice(Math.min(cols.indexOf(active[0]),cols.indexOf(anchor[0])),Math.max(cols.indexOf(active[0]),cols.indexOf(anchor[0]))+1);
+  const cache=new Map();
+  for(const col of selected){
+   let width=45;
+   for(const [address,record] of Object.entries(state.body.cells)){
+    if(address[0]!==col||!record.raw)continue;
+    measure.font=(record.italic?'italic ':'')+(record.bold?'bold ':'')+(record.size||14)+'px '+(record.font||getComputedStyle(grid).fontFamily);
+    width=Math.max(width,Math.ceil(measure.measureText(String(evaluate(state.body.cells,address,new Set(),cache))).width)+16);
+   }
+   state.body.widths[col]=Math.min(340,width);
+  }
+  ui.touch();drawGrid();
+ }
+ function sizeField(horizontal){const title=horizontal?'عرض العمود':'ارتفاع الصف',options=horizontal?[85,110,145,185,230]:[30,40,55,70];return field(title,select(title,options.map(n=>[n,n]),v=>{for(const address of range()){if(horizontal)state.body.widths[address[0]]=+v;else state.body.heights[address.slice(1)]=+v;}ui.touch();drawGrid();}));}
  function layout(){ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
  function insertFunction(name){
   const selection=range(),single=selection.length===1;

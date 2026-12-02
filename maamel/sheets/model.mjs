@@ -1,5 +1,14 @@
 import {named,result,taskId} from '../office-common/model.mjs';
+const marks=[
+ ['درجات سعد'],['المواد الدراسية','الاختبار الأول','الاختبار الثاني','الاختبار الثالث','الاختبار النهائي','مجموع الدرجات'],
+ ['القرآن الكريم والدراسات الإسلامية',100,98,100,100],['اللغة العربية',98,96,97,97],['اللغة الإنجليزية',90,95,92,92],
+ ['الرياضيات',94,95,93,94],['العلوم',97,96,100,98],['الدراسات الاجتماعية',99,100,100,100],['التربية الفنية',100,99,98,100]
+];
 export const tasks=[
+ {id:'marks-format',title:'تنسيق خلايا جدول الدرجات',page:298,instructions:'ارفع ارتفاع الصفوف ٣–٩، وفعّل التفاف النص في E2. وسّط الدرجات في B3:E9. اكتب Max في A11 وMin في A12 واضبط زاوية النص للخليتين على ٤٥ درجة.'},
+ {id:'marks-sum',title:'مجموع درجات المادة',page:304,instructions:'في F3 استخدم دالة SUM لجمع درجات المادة من B3 إلى E3. غيّر إحدى الدرجات ولاحظ تحديث المجموع.'},
+ {id:'marks-table',title:'إنشاء جدول درجات سعد',page:287,instructions:'أعد إنشاء جدول الدرجات المعروض في الصفحة ٢٨٧، ابتداءً من A1. لوّن صف رؤوس الأعمدة واترك خلايا مجموع الدرجات فارغة.'},
+ {id:'marks-width',title:'ضبط عرض أعمدة الدرجات',page:289,instructions:'وسّع عمود المواد الدراسية A حتى تظهر الأسماء، ثم حدد B2 واستخدم الاحتواء التلقائي لعرض العمود من أدوات الخلايا.'},
  {id:'secret',title:'الرسالة السرية',page:224,instructions:'اكتب الحرف المناسب في كل خلية: A2 ا، B3 ل، C4 ح، D5 ا، E6 س، F7 ب. اقرأ الكلمة من أعلى لأسفل.'},
  {id:'travel',title:'وجهات السفر المفضلة',page:234,instructions:'في جدول الوجهات، كبّر خط رؤوس الأعمدة واجعلها غامقة وملونة. وسّط أسماء الوجهات واختر لون تعبئة لكل منها، ثم احفظ المصنف باسم مناسب.'},
  {id:'votes',title:'احسب أصوات الرحلة',page:237,instructions:'اكتب في D2:D6 صيغ جمع تصويت الفصلين لكل وجهة. احسب مجموع كل فصل في B7 وC7. أضف صوتين لحصن نجران في الفصل أ، وراقب تغير الإجماليات. احفظ المصنف.'},
@@ -8,7 +17,8 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
- if(id!=='secret'&&id!=='free'){trip.forEach((row,i)=>row.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:String(v)}));}
+ if(['marks-width','marks-format','marks-sum'].includes(id)){marks.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEF'[j]+(i+1)]={raw:String(v)}));}
+ if(['travel','votes','cost'].includes(id)){trip.forEach((row,i)=>row.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:String(v)}));}
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
  return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',cells,widths:{A:146},heights:{}}};
 }
@@ -80,7 +90,18 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
- if(id==='secret')Object.entries({A2:'ا',B3:'ل',C4:'ح',D5:'ا',E6:'س',F7:'ب'}).forEach(([a,v])=>checks.push([cells[a]?.raw?.trim()===v,a+' = '+v]));
+ if(id==='marks-table'){
+  marks.forEach((row,i)=>row.forEach((v,j)=>{const a='ABCDEF'[j]+(i+1);checks.push([String(evaluate(cells,a)).trim()===String(v),a]);}));
+  checks.push([[...'ABCDEF'].every(c=>cells[c+'2']?.fill&&cells[c+'2'].fill!=='#ffffff'),'تعبئة صف الرؤوس'],[Array.from({length:7},(_,i)=>cells['F'+(i+3)]?.raw??'').every(v=>v===''),'ترك عمود المجموع فارغًا']);
+ }else if(id==='marks-sum'){
+  checks.push([/^=\s*SUM\s*\(/i.test(cells.F3?.raw||''),'استخدام دالة SUM'],[formulaWorks(cells,'F3',['B3','C3','D3','E3'],sum),'جمع درجات المادة الأربع وتحديث النتيجة عند تغيرها']);
+ }else if(id==='marks-format'){
+  const rows=[3,4,5,6,7,8,9];
+  checks.push([rows.every(n=>state?.body?.heights?.[n]>30),'زيادة ارتفاع جميع الصفوف المطلوبة'],[cells.E2?.wrap===true,'التفاف نص رأس الاختبار النهائي'],[rows.every(n=>[...'BCDE'].every(c=>cells[c+n]?.align==='center')),'توسيط الدرجات'],[['Max','Min'].every((v,i)=>{const cell=cells['A'+(11+i)];return cell?.raw===v&&cell.angle===45;}),'توجيه نص Max وMin بزاوية ٤٥ درجة']);
+ }else if(id==='marks-width'){
+  const w=state?.body?.widths||{};
+  checks.push([w.A>=182,'اتساع عمود المواد'],[Number.isFinite(w.B)&&w.B!==85&&w.B>=60,'ضبط عرض عمود الاختبار'],[marks.every((row,i)=>row.every((v,j)=>String(evaluate(cells,'ABCDEF'[j]+(i+1)))===String(v))),'بقاء البيانات الأصلية']);
+ }else if(id==='secret')Object.entries({A2:'ا',B3:'ل',C4:'ح',D5:'ا',E6:'س',F7:'ب'}).forEach(([a,v])=>checks.push([cells[a]?.raw?.trim()===v,a+' = '+v]));
  else if(id==='travel'){
   for(const col of ['A','B','C']){const c=cells[col+'1'];checks.push([!!c?.bold&&c.size>14&&!!c.color,'تنسيق رأس '+col]);}
   for(let i=2;i<=6;i++)checks.push([!!cells['A'+i]?.fill&&cells['A'+i]?.align==='center','تعبئة وتوسيط A'+i]);checks.push([named(state),'حفظ المصنف']);

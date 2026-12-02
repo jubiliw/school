@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'saudi-population',title:'التعداد السكاني في المملكة العربية السعودية',page:281,instructions:'ابحث مع فريقك عن تغير السكان خلال عشر سنوات ورتّب المدن الرئيسية حسب السكان. نسّق البحث في مجلد مشترك. اعرض بيانات السنوات والمدن مع المراجع ثم احفظ العرض وقدّمه. يراجع المعلم دقة البيانات وترتيب المدن ومصداقية المصادر والتقديم.'},
  {id:'healthy',title:'عرض الأطعمة الصحية',page:188,instructions:'اختر نسق «الأساس» وخط Arial. اكتب عنوان «الأطعمة الصحية» واسمًا مستعارًا في الشريحة الأولى. أضف شريحة «عنوان ومحتوى» بعنوان «الوصف» واكتب فيها فائدة للغذاء المتوازن ثم احفظ.'},
  {id:'sport',title:'رياضتي المفضلة',page:197,instructions:'اكتب «الرياضات» عنوانًا واسمًا مستعارًا في العنوان الفرعي. أدرج صورة رياضية في الشريحة الأولى، وطبّق عليها إطارًا ثم كبّرها وانقلها إلى أسفل اليمين. أضف شريحة تشرح فيها رياضتك.'},
  {id:'introduce',title:'قدّم نفسك',page:202,instructions:'أنشئ خمس شرائح معنونة عن شخصية خيالية واهتماماتها. أضف انتقالًا بين الشرائح وتأثير حركة على عنصر، ثم شغّل العرض.'},
@@ -9,6 +10,11 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='saudi-population'){
+  const content=ss.filter(sl=>sl&&typeof sl==='object').map(sl=>[sl.title,sl.text,sl.notes].filter(v=>typeof v==='string').join(' ')).join(' ').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  const years=new Set(content.match(/(?:19|20|14)\d{2}(?!\d)/g)||[]);
+  return result([[ss.some(sl=>/السكان|السكاني/.test(sl?.title)&&/المملكة|السعودية/.test(content)),'عنوان العرض وموضوعه'],[years.size>=2,'بيانات سنوات مختلفة'],[ss.some(sl=>/المدن|مدن|الرياض|جدة/.test(sl?.title+' '+sl?.text)),'عرض المدن'],[/https?:\/\/[^\s]+|الهيئة العامة للإحصاء/.test(content),'ذكر مصدر للبيانات'],[named(state),'حفظ العرض']]);
+ }
  if(id==='healthy')return result([[b.theme==='basis'&&b.font==='Arial','نسق الأساس وخط Arial'],[normalize(first.title)==='الاطعمة الصحية','عنوان الأطعمة الصحية'],[filled(first.text),'العنوان الفرعي'],[second.layout==='content'&&normalize(second.title)==='الوصف','شريحة الوصف وتخطيطها'],[second.text?.trim().length>=10,'وصف الفائدة'],[named(state),'حفظ العرض']]);
  if(id==='sport'){const pic=first.items?.find(x=>x.kind==='image'&&x.asset==='sport');return result([[first.title?.trim()==='الرياضات'&&filled(first.text),'عنوان واسم مستعار'],[!!pic,'صورة رياضية في الأولى'],[pic?.frame==='frame','نمط الصورة'],[pic?.w>28,'تكبير الصورة'],[pic?.x>=50&&pic?.y>=48,'نقل الصورة إلى أسفل اليمين'],[second.text?.trim().length>=8,'شريحة تصف الرياضة']]);}
  if(id==='introduce')return result([[ss.length===5,'خمس شرائح'],[ss.length===5&&ss.every(s=>filled(s.title)),'عنوان في كل شريحة'],[new Set(ss.map(s=>s.text?.trim()).filter(Boolean)).size>=3,'ثلاثة نصوص مختلفة على الأقل'],[ss.slice(1).some(s=>s.transition&&s.transition!=='none'),'انتقال لشريحة تالية'],[ss.some(s=>s.textAnimation&&s.textAnimation!=='none'||s.items?.some(i=>i.animation&&i.animation!=='none')),'حركة على عنصر']]);

@@ -154,6 +154,27 @@
       "lesson": "مشاركة الملفات",
       "start": 269,
       "end": 280
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "مشروع الوحدة",
+      "start": 281,
+      "end": 281
+    },
+    {
+      "term": 2,
+      "unit": "جداول البيانات",
+      "lesson": "الصفوف والأعمدة",
+      "start": 287,
+      "end": 302
+    },
+    {
+      "term": 2,
+      "unit": "جداول البيانات",
+      "lesson": "العمليات الحسابية",
+      "start": 303,
+      "end": 304
     }
   ],
   "activities": [
@@ -451,6 +472,31 @@
       "program": "review",
       "task": "account-terms",
       "page": 278
+    },
+    {
+      "program": "slides",
+      "task": "saudi-population",
+      "page": 281
+    },
+    {
+      "program": "sheets",
+      "task": "marks-table",
+      "page": 287
+    },
+    {
+      "program": "sheets",
+      "task": "marks-width",
+      "page": 289
+    },
+    {
+      "program": "sheets",
+      "task": "marks-format",
+      "page": 298
+    },
+    {
+      "program": "sheets",
+      "task": "marks-sum",
+      "page": 304
     }
   ]
 }
