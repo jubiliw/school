@@ -382,6 +382,16 @@
       "program": "review",
       "task": "network-scope",
       "page": 252
+    },
+    {
+      "program": "web",
+      "task": "search-math",
+      "page": 254
+    },
+    {
+      "program": "web",
+      "task": "search-translation",
+      "page": 254
     }
   ]
 }

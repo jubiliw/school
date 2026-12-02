@@ -1,3 +1,4 @@
+import {calculate,translate,exercises,vocabulary} from './search-tools.mjs';
 import {windowView} from './window.mjs';
 import {HOME,pages,search,navigate,save,initial,safety,tabAction,favorites,toggleFavorite} from './model.mjs';
 export function mount(host,state,onChange,task){
@@ -32,9 +33,24 @@ export function mount(host,state,onChange,task){
   for(const url of saved)btn(list,pages.find(page=>page.url===url).title,()=>go(url));
  }
  function draw(){drawFavorites();drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
- if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;f.append(input);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){const results=search(q);txt('p',results.length+' نتائج');results.forEach(p=>{btn(article,p.title+' · '+p.publisher,()=>go(p.url)).className='result';txt('small',p.url).className='site-source';});}return;}
+ if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;f.append(input);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){
+ const answer=calculate(q)??translate(q);
+ if(answer!==null)txt('p','النتيجة · '+answer);
+ const results=search(q);txt('p',results.length+' نتائج');results.forEach(p=>{btn(article,p.title+' · '+p.publisher,()=>go(p.url)).className='result';txt('small',p.url).className='site-source';});}return;}
  const page=pages.find(p=>p.url===url);if(!page){txt('p','هذا العنوان خارج مكتبة التدريب. استخدم البحث للعثور على صفحة متاحة.');return;}
  txt('h3',page.title);txt('small',page.publisher);txt('p',page.text);btn(article,'نسخ مقتطف',()=>{clip=window.getSelection()?.toString().trim()||page.text;status('نُسخ المقتطف.');});btn(article,'إدراج عنوان المصدر',()=>{$('[data-source]').value=page.url;change({...s,source:page.url});});for(const i of page.links||[])btn(article,pages[i].title,()=>go(pages[i].url));}
+ if(['search-math','search-translation'].includes(task)){
+  const questions=task==='search-math'?exercises:vocabulary.map(pair=>pair[0]);
+  const panel=document.createElement('fieldset'),legend=document.createElement('legend');
+  legend.textContent='جدول النتائج';panel.append(legend);
+  for(const [index,question] of questions.entries()){
+   const label=document.createElement('label'),input=document.createElement('input');
+   input.value=s.responses?.[index]??'';input.maxLength=80;label.dir='auto';label.append(question,input);
+   input.oninput=()=>change({...s,responses:{...s.responses,[index]:input.value}});
+   panel.append(label);
+  }
+  article.after(panel);
+ }
  $('form').onsubmit=e=>{e.preventDefault();visit(address.value);};$('[data-back]').onclick=()=>{change({...s,cursor:s.cursor-1});draw();};$('[data-next]').onclick=()=>{change({...s,cursor:s.cursor+1});draw();};$('[data-home]').onclick=()=>go(HOME);
  for(const [key,sel]of [['filename','[data-file]'],['source','[data-source]'],['note','textarea']]){const el=$(sel);el.value=s[key];el.oninput=()=>change({...s,[key]:el.value});}
  $('[data-paste]').onclick=()=>{if(!clip)return status('انسخ مقتطفًا من الصفحة أولًا.');const a=$('textarea');a.setRangeText(clip,a.selectionStart,a.selectionEnd,'end');change({...s,note:a.value});status('أُلصق النص.');};

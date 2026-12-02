@@ -1,3 +1,4 @@
+import {calculate,exercises,vocabulary} from './search-tools.mjs';
 export const HOME='https://بحث.test/';
 export const pages=[
  {url:'https://موسوعة.test/الروبوتات',title:'الروبوتات',publisher:'موسوعة معامل التعليمية',text:'الروبوت آلة تنفذ سلسلة أوامر. تستقبل المستشعرات معلومات عن البيئة وتستخدم المحركات للتحرك.'},
@@ -26,6 +27,8 @@ export function toggleFavorite(state,url){
  return {...state,favorites:saved.includes(url)?saved.filter(item=>item!==url):[...saved,url]};
 }
 export const tasks=[
+ {id:'search-math',title:'الحساب في محرك البحث',page:254,instructions:'اكتب كل معادلة في البحث، ثم سجّل ناتجها في الجدول.'},
+ {id:'search-translation',title:'ترجمة الكلمات',page:254,instructions:'ابحث عن الكلمات الخمس وسجّل ترجمتها الإنجليزية في الجدول.'},
  {id:'three-favorites',title:'مواقعي المفضلة',page:254,instructions:'اختر ثلاثة مواقع مختلفة من مكتبة التدريب. افتح كل صفحة وأضفها إلى المفضلة، ثم افتح إحداها من قائمة المفضلة.'},
  {id:'safety',title:'السلامة عند استخدام الإنترنت',instructions:'اقرأ مواقف التواصل الرقمي واختر التصرف المناسب في كل موقف، ثم احفظ إجاباتك.',page:112},
  {id:'robot',title:'البحث عن الروبوتات',instructions:'ابحث عن الروبوتات. افتح بطاقة الموسوعة وسجّل عنوان الصفحة في حقل المصدر.',page:97,target:0},
@@ -41,6 +44,15 @@ export function search(q){const words=norm(q).split(/\s+/).filter(Boolean);retur
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(['search-math','search-translation'].includes(id)){
+  const expected=id==='search-math'?exercises.map(calculate):vocabulary.map(pair=>pair[1]);
+  const count=expected.filter((answer,i)=>{
+   const input=String(s?.responses?.[i]??'').trim().toLowerCase();
+   if(typeof answer==='string')return input===answer||(answer==='image'&&input==='picture');
+   return !!input&&Number(input.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace('٫','.'))===answer;
+  }).length;
+  return {score:Math.round(100*count/expected.length),feedback:'عدد النتائج الصحيحة '+count+' من '+expected.length};
+ }
  if(id==='three-favorites'){
   const sites=new Set(favorites(s).map(url=>new URL(url).hostname));
   return {score:Math.round(Math.min(3,sites.size)*100/3),feedback:sites.size>=3?'حفظت ثلاثة مواقع مختلفة.':'احفظ صفحات من ثلاثة مواقع مختلفة.'};
