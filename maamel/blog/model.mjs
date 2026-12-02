@@ -1,4 +1,6 @@
 export const tasks=[
+ {id:'museum-blog',title:'مدونة حول المتاحف',page:352,instructions:'ابحث عن متاحف في المملكة وأنشئ تدوينة تتضمن معلومات وصورة مضبوطة الحجم، وأضف مصدر المادة. انشر التدوينة داخل المعمل.'},
+ {id:'blog-replies',title:'تعليقات المدونة والردود',page:343,instructions:'انشر تدوينة قصيرة، ثم انتقل إلى عرض المدونة وأضف تعليقًا تجريبيًا وردًا عليه.'},
  {id:'create-blog',title:'إنشاء المدوّنة',page:330,instructions:'اختر عنوانًا للمدونة وعنوانًا لاتينيًا واسمًا مستعارًا للعرض. تُحفظ المدونة داخل معامل.'},
  {id:'publish-post',title:'معاينة تدوينة ونشرها',page:341,instructions:'أنشئ تدوينة عن الغذاء الصحي بعنوان ونص من فقرتين. أدرج صورة، عاين التدوينة ثم انشرها داخل معملك.'}
 ];
@@ -6,6 +8,13 @@ export function initial(){return {title:'',slug:'',author:'',posts:[],selected:n
 export function grade(s,task){
  const setup=[s?.title?.trim(),/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s?.slug||''),s?.author?.trim()];
  if(task==='create-blog')return {score:Math.round(100*setup.filter(Boolean).length/3),feedback:'يُفحص عنوان المدونة وعنوانها اللاتيني واسم العرض.'};
+ if(task==='blog-replies'){
+  const scores=(s?.posts||[]).filter(p=>p.published).map(p=>{const cs=p.comments||[];const roots=cs.filter(c=>!c.parent&&c.body?.trim());return 25+25*Number(roots.length>0)+50*Number(cs.some(c=>c.body?.trim()&&roots.some(r=>r.id===c.parent)));});return {score:Math.max(0,...scores),feedback:'المعيار: مشاركة منشورة وتعليق ورد مرتبط به.'};
+ }
+ if(task==='museum-blog'){
+  const scores=(s?.posts||[]).map(p=>p.published).filter(Boolean).map(p=>[p.title?.trim(),p.body?.trim(),p.image,p.source?.trim()].filter(Boolean).length);
+  return {score:25*Math.max(0,...scores),feedback:'تُفحص عناصر التدوينة المنشورة، ويراجع المعلم موضوعها وسلامة المصادر ووضوح الصور.'};
+ }
  const scores=(Array.isArray(s?.posts)?s.posts:[]).map(p=>[p?.published?.title?.trim(),p?.published?.body?.trim().split(/\n+/).filter(x=>x.trim()).length>=2,/^data:image\/(png|jpeg|webp);base64,/.test(p?.published?.image||''),!!p?.published].filter(Boolean).length);
  return {score:25*Math.max(0,...scores),feedback:'يُقيّم عنوان النسخة المنشورة وفقرتاها وصورتها وحالة النشر. يراجع المعلم المحتوى.'};
 }

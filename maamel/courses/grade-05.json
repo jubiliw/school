@@ -188,7 +188,21 @@
       "unit": "وسائل التواصل الاجتماعي",
       "lesson": "التدوين",
       "start": 326,
-      "end": 341
+      "end": 346
+    },
+    {
+      "term": 2,
+      "unit": "وسائل التواصل الاجتماعي",
+      "lesson": "مشروع الوحدة",
+      "start": 352,
+      "end": 352
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "الروبوتات في حياتنا اليومية",
+      "start": 359,
+      "end": 362
     }
   ],
   "activities": [
@@ -556,6 +570,21 @@
       "program": "blog",
       "task": "publish-post",
       "page": 341
+    },
+    {
+      "program": "blog",
+      "task": "blog-replies",
+      "page": 343
+    },
+    {
+      "program": "blog",
+      "task": "museum-blog",
+      "page": 352
+    },
+    {
+      "program": "robot",
+      "task": "circle",
+      "page": 362
     }
   ]
 }
