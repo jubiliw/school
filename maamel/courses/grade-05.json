@@ -133,6 +133,13 @@
       "lesson": "اختبر نفسك: الحركة والبث والملامسة",
       "start": 236,
       "end": 237
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "الإنترنت والشبكة العنكبوتية",
+      "start": 245,
+      "end": 254
     }
   ],
   "activities": [
@@ -365,6 +372,16 @@
       "program": "scratch",
       "task": "baseball-catch",
       "page": 237
+    },
+    {
+      "program": "web",
+      "task": "three-favorites",
+      "page": 254
+    },
+    {
+      "program": "review",
+      "task": "network-scope",
+      "page": 252
     }
   ]
 }

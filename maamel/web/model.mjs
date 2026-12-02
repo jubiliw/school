@@ -16,7 +16,17 @@ export const safety=[
  {question:'وصلتك رسالة مزعجة تكررت. كيف تتصرف؟',options:['أنشرها للجميع','أرسل معلوماتي','أخبر شخصًا بالغًا أثق به'],correct:2},
  {question:'كيف تحافظ على فعالية برنامج مكافحة الفيروسات؟',options:['أحدّثه دوريًا','أغلقه عند الاتصال','أحذفه بعد تثبيته'],correct:0}
 ];
+export function favorites(state){
+ const urls=Array.isArray(state?.favorites)?state.favorites:[];
+ return [...new Set(urls.filter(url=>pages.some(page=>page.url===url)))];
+}
+export function toggleFavorite(state,url){
+ const saved=favorites(state);
+ if(!pages.some(page=>page.url===url))return state;
+ return {...state,favorites:saved.includes(url)?saved.filter(item=>item!==url):[...saved,url]};
+}
 export const tasks=[
+ {id:'three-favorites',title:'مواقعي المفضلة',page:254,instructions:'اختر ثلاثة مواقع مختلفة من مكتبة التدريب. افتح كل صفحة وأضفها إلى المفضلة، ثم افتح إحداها من قائمة المفضلة.'},
  {id:'safety',title:'السلامة عند استخدام الإنترنت',instructions:'اقرأ مواقف التواصل الرقمي واختر التصرف المناسب في كل موقف، ثم احفظ إجاباتك.',page:112},
  {id:'robot',title:'البحث عن الروبوتات',instructions:'ابحث عن الروبوتات. افتح بطاقة الموسوعة وسجّل عنوان الصفحة في حقل المصدر.',page:97,target:0},
  {id:'privacy',title:'مستند عن الخصوصية',instructions:'ابحث عن الخصوصية وانقل تعريفها إلى مستند. اذكر عنوان المصدر، واختر اسمًا للملف ثم احفظه.',page:106,target:2},
@@ -30,7 +40,12 @@ const norm=s=>String(s??'').replace(/[ًٌٍَُِّْ]/g,'').replace(/[أإآ]/
 export function search(q){const words=norm(q).split(/\s+/).filter(Boolean);return words.length?pages.filter(p=>words.every(w=>norm(p.title+' '+p.text+' '+p.publisher).includes(w))):[];}
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
-export function grade(s,id){if(id==='safety'){const count=safety.filter((q,i)=>s?.safetyAnswers?.[i]===q.correct).length;return {score:Math.round(100*count/safety.length),feedback:count===safety.length?'تعاملك مع المواقف يحمي خصوصيتك.':'راجع الاسم المستعار، وطريقة طلب المساعدة، وتحديث الحماية.'};}const t=tasks.find(x=>x.id===id)||tasks.find(x=>x.id==='robot'), p=pages[t.target], doc=t.id==='robot'?s:s?.saved;
+export function grade(s,id){
+ if(id==='three-favorites'){
+  const sites=new Set(favorites(s).map(url=>new URL(url).hostname));
+  return {score:Math.round(Math.min(3,sites.size)*100/3),feedback:sites.size>=3?'حفظت ثلاثة مواقع مختلفة.':'احفظ صفحات من ثلاثة مواقع مختلفة.'};
+ }
+if(id==='safety'){const count=safety.filter((q,i)=>s?.safetyAnswers?.[i]===q.correct).length;return {score:Math.round(100*count/safety.length),feedback:count===safety.length?'تعاملك مع المواقف يحمي خصوصيتك.':'راجع الاسم المستعار، وطريقة طلب المساعدة، وتحديث الحماية.'};}const t=tasks.find(x=>x.id===id)||tasks.find(x=>x.id==='robot'), p=pages[t.target], doc=t.id==='robot'?s:s?.saved;
  const src=doc?.source?.trim()===p.url; const correctNote=typeof doc?.note==='string'&&doc.note.trim().length>=10&&norm(p.text+' '+p.title).includes(norm(doc.note).replace(/[.،]+$/,''));
  const checks=t.id==='robot'?[src]:[src,correctNote,Boolean(doc?.filename?.trim())];
  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:checks.every(Boolean)?'استوفيت معايير النشاط.':!src?'راجع عنوان المصدر المحدد في النشاط.':!correctNote?'انقل عبارة ذات معنى من البطاقة التعليمية.':'اختر اسمًا للمستند ثم احفظه.'};}

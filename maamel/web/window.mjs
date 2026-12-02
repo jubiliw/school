@@ -21,5 +21,6 @@ export const windowView = `
 </style>
 <div class="wb-title"><div data-tabs role="tablist" aria-label="علامات التبويب"></div><button data-add aria-label="علامة تبويب جديدة" title="علامة تبويب جديدة">＋</button><button data-close aria-label="إغلاق علامة التبويب" title="إغلاق علامة التبويب">×</button><small>متصفح معامل · صفحات تدريب محلية</small></div>
 <form class="wb-bar"><button type="button" data-back aria-label="رجوع" title="رجوع">→</button><button type="button" data-next aria-label="تقدم" title="تقدم">←</button><button type="button" data-reload aria-label="تحديث الصفحة" title="تحديث">↻</button><button type="button" data-home>الرئيسة</button><input name="url" dir="ltr" aria-label="شريط العنوان أو البحث"><button>انتقال</button></form>
+<details><summary>المفضلة</summary><button type="button" data-star>إضافة الصفحة إلى المفضلة</button><div data-favorites></div></details>
 <article aria-live="polite"></article>
 <details open><summary>مستند البحث</summary><label>اسم الملف<input data-file maxlength="80"></label><label>عنوان المصدر<input data-source dir="ltr" maxlength="220"></label><label>النص المنقول<textarea rows="3" maxlength="4000"></textarea></label><footer><button data-paste>لصق المقتطف</button><button data-save>حفظ المستند</button><output></output></footer></details>`;

@@ -1,5 +1,5 @@
 import {windowView} from './window.mjs';
-import {HOME,pages,search,navigate,save,initial,safety,tabAction} from './model.mjs';
+import {HOME,pages,search,navigate,save,initial,safety,tabAction,favorites,toggleFavorite} from './model.mjs';
 export function mount(host,state,onChange,task){
  let s={...initial(),...state};host.replaceChildren();const box=document.createElement('section');box.dir='rtl';box.className='wb-lab';host.append(box);
  box.innerHTML=windowView;
@@ -23,7 +23,15 @@ export function mount(host,state,onChange,task){
  $('[data-add]').onclick=()=>{change(tabAction(s,'add'));draw();address.focus();address.select();};
  $('[data-close]').onclick=()=>{change(tabAction(s,'close'));draw();};
  $('[data-reload]').onclick=()=>{draw();status('حُدّثت الصفحة من مكتبة التدريب.');};
- function draw(){drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
+ function drawFavorites(){
+  const current=s.history[s.cursor],saved=favorites(s),star=$('[data-star]'),list=$('[data-favorites]');
+  star.disabled=!pages.some(page=>page.url===current);
+  star.textContent=saved.includes(current)?'إزالة الصفحة من المفضلة':'إضافة الصفحة إلى المفضلة';
+  star.onclick=()=>{change(toggleFavorite(s,current));drawFavorites();};
+  list.replaceChildren();
+  for(const url of saved)btn(list,pages.find(page=>page.url===url).title,()=>go(url));
+ }
+ function draw(){drawFavorites();drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
  if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;f.append(input);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){const results=search(q);txt('p',results.length+' نتائج');results.forEach(p=>{btn(article,p.title+' · '+p.publisher,()=>go(p.url)).className='result';txt('small',p.url).className='site-source';});}return;}
  const page=pages.find(p=>p.url===url);if(!page){txt('p','هذا العنوان خارج مكتبة التدريب. استخدم البحث للعثور على صفحة متاحة.');return;}
  txt('h3',page.title);txt('small',page.publisher);txt('p',page.text);btn(article,'نسخ مقتطف',()=>{clip=window.getSelection()?.toString().trim()||page.text;status('نُسخ المقتطف.');});btn(article,'إدراج عنوان المصدر',()=>{$('[data-source]').value=page.url;change({...s,source:page.url});});for(const i of page.links||[])btn(article,pages[i].title,()=>go(pages[i].url));}
