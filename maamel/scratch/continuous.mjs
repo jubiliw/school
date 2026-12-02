@@ -6,17 +6,17 @@ function* instructions(blocks,depth=0,condition=()=>false){
   if(block.op==='ifElseText'){
    yield* instructions(condition(block)?block.body:block.otherwise,depth+1,condition);continue;
   }
-  if(['ifTouch','ifColor','ifColorPair','ifAnswer','ifTextAnswer'].includes(block.op)){
+  if(['ifCondition','ifTouch','ifColor','ifColorPair','ifAnswer','ifTextAnswer'].includes(block.op)){
    if(condition(block))yield* instructions(block.body??[],depth+1,condition);
    continue;
   }
   if(block.op==='waitCondition'){while(!condition(block))yield {op:'yield'};continue;}
-  if(block.op==='untilKey'||block.op==='untilCondition'){
+  if(['untilKey','untilCondition','untilVar'].includes(block.op)){
    while(!condition(block)){yield* instructions(block.body??[],depth+1,condition);yield {op:'yield'};}
    continue;
   }
   if(block.op==='forever'){while(true){yield* instructions(block.body??[],depth+1,condition);yield {op:'yield'};}}
-  if(block.op==='repeat'){for(let i=0;i<Math.min(100,block.n);i++)yield* instructions(block.body??[],depth+1,condition);}
+  if(block.op==='repeat'){for(let i=0;i<Math.min(200,block.n);i++){yield* instructions(block.body??[],depth+1,condition);yield {op:'slice'};}}
   else yield block;
  }
 }
@@ -31,7 +31,7 @@ function scripts(actor,event,message){
  }
  return groups;
 }
-export function createMotionScene(actors,{random=Math.random,sensing=()=>false,event='flag',message,actorIndex=null}={}){
+export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensing=()=>false,event='flag',message,actorIndex=null}={}){
  let pointer=null,stopped=false,answer='',questionId=0;
  const questions=[],held=new Set(),variables=new Map();
  const read=value=>{
@@ -42,8 +42,9 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false,e
  const numeric=v=>Number(String(v).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.'))||0;
  const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0,stamps:[]}));
  const condition=sprite=>block=>{
-  if(block.op==='waitCondition'||block.op==='untilCondition'){
-   const sensor=k=>['pointer','edge','sprite'].includes(k)?condition(sprite)({op:'ifTouch',target:k}):held.has(k);
+  if(block.op==='untilVar')return numeric(variables.get(String(block.name).trim()))===Number(block.value);
+  if(['ifCondition','waitCondition','untilCondition'].includes(block.op)){
+   const sensor=k=>String(k).startsWith('touch:')?condition(sprite)({op:'ifTouch',target:k.slice(6)}):['pointer','edge','sprite'].includes(k)?condition(sprite)({op:'ifTouch',target:k}):held.has(k);
    const left=sensor(block.left);return block.operator==='one'?left:block.operator==='not'?!left:block.operator==='or'?left||sensor(block.right):left&&sensor(block.right);
   }
   if(block.op==='untilKey')return block.key==='any'?held.size>0:held.has(block.key);
@@ -101,9 +102,16 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false,e
      }
      if(b.op==='goPointer'){if(pointer){sprite.x=Math.max(-220,Math.min(220,pointer.x));sprite.y=Math.max(-160,Math.min(160,pointer.y));}continue;}
      if(b.op==='goRandom'){sprite.x=Math.round(random()*440-220);sprite.y=Math.round(random()*320-160);continue;}
+     if(b.op==='show'||b.op==='hide'){sprite.hidden=b.op==='hide';continue;}
+     if(b.op==='nextCostume'){
+      const current=sprite.costume??sprite.actor.costume;
+      const pair=[['key-blue','key-tilt'],['fish','fish-swim'],['jelly','jelly-pulse'],['cloud-a','cloud-b'],['building-a','building-b'],['rocket-a','rocket-b'],['hen-c','hen-d'],['orange','slate']].find(g=>g.includes(current));
+      if(pair)sprite.costume=pair[1-pair.indexOf(current)];continue;
+     }
      if(b.op==='stamp'){if(sprite.stamps.length>=1200)sprite.stamps.shift();sprite.stamps.push({x:sprite.x,y:sprite.y,angle:sprite.angle,costume:sprite.costume??sprite.actor.costume,time:0});continue;}
      if(b.op==='erase'){for(const a of sprites)a.stamps=[];continue;}
      if(b.op==='costume'){sprite.costume=b.costume;continue;}
+     if(b.op==='slice')continue;
      if(b.op==='yield'){thread.due+=16;continue;}
      if(b.op==='stopAll'){stopped=true;questions.length=0;for(const other of sprites)other.threads=[];return;}
      if(b.op==='stopOther'){sprite.threads=[thread];continue;}
@@ -112,11 +120,12 @@ export function createMotionScene(actors,{random=Math.random,sensing=()=>false,e
       sprite.glide={from:{x:sprite.x,y:sprite.y},to:{x:Math.max(-240,Math.min(240,Number(b.x)||0)),y:-Math.max(-180,Math.min(180,Number(b.y)||0))},start:thread.due,end};
       thread.due=end;continue;
      }
+     if(b.op==='sound'){sound(b.sound);thread.due+=300;continue;}
      if(b.op==='sayPosition'){sprite.speech=String(Math.round(b.axis==='y'?-sprite.y:sprite.x));thread.due+=1000*Math.max(.1,Math.min(60,Number(b.seconds)||2));sprite.until=thread.due;continue;}
      if(b.op==='say'){sprite.speech=String(b.text??'');thread.due+=1000*Math.max(.1,Math.min(60,Number(b.seconds)||2));sprite.until=thread.due;continue;}
      const r=run({x:sprite.x,y:sprite.y,blocks:[{op:'flag'},b]},'scratch',[],'flag',{x:sprite.x,y:sprite.y,angle:sprite.angle});
      if(!r.valid){sprite.threads=sprite.threads.filter(t=>t!==thread);break;}
-     sprite.x=r.x;sprite.y=r.y;sprite.angle=r.angle;thread.due+=r.time;
+     sprite.x=r.x;sprite.y=r.y;sprite.angle=r.angle;thread.due+=r.time||(['changeX','changeY'].includes(b.op)?16:0);
     }
    }
   }

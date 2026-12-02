@@ -45,9 +45,9 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
        const from={x,y},start=time;
        if(b.op==='goRandom'){x=Math.round(Math.random()*440-220);y=Math.round(Math.random()*320-160);}
        else if(b.op==='gotoXY'||b.op==='glideXY'){x=number(b.x,0,-240,240);y=-number(b.y,0,-180,180);}
-       else if(b.op==='setX')x=clamp(n,-240,240);
+       else if(b.op==='setX')x=clamp(n,-270,270);
        else if(b.op==='setY')y=-clamp(n,-180,180);
-       else if(b.op==='changeX')x=clamp(x+n,-240,240);
+       else if(b.op==='changeX')x=clamp(x+n,-270,270);
        else y=clamp(y-n,-180,180);
        if(b.op==='glideXY')time+=1000*number(b.seconds,1,.1,60);
        frames.push({x,y,angle,startTime:start,time});
@@ -80,7 +80,7 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       case 'say':e.text=String(b.text??'').slice(0,180);time+=1000*number(b.seconds,2,.1,60);break;
       case 'sound':e.sound=String(b.sound??'').slice(0,50);time+=300;break;
       case 'wait':time+=1000*number(b.n,1,0,60);break;
-      case 'repeat':for(let j=0;j<Math.floor(number(b.n,10,0,100));j++)execute(b.body,depth+1);break;
+      case 'repeat':for(let j=0;j<Math.floor(number(b.n,10,0,200));j++)execute(b.body,depth+1);break;
       case 'down':down=true;break;
       case 'up':down=false;break;
       case 'erase':segments=[];stamps=[];break;

@@ -18,9 +18,9 @@ export function createSensing(scene){
  function prepare(ctx){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,480,360);ctx.translate(240,180);}
  function actor(ctx,sprite){paintSprite(ctx,'scratch',sprite.x,sprite.y,sprite.angle,1,sprite.costume??sprite.actor.costume);}
  return (sprite,sprites,block)=>{
-  prepare(own);actor(own,sprite);prepare(other);
+  if(sprite.hidden)return false;prepare(own);actor(own,sprite);prepare(other);
   if(block.op!=='ifTouch')paintBackdrop(other,'scratch',scene);
-  for(const candidate of sprites)if(candidate!==sprite&&(block.op!=='ifTouch'||block.target==='sprite'||(candidate.costume??candidate.actor.costume)===block.target))actor(other,candidate);
+  for(const candidate of sprites)if(!candidate.hidden&&candidate!==sprite&&(block.op!=='ifTouch'||block.target==='sprite'||((candidate.costume??candidate.actor.costume)===block.target||candidate.actor.costume===block.target)))actor(other,candidate);
   return overlapPixels(own.getImageData(0,0,480,360).data,other.getImageData(0,0,480,360).data,block.op==='ifColorPair'?block.source:null,block.op==='ifColor'||block.op==='ifColorPair'?block.color:null);
  };
 }

@@ -1,6 +1,10 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['dive-catch','الغوص وصيد الأسماك',191,'سمّ مشروع الغوص واختر خلفية البحر. حرّك الغواص بلوحة المفاتيح. اجعل المفتاح والسمكة وقنديل البحر تتحرك يسارًا وتتبدل مظاهرها. عند التقاط المفتاح اكسب نقطة وعند ملامسة السمكة أو القنديل افقد نقطة.'],
+ ['rocket-points','نقاط المركبة الفضائية',187,'ابدأ بخمس نقاط. زِد points عند التقاط نجمة، وأنقصه عند ملامسة سحابة أو مبنى. اختبر اللعبة حتى نفاد النقاط.'],
+ ['rocket-arrows','حركة المركبة الفضائية',181,'اختر المركبة. غيّر ص بمقدار ١٠ عند ضغط السهم العلوي وبمقدار −١٠ عند ضغط السهم السفلي. بدّل إلى مظهر المركبة الموافق للاتجاه.'],
+ ['city-scroll','تحريك السحب والمباني',182,'على خلفية السماء اجعل السحب عند ص ١٢٠ والمباني عند ص −٤٠. تحرّك بالسحب والمباني من اليمين إلى اليسار بمقدار ٥ و٤ خطوات على الترتيب ثم أعد الحركة بمظهر مختلف.'],
  ['wait-pointer','الانتظار حتى يلمس المؤشر القطة',176,'عند نقر العلم انتظر ملامسة مؤشر الفأرة، ثم غيّر مظهر الكائن وتحرك ٣٠ خطوة.'],
  ['two-keys-stamp','الطباعة بشرط مفتاحين',179,'انتظر ضغط المسافة والسهم الأيمن معًا. كرّر خمس مرات: اطبع الكائن ثم تحرك ٤٥ خطوة.'],
  ['instant-origin','الانتقال إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم اذهب مباشرة إلى س = ٠، ص = ٠.'],
@@ -50,6 +54,59 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(id==='dive-catch'){
+  const actors=[s,...(s.others??[])],diver=actors.find(a=>a.costume==='diver'),checks=[['خلفية بحرية واسم للمشروع',s.scene==='sea'&&s.title?.trim()&&s.title!=='مشروع جديد']];
+  if(!diver)return assess([...checks,['وجود الغواص',false],['حركة الغواص',false],['حركة الكائنات',false],['النقاط',false]]);
+  const available=[...new Set((diver.blocks??[]).filter(b=>b.op==='key').map(b=>b.key))],directions=new Set();
+  for(const key of available){const sc=createMotionScene([{...diver,x:0,y:0}],{event:'key',message:key});for(let t=0;t<=250;t+=16)sc.tick(t);const a=sc.sprites[0];if(a.x!==0&&a.y===0)directions.add(a.x>0?'r':'l');if(a.y!==0&&a.x===0)directions.add(a.y>0?'d':'u');}
+  checks.push(['حركة الغواص في أربعة اتجاهات',directions.size===4]);
+  for(const [kind,delta] of [['key-blue',1],['fish',-1],['jelly',-1]]){
+   const actor=actors.find(a=>a.costume===kind);let contact=false,used=false;
+   const sc=createMotionScene(actors,{sensing:(p,_all,b)=>{if(actor&&contact&&!used&&p.actor===diver&&b.op==='ifTouch'&&b.target===kind){used=true;return true;}return false;}});
+   const piece=sc.sprites.find(a=>a.actor===actor);let previous=piece?.x,left=false,change=false;
+   for(let t=0;t<=2200;t+=20){sc.tick(t);if(piece){left||=piece.x<previous;previous=piece.x;change||=Boolean(piece.costume&&piece.costume!==actor.costume);}}
+   const prior=n=>Number(n??0),initial=new Map(sc.variables);contact=true;
+   for(let t=2220;t<=4500;t+=20)sc.tick(t);
+   checks.push(['حركة وتبديل مظهر '+kind,left&&change],['النقاط عند ملامسة '+kind,used&&[...sc.variables].some(([k,v])=>Number(v)===prior(initial.get(k))+delta)]);
+  }
+  return assess(checks);
+ }
+ if(id==='rocket-points'){
+  const actors=[s,...(s.others??[])],rocket=actors.find(a=>['rocket-a','rocket-b'].includes(a.costume));
+  if(!rocket)return assess([['اختيار المركبة',false]]);
+  const checks=[];
+  for(const [kind,delta] of [['star',1],['cloud-a',-1],['building-a',-1]]){
+   let contact=false,consumed=false;
+   const exists=actors.some(a=>a.costume===kind);
+   const sc=createMotionScene(actors,{sensing:(p,_all,b)=>{
+    if(contact&&!consumed&&exists&&p.actor===rocket&&b.op==='ifTouch'&&b.target===kind){consumed=true;return true;}return false;
+   }});
+   for(let t=0;t<3000;t+=20)sc.tick(t);
+   const prior=Number(sc.variables.get('points'));contact=true;
+   for(let t=3000;t<6000;t+=20)sc.tick(t);
+   checks.push(['تغير النقاط عند ملامسة '+kind,prior===5&&consumed&&Number(sc.variables.get('points'))===prior+delta]);
+  }
+  return assess(checks);
+ }
+ if(id==='rocket-arrows'){
+  const rocket=[s,...(s.others??[])].find(a=>['rocket-a','rocket-b'].includes(a.costume));if(!rocket)return assess([['اختيار المركبة',false]]);
+  const sc=createMotionScene([{...rocket,x:0,y:0}]),p=sc.sprites[0],checks=[];
+  for(const [key,expectedY,costume,t] of [['ArrowUp',-10,'rocket-a',0],['ArrowDown',0,'rocket-b',250]]){
+   sc.key(key,t);sc.tick(t);sc.tick(t+20);sc.release(key);checks.push(['موضع المركبة عند '+key,p.y===expectedY&&p.x===0],['مظهر المركبة عند '+key,p.costume===costume]);
+  }
+  return assess(checks);
+ }
+ if(id==='city-scroll'){
+  const checks=[['خلفية السماء',s.scene==='blue-sky']];
+  for(const [kind,y,step] of [['cloud',-120,5],['building',40,4]]){
+   const actor=[s,...(s.others??[])].find(a=>a.costume===kind+'-a'||a.costume===kind+'-b');
+   if(!actor){checks.push([kind,false],[kind,false]);continue;}
+   const sc=createMotionScene([actor]),p=sc.sprites[0];let advancing=0,wrapped=false,lastX=null,lastPose=null,switched=false;
+   for(let t=0;t<=2600;t+=16){sc.tick(t);if(p.y===y&&lastX-p.x===step)advancing++;if(lastX!==null&&p.x-lastX>200)wrapped=true;if(lastPose&&p.costume!==lastPose)switched=true;lastX=p.x;lastPose=p.costume;}
+   checks.push(['الحركة الأفقية '+kind,advancing>10],['استئناف الحركة بمظهر جديد '+kind,wrapped&&switched]);
+  }
+  return assess(checks);
+ }
  if(id==='wait-pointer'||id==='two-keys-stamp'){
   const start={...s,x:-100,y:0},scene=createMotionScene([start]),sprite=scene.sprites[0];scene.tick(0);
   if(id==='wait-pointer'){

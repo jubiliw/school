@@ -98,6 +98,20 @@
       "lesson": "المعاملات المنطقية في سكراتش",
       "start": 172,
       "end": 179
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "الألعاب في سكراتش",
+      "start": 180,
+      "end": 190
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "مشروع الوحدة",
+      "start": 191,
+      "end": 191
     }
   ],
   "activities": [
@@ -280,6 +294,26 @@
       "program": "scratch",
       "task": "two-keys-stamp",
       "page": 179
+    },
+    {
+      "program": "scratch",
+      "task": "rocket-arrows",
+      "page": 181
+    },
+    {
+      "program": "scratch",
+      "task": "city-scroll",
+      "page": 182
+    },
+    {
+      "program": "scratch",
+      "task": "rocket-points",
+      "page": 187
+    },
+    {
+      "program": "scratch",
+      "task": "dive-catch",
+      "page": 191
     }
   ]
 }

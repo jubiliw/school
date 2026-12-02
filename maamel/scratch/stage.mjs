@@ -28,6 +28,7 @@ export function paintBackdrop(c,kind,scene) {
   c.strokeRect(-218,-150,436,300);path(c,[[0,-150],[0,150]]);circle(c,0,0,42,false);
   for(const side of [-1,1]){c.save();c.scale(side,1);c.strokeRect(155,-68,63,136);if(scene==='basketball'){c.beginPath();c.arc(218,0,110,Math.PI/2,3*Math.PI/2);c.stroke();}c.restore();}
  }
+ if(scene==='blue-sky'){c.fillStyle='#d5f3fc';c.fillRect(-240,-180,480,360);}
  if(scene==='xy'){
   c.fillStyle='white';c.fillRect(-240,-180,480,360);c.strokeStyle='#d9e5ea';c.lineWidth=1;
   for(let x=-240;x<=240;x+=20)path(c,[[x,-180],[x,180]]);
@@ -43,6 +44,25 @@ export function paintSprite(c,kind,x,y,angle,scale=1,costume){
   c.fillStyle='#293a45';c.fillRect(-14,-13,25,5);c.fillRect(-14,8,25,5);
   c.fillStyle='#ffbc53';c.fillRect(-15,-8,30,16);c.fillStyle='#344950';c.fillRect(-7,-6,12,12);
   c.fillStyle='#f1fffa';circle(c,12,-4,2,true);circle(c,12,4,2,true);
+ }else if(costume==='diver'){
+  c.fillStyle='#304863';c.fillRect(-14,-5,24,11);c.fillStyle='#ecc296';circle(c,13,-3,8,true);c.fillStyle='#88d6da';c.fillRect(9,-7,12,5);
+  c.fillStyle='#e5b245';c.fillRect(-10,-12,17,6);c.strokeStyle='#327783';c.lineWidth=4;path(c,[[-12,1],[-22,-5],[-29,-3]]);path(c,[[-12,4],[-21,10],[-29,9]]);
+ }else if(costume==='key-blue'||costume==='key-tilt'){
+  if(costume==='key-tilt')c.rotate(.3);c.strokeStyle='#af7a09';c.lineWidth=4;circle(c,-9,0,6,false);path(c,[[-2,0],[17,0],[17,6]]);path(c,[[10,0],[10,5]]);
+ }else if(['rocket-a','rocket-b'].includes(costume)){
+  c.rotate(costume==='rocket-a'?-.12:.12);c.fillStyle='#ffaf42';path(c,[[-16,-4],[-30,0],[-16,4]],true);
+  c.fillStyle='#bf466a';path(c,[[-13,-6],[-20,-16],[0,-8],[9,0],[0,8],[-20,16],[-13,6]],true);
+  c.fillStyle='#c5d9ed';c.beginPath();c.ellipse(0,0,21,9,0,0,TAU);c.fill();c.fillStyle='#286993';circle(c,9,0,5,true);
+ }else if(['cloud-a','cloud-b'].includes(costume)){
+  c.fillStyle=costume==='cloud-a'?'#fafaff':'#e8edf7';for(const [cx,cy,r] of [[-17,1,9],[-4,-3,14],[12,-1,11],[21,3,7]])circle(c,cx,cy,r,true);
+ }else if(['building-a','building-b'].includes(costume)){
+  const h=costume==='building-a'?78:56;c.fillStyle='#508e99';c.fillRect(-16,-h/2,32,h);c.fillStyle='#cbf5e9';for(let y=-h/2+5;y<h/2-4;y+=10)for(let x=-12;x<13;x+=9)c.fillRect(x,y,5,5);
+ }else if(costume==='star'){
+  c.fillStyle='#ffc42b';path(c,Array.from({length:10},(_,i)=>{const t=i*Math.PI/5-Math.PI/2,r=i%2?7:15;return [r*Math.cos(t),r*Math.sin(t)];}),true);
+ }else if(costume==='egg'){
+  c.fillStyle='#fff0c7';c.beginPath();c.ellipse(0,0,9,14,0,0,TAU);c.fill();
+ }else if(costume==='bowl'){
+  c.fillStyle='#af5d2e';c.beginPath();c.ellipse(0,0,20,13,0,0,Math.PI);c.fill();c.fillStyle='#783f26';c.fillRect(-20,-2,40,4);
  }else if(costume==='glove'){
   c.fillStyle='#c25371';c.fillRect(-13,-4,26,23);for(let i=0;i<4;i++){c.beginPath();c.ellipse(-10+i*7,-13,4,14-i%2*3,0,0,TAU);c.fill();}c.beginPath();c.ellipse(17,2,5,12,.7,0,TAU);c.fill();c.strokeStyle='#743c52';c.lineWidth=2;c.strokeRect(-10,10,20,8);
  }else if(costume==='ball-a'){
@@ -77,7 +97,8 @@ export function paintSprite(c,kind,x,y,angle,scale=1,costume){
   c.fillStyle=({blueBalloon:'#279bd2',yellowBalloon:'#f2ac18',purpleBalloon:'#9160b5'})[costume];
   c.beginPath();c.ellipse(0,-4,12,16,0,0,TAU);c.fill();path(c,[[0,10],[-2,15],[2,15]],true);c.strokeStyle='#806f70';c.lineWidth=1;
   c.beginPath();c.moveTo(0,15);c.bezierCurveTo(7,20,-6,24,1,29);c.stroke();
- }else if(['fish','puffer','jelly'].includes(costume)){
+ }else if(['fish','fish-swim','puffer','jelly','jelly-pulse'].includes(costume)){
+  if(costume==='fish-swim'){c.scale(1,.84);costume='fish';}if(costume==='jelly-pulse'){c.scale(1.12,.8);costume='jelly';}
   c.fillStyle=costume==='fish'?'#ff8945':costume==='jelly'?'#e996b4':'#f6c974';
   if(costume==='jelly'){
    c.beginPath();c.arc(0,1,13,Math.PI,TAU);c.fill();c.strokeStyle='#ebaac8';c.lineWidth=2;
@@ -123,7 +144,7 @@ export function renderStage(canvas,state,kind,result,t=0,onPose,layer=false){
   c.strokeStyle=kind==='robot'?'#1e4248':'hsl('+l.color*3.6+' 78% 43%)';c.lineWidth=kind==='robot'?2:l.width;path(c,[[l.from.x,l.from.y],[l.from.x+(l.to.x-l.from.x)*k,l.from.y+(l.to.y-l.from.y)*k]]);
  }
  for(const s of result?.stamps||[])if(s.time<=t)paintSprite(c,kind,s.x,s.y,s.angle,1,s.costume??state.costume);
- paintSprite(c,kind,end.x,end.y,end.angle,1,result?.trace?.findLast(e=>e.op==='costume'&&e.start<=t)?.costume??state.costume);c.restore();onPose?.(end);
+ if(!result?.hidden)paintSprite(c,kind,end.x,end.y,end.angle,1,result?.trace?.findLast(e=>e.op==='costume'&&e.start<=t)?.costume??state.costume);c.restore();onPose?.(end);
  let text=result?.trace?.find(e=>e.op==='say'&&t>=e.start&&t<e.end)?.text||'';
  if(!layer&&kind==='scratch')for(const [i,actor] of (state.others??[]).entries()){
   const speech=renderStage(canvas,actor,kind,result?.others?.[i],t,null,true);if(speech)text+=(text?' · ':'')+speech;
