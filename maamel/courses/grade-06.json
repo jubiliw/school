@@ -21,6 +21,20 @@
       "lesson": "مشروع الوحدة",
       "start": 56,
       "end": 56
+    },
+    {
+      "term": 1,
+      "unit": "جداول البيانات",
+      "lesson": "تنفيذ العمليات الحسابية",
+      "start": 61,
+      "end": 78
+    },
+    {
+      "term": 1,
+      "unit": "جداول البيانات",
+      "lesson": "المخططات البيانية",
+      "start": 79,
+      "end": 90
     }
   ],
   "activities": [
@@ -83,6 +97,41 @@
       "program": "cad",
       "task": "kingdom-centre",
       "page": 56
+    },
+    {
+      "program": "sheets",
+      "task": "order-operations",
+      "page": 66
+    },
+    {
+      "program": "sheets",
+      "task": "grocery-discount",
+      "page": 69
+    },
+    {
+      "program": "sheets",
+      "task": "power-percent",
+      "page": 73
+    },
+    {
+      "program": "sheets",
+      "task": "preorder-tax",
+      "page": 74
+    },
+    {
+      "program": "sheets",
+      "task": "food-columns",
+      "page": 83
+    },
+    {
+      "program": "sheets",
+      "task": "shopping-doughnut",
+      "page": 85
+    },
+    {
+      "program": "sheets",
+      "task": "print-margins",
+      "page": 87
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {defaults,preview} from './printing.mjs';
 import {shiftSheet,mergedRow,fillDown} from './structure.mjs';
 import {readCSV,writeCSV} from './csv.mjs';
 import {chartData,drawChart} from './charts.mjs';
@@ -97,7 +98,24 @@ export function mount(host,input,onChange,task){
   ui.touch();drawGrid();
  }
  function sizeField(horizontal){const title=horizontal?'عرض العمود':'ارتفاع الصف',options=horizontal?[85,110,145,185,230]:[30,40,55,70];return field(title,select(title,options.map(n=>[n,n]),v=>{for(const address of range()){if(horizontal)state.body.widths[address[0]]=+v;else state.body.heights[address.slice(1)]=+v;}ui.touch();drawGrid();}));}
- function layout(){ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
+ function pageSetup(){
+  const settings={...defaults,...state.body.print};
+  const orientation=select('اتجاه الصفحة',[['portrait','عمودي'],['landscape','أفقي']],()=>{});orientation.value=settings.orientation;
+  const fields=[field('الاتجاه',orientation)],margins={};
+  for(const [k,label] of Object.entries({top:'أعلى',right:'يمين',bottom:'أسفل',left:'يسار'})){
+   const i=el('input');i.type='number';i.min=0;i.max=5;i.step=.1;i.value=settings[k];margins[k]=i;fields.push(field('هامش '+label+' (سم)',i));
+  }
+  const x=el('input'),y=el('input');x.type=y.type='checkbox';x.checked=settings.centerX;y.checked=settings.centerY;fields.push(field('توسيط أفقي',x),field('توسيط عمودي',y));
+  ui.dialog('إعداد الصفحة',fields,[['موافق',()=>{
+   for(const [k,i] of Object.entries(margins)){if(!i.value||!i.reportValidity())return false;settings[k]=Number(i.value);}
+   state.body.print={...settings,orientation:orientation.value,centerX:x.checked,centerY:y.checked};ui.touch();
+  }]]);
+ }
+ function printDialog(){
+  const choice=select('نطاق الطباعة',[['sheet','ورقة العمل'],['selection','الخلايا المحددة']],()=>{}),notice=el('output');
+  ui.dialog('طباعة',[choice,notice],[['معاينة الطباعة',()=>{try{preview(state.body,choice.value==='selection'?range():null);}catch(err){notice.textContent=err.message;return false;}}]]);
+ }
+ function layout(){ui.ribbon.append(group('إعداد الصفحة',button('الاتجاه والهوامش',pageSetup)));ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
  function insertFunction(name){
   const selection=range(),single=selection.length===1;
   const inp=el('input');inp.dir='ltr';inp.value=single?'':selection[0]+':'+selection.at(-1);inp.placeholder='A1:A5';
@@ -139,9 +157,10 @@ export function mount(host,input,onChange,task){
  function chartDialog(existing){
   const source=el('input'),title=el('input'),msg=el('output');
   title.value=existing?.title||'مخطط البيانات';title.maxLength=80;source.dir='ltr';source.value=existing?.source||anchor+':'+active;
-  const type=select('نوع المخطط',[['column','أعمدة'],['line','خطي']],()=>{});type.value=existing?.kind||'column';
-  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,msg],[['تطبيق',()=>{
-   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value};
+  const type=select('نوع المخطط',[['column','أعمدة'],['line','خطي'],['pie','دائري'],['doughnut','دائري مجوف']],()=>{});type.value=existing?.kind||'column';
+  const labels=el('input');labels.type='checkbox';labels.checked=Boolean(existing?.labels);
+  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('عرض النسب على المخطط الدائري',labels),msg],[['تطبيق',()=>{
+   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,labels:labels.checked};
    try{const d=chartData(state.body.cells,chart.source);if(!d.series.some(s=>s.points.some(Number.isFinite)))throw Error('اختر نطاقًا يحتوي على قيم رقمية.')}catch(err){msg.textContent=err.message;return false;}
    if(existing)Object.assign(existing,chart);else(state.body.charts||=[]).push(chart);
    ui.touch();paintCharts();
@@ -156,5 +175,7 @@ export function mount(host,input,onChange,task){
   controls.append(rangeButton,button('الصفوف السابقة',()=>choose(active[0]+Math.max(1,firstRow-50),extendByTouch)),button('الصفوف التالية',()=>choose(active[0]+Math.min(10000,firstRow+50),extendByTouch)));
   chartHost=el('div');ui.work.append(formula,controls,scroll,sheetTab,chartHost);drawGrid();
  }
- ui=shell(host,'الجداول الإلكترونية',state,onChange,()=>initial(task),render);render();
+ ui=shell(host,'الجداول الإلكترونية',state,onChange,()=>initial(task),render);ui.fileActions.push(['طباعة',printDialog]);host.addEventListener('keydown',printKey);render();
+ function printKey(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();printDialog();}}
+ return ()=>host.removeEventListener('keydown',printKey);
 }

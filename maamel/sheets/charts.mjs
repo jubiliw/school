@@ -8,6 +8,7 @@ export function chartData(cells,source){
  const cols=Array.from({length:letters[1]-letters[0]+1},(_,i)=>String.fromCharCode(letters[0]+i)),cache=new Map();
  const value=(col,row)=>evaluate(cells,col+row,new Set(),cache);
  const keys=cols.length>1?cols.slice(1):cols;
+ if(rows[0]+1<rows[1]&&cols.length>1&&keys.every(c=>value(c,rows[0])==='')&&keys.every(c=>typeof value(c,rows[0]+1)==='string'&&value(c,rows[0]+1)!==''))rows[0]++;
  const header=keys.every(col=>typeof value(col,rows[0])==='string'&&value(col,rows[0])!=='');
  const series=keys.map(col=>({name:header?String(value(col,rows[0])):col,points:[]})),labels=[];
  for(let r=rows[0]+Number(header);r<=rows[1];r++){
@@ -21,9 +22,32 @@ function svgNode(tag,attrs,txt){
  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [name,v] of Object.entries(attrs))node.setAttribute(name,v);
  if(txt!=null)node.textContent=txt;return node;
 }
+function drawCircular(container,chart,labels,series){
+ const values=series.points.map(v=>Math.abs(v||0)),total=values.reduce((a,b)=>a+b,0);
+ if(!total){container.textContent='لا توجد قيم غير صفرية لعرضها.';return;}
+ const svg=svgNode('svg',{viewBox:'0 0 240 240',width:240,height:240,role:'img','aria-label':chart.title});
+ const legend=document.createElement('ul'),r=chart.kind==='doughnut'?76:50,stroke=chart.kind==='doughnut'?48:100,circumference=2*Math.PI*r;
+ let fraction=0;
+ values.forEach((value,i)=>{
+  if(!value)return;
+  const portion=value/total,color=colors[i%colors.length],pct=Number((100*portion).toFixed(1))+'%';
+  const sector=svgNode('circle',{cx:120,cy:120,r,fill:'none',stroke:color,'stroke-width':stroke,'stroke-dasharray':portion*circumference+' '+circumference,'stroke-dashoffset':-fraction*circumference,transform:'rotate(-90 120 120)'});
+  sector.append(svgNode('title',{},labels[i]+' '+pct));svg.append(sector);
+  const item=document.createElement('li');item.textContent=labels[i]+(chart.labels?' · '+pct:'');item.style.borderInlineStart='5px solid '+color;legend.append(item);
+  fraction+=portion;
+ });
+ if(chart.labels){
+  let used=0;
+  values.forEach(v=>{if(!v)return;const portion=v/total,angle=(used+portion/2)*Math.PI*2-Math.PI/2;used+=portion;
+   svg.append(svgNode('text',{x:120+78*Math.cos(angle),y:124+78*Math.sin(angle),'text-anchor':'middle','font-size':11,fill:'white',stroke:'#283b45','stroke-width':2,'paint-order':'stroke'},Number((100*portion).toFixed(1))+'%'));
+  });
+ }
+ container.append(svg,legend);
+}
 export function drawChart(container,chart,data){
  const {labels,series}=data,values=series.flatMap(s=>s.points).filter(Number.isFinite);
  if(!values.length){container.textContent='لا توجد قيم رقمية في النطاق.';return;}
+ if(['pie','doughnut'].includes(chart.kind)){drawCircular(container,chart,labels,series[0]);return;}
  const w=Math.max(440,labels.length*48+70),h=205,lo=Math.min(0,...values),hi=Math.max(0,...values),step=(w-58)/labels.length;
  const y=v=>12+(hi-v)/(hi-lo||1)*141,x=i=>42+(i+.5)*step;
  const svg=svgNode('svg',{viewBox:'0 0 '+w+' '+h,width:w,height:h,role:'img','aria-label':chart.title});

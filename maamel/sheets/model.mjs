@@ -4,7 +4,23 @@ const marks=[
  ['القرآن الكريم والدراسات الإسلامية',100,98,100,100],['اللغة العربية',98,96,97,97],['اللغة الإنجليزية',90,95,92,92],
  ['الرياضيات',94,95,93,94],['العلوم',97,96,100,98],['الدراسات الاجتماعية',99,100,100,100],['التربية الفنية',100,99,98,100]
 ];
+const groceries=[
+ ['الفاتورة'],['','السعر','خصم ٢٪','الكمية','السعر الإجمالي'],
+ ['خبز أبيض مفرود (٤ رغيف)',1.11,.02,4],['شعيرية (٢٥٠ جم)',5.87,.12,3],['شوفان أبيض معلب (٥٠٠ جم)',9.81,.19,4],
+ ['دجاج (٩٠٠ جم)',18.53,.37,2],['روبيان (١ كجم)',75.87,1.52,1],['حليب بودرة معلب (١٫٨ كجم)',80.94,4.04,2],['تمر (١ كجم)',14.22,.28,2]
+];
+const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العناصر المجانية','الإجمالي'],
+ ['شاشة',1200,3,1],['فأرة',75,5,2],['لوحة مفاتيح',65,5,2],['قرص صلب',329,6,2],['قرص فيديو رقمي',139,8,3],['وحدة الذاكرة الفلاشية',25,10,3]];
+const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
+const shares=[1,5,11,10,21,44,8];
 export const tasks=[
+ {id:'print-margins',title:'إعداد صفحة الطباعة',page:87,instructions:'افتح إعداد الصفحة. اضبط الهوامش الأربعة على ٢ سم ووسّط الجدول أفقيًا وعموديًا. جرّب معاينة طباعة نطاق تحدده من الورقة.'},
+ {id:'food-columns',title:'مقارنة أسعار المواد الغذائية',page:83,instructions:'حدّد نطاق أسعار المنتجات للأشهر الثلاثة A1:D9 ثم أدرج مخطط أعمدة مجمعة.'},
+ {id:'shopping-doughnut',title:'قائمة التسوق في مخطط دائري مجوف',page:85,instructions:'أدرج مخططًا دائريًا مجوفًا من A1:B9 ثم فعّل تسميات النسب ليظهر نصيب كل بند.'},
+ {id:'order-operations',title:'أولوية العمليات الحسابية',page:66,instructions:'في A2 أدخل ‎=5*2+12-3/2+20‎ ثم غيّر التجميع في A4 إلى ‎=(5*2)+(12-3)/(2+20)‎ وقارن نتيجتي الخليتين.'},
+ {id:'grocery-discount',title:'حساب فاتورة المشتريات',page:69,instructions:'في E3 اطرح قيمة الخصم من السعر ثم اضرب الفرق في الكمية. استخدم مقبض التعبئة حتى E9.'},
+ {id:'power-percent',title:'الأسس والنسب المئوية',page:73,instructions:'في A2 احسب ‎=(4+3)^2*6/(5-2)-8‎. وفي A5 احسب ٢٥٪ من ١٠ بصيغة تستخدم رمز النسبة المئوية.'},
+ {id:'preorder-tax',title:'حان وقت الحساب',page:74,instructions:'في E4:E9 احسب تكلفة كل صنف بعد طرح القطع المجانية من الكمية وإضافة ضريبة ١٥٪. احسب الإجمالي في E10.'},
  {id:'population-workbook',title:'تحليل سكان الرياض وجدة ومكة',page:315,instructions:'ابحث في مصادر موثوقة عن سكان المدن الثلاث للأعوام ٢٠١٨–٢٠٢٢. أدخل الأعداد في B2:F4 واحسب المجموع والمتوسط لكل مدينة في G وH، ثم أعلى وأقل تعداد لكل سنة في الصفين ٥ و٦. دوّن المصدر والاستنتاج وقدّم الجدول. يراجع المعلم صحة الأعداد والاستنتاج.'},
  {id:'marks-summary',title:'ملخص درجات المواد',page:311,instructions:'استخدم SUM وAVERAGE في F3 وG3 وعبّئ الصيغ حتى الصف ١٠. اعرض المتوسطات بمنزلة عشرية واحدة، ثم احسب أصغر متوسط في B12 وأكبر متوسط في B13 باستخدام MIN وMAX.'},
  {id:'marks-merge',title:'توسيط عنوان الدرجات',page:291,instructions:'حدّد A1:F1 ثم اختر دمج وتوسيط ليظهر عنوان درجات سعد في وسط الجدول.'},
@@ -20,6 +36,15 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='food-columns'||id==='shopping-doughnut'){
+  const chartRows=id==='food-columns'?[['متوسط أسعار المواد الغذائية'],['','يناير ٢٠٢٣','فبراير ٢٠٢٣','مارس ٢٠٢٣'],...prices.map((r,i)=>[groceries[i+2][0],...r])]:
+   [['قائمة التسوق'],['','حصة المنتج من التكلفة الإجمالية'],...shares.map((v,i)=>[groceries[i+2][0],'='+v+'%'])];
+  chartRows.forEach((r,i)=>r.forEach((v,j)=>{cells['ABCD'[j]+(i+1)]={raw:String(v)};}));
+ }
+ const table=['grocery-discount','print-margins'].includes(id)?groceries:id==='preorder-tax'?preorder:null;
+ if(table)table.forEach((row,i)=>row.forEach((v,j)=>{cells['ABCDE'[j]+(i+1)]={raw:String(v)};}));
+ if(id==='power-percent'){cells.A1={raw:'الحساب من خلال قوى'};cells.A4={raw:'الحساب بالنسبة المئوية'};}
+ if(id==='order-operations'){cells.A1={raw:'العملية الحسابية دون أقواس'};cells.A3={raw:'العملية الحسابية بأقواس'};}
  if(['marks-width','marks-format','marks-sum','marks-merge','marks-summary'].includes(id)){marks.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEF'[j]+(i+1)]={raw:String(v)}));}
  if(['travel','votes','cost'].includes(id)){trip.forEach((row,i)=>row.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:String(v)}));}
  if(id==='population-workbook'){
@@ -91,7 +116,9 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
   }
   throw /^[A-Z]+\d+$/.test(t)?error.ref:error.value;
  }
- function mul(){let n=atom();while(['*','/'].includes(tokens[pos])){const op=tokens[pos++],v=atom();if(op==='/'&&!v)throw error.zero;n=op==='*'?n*v:n/v;}return n;}
+ function percent(){let n=atom();while(tokens[pos]==='%'){pos++;n/=100;}return n;}
+ function power(){let n=percent();while(tokens[pos]==='^'){pos++;n=n**percent();}return n;}
+ function mul(){let n=power();while(['*','/'].includes(tokens[pos])){const op=tokens[pos++],v=power();if(op==='/'&&!v)throw error.zero;n=op==='*'?n*v:n/v;}return n;}
  function sum(){let n=mul();while(['+','-'].includes(tokens[pos])){const op=tokens[pos++],v=mul();n=op==='+'?n+v:n-v;}return n;}
  let out;try{out=sum();if(pos!==tokens.length||!Number.isFinite(out))out=error.value;}catch(e){out=Object.values(error).includes(e)?e:error.value;}
  stack.delete(address);cache.set(address,out);return out;
@@ -99,13 +126,38 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
 function formulaWorks(cells,address,inputs,expected){
  if(!cells?.[address]?.raw?.startsWith('='))return false;
  const values=inputs.map(a=>evaluate(cells,a));if(values.some(v=>typeof v!=='number'))return false;
- if(evaluate(cells,address)!==expected(values))return false;
- return inputs.every((a,i)=>{const copy={...cells,[a]:{raw:String(values[i]+3)}};const changed=values.slice();changed[i]+=3;return evaluate(copy,address)===expected(changed);});
+ const near=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(b));
+ if(!near(evaluate(cells,address),expected(values)))return false;
+ return inputs.every((a,i)=>{const copy={...cells,[a]:{raw:String(values[i]+3)}};const changed=values.slice();changed[i]+=3;return near(evaluate(copy,address),expected(changed));});
 }
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
- if(id==='population-workbook'){
+ if(id==='print-margins'){
+  const settings=state.body.print||{};
+  for(const [k,label] of [['top','العلوي'],['right','الأيمن'],['left','الأيسر'],['bottom','السفلي']])checks.push([settings[k]===2,'الهامش '+label]);
+  checks.push([settings.centerX,'التوسيط الأفقي'],[settings.centerY,'التوسيط العمودي']);
+ }else if(id==='food-columns'||id==='shopping-doughnut'){
+  const donut=id==='shopping-doughnut',charts=state.body.charts||[],end=donut?'B9':'D9';
+  const valid=charts.filter(c=>c.kind===(donut?'doughnut':'column')&&['A1:'+end,'A2:'+end].includes(c.source));
+  checks.push([valid.length>0,'نوع المخطط ونطاق المصدر']);
+  if(donut)checks.push([valid.some(c=>c.labels),'عرض تسميات البيانات']);
+  const expected=donut?shares.map(v=>[v/100]):prices;
+  checks.push([expected.every((r,i)=>r.every((v,j)=>Math.abs(evaluate(cells,'BCD'[j]+(i+3))-v)<1e-9)),'بيانات المنتجات']);
+ }else if(id==='order-operations'||id==='power-percent'){
+  const examples=id==='order-operations'?[['A2',40.5,/[*]/],['A4',10+9/22,/\(/]]:[['A2',90,/\^/],['A5',2.5,/%/]];
+  for(const [a,n,operator] of examples){
+   const raw=cells[a]?.raw||'';
+   checks.push([raw.startsWith('=')&&operator.test(raw)&&Math.abs(evaluate(cells,a)-n)<1e-9,'الصيغة في '+a]);
+  }
+ }else if(id==='grocery-discount'||id==='preorder-tax'){
+  const invoice=id==='grocery-discount',first=invoice?3:4;
+  for(let row=first;row<=9;row++){
+   const refs=[...'BCD'].map(c=>c+row);
+   checks.push([formulaWorks(cells,'E'+row,refs,([b,c,d])=>invoice?(b-c)*d:b*(c-d)*1.15),'صيغة السعر في E'+row]);
+  }
+  if(!invoice)checks.push([formulaWorks(cells,'E10',[4,5,6,7,8,9].map(r=>'E'+r),sum),'جمع إجمالي الطلب']);
+ }else if(id==='population-workbook'){
   for(const row of [2,3,4]){
    const inputs=[...'BCDEF'].map(col=>col+row);
    checks.push([inputs.every(a=>evaluate(cells,a)>0&&Number.isInteger(evaluate(cells,a))),'بيانات المدينة في الصف '+row],[formulaWorks(cells,'G'+row,inputs,sum),'المجموع في G'+row],[formulaWorks(cells,'H'+row,inputs,x=>sum(x)/x.length),'المتوسط في H'+row]);
