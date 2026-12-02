@@ -35,6 +35,34 @@
       "lesson": "المخططات البيانية",
       "start": 79,
       "end": 90
+    },
+    {
+      "term": 1,
+      "unit": "جداول البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 91,
+      "end": 91
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "إنشاء قاعدة بيانات",
+      "start": 108,
+      "end": 117
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "الفرز والتصفية",
+      "start": 118,
+      "end": 122
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 127,
+      "end": 127
     }
   ],
   "activities": [
@@ -132,6 +160,41 @@
       "program": "sheets",
       "task": "print-margins",
       "page": 87
+    },
+    {
+      "program": "sheets",
+      "task": "shape-areas",
+      "page": 76
+    },
+    {
+      "program": "sheets",
+      "task": "research-chart",
+      "page": 91
+    },
+    {
+      "program": "sheets",
+      "task": "database-table",
+      "page": 111
+    },
+    {
+      "program": "sheets",
+      "task": "sort-roster",
+      "page": 120
+    },
+    {
+      "program": "sheets",
+      "task": "filter-section",
+      "page": 121
+    },
+    {
+      "program": "sheets",
+      "task": "habitat-database",
+      "page": 127
+    },
+    {
+      "program": "sheets",
+      "task": "produce-database",
+      "page": 127
     }
   ]
 }

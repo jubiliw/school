@@ -1,3 +1,4 @@
+import {rowVisible} from './table.mjs';
 import {evaluate} from './model.mjs';
 export const defaults={orientation:'portrait',top:2.5,right:1.9,bottom:2.5,left:1.9,centerX:false,centerY:false};
 export function printRange(cells,selection){
@@ -11,7 +12,7 @@ export function printRange(cells,selection){
  return rows;
 }
 export function preview(body,selection){
- const rows=printRange(body.cells,selection);if(!rows.length)throw Error('أدخل بيانات قبل الطباعة.');
+ const rows=printRange(body.cells,selection).filter(line=>rowVisible(body,Number(line[0].a.slice(1))));if(!rows.length)throw Error('أدخل بيانات قبل الطباعة.');
  const tab=window.open('','_blank');if(!tab)throw Error('اسمح بفتح نافذة معاينة الطباعة.');tab.opener=null;
  const doc=tab.document,settings={...defaults,...body.print};
  doc.title='معاينة طباعة '+body.sheetName;doc.documentElement.dir=body.dir||'rtl';

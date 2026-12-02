@@ -1,0 +1,38 @@
+import {evaluate} from './model.mjs';
+export const headers=['الاسم','اسم العائلة','الصف','رقم الفصل','العنوان الوطني','تاريخ الميلاد هـ','تاريخ الميلاد م'];
+export const rows=['نورا','بدر','فهد','أمل','هند','رائد'].map((name,i)=>[name,'عائلة '+(i+1),6,[2,1,3,2,1,3][i],'TEST-'+(100+i),'١٤٣٣/٠١/٠'+(i+1),'2012-01-0'+(i+1)]);
+export function bounds(source){
+ const m=/^([A-Z])([1-9]\d*):([A-Z])([1-9]\d*)$/.exec(source||'');
+ if(!m)return null;
+ const [left,right]=[m[1],m[3]].sort(),[top,bottom]=[+m[2],+m[4]].sort((a,b)=>a-b);
+ if(top===bottom||bottom>10000)return null;
+ return {left,right,top,bottom};
+}
+export function rowVisible(body,row){
+ const t=body.table,b=bounds(t?.source);
+ if(!b||row<=b.top||row>b.bottom)return true;
+ return Object.entries(t.filters||{}).every(([col,criterion])=>{
+  const v=evaluate(body.cells,col+row);
+  if(Array.isArray(criterion))return criterion.includes(String(v));
+  if(criterion?.operator==='atLeast')return typeof v==='number'&&v>=criterion.value;
+  return String(v)===criterion;
+ });
+}
+export function sortRecords(body,col,descending){
+ const b=bounds(body.table?.source);
+ if(!b||col<b.left||col>b.right)return;
+ const sorted=Array.from({length:b.bottom-b.top},(_,i)=>{const row=b.top+1+i;return {row,value:evaluate(body.cells,col+row)};});
+ const collator=new Intl.Collator('ar',{numeric:true});
+ sorted.sort((a,b)=>{if(a.value==='')return b.value===''?0:1;if(b.value==='')return -1;
+  const cmp=typeof a.value==='number'&&typeof b.value==='number'?a.value-b.value:collator.compare(String(a.value),String(b.value));return descending?-cmp:cmp;});
+ const cells={...body.cells};
+ sorted.forEach(({row},i)=>{
+  const dest=b.top+i+1;
+  for(let k=b.left.charCodeAt(0);k<=b.right.charCodeAt(0);k++){
+   const c=String.fromCharCode(k),v=body.cells[c+row];
+   if(!v){delete cells[c+dest];continue;}
+   const raw=v.raw?.startsWith('=')?v.raw.replace(/\b([A-Z])([1-9]\d*)\b/gi,(_,l,n)=>+n+dest-row>0?l+(+n+dest-row):'#REF!'):v.raw;
+   cells[c+dest]={...v,raw};
+  }
+ });body.cells=cells;
+}

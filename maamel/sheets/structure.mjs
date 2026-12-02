@@ -29,7 +29,13 @@ export function shiftSheet(body,axis,at,insert){
  }
  const merges=(body.merges||[]).map(r=>rewrite(r)).filter(r=>r!=='#REF!'&&r.split(':')[0]!==r.split(':')[1]);
  const charts=(body.charts||[]).map(c=>({...c,source:rewrite(c.source)}));
- return {...body,cells,[row?'heights':'widths']:dimensions,merges,charts};
+ let table=body.table;
+ if(table){
+  const source=rewrite(table.source),filters={};
+  for(const [col,v] of Object.entries(table.filters||{})){const key=row?col:reference(col+'1')?.[0];if(key)filters[key]=v;}
+  table=source.includes('#REF!')?undefined:{source,filters};
+ }
+ return {...body,...(body.table?{table}:{}),cells,[row?'heights':'widths']:dimensions,merges,charts};
 }
 export function mergedRow(body,start,end){
  if(start.slice(1)!==end.slice(1)||start===end)throw Error('حدّد خليتين أو أكثر في الصف نفسه.');

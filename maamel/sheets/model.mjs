@@ -1,3 +1,4 @@
+import {headers as rosterHeaders,rows as rosterRows,bounds,rowVisible} from './table.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 const marks=[
  ['درجات سعد'],['المواد الدراسية','الاختبار الأول','الاختبار الثاني','الاختبار الثالث','الاختبار النهائي','مجموع الدرجات'],
@@ -14,6 +15,13 @@ const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العن
 const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
 const shares=[1,5,11,10,21,44,8];
 export const tasks=[
+ {id:'habitat-database',title:'مشروع قاعدة بيانات الحيوانات',page:127,instructions:'اكتب أسماء الحيوانات في العمود A وبيئاتها في B. أضف خاصية أخرى في C. حوّل البيانات إلى جدول، ثم صفِّ حسب البيئة وجرّب البحث عن حيوان آخر مع زميلك.'},
+ {id:'produce-database',title:'مشروع قاعدة بيانات الفواكه والخضار',page:127,instructions:'أدخل أسماء المنتجات في A ونوع كل منها في B وخاصية أخرى في C. حوّل السجلات إلى جدول، وافرزها حسب النوع ثم اختبر تصفيتها مع زميلك.'},
+ {id:'database-table',title:'تنسيق السجلات كجدول بيانات',page:111,instructions:'حدّد البيانات A1:G7 واختر «تنسيق كجدول» مع صف العناوين. بيانات الأشخاص في التمرين اصطناعية.'},
+ {id:'sort-roster',title:'فرز الأسماء تنازليًا',page:120,instructions:'من قائمة حقل الاسم، رتّب الأسماء أبجديًا من ي إلى أ مع إبقاء الحقول التابعة لكل سجل معه.'},
+ {id:'filter-section',title:'عرض سجلات فصل واحد',page:121,instructions:'من سهم حقل رقم الفصل، اعرض سجلات الفصل ٢ فقط. اترك بقية السجلات محفوظة في الجدول.'},
+ {id:'shape-areas',title:'قياس الأشكال وحساب المساحة',page:76,instructions:'استخدم المسطرة من لوحة الأشكال لقياس القاعدة والارتفاع بالسنتيمتر، وأدخل القياسات في B2:C4. احسب المساحات في D2:D4 باستعمال مراجع الخلايا.'},
+ {id:'research-chart',title:'مشروع جمع البيانات وعرضها',page:91,instructions:'اختر موضوع الأطعمة أو التلوث أو الأجهزة. اجمع بيانات من مصدرين وسجّلهما في B12 وB13. نظّم جدولك من A1، واستخدم صيغة ومخططين مختلفين لعرض النتائج أمام زملائك.'},
  {id:'print-margins',title:'إعداد صفحة الطباعة',page:87,instructions:'افتح إعداد الصفحة. اضبط الهوامش الأربعة على ٢ سم ووسّط الجدول أفقيًا وعموديًا. جرّب معاينة طباعة نطاق تحدده من الورقة.'},
  {id:'food-columns',title:'مقارنة أسعار المواد الغذائية',page:83,instructions:'حدّد نطاق أسعار المنتجات للأشهر الثلاثة A1:D9 ثم أدرج مخطط أعمدة مجمعة.'},
  {id:'shopping-doughnut',title:'قائمة التسوق في مخطط دائري مجوف',page:85,instructions:'أدرج مخططًا دائريًا مجوفًا من A1:B9 ثم فعّل تسميات النسب ليظهر نصيب كل بند.'},
@@ -41,6 +49,12 @@ export function initial(task){
    [['قائمة التسوق'],['','حصة المنتج من التكلفة الإجمالية'],...shares.map((v,i)=>[groceries[i+2][0],'='+v+'%'])];
   chartRows.forEach((r,i)=>r.forEach((v,j)=>{cells['ABCD'[j]+(i+1)]={raw:String(v)};}));
  }
+ const roster=['database-table','sort-roster','filter-section'].includes(id);
+ if(roster)[rosterHeaders,...rosterRows].forEach((r,i)=>r.forEach((v,j)=>{cells['ABCDEFG'[j]+(i+1)]={raw:String(v)};}));
+ if(id==='shape-areas'){
+  [['الأشكال','القاعدة (سم)','الارتفاع (سم)','المساحة'],['مثلث'],['متوازي أضلاع'],['مستطيل']].forEach((r,i)=>r.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:v}));
+ }
+ if(id==='research-chart'){cells.A12={raw:'المصدر الأول'};cells.A13={raw:'المصدر الثاني'};}
  const table=['grocery-discount','print-margins'].includes(id)?groceries:id==='preorder-tax'?preorder:null;
  if(table)table.forEach((row,i)=>row.forEach((v,j)=>{cells['ABCDE'[j]+(i+1)]={raw:String(v)};}));
  if(id==='power-percent'){cells.A1={raw:'الحساب من خلال قوى'};cells.A4={raw:'الحساب بالنسبة المئوية'};}
@@ -59,7 +73,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',cells,widths:{A:146},heights:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:{}}};
 }
 const error={cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -133,7 +147,38 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
- if(id==='print-margins'){
+ if(['habitat-database','produce-database'].includes(id)){
+  const b=bounds(state.body.table?.source),ok=b?.left==='A'&&b?.right>='C'&&b?.top===1&&b.bottom>=3;
+  const records=ok?Array.from({length:b.bottom-1},(_,i)=>['A','B','C'].map(k=>String(evaluate(cells,k+(i+2))).trim())):[];
+  checks.push([ok&&['A','B','C'].every(c=>cells[c+'1']?.raw?.trim()),'رؤوس الحقول ونطاق الجدول'],[records.length>=2&&records.every(r=>r.every(Boolean))&&new Set(records.map(r=>r[0])).size>=2,'سجلات متعددة بخصائصها'],
+   [new Set(records.map(r=>r[1])).size>=2,'تنوع البيئة أو النوع']);
+  if(id==='habitat-database')checks.push([records.some((r,i)=>rowVisible(state.body,i+2))&&records.some((r,i)=>!rowVisible(state.body,i+2))&&Object.hasOwn(state.body.table?.filters||{},'B'),'تصفية السجلات بحسب البيئة']);
+  else checks.push([records.length>1&&records.every((r,i)=>!i||records[i-1][1].localeCompare(r[1],'ar')<=0),'ترتيب السجلات حسب النوع']);
+ }else if(['database-table','sort-roster','filter-section'].includes(id)){
+  const b=bounds(state.body.table?.source),correct=b?.left==='A'&&b?.right==='G'&&b?.top===1&&b?.bottom===7;
+  const records=Array.from({length:6},(_,i)=>[...'ABCDEFG'].map(c=>String(evaluate(cells,c+(i+2)))));
+  const keys=records.map(r=>JSON.stringify(r)),intact=rosterRows.every(r=>keys.includes(JSON.stringify(r.map(String))));
+  checks.push([correct,'نطاق الجدول'],[intact,'بقاء الحقول مرتبطة بسجلاتها']);
+  if(id==='database-table')checks.push([rosterHeaders.every((v,i)=>cells['ABCDEFG'[i]+'1']?.raw===v),'عناوين الحقول']);
+  if(id==='sort-roster')checks.push([records.every((r,i)=>!i||records[i-1][0].localeCompare(r[0],'ar')>=0),'ترتيب الأسماء تنازليًا']);
+  if(id==='filter-section')checks.push([state.body.table?.filters?.D==='2'&&records.every((r,i)=>rowVisible(state.body,i+2)===(r[3]==='2')),'عرض سجلات الفصل ٢ فقط']);
+ }else if(id==='shape-areas'){
+  [[4,3],[4.84,2.84],[4.47,2.41]].forEach(([width,height],i)=>{
+   const n=i+2,refs=['B'+n,'C'+n];
+   checks.push([Math.abs(evaluate(cells,refs[0])-width)<=.15&&Math.abs(evaluate(cells,refs[1])-height)<=.15,'قياسات الصف '+n],
+    [formulaWorks(cells,'D'+n,refs,([w,h])=>w*h/(i===0?2:1)),'صيغة المساحة في D'+n]);
+  });
+ }else if(id==='research-chart'){
+  const references=[cells.B12?.raw?.trim(),cells.B13?.raw?.trim()];
+  const charts=(state.body.charts||[]).filter(c=>{
+   const m=/^([A-Z])([1-9]\d*):([A-Z])([1-9]\d*)$/.exec(c.source||'');if(!m)return false;
+   const rows=[+m[2],+m[4]].sort((a,b)=>a-b),cols=[m[1],m[3]].sort();
+   return Object.keys(cells).filter(a=>a[0]>=cols[0]&&a[0]<=cols[1]&&+a.slice(1)>=rows[0]&&+a.slice(1)<=rows[1]&&Number.isFinite(evaluate(cells,a))).length>=2;
+  });
+  checks.push([references.every(Boolean)&&references[0]!==references[1],'تدوين مصدرين مختلفين'],[Boolean(cells.A1?.raw?.trim())&&Boolean(cells.B1?.raw?.trim()),'عناوين الأعمدة'],
+   [Object.keys(cells).some(a=>/^=.*[A-Z][1-9]/i.test(cells[a]?.raw)&&Number.isFinite(evaluate(cells,a))),'صيغة تعتمد على البيانات'],
+   [new Set(charts.map(c=>c.kind)).size>=2,'مخططان مختلفان مرتبطان ببيانات رقمية']);
+ }else if(id==='print-margins'){
   const settings=state.body.print||{};
   for(const [k,label] of [['top','العلوي'],['right','الأيمن'],['left','الأيسر'],['bottom','السفلي']])checks.push([settings[k]===2,'الهامش '+label]);
   checks.push([settings.centerX,'التوسيط الأفقي'],[settings.centerY,'التوسيط العمودي']);

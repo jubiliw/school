@@ -21,3 +21,15 @@ test('selection print excludes cells outside range and evaluates formulas',async
  const c={A1:{raw:'خارج التحديد'},B2:{raw:'12'},C2:{raw:'=B2*2'}};
  assert.deepEqual(printRange(c,['B2','C2'])[0].map(i=>i.value),[12,24]);
 });
+test('ruler measurements and area formulas are graded independently',()=>{
+ const s=initial('shape-areas'),c=s.body.cells;
+ [[4,3],[4.8,2.8],[4.5,2.4]].forEach(([w,h],i)=>{const r=i+2;c['B'+r]={raw:String(w)};c['C'+r]={raw:String(h)};c['D'+r]={raw:'=B'+r+'*C'+r+(i===0?'/2':'')};});
+ assert.equal(grade(s,'shape-areas').score,100);
+ c.D2={raw:'6'};assert.equal(grade(s,'shape-areas').score,83);
+});
+test('record sort preserves fields; clearing a section filter restores rows',async()=>{
+ const {sortRecords,rowVisible}=await import('./table.mjs'),s=initial('sort-roster');
+ sortRecords(s.body,'A',true);assert.equal(grade(s,'sort-roster').score,100);
+ s.body.table.filters.D='2';assert.equal(grade(s,'filter-section').score,100);
+ delete s.body.table.filters.D;assert([2,3,4,5,6,7].every(r=>rowVisible(s.body,r)));
+});
