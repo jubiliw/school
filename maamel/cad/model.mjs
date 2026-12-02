@@ -1,6 +1,14 @@
 export const dimensions={box:[40,20,20],cylinder:[30,30,20],roof:[20,20,30]};
-export const labels={box:'صندوق',cylinder:'أسطوانة',roof:'سقف'};
+export const labels={box:'صندوق',cylinder:'أسطوانة',roof:'سقف',sphere:'كرة',cone:'مخروط',wedge:'وتد'};
+export const defaultColors={box:'red',cylinder:'orange',roof:'green',sphere:'pink',cone:'purple',wedge:'blue'};
 export const tasks=[
+ {id:'murabba-cube',title:'مجسم المكعب',page:53,instructions:'استخدم الصندوق لإنشاء مكعب متساوي الأضلاع، واختر اللون البرتقالي وفق صورة مشروع المربع الجديد.'},
+ {id:'color-solids',title:'تغيير الألوان',page:54,instructions:'أنشئ صندوقًا أخضر وأسطوانة حمراء وكرة وردية كما في الصورة.'},
+ {id:'stack-solids',title:'محاذاة الأشكال',page:54,instructions:'ضع صندوقًا على اللوحة وضع أسطوانة فوقه ثم مخروط فوق الأسطوانة. حاذِ مراكز الأشكال بحيث تتلامس.'},
+ {id:'hollow-cup',title:'تجويف حامل الأقلام',page:44,instructions:'انسخ أسطوانة حامل الأقلام وحوّل النسخة إلى فراغ. اضبط قطرها على ٣٨ مم، وحاذِ مركزي الأسطوانتين ثم اجمعهما.'},
+ {id:'hollow-box',title:'تصميم صندوق الحامل',page:48,instructions:'أضف صندوقًا بأبعاد ٤٠ × ٤٠ × ٣٠ مم وارفعه ٢ مم. اصنع تجويفًا بأبعاد ٣٨ × ٣٨ مم باستخدام المحاذاة والتجميع.'},
+ {id:'desk-base',title:'قاعدة حامل المستلزمات',page:38,instructions:'أضف أسطوانة قطرها ١٠٠ مم، واضبط ارتفاعها على ٢ مم لتصنع قاعدة الحامل.'},
+ {id:'pencil-holder',title:'وضع حامل الأقلام فوق القاعدة',page:40,instructions:'على القاعدة، ضع أسطوانة ثانية بقطر ٤٠ مم وارتفاع ٨٠ مم. ارفعها ٢ مم لتستقر فوق القاعدة.'},
  {id:'size-solids',title:'تغيير حجم الأشكال',page:34,instructions:'اضبط الطول والعرض والارتفاع بالملليمتر. الصندوق ٤٠ × ٢٠ × ٢٠، الأسطوانة ٣٠ × ٣٠ × ٢٠، والسقف ٢٠ × ٢٠ × ٣٠.'},
  {id:'turn-solids',title:'تدوير الأشكال',page:35,instructions:'دوّر كل شكل من أشكال التدريب السابق بزاوية قائمة. اجعل الأسطوانة أفقية كما في صورة الكتاب.'}
 ];
@@ -8,17 +16,68 @@ export function solid(kind,x=0){
  return {id:crypto.randomUUID(),kind,x,y:0,z:0,length:20,width:20,height:20,rx:0,ry:0,rz:0};
 }
 export function initial(task){
- return {objects:task==='turn-solids'?Object.keys(labels).map((kind,i)=>{
+ if(task==='hollow-cup'||task==='hollow-box'){
+  const s=initial('pencil-holder');
+  const cup={...solid('cylinder',-23),length:40,width:40,height:80,z:2};
+  if(task==='hollow-box')cup.bore={length:.95,width:.95};
+  s.objects.push(cup);
+  return s;
+ }
+ if(task==='pencil-holder')return {objects:[{...solid('cylinder'),length:100,width:100,height:2}]};
+ return {objects:task==='turn-solids'?Object.keys(dimensions).map((kind,i)=>{
   const obj=solid(kind,(i-1)*45);
   [obj.length,obj.width,obj.height]=dimensions[kind];
   return obj;
  }):[]};
 }
+// Full-height, concentric cuts for the organizer project.
+export function cutOpening(outer,hole){
+ if(!outer||!hole||outer.hole||!hole.hole||outer.kind!==hole.kind||!['box','cylinder'].includes(outer.kind))return false;
+ if(outer.x!==hole.x||outer.y!==hole.y||outer.z<hole.z||outer.z+outer.height>hole.z+hole.height)return false;
+ if([outer,hole].some(o=>o.rx||o.ry||o.rz)||hole.length>=outer.length||hole.width>=outer.width||hole.length<=0||hole.width<=0)return false;
+ outer.bore={length:hole.length/outer.length,width:hole.width/outer.width};
+ return true;
+}
 export function grade(state,task){
+ const solids=(Array.isArray(state?.objects)?state.objects:[]).filter(o=>o&&!o.hole);
+ if(task==='murabba-cube'){
+  const cubes=solids.filter(o=>o.kind==='box'&&o.width>0&&o.width===o.height&&o.width===o.length&&!o.bore);
+  return {score:cubes.some(o=>o.color==='orange')?100:cubes.length?50:0,feedback:'يُفحص تساوي الأبعاد الثلاثة واللون البرتقالي.'};
+ }
+ if(task==='color-solids'){
+  const matches=[['box','green'],['cylinder','red'],['sphere','pink']].filter(([k,c])=>solids.some(o=>o.kind===k&&(o.color||defaultColors[o.kind])===c));
+  return {score:Math.round(100*matches.length/3),feedback:'المعيار مطابقـة شكل ولون كل مجسم للصورة.'};
+ }
+ if(task==='stack-solids'){
+  const atop=(a,b)=>a.x===b.x&&a.y===b.y&&a.z===b.z+b.height;
+  const upright=solids.filter(o=>!o.rx&&!o.ry&&!o.bore);
+  const boxes=upright.filter(o=>o.kind==='box'&&o.z===0);
+  const cans=upright.filter(o=>o.kind==='cylinder'&&boxes.some(b=>atop(o,b)));
+  const cone=upright.some(o=>o.kind==='cone'&&cans.some(c=>atop(o,c)));
+  return {score:cone?100:cans.length?65:boxes.length?25:0,feedback:'يُفحص تماس المجسمات وترتيبها ومحاذاة مراكزها.'};
+ }
+ if(task==='hollow-box'||task==='hollow-cup'){
+  const objs=Array.isArray(state?.objects)?state.objects:[];
+  const box=task==='hollow-box',kind=box?'box':'cylinder',height=box?30:80;
+  const base=objs.find(o=>o.kind==='cylinder'&&!o.hole&&!o.bore&&o.z===0&&o.height===2&&o.length===100&&o.width===100);
+  const targets=objs.filter(o=>o.kind===kind&&!o.hole&&o.rx===0&&o.ry===0&&o.length===40&&o.width===40&&o.height===height);
+  const placed=targets.filter(o=>o.z===2&&base&&(box?Math.hypot(Math.abs(o.x-base.x)+20,Math.abs(o.y-base.y)+20):Math.hypot(o.x-base.x,o.y-base.y)+20)<=50);
+  const done=placed.some(o=>o.bore?.length===.95&&o.bore?.width===.95);
+  return {score:(targets.length?25:0)+(placed.length?25:0)+(done?50:0),feedback:done?'أبعاد التجويف والموضع صحيحة.':'تحقق من المقاس والموضع ومحاذاة الفراغ وتجميعه.'};
+ }
+ if(task==='desk-base'||task==='pencil-holder'){
+  const objects=Array.isArray(state?.objects)?state.objects:[];
+  const cylinders=objects.filter(o=>o?.kind==='cylinder'&&!o.hole&&o.rx%180===0&&o.ry%180===0);
+  const bases=cylinders.filter(o=>o.length===100&&o.width===100&&o.height===2&&o.z===0);
+  if(task==='desk-base')return {score:bases.length?100:0,feedback:bases.length?'القاعدة مطابقة.':'ضع الأسطوانة على سطح العمل واضبط القطر والارتفاع.'};
+  const cups=cylinders.filter(o=>o.length===40&&o.width===40&&o.height===80);
+  const rests=cups.some(c=>c.z===2&&bases.some(b=>Math.hypot(c.x-b.x,c.y-b.y)<=30));
+  return {score:(bases.length?25:0)+(cups.length?35:0)+(rests?40:0),feedback:rests?'استقر حامل الأقلام على القاعدة.':'تحقق من مقاسات القطعتين وموقع الأسطوانة بالكامل فوق القاعدة.'};
+ }
  const missing=[];
  for(const [kind,sizes] of Object.entries(dimensions)){
   const ok=(state?.objects||[]).some(o=>{
-   if(o.kind!==kind||!sizes.every((v,i)=>o[['length','width','height'][i]]===v))return false;
+   if(o.hole||o.kind!==kind||!sizes.every((v,i)=>o[['length','width','height'][i]]===v))return false;
    if(task==='size-solids')return true;
    const angles=[o.rx,o.ry,o.rz].map(a=>Math.abs(a)%360);
    return angles.every(a=>[0,90,270].includes(a))&&angles.filter(Boolean).length===1&&(kind!=='cylinder'||angles[2]===0);
@@ -30,18 +89,31 @@ export function grade(state,task){
 export function faces(o){
  const {length:l,width:w,height:h}=o;
  let section;
- if(o.kind==='roof'){
-  const cap=y=>[[-l/2,y,0],[l/2,y,0],[0,y,h]];
+ if(['roof','wedge'].includes(o.kind)){
+  const cap=y=>[[-l/2,y,0],[l/2,y,0],[o.kind==='wedge'?-l/2:0,y,h]];
   section=[cap(-w/2),cap(w/2)];
  }else{
-  const n=o.kind==='cylinder'?32:4;
+  const n=o.kind==='box'?4:32;
   const ring=z=>Array.from({length:n},(_,i)=>o.kind==='box'?
    [[-l/2,-w/2,z],[l/2,-w/2,z],[l/2,w/2,z],[-l/2,w/2,z]][i]:
    [l/2*Math.cos(2*Math.PI*i/n),w/2*Math.sin(2*Math.PI*i/n),z]);
   section=[ring(0),ring(h)];
  }
  const [a,b]=section;
- const mesh=[a,b,...a.map((p,i)=>[p,a[(i+1)%a.length],b[(i+1)%a.length],b[i]])];
+ let mesh=[a,b,...a.map((p,i)=>[p,a[(i+1)%a.length],b[(i+1)%a.length],b[i]])];
+ if(o.kind==='cone')mesh=[a,...a.map((p,i)=>[p,a[(i+1)%a.length],[0,0,h]])];
+ if(o.kind==='sphere'){
+  const lat=(i,j)=>{const v=Math.PI*i/12-Math.PI/2,t=2*Math.PI*j/24;return [Math.cos(v)*Math.cos(t)*l/2,Math.cos(v)*Math.sin(t)*w/2,(1+Math.sin(v))*h/2];};
+  mesh=Array.from({length:288},(_,k)=>{const i=Math.floor(k/24),j=k%24;return [lat(i,j),lat(i+1,j),lat(i+1,j+1),lat(i,j+1)];});
+ }
+ if(o.bore&&['box','cylinder'].includes(o.kind)){
+  const inner=ring=>ring.map(([x,y,z])=>[x*o.bore.length,y*o.bore.width,z]);
+  const ia=inner(a),ib=inner(b);
+  mesh=a.flatMap((p,i)=>{
+   const j=(i+1)%a.length;
+   return [[p,a[j],b[j],b[i]],[ia[i],ia[j],ib[j],ib[i]],[b[i],b[j],ib[j],ib[i]],[p,a[j],ia[j],ia[i]]];
+  });
+ }
  const trig=v=>[Math.cos(v*Math.PI/180),Math.sin(v*Math.PI/180)];
  const [cx,sx]=trig(o.rx),[cy,sy]=trig(o.ry),[cz,sz]=trig(o.rz);
  const transform=([x,y,z])=>{

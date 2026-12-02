@@ -4,9 +4,16 @@
     {
       "term": 1,
       "unit": "التصميم ثلاثي الأبعاد",
-      "lesson": "تصميم الأشكال ثلاثية الأبعاد",
-      "start": 34,
+      "lesson": "مقدمة إلى النمذجة ثلاثية الأبعاد",
+      "start": 12,
       "end": 35
+    },
+    {
+      "term": 1,
+      "unit": "التصميم ثلاثي الأبعاد",
+      "lesson": "معالجة الأشكال ثلاثية الأبعاد",
+      "start": 36,
+      "end": 55
     }
   ],
   "activities": [
@@ -19,6 +26,41 @@
       "program": "cad",
       "task": "turn-solids",
       "page": 35
+    },
+    {
+      "program": "cad",
+      "task": "desk-base",
+      "page": 38
+    },
+    {
+      "program": "cad",
+      "task": "pencil-holder",
+      "page": 40
+    },
+    {
+      "program": "cad",
+      "task": "hollow-cup",
+      "page": 44
+    },
+    {
+      "program": "cad",
+      "task": "hollow-box",
+      "page": 48
+    },
+    {
+      "program": "cad",
+      "task": "murabba-cube",
+      "page": 53
+    },
+    {
+      "program": "cad",
+      "task": "color-solids",
+      "page": 54
+    },
+    {
+      "program": "cad",
+      "task": "stack-solids",
+      "page": 54
     }
   ]
 }
