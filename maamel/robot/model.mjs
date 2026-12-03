@@ -2,6 +2,9 @@ import {houseChecks} from './house.mjs';
 import {defaultObjects} from './scene.mjs';
 import {run,assess,near} from '../scratch/runtime.mjs';
 export const tasks=[
+ ['stop-before-rock','توقّف قبل العائق',347,'برمج الروبوت ليتقدم وينتظر حتى تصبح المسافة أمامه أقل من ٢٠ سم ثم أوقف المحركات. حرّك العائق وأعد اختبار البرنامج.'],
+ ['stop-on-yellow','توقّف عند اللون الأصفر',347,'حرّك الروبوت للأمام حتى يكتشف المستشعر المساحة الصفراء ثم أوقفه.'],
+
  ['house-tree','مشروع المنزل والشجرة',409,'ارسم سقفًا مثلثًا وجدران المنزل، ثم الأرض وجذع الشجرة وتاجها الدائري بسرعة منخفضة. فعّل المسار واعرض قبل رسم كل جزء رسالته: السطح، المبنى، الأرض، جذع الشجرة، أوراق الشجرة. يعتمد فحص السرعة في المعمل حدًا تدريبيًا قدره ٤٠٪.'],
  ['cube','رسم مكعب ورسائل شاشة EV3',400,'استدر ٣٠ درجة وارسم سداسيًا طول ضلعه ٤٠ سم. اعرض «اكتمل المضلع السداسي» لمدة ٢٠٠٠ مللي ثانية وامسح الشاشة. ارسم المعين بزاويتي ١٢٠ و٦٠، وأصدر النغمات وفق الشكل ثم اعرض «اكتمل المكعب».'],
  ['pentagon','الرسم الخماسي',405,'اعرض اسم المضلع الخماسي لمدة ٣٠٠٠ مللي ثانية. ارسم خمسة أضلاع طول كل منها ٣٠ سم، واستدر ٧٢ درجة وأصدر نغمة بعد كل انعطاف.'],
@@ -17,9 +20,13 @@ export const tasks=[
  ['two-circles','دائرتان على خط',299,'تقدم على خط وارسم دائرتين مختلفتي الحجم بلبنتي توجيه، مع تقدم مستقيم بينهما ثم بعدهما.'],
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=()=>({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:defaultObjects(),blocks:[]});
+export const initial=(task)=>({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:task==='stop-before-rock'?[{shape:'disc',x:130,y:0,color:'#706651'}]:task==='stop-on-yellow'?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
 export function grade(s,id){
  const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
+ if(['stop-before-rock','stop-on-yellow'].includes(id)){
+  const range=id==='stop-before-rock',op=range?'waitRange':'waitColor',idx=r.trace.findIndex(e=>e.op===op),e=r.trace[idx];
+  return assess([['قيادة مستمرة قبل الانتظار',idx>0&&r.trace.slice(0,idx).some(b=>b.op==='motorsOn')],['ضبط شرط المستشعر',!!e&&(range?e.limit===20:e.target==='#ffff00')],['اكتشاف الهدف بعد الحركة',r.valid&&e?.reached&&!e.startedAtTarget&&Math.hypot(e.toX-e.x,e.toY-e.y)>0],['إيقاف الروبوت عند الهدف',r.valid&&e?.reached&&r.trace[idx+1]?.op==='motorsOff'&&r.x===e.toX&&r.y===e.toY]]);
+ }
  if(!r.valid||!tr.length)return {score:0,feedback:'أضف لبنات حركة صحيحة ثم اختبر المسار.'};
  const back=Math.hypot(r.x-r.origin.x,r.y-r.origin.y)<2;
  const drive=(e,n,v,d)=>e&&e.direction===d&&e.distance===n&&e.left===v&&e.right===v;

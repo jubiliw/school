@@ -182,6 +182,13 @@
       "lesson": "مشروع الوحدة",
       "start": 327,
       "end": 329
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "مستشعرات الروبوت",
+      "start": 334,
+      "end": 347
     }
   ],
   "activities": [
@@ -474,6 +481,16 @@
       "program": "kodu",
       "task": "underwater",
       "page": 328
+    },
+    {
+      "program": "robot",
+      "task": "stop-before-rock",
+      "page": 347
+    },
+    {
+      "program": "robot",
+      "task": "stop-on-yellow",
+      "page": 347
     }
   ]
 }

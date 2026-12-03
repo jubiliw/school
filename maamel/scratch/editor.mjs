@@ -180,7 +180,7 @@ export function mountEditor(host,previous,onChange,kind,initial){
    form.onsubmit=e=>{e.preventDefault();answers[question.i].push(input.value);form.remove();promptForm=null;simulate();started=performance.now()-clock;status.textContent='قيد التنفيذ';frame=requestAnimationFrame(tick);};return;
   }
   while(ix<sounds.length&&sounds[ix].start<=clock){const e=sounds[ix++];if(e.op==='tone'&&audio){const osc=audio.createOscillator(),amp=audio.createGain();amp.gain.value=.06;osc.frequency.value=e.hz;osc.connect(amp);amp.connect(audio.destination);oscillator=osc;osc.onended=()=>{amp.disconnect();osc.disconnect();if(oscillator===osc)oscillator=null;};osc.start();osc.stop(audio.currentTime+e.ms/1000);}else if(e.op==='sound')playSound(audio,e.sound);}
-  if(robot)lcdTick();redraw();if(clock<duration)frame=requestAnimationFrame(tick);else{frame=0;status.textContent='اكتمل التنفيذ';}}
+  if(robot)lcdTick();redraw();if(clock<duration)frame=requestAnimationFrame(tick);else{frame=0;status.textContent=result.pending?.type==='sensor'?result.pending.message:'اكتمل التنفيذ';}}
   tick(started);
  }
  function add(op,list=target,at){const def=byOp.get(op);if(!def)return;if(total(state.blocks)>=160){status.textContent='بلغ المقطع الحد الأقصى للبنات.';return;}const block=newBlock(def);if(op==='sound')block.sound=(state.clips??['cat'])[0]??'cat';list.splice(at??list.length,0,block);changed();refresh();}

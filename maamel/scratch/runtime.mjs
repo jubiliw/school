@@ -1,3 +1,4 @@
+import {sensors,validObjects} from '../robot/scene.mjs';
 // Pure, bounded interpreter. All graded traces are replayed from source blocks.
 export const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
 export const rad = degrees => degrees*Math.PI/180;
@@ -11,6 +12,7 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
   const origin=pose??{x:number(state?.x,0,-220,220),y:number(state?.y,0,-160,160),angle:0};
   let {x,y,angle}=origin, down=robot, color=60, width=2, time=0, visits=0;
   let costume=state?.costume,answer='',answerIndex=0,pending=null;
+  let motorSpeed=0;
   let trace=[], frames=[], segments=[], stamps=[];
   if(!Array.isArray(source) || source.length>160) return {valid:false,trace,frames,segments,stamps,origin};
   const hats=['flag','clicked','key','receive'];
@@ -35,8 +37,8 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       if(++visits>1200||frames.length>6000||time>600000) throw Error('limit');
       if(!b||typeof b.op!=='string') throw Error('block');
       const n=number(b.n,10,-480,480);
-      if(robot && !['drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
-      if(!robot && ['drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(robot && !['motorsOn','motorsOff','waitColor','waitRange','drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(!robot && ['motorsOn','motorsOff','waitRange','waitColor','drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
       const e={op:b.op,start:time,x,y,angle,n};
       trace.push(e);
       switch(b.op){
@@ -89,6 +91,20 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       case 'size':width=number(b.n,1,1,80);break;
       case 'sizeBy':width=clamp(width+n,1,80);break;
       case 'stamp':stamps.push({x,y,angle,time,costume});break;
+      case 'motorsOn':motorSpeed=number(b.speed,30,0,100);break;
+      case 'motorsOff':motorSpeed=0;break;
+      case 'waitRange':case 'waitColor':{
+        if(!validObjects(state.objects))throw Error('scene');
+        e.limit=number(b.limit,20,1,200);e.target=String(b.target||'').toLowerCase();
+        const reached=()=>{const reading=sensors(state.objects,{x,y,angle});return b.op==='waitRange'?reading.range!==null&&reading.range<e.limit:reading.color.toLowerCase()===e.target;};
+        e.startedAtTarget=reached();
+        while(!reached()&&motorSpeed>0&&Math.abs(x)<=240&&Math.abs(y)<=180){
+          if(++visits>5000)throw Error('limit');
+          move(1,0,1000/motorSpeed);
+        }
+        e.reached=reached();if(!e.reached){pending={type:'sensor',message:'لم يكتشف المستشعر الهدف على المسار.'};throw pending;}
+        break;
+      }
       case 'tone':e.hz=number(b.hz,300,20,10000);e.ms=number(b.ms,100,1,5000);time+=e.ms;break;
       case 'pauseMs':time+=number(b.ms,2000,1,60000);break;
       case 'lcd':e.text=String(b.text??'').slice(0,180);e.column=Math.floor(number(b.column,0,0,17));e.row=Math.floor(number(b.row,0,0,7));break;
