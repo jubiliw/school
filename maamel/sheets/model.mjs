@@ -15,6 +15,7 @@ const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العن
 const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
 const shares=[1,5,11,10,21,44,8];
 export const tasks=[
+ {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
  {id:'clock-cells',title:'تاريخ اليوم والوقت الحالي',page:115,instructions:'أدخل TODAY في A1 وNOW في A2. قارن القيمتين وجرّب اختيار التقويم الهجري.'},
  {id:'name-length',title:'دمج الاسم وحساب عدد أحرفه',page:112,instructions:'أدخل اسمًا تدريبيًا في B4 واسم الأب في C4. استخدم CONCAT في D4 مع مسافة بينهما ثم LEN في E4 لحساب الأحرف.'},
  {id:'habitat-database',title:'مشروع قاعدة بيانات الحيوانات',page:127,instructions:'اكتب أسماء الحيوانات في العمود A وبيئاتها في B. أضف خاصية أخرى في C. حوّل البيانات إلى جدول، ثم صفِّ حسب البيئة وجرّب البحث عن حيوان آخر مع زميلك.'},
@@ -169,6 +170,12 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='career-research'){
+  const rows=Object.keys(cells).filter(a=>/^F[1-9]\d*$/.test(a)&&Number(a.slice(1))>=4).map(a=>Number(a.slice(1))).filter(i=>String(cells['C'+i]?.raw||'').trim()&&typeof evaluate(cells,'F'+i)==='number'&&evaluate(cells,'F'+i)>0);
+  const salaries=rows.map(i=>evaluate(cells,'F'+i)),avg=salaries.reduce((a,b)=>a+b,0)/salaries.length;
+  const has=(fn,expected)=>Object.keys(cells).some(a=>cells[a]?.raw?.toUpperCase().startsWith('='+fn+'(')&&typeof expected==='number'&&Math.abs(evaluate(cells,a)-expected)<1e-7);
+  return result([[rows.length>=2&&rows.every(i=>['A','B','C','D','E'].every(c=>cells[c+i]?.raw?.trim())),'سجلات الفريق والوظائف والمزايا والعيوب'],[rows.length>=2&&rows.every(i=>cells['F'+i].numberStyle==='sar'),'تنسيق الرواتب بالريال'],[rows.length>=2&&rows.every(i=>cells['G'+i]?.raw?.toUpperCase().startsWith('=CONCAT(')&&typeof evaluate(cells,'G'+i)==='string'&&evaluate(cells,'G'+i).trim()&&!String(evaluate(cells,'G'+i)).startsWith('#')),'دمج المزايا والعيوب'],[has('AVERAGE',avg),'متوسط الرواتب'],[rows.length>=2&&has('COUNT',salaries.filter(v=>v>avg).length),'عد الرواتب الأعلى من المتوسط'],[cells.A1?.raw?.toUpperCase()==='=NOW()'&&['date','datetime','hijri'].includes(cells.A1.numberStyle),'التاريخ وتنسيقه']]);
+ }
  if(id==='clock-cells'){
   return result([['A1','TODAY'],['A2','NOW']].map(([a,fn])=>[cells[a]?.raw?.toUpperCase().replace(/\s/g,'')==='='+fn+'()'&&Number.isFinite(evaluate(cells,a)),fn+' في '+a]));
  }

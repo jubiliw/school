@@ -43,3 +43,14 @@ test('dates are numeric and argument-free',()=>{
  const s=initial('clock-cells'),c=s.body.cells;Object.assign(c,{A1:{raw:'=TODAY()'},A2:{raw:'=NOW()'}});
  const date=evaluate(c,'A1'),now=evaluate(c,'A2');assert.ok(Number.isInteger(date)&&now>=date&&now<date+1);assert.equal(grade(s,'clock-cells').score,100);c.A2.raw='=NOW(2)';assert.equal(evaluate(c,'A2'),'#VALUE!');
 });
+test('career project checks payroll data, numeric summaries and formats',()=>{
+ const s=initial('career-research'),c=s.body.cells;
+ assert.equal(grade(s,'career-research').score,0);
+ c.A1={raw:'=NOW()',numberStyle:'datetime'};
+ for(const r of [4,5]){
+  for(const k of ['A','B','C','D','E'])c[k+r]={raw:k+r};
+  c['F'+r]={raw:String(r*1000),numberStyle:'sar'};c['G'+r]={raw:'=CONCAT(D'+r+',", ",E'+r+')'};
+ }
+ c.F6={raw:'=AVERAGE(F4:F5)'};c.F7={raw:'=COUNT(F5)'};
+ assert.equal(grade(s,'career-research').score,100);delete c.F6;assert.ok(grade(s,'career-research').score<100);
+});

@@ -35,6 +35,41 @@
       "lesson": "الدوال المتقدمة",
       "start": 104,
       "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
+      "lesson": "مشروع الوحدة",
+      "start": 117,
+      "end": 117
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المتغيرات والثوابت",
+      "start": 130,
+      "end": 139
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "إدخال البيانات",
+      "start": 140,
+      "end": 145
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المعاملات في بايثون",
+      "start": 146,
+      "end": 151
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 161,
+      "end": 161
     }
   ],
   "activities": [
@@ -72,6 +107,41 @@
       "program": "sheets",
       "task": "name-length",
       "page": 112
+    },
+    {
+      "program": "sheets",
+      "task": "career-research",
+      "page": 117
+    },
+    {
+      "program": "python",
+      "task": "math-mark",
+      "page": 139
+    },
+    {
+      "program": "python",
+      "task": "day-weather",
+      "page": 145
+    },
+    {
+      "program": "python",
+      "task": "sum-inputs",
+      "page": 145
+    },
+    {
+      "program": "python",
+      "task": "sales-average",
+      "page": 151
+    },
+    {
+      "program": "python",
+      "task": "marks-average",
+      "page": 151
+    },
+    {
+      "program": "python",
+      "task": "device-payments",
+      "page": 161
     }
   ]
 }
