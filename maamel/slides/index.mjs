@@ -1,3 +1,4 @@
+import {graphicDialog,slideGraphic} from './graphics.mjs';
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
 import {initial,slide} from './model.mjs';
 import {images,video} from './assets.mjs';
@@ -61,6 +62,7 @@ export function mount(host,input,onChange,task){
  function insert(){ui.ribbon.append(
   group('صور',button('صورة من هذا الجهاز',selectPicture),command('صور التدريب','▧',()=>ui.dialog('اختر صورة من معرض التدريب',[],[['كرة السلة',()=>addObject('image','sport')],['الجبال',()=>addObject('image','landscape')]]))),
   group('أشكال',...Object.entries({rect:'مستطيل',oval:'شكل بيضاوي',triangle:'مثلث'}).map(([type,label])=>button(label,()=>addObject('shape',type,{fill:'#4c8fb8'})))),group('نص',command('مربع نص','▣',()=>addObject('text','')),command('WordArt','𝑨',()=>addObject('art',''))),
+  group('رسومات توضيحية',...Object.entries({diagram:'SmartArt',chart:'مخطط خطي'}).map(([kind,title])=>button(title,()=>graphicDialog(ui,kind,null,props=>addObject(kind,'',{...props,w:52,x:20,y:32}))))),
   group('تذييل',button('رأس وتذييل الصفحة',footerDialog)),group('وسائط',button('صوت من الجهاز',()=>chooseMedia('audio')),button('فيديو من الجهاز',()=>chooseMedia('video')),command('فيديو من مكتبة التدريب','▶',()=>addObject('video','sport-clip'))));}
  function design(){ui.ribbon.append(group('نُسق',pick([['plain','بسيط'],['basis','الأساس'],['coast','الساحل'],['date','الرمل']],'النسق',state.body.theme,v=>{state.body.theme=v;touch();paint();}),...Object.entries(themes).map(([id,colors])=>{const labels={plain:'بسيط',basis:'الأساس',coast:'الساحل',date:'الرمل'};const b=command(labels[id],'Aa',()=>{state.body.theme=id;touch();paint();ui.tabs.children[3].click();});b.style.backgroundColor=colors[0];b.style.borderBottom='3px solid '+colors[2];b.style.color=colors[1];b.setAttribute('aria-pressed',id===state.body.theme);return b;})),
   group('أشكال مختلفة',pick([['system-ui','الافتراضي'],['Arial','Arial'],['Georgia','Georgia'],['Tahoma','Tahoma']],'الخط',state.body.font,v=>{state.body.font=v;touch();paint();})));}
@@ -69,6 +71,7 @@ export function mount(host,input,onChange,task){
    pick([.3,.8,1,2,3].map(v=>[v,v+' ث']),'مدة الحركة',node.motionDuration||.8,v=>{node.motionDuration=+v;touch();}),pick([0,.5,1,2,3].map(v=>[v,v+' ث']),'تأخير الحركة',node.delay||0,v=>{node.delay=+v;touch();}))); }
  function handles(){const obj=item();if(!obj){ui.ribbon.append(group('تنسيق العنصر',el('span','حدد صورة أو مربع نص داخل الشريحة.')));return;}
   const range=(label,key,min,max)=>{const n=el('input');n.type='range';n.min=min;n.max=max;n.value=obj[key];n.oninput=()=>itemChange(key,+n.value);return field(label,n);};
+  if(['diagram','chart'].includes(obj.kind))ui.ribbon.append(group('تصميم',button('تحرير بيانات الرسم',()=>graphicDialog(ui,obj.kind,obj,props=>{Object.assign(obj,props);touch();paint()}))));
   if(obj.kind==='shape'){const fill=el('input');fill.type='color';fill.value=obj.fill||'#4c8fb8';fill.onchange=()=>itemChange('fill',fill.value);ui.ribbon.append(group('تعبئة الشكل',field('لون التعبئة',fill)));}
   ui.ribbon.append(group('ترتيب',button('إحضار إلى المقدمة',()=>layer(true)),button('إرسال إلى الخلف',()=>layer(false)),range('الموقع الأفقي','x',0,85),range('الموقع الرأسي','y',0,80)),group('الحجم',range('الحجم','w',12,65),range('التدوير','angle',-180,180)),group('النمط',pick([['none','بلا إطار'],['frame','إطار']],'النمط',obj.frame,v=>itemChange('frame',v)),button('حذف العنصر',()=>{active().items.splice(selected,1);selected=null;touch();paint();ui.tabs.children[6].click();}))); }
  function motion(n,eff,duration=.7,delay=0){if(!n.animate||!eff||eff==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -94,6 +97,7 @@ export function mount(host,input,onChange,task){
   }
   s.items.forEach((o,k)=>{const frame=el('div');frame.style.cssText='position:absolute;display:grid;align-items:start;touch-action:none;max-height:90%;transform-origin:center;';frame.style.left=o.x+'%';frame.style.top=o.y+'%';frame.style.width=Math.min(o.w,100-o.x)+'%';frame.style.transform='rotate('+o.angle+'deg)';if(o.frame==='frame')frame.style.border='4px solid white',frame.style.boxShadow='0 2px 7px #0006';if(!show&&selected===k)frame.style.outline='2px solid #187c73';
    let n;if(o.kind==='image'){n=el('img');const uploaded=o.asset==='device'&&typeof o.src==='string'&&o.src.startsWith('data:image/jpeg;base64,');n.src=uploaded?o.src:images[o.asset]||images.landscape;n.alt=uploaded?o.alt:o.asset==='sport'?'كرة سلة في الملعب':'منظر جبلي';n.draggable=false;}
+   else if(['diagram','chart'].includes(o.kind))n=slideGraphic(o);
    else if(o.kind==='shape'){n=el('div');n.style.aspectRatio='1.6';n.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(o.fill)?o.fill:'#4c8fb8';if(o.asset==='oval')n.style.borderRadius='50%';if(o.asset==='triangle')n.style.clipPath='polygon(50% 0,100% 100%,0 100%)';}
    else if(o.kind==='video'||o.kind==='audio'){n=el(o.kind);n.src=typeof o.src==='string'&&/^data:(audio|video)\//.test(o.src)?o.src:o.kind==='video'?video:'';n.controls=show||o.kind==='audio';n.preload='metadata';n.playsInline=true;n.title=o.title||'وسائط التدريب';}
    else {n=el(show?'div':'textarea');if(show)n.textContent=o.text;else{n.value=o.text;n.placeholder=o.kind==='art'?'نص زخرفي':'أدخل النص';n.setAttribute('aria-label',n.placeholder);n.oninput=()=>{o.text=n.value;touch();};}

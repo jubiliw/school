@@ -48,11 +48,15 @@ export function drawChart(container,chart,data){
  const {labels,series}=data,values=series.flatMap(s=>s.points).filter(Number.isFinite);
  if(!values.length){container.textContent='لا توجد قيم رقمية في النطاق.';return;}
  if(['pie','doughnut'].includes(chart.kind)){drawCircular(container,chart,labels,series[0]);return;}
- const w=Math.max(440,labels.length*48+70),h=205,lo=Math.min(0,...values),hi=Math.max(0,...values),step=(w-58)/labels.length;
+ const w=Math.max(440,labels.length*48+70),h=205;
+ const unit=Number(chart.unit),minimum=Math.min(0,...values),maximum=Math.max(0,...values);
+ const ticked=unit>0&&Number.isFinite(unit)&&(maximum-minimum)/unit<=40;
+ const lo=ticked?Math.floor(minimum/unit)*unit:minimum,hi=ticked?Math.ceil(maximum/unit)*unit:maximum,step=(w-58)/labels.length;
  const y=v=>12+(hi-v)/(hi-lo||1)*141,x=i=>42+(i+.5)*step;
  const svg=svgNode('svg',{viewBox:'0 0 '+w+' '+h,width:w,height:h,role:'img','aria-label':chart.title});
  svg.append(svgNode('line',{x1:40,x2:w-14,y1:y(0),y2:y(0),stroke:'#73838d'}));
- for(const value of new Set([lo,hi]))svg.append(svgNode('text',{x:34,y:y(value)+4,'text-anchor':'end','font-size':11},String(value)));
+ const ticks=ticked?Array.from({length:Math.round((hi-lo)/unit)+1},(_,i)=>Number((lo+i*unit).toPrecision(12))):new Set([lo,hi]);
+ for(const value of ticks)svg.append(svgNode('text',{x:34,y:y(value)+4,'text-anchor':'end','font-size':11},String(value)));
  labels.forEach((label,i)=>svg.append(svgNode('text',{x:x(i),y:181,'text-anchor':'middle','font-size':11},label.slice(0,12))));
  const legend=document.createElement('p');
  series.forEach((s,j)=>{

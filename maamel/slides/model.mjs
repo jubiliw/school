@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'hardware-sales',title:'إحصائيات شركة عالم الحاسب',page:296,instructions:'قدّم مبيعات الأجهزة في ثلاث شرائح. سمّ الشركة ثم رتّب الأصناف في SmartArt حسب المبيعات وأضف المجاميع للملاحظات. ارسم مخططًا خطيًا بوحدة رأسية ٢٥. استخدم ترتيب الفأرة والطابعة ولوحة المفاتيح والشاشة. الربيع (104، 71، 148، 40)، الصيف (239، 65، 76، 103)، الخريف (173، 150، 98، 98)، الشتاء (198، 104، 136، 54). أضف عنوانًا وحركة لكل رسم واحفظ ملف الإحصائيات في المستندات.'},
  {id:'five-cities',title:'خمس مدن في المملكة العربية السعودية',page:270,instructions:'أنشئ شريحة العنوان وشريحة بأسماء المدن الخمس، ثم شريحة بتخطيط محتوى مع تسمية توضيحية لكل مدينة تتضمن صورة المدينة وتعدادها ووصفها. أضف التاريخ ورقم الشريحة باستثناء شريحة العنوان واحفظ العرض باسم مشروع المدن.'},
  {id:'cities-motion',title:'حركة عرض المدن وتوقيته',page:283,instructions:'افتح عرض المدن، وأضف انتقالات وحركات نص أو صورة. اضبط مدة الانتقال وتوقيت التقدم التلقائي، ثم أدرج فيديو ذا صلة وشغّل العرض.'},
  {id:'saudi-topic',title:'مشروع العرض الجماعي',page:299,instructions:'اختر الرياض الخضراء أو الإبل أو مكافحة التسول. وزّع موضوعك على ثلاثة أو أربعة أجزاء مستخدمًا نصوصًا موجزة ووسائط مناسبة واذكر مصادر المواد، ثم قدّم العرض.'},
@@ -13,6 +14,18 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='hardware-sales'){
+  const third=ss[2]||{},products=['فارة','طابعة','لوحة مفاتيح','شاشة'];
+  const norm=v=>normalize(v).replace(/ال/g,'').replace(/فأرة|فاره|فأرة/g,'فارة').replace(/ة/g,'ه').trim();
+  const diagram=second.items?.find(o=>o.kind==='diagram'),chart=third.items?.find(o=>o.kind==='chart');
+  const grid=Array.isArray(chart?.grid)?chart.grid:[],columns=products.map(name=>grid[0]?.findIndex(label=>norm(label)===norm(name))??-1);
+  const quarters=['الربيع','الصيف','الخريف','الشتاء'],values=[[104,71,148,40],[239,65,76,103],[173,150,98,98],[198,104,136,54]];
+  const matches=quarters.every((q,r)=>{const row=grid.slice(1).find(v=>norm(v[0])===norm(q));return row&&columns.every((c,j)=>c>0&&Number(row[c])===values[r][j])});
+  const ranked=['فارة','لوحة مفاتيح','طابعة','شاشة'].map(norm),labels=(diagram?.labels||[]).map(norm);
+  const notes=String(second.notes||'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  const titles=[second,third].every((s,i)=>[s.title,...(s.items||[]).map(o=>o.text)].some(v=>norm(v).includes(norm(i?'مقارنة مفصلة للمبيعات':'مقارنة أولية للمبيعات'))));
+  return result([[filled(first.title),'اسم الشركة'],[ranked.every((v,i)=>labels[i]?.includes(v)),'ترتيب الأصناف في SmartArt'],[[714,458,390,295].every(v=>notes.match(/\d+/g)?.includes(String(v))),'مجاميع المبيعات في الملاحظات'],[matches,'بيانات المخطط الخطي حسب الفصل والصنف'],[chart?.unit===25,'الوحدة الرئيسية ٢٥'],[titles,'عنوان لكل مقارنة'],[[diagram,chart].every(o=>o?.animation&&o.animation!=='none'),'تحريك الرسمين'],[named(state)&&norm(state.name).includes(norm('إحصائيات شركة عالم الحاسب'))&&(state.folder||'docs')==='docs','حفظ ملف الإحصائيات في المستندات']]);
+ }
  if(id==='five-cities'){
   const cities=['الرياض','جدة','مكة','المدينة المنورة','الدمام','تبوك','أبها','بريدة'].filter(n=>normalize(second.text).includes(normalize(n)));
   const details=cities.map(name=>ss.slice(2).find(s=>normalize(s.title).includes(normalize(name)))).filter(Boolean);
