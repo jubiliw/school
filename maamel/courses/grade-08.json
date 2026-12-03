@@ -21,6 +21,27 @@
       "lesson": "مشروع الوحدة",
       "start": 64,
       "end": 64
+    },
+    {
+      "term": 1,
+      "unit": "مخطط المعلومات البياني",
+      "lesson": "مقدمة إلى مخطط المعلومات البياني",
+      "start": 69,
+      "end": 89
+    },
+    {
+      "term": 1,
+      "unit": "مخطط المعلومات البياني",
+      "lesson": "تخصيص التصميم",
+      "start": 90,
+      "end": 103
+    },
+    {
+      "term": 1,
+      "unit": "مخطط المعلومات البياني",
+      "lesson": "مشروع الوحدة",
+      "start": 104,
+      "end": 105
     }
   ],
   "activities": [
@@ -48,6 +69,41 @@
       "program": "video",
       "task": "school-film",
       "page": 64
+    },
+    {
+      "program": "canva",
+      "task": "zakat",
+      "page": 89
+    },
+    {
+      "program": "canva",
+      "task": "kingdom",
+      "page": 89
+    },
+    {
+      "program": "canva",
+      "task": "alzheimers",
+      "page": 89
+    },
+    {
+      "program": "canva",
+      "task": "education",
+      "page": 103
+    },
+    {
+      "program": "canva",
+      "task": "conduct",
+      "page": 103
+    },
+    {
+      "program": "canva",
+      "task": "trip",
+      "page": 103
+    },
+    {
+      "program": "canva",
+      "task": "team",
+      "page": 104
     }
   ]
 }
