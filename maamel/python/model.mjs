@@ -1,6 +1,9 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 export const tasks=[
+ ['nutrition-cell','تعديل قيمة خلية التغذية',179,'استورد مصنف التغذية المرافق للدرس. حمّله في بايثون واختر ورقة arabic ثم غيّر قيمة B1 إلى 30 جرام واحفظ المصنف داخل مساحة المعمل.'],
+ ['nutrition-low','قراءة القيم المنخفضة',182,'استورد nutrition.xlsx، ثم اطبع جميع القيم الغذائية العددية الأصغر من ٢٥ في الجدول. استخدم نطاق بيانات الأغذية في الورقة arabic.'],
+ ['nutrition-column','تصفية الأغذية حسب العمود الخامس',182,'استورد nutrition.xlsx واختر الورقة arabic. مرّ على الصفوف ٣ إلى ١٢ واطبع اسم الغذاء في العمود الأول عندما تقل قيمة العمود الخامس عن ٢.'],
  ['welcome-function','الترحيب باسم الطالب',171,'اكتب دالة ترحيب تستخدم الاسم الممرر إليها. اختبرها باسم خالد ثم عدّل البرنامج الرئيس ليقرأ اسم المستخدم ويعرض الترحيب بهذا الاسم.'],
  ['pass-function','نتيجة الطالب في أربع مواد',171,'اقرأ أربع درجات صحيحة من ١ إلى ٢٠ ومررها إلى دالة. اطبع «ناجح» إذا كان المتوسط أكبر من ١٢، و«غير ناجح» فيما عدا ذلك.'],
  ['hourglass','مشروع الساعة الرملية',183,'اقرأ حجم الساعة الرملية واستدع دالة ترسم هرمًا مقلوبًا يليه هرم صاعد. استخدم حلقات for ووسّط صفوف النجوم لتلتقي عند نجمة واحدة.'],
@@ -28,6 +31,24 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['nutrition-cell','nutrition-low','nutrition-column'].includes(id)){
+  const rows=s?.books?.['nutrition.xlsx'],cells=Array.isArray(rows)?rows.find(row=>row?.[0]==='arabic')?.[1]:null;
+  if(!cells)return {score:0,feedback:'استورد ملف التغذية الأصلي nutrition.xlsx وراجع وجود ورقة arabic.'};
+  const ran=s?.bookRun?.source===s?.source&&/\bimport\s+openpyxl\b|\bfrom\s+openpyxl\b/.test(s?.source);
+  const normal=v=>String(v??'').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/\s+/g,' ');
+  let ok=false;
+  if(id==='nutrition-cell')ok=/^30\s*جرام$/.test(normal(cells.B1))&&/\.save\s*\(/.test(s.source);
+  else{
+   const want=[];for(let r=3;r<=12;r++){
+    if(id==='nutrition-column'){const v=cells['E'+r];if(v!=null&&Number(v)<2&&cells['A'+r]!=null)want.push(normal(cells['A'+r]))}
+    else for(const col of 'BCDEFGHIJK'){const v=cells[col+r];if(v!==''&&v!=null&&Number.isFinite(Number(v))&&Number(v)<25)want.push(Number(v))}
+   }
+   const out=String(s.bookRun?.output||'').trim();
+   if(id==='nutrition-column')ok=want.length>0&&normal(want.join(' '))===normal(out);
+   else{const actual=(out.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);ok=want.length>0&&JSON.stringify(actual.sort((a,b)=>a-b))===JSON.stringify(want.sort((a,b)=>a-b))}
+  }
+  return {score:ran&&ok?100:0,feedback:ran&&ok?'طابقت النتيجة بيانات المصنف المستورد.':'راجع نتيجة التشغيل ونطاق الخلايا في المصنف.'};
+ }
  if(['welcome-function','pass-function','hourglass'].includes(id)){
   const tests=id==='welcome-function'?[['خالد'],['سارة']]:id==='pass-function'?[[12,12,12,12],[14,13,15,12],[1,2,3,4],[20,20,20,20]]:[[3],[5]];
   let passed=0;

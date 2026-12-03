@@ -95,6 +95,13 @@
     {
       "term": 1,
       "unit": "البرمجة مع بايثون",
+      "lesson": "جداول بيانات إكسل في بايثون",
+      "start": 172,
+      "end": 182
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
       "lesson": "مشروع الوحدة",
       "start": 183,
       "end": 183
@@ -235,6 +242,21 @@
       "program": "python",
       "task": "hourglass",
       "page": 183
+    },
+    {
+      "program": "python",
+      "task": "nutrition-cell",
+      "page": 179
+    },
+    {
+      "program": "python",
+      "task": "nutrition-column",
+      "page": 182
+    },
+    {
+      "program": "python",
+      "task": "nutrition-low",
+      "page": 182
     }
   ]
 }

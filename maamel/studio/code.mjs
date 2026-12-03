@@ -12,11 +12,17 @@ export function mount(host,state,change,lang){
  if(!html){
   result.insertAdjacentHTML('beforeend','<label>مدخلات input (قيمة في كل سطر)<textarea data-input dir="auto"></textarea></label>');
   const input=$('[data-input]');input.value=state.stdin;input.oninput=()=>{state.stdin=input.value;sync()};
+  const book=document.createElement('input');book.type='file';book.accept='.xlsx';const bookLabel=document.createElement('label');bookLabel.textContent='استيراد مصنف بيانات Excel';bookLabel.append(book);result.append(bookLabel);
+  const listed=document.createElement('small');result.append(listed);
+  function refresh(){listed.textContent=Object.keys(state.books||{}).join(' · ')}
+  book.onchange=async()=>{const f=book.files[0];if(!f)return;try{const {readWorkbook}=await import('./workbook-read.mjs');const sheets=await readWorkbook(f);if(!host.isConnected)return;
+    const next={...state.books,[f.name]:sheets};if(JSON.stringify(next).length>240000)throw Error('تجاوزت المصنفات مساحة النشاط');state.books=next;delete state.bookRun;sync();refresh();
+   }catch(e){output.textContent=e.message}finally{book.value=''}};refresh();
   output.dir='ltr';output.setAttribute('aria-live','polite');result.append(output,canvas);
  }
  function stop(){generation++;clearTimeout(timeout);channel?.port1.close();frame?.remove();frame=null;if(!html)$('[data-stop]').disabled=true}
  function run(){
-  stop();const current=generation;
+  stop();const current=generation,runSource=source.value;
   frame=document.createElement('iframe');frame.title=html?'معاينة HTML':'مشغل Python';
   if(html){
    frame.setAttribute('sandbox','');frame.referrerPolicy='no-referrer';
@@ -31,9 +37,13 @@ export function mount(host,state,change,lang){
     if(typeof data.text==='string')output.append(document.createTextNode(data.text));
     if(data.error)output.append(document.createTextNode('\n'+data.error));
     if(Array.isArray(data.drawing)){canvas.hidden=false;showTurtle(canvas,data.drawing);}
-    if(data.done)stop();
+    if(data.books&&data.done&&!data.error&&JSON.stringify(data.books).length<=240000){state.books=data.books;sync();result.querySelector('small').textContent=Object.keys(state.books).join(' · ')}
+    if(data.done){
+     if(!data.error&&Object.keys(state.books||{}).length&&runSource===source.value){state.bookRun={source:runSource,output:output.textContent.slice(0,16000)};sync()}
+     stop();
+    }
    };
-   frame.contentWindow.postMessage({source:source.value,stdin:state.stdin},'*',[channel.port2]);
+   frame.contentWindow.postMessage({source:source.value,stdin:state.stdin,books:state.books},'*',[channel.port2]);
   };
   $('[data-stop]').disabled=false;result.append(frame);timeout=setTimeout(()=>{stop();output.append('انتهت مهلة التشغيل.')},15000);
  }
