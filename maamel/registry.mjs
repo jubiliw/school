@@ -1,3 +1,4 @@
+import * as video from './video/model.mjs';
 import * as vex from './vex/model.mjs';
 import * as mail from './mail/model.mjs';
 import * as python from './python/model.mjs';
@@ -20,7 +21,7 @@ import * as media from './media/model.mjs';
 import * as review from './review/model.mjs';
 import * as av from './av/model.mjs';
 import * as ai from './ai/model.mjs';
-export const labs={vex,mail,python,kodu,siteslab,cad,clipchamp,blog,cloud,teams,audacity,windows,word,slides,sheets,scratch,robot,web,media,av,ai,review};
+export const labs={video,vex,mail,python,kodu,siteslab,cad,clipchamp,blog,cloud,teams,audacity,windows,word,slides,sheets,scratch,robot,web,media,av,ai,review};
 export function validateLab(lab,task){return Object.hasOwn(labs,lab)&&labs[lab].tasks.some(t=>t.id===task)}
 export function initial(lab,task){if(!Object.hasOwn(labs,lab))throw Error('مختبر غير معروف');return labs[lab].initial(task)}
 export function grade(lab,state,task){if(!validateLab(lab,task))throw Error('نشاط غير معروف');return labs[lab].grade(state,task)}

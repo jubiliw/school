@@ -161,6 +161,13 @@
       "lesson": "مشروع الوحدة",
       "start": 343,
       "end": 344
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "إنشاء عرض تقديمي حول تغير المناخ",
+      "start": 348,
+      "end": 349
     }
   ],
   "activities": [
@@ -323,6 +330,11 @@
       "program": "vex",
       "task": "square-diagonal",
       "page": 343
+    },
+    {
+      "program": "slides",
+      "task": "climate-presentation",
+      "page": 348
     }
   ]
 }

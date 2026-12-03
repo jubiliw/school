@@ -1,0 +1,19 @@
+{
+  "grade": 8,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "إنتاج مقطع فيديو",
+      "lesson": "إنشاء فيلم",
+      "start": 25,
+      "end": 47
+    }
+  ],
+  "activities": [
+    {
+      "program": "video",
+      "task": "hobby-film",
+      "page": 47
+    }
+  ]
+}

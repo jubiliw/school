@@ -14,11 +14,30 @@ function metadata(url){
  return new Promise((resolve,reject)=>{const probe=document.createElement('video');probe.preload='metadata';probe.onloadedmetadata=()=>{const duration=probe.duration;probe.removeAttribute('src');probe.load();Number.isFinite(duration)&&duration>.05?resolve(duration):reject(Error('مدة غير مدعومة'))};probe.onerror=()=>reject(Error('تعذر قراءة صيغة الفيديو'));probe.src=url});
 }
 export function mount(host,state,change){
- host.innerHTML='<section class="cut-studio"><header><button data-import>فتح ملفات الفيديو</button><input hidden type="file" multiple accept="video/*"><button data-export>تصدير الفيلم</button></header><div class="cut-panels"><section><h3>قائمة التشغيل</h3><div data-bin></div></section><section><h3>المصدر</h3><video controls playsinline></video></section></div><h3>المخطط الزمني</h3><div class="track"></div><div class="cut-controls"><label>من <input data-start type="number" step=".01" min="0"></label><label>إلى <input data-end type="number" step=".01"></label><button data-trim>قص</button><button data-before>تقديم</button><button data-after>تأخير</button><button data-remove>إزالة</button></div><output role="status"></output></section>';
+ host.innerHTML='<section class="cut-studio"><header><label>اسم المشروع <input data-name maxlength="80"></label><button data-save>حفظ في المستندات</button><label>المستندات <select data-projects></select></label><button data-open>فتح المشروع</button><button data-import>فتح ملفات الفيديو</button><input hidden type="file" multiple accept="video/*"><button data-export>تصدير الفيلم</button></header><div class="cut-panels"><section><h3>قائمة التشغيل</h3><div data-bin></div></section><section><h3>المصدر</h3><video controls playsinline></video></section></div><h3>المخطط الزمني</h3><div class="track"></div><div class="cut-controls"><label>من <input data-start type="number" step=".01" min="0"></label><label>إلى <input data-end type="number" step=".01"></label><button data-trim>قص</button><button data-before>تقديم</button><button data-after>تأخير</button><button data-remove>إزالة</button></div><output role="status"></output></section>';
  state.files??=state.clips.map(c=>({...c}));
  const $=s=>host.querySelector(s),player=$('video'),file=$('[type=file]'),note=$('output');
  let dead=false,busy=false,epoch=0,cancelExport;
  const urls=new Map();
+ state.projects??=[];
+ $('[data-name]').value=state.projectName||'';
+ function listProjects(){
+  const menu=$('[data-projects]');menu.replaceChildren(...state.projects.map((p,i)=>new Option(p.name,String(i),false,p.name===state.projectName)));$('[data-open]').disabled=!state.projects.length;
+ }
+ $('[data-save]').onclick=()=>{
+  const name=$('[data-name]').value.trim();if(!name){message('أدخل اسمًا للمشروع');return}
+  const existing=state.projects.find(p=>p.name===name);
+  if(!existing&&state.projects.length>=8){message('يمكن حفظ ثمانية مشاريع في مساحة العمل');return}
+  const copy={name,clips:structuredClone(state.clips),files:structuredClone(state.files)};
+  if(existing)Object.assign(existing,copy);else state.projects.push(copy);
+  state.projectName=name;save();listProjects();message('حُفظ المشروع في المستندات')
+ };
+ $('[data-open]').onclick=()=>{
+  const p=state.projects[Number($('[data-projects]').value)];if(!p)return;
+  state.clips=structuredClone(p.clips);state.files=structuredClone(p.files);state.selected=state.clips[0]?.id??null;
+  state.projectName=p.name;$('[data-name]').value=p.name;save();draw();
+ };
+ listProjects();
  const selected=()=>state.clips.find(c=>c.id===state.selected);
  const message=e=>{if(!dead)note.textContent=e.message||e};
  const save=()=>change(structuredClone(state));
