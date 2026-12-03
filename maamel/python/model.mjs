@@ -1,6 +1,11 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 export const tasks=[
+ ['basketball','اختيار فريق كرة السلة',143,'اقرأ الطول بالمتر والوزن بالكيلوغرام. اقبل الانضمام عندما يزيد الطول عن ١٫٨٠ ويقع الوزن بين ٨٥ و١٢٥. اطبع «مقبول» أو «غير مقبول». يرسم الطالب المخطط الانسيابي للمراجعة.'],
+ ['times-table','جدول الضرب',161,'استخدم الحلقات لطباعة نواتج الضرب من ١ إلى ١٠ في عشرة صفوف، أو اطبع معادلة لكل ناتج.'],
+ ['number-pattern','النمط العددي',162,'اطبع خمسة صفوف تبدأ بالأعداد ٥ ثم ٤ ثم ٣ ثم ٢ ثم ١، وينتهي كل صف بالعدد ١.'],
+ ['average-function','دالة المتوسط',170,'أكمل find_average بحيث تستقبل ثلاثة أعداد وتعِيد متوسطها، ثم اطبع متوسط القيم الثلاث المدخلة.'],
+ ['max-function','دالة العدد الأكبر',171,'عرّف دالة بثلاثة معاملات تعيد أكبر قيمة. يختبر المصحح الدالة بمدخلات مختلفة.'],
  ['weather-branch','تصنيف حرارة اليوم',137,'بعد رسم المخطط الانسيابي اكتب برنامجًا يقرأ درجة الحرارة ويطبع طقس بارد لما دون ١٥، وطقس حار لما فوق ٣٠، وطقس معتدل فيما بينهما شاملًا الطرفين. يراجع المعلم الرسم.'],
  ['largest-three','أكبر ثلاثة أعداد',128,'اختبر المقطع الشرطي في الكتاب بالمدخلات ٥، ١٢، ٩، ثم غيّر موضع العدد الأكبر وتحقق من الناتج. اشرح وظيفة المقطع للمعلم.'],
  ['three-operations','الجمع والطرح والضرب',121,'اقرأ عددين واطبع مجموعهما ثم فرق الأول عن الثاني ثم حاصل ضربهما.'],
@@ -20,6 +25,30 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['basketball','times-table','number-pattern','average-function','max-function'].includes(id)){
+  const source=s?.source||'';
+  let n=0;
+  const cases=id==='basketball'?[[1.81,85],[1.8,90],[1.99,125],[1.9,130]]:id.endsWith('function')?[[4,12,8],[9,-2,-5],[-9,-7,-4]]:[[]];
+  for(const inputs of cases)try{
+   let program=source;
+   if(id==='max-function'){
+    const name=/^def\s+([A-Za-z_]\w*)\s*\([^)]*\)/m.exec(source)?.[1];if(!name)continue;
+    program+='\nprint('+name+'('+inputs.join(',')+'))';
+   }
+   const r=replay(program,inputs),rows=r.output.trim().split('\n').map(v=>(v.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number)),last=r.lines.at(-1)?.join(' ').trim()||'';
+   let ok=false;
+   if(id==='basketball')ok=r.consumed===2&&last===(inputs[0]>1.8&&inputs[1]>=85&&inputs[1]<=125?'مقبول':'غير مقبول');
+   if(id==='number-pattern')ok=rows.length===5&&rows.every((row,i)=>row.length===5-i&&row.every((v,j)=>v===5-i-j));
+   if(id==='times-table'){
+    const flat=rows.length===100?rows.map(row=>row.at(-1)):rows.flat();
+    ok=flat.length===100&&flat.every((v,i)=>v===(Math.floor(i/10)+1)*(i%10+1));
+   }
+   if(id==='average-function')ok=/^def\s+find_average\s*\(/m.test(source)&&r.consumed===3&&Math.abs(rows.at(-1)?.at(-1)-inputs.reduce((a,b)=>a+b,0)/3)<.01&&Math.abs(replay(source+'\nprint(find_average(2,5,14))',inputs).lines.at(-1)[0]-7)<.001;
+   if(id==='max-function')ok=r.lines.at(-1)?.[0]===Math.max(...inputs);
+   if(ok)n++;
+  }catch{}
+  return {score:Math.round(100*n/cases.length),feedback:n===cases.length?'طابقت نتائج التشغيل معايير النشاط.':'تحقق من القيم والنتائج. يمكن للمعلم مراجعة الحلول البديلة.'};
+ }
  if(id==='weather-branch'||id==='largest-three'){
   const tests=id==='weather-branch'?[[[14],'بارد'],[[15],'معتدل'],[[30],'معتدل'],[[31],'حار']]:[[[5,12,9],'12'],[[16,1,13],'16'],[[4,0,21],'21']];
   let passed=0;

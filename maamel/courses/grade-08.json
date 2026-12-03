@@ -67,9 +67,30 @@
     {
       "term": 1,
       "unit": "البرمجة مع بايثون",
+      "lesson": "الشروط المتداخلة",
+      "start": 138,
+      "end": 143
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
       "lesson": "الحلقات",
       "start": 144,
       "end": 152
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الحلقات المتداخلة",
+      "start": 153,
+      "end": 162
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الدوال",
+      "start": 163,
+      "end": 171
     }
   ],
   "activities": [
@@ -167,6 +188,31 @@
       "program": "python",
       "task": "largest-three",
       "page": 128
+    },
+    {
+      "program": "python",
+      "task": "basketball",
+      "page": 143
+    },
+    {
+      "program": "python",
+      "task": "times-table",
+      "page": 161
+    },
+    {
+      "program": "python",
+      "task": "number-pattern",
+      "page": 162
+    },
+    {
+      "program": "python",
+      "task": "average-function",
+      "page": 170
+    },
+    {
+      "program": "python",
+      "task": "max-function",
+      "page": 171
     }
   ]
 }

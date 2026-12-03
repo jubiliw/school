@@ -2,7 +2,9 @@
 const fail=()=>{throw Error('unsupported');};
 export function replay(source,inputs){
  if(typeof source!=='string'||source.length>12000)fail();
- const vars=new Map(),lines=[],trace=new Set(),values=[...inputs];let operations=0;
+ let vars=new Map(),operations=0,calls=0;
+ const functions=new Map(),lines=[],trace=new Set(),values=[...inputs],returned=Symbol();
+ let output='';
  const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|==|!=|<=|>=|[<>=()+\-*/%,]/gy;
  function statement(line,mode='statement'){
   if(++operations>30000)fail();
@@ -28,6 +30,13 @@ export function replay(source,inputs){
      if(t==='int'&&typeof v==='string'&&!/^[+-]?\d+$/.test(v.trim()))fail();
      return t==='int'?Math.trunc(Number(v)):Number(v);
     }
+    if((t==='max'||t==='min')&&args.length&&args.every(n=>typeof n==='number'))return Math[t](...args);
+    if(functions.has(t)){
+     const fn=functions.get(t);if(args.length!==fn.params.length||calls>=12)fail();
+     const previous=vars;vars=new Map(previous);fn.params.forEach((k,j)=>vars.set(k,args[j]));calls++;
+     try{block(fn.start,fn.end,fn.indent,0)}catch(e){if(e?.tag===returned)return e.value;throw e}finally{vars=previous;calls--}
+     return null;
+    }
     fail();
    }
    if(!vars.has(t))fail();return vars.get(t);
@@ -47,7 +56,17 @@ export function replay(source,inputs){
 
   if(mode==='expr'){const value=expr();if(i!==tokens.length)fail();return value}
   if(mode==='range'){const args=argumentsList();if(i!==tokens.length||args.length<1||args.length>3||args.some(n=>!Number.isSafeInteger(n)))fail();return args}
-  if(tokens[0]==='print'){i++;lines.push(argumentsList());}
+  if(tokens[0]==='print'){
+   i++;eat('(');const args=[];let end='\n',sep=' ';
+   while(tokens[i]!==')'){
+    if(['end','sep'].includes(tokens[i])&&tokens[i+1]==='='){const key=tokens[i];i+=2;const value=expr();if(typeof value!=='string')fail();if(key==='end')end=value;else sep=value}
+    else args.push(expr());
+    if(tokens[i]!==',')break;i++;
+   }eat(')');lines.push(args);output+=args.join(sep)+end;if(output.length>30000)fail();
+  }
+  else if(tokens[0]==='return'){if(!calls)fail();i++;const value=expr();if(i!==tokens.length)fail();throw {tag:returned,value}}
+  else if(tokens[1]==='('){expr();}
+
   else{const key=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(key))fail();eat('=');vars.set(key,expr());}
   if(i!==tokens.length)fail();
  }
@@ -60,6 +79,13 @@ export function replay(source,inputs){
   if(depth>12)fail();
   for(let k=start;k<end;){
    const row=program[k];if(row.indent!==indent)fail();
+   const def=/^def\s+([A-Za-z_]\w*)\s*\(([^()]*)\)\s*:\s*(?:#.*)?$/.exec(row.line);
+   if(def){
+    if(depth||calls)fail();const params=def[2].trim()?def[2].split(',').map(v=>v.trim()):[];
+    if(params.some(v=>!/^\w+$/.test(v))||new Set(params).size!==params.length)fail();
+    let next=k+1;while(next<end&&program[next].indent>indent)next++;if(next===k+1)fail();
+    functions.set(def[1],{params,start:k+1,end:next,indent:program[k+1].indent});k=next;continue;
+   }
    const header=/^(for|while|if)\s+(.+?):\s*(?:#.*)?$/.exec(row.line);
    if(!header){
     const aug=/^([A-Za-z_]\w*)\s*([+*-])=\s*(.+)$/.exec(row.line);
@@ -87,5 +113,5 @@ export function replay(source,inputs){
   }
  }
  block(0,program.length,0,0);
- return {vars,lines,trace,consumed:inputs.length-values.length};
+ return {vars,lines,trace,output,consumed:inputs.length-values.length};
 }
