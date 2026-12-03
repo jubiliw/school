@@ -133,6 +133,34 @@
       "lesson": "مشروع الوحدة",
       "start": 299,
       "end": 299
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الروبوتات الافتراضية",
+      "start": 303,
+      "end": 318
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الإحداثيات في البرمجة",
+      "start": 319,
+      "end": 331
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الحركة التلقائية",
+      "start": 332,
+      "end": 342
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "مشروع الوحدة",
+      "start": 343,
+      "end": 344
     }
   ],
   "activities": [
@@ -260,6 +288,41 @@
       "program": "slides",
       "task": "hardware-sales",
       "page": 296
+    },
+    {
+      "program": "vex",
+      "task": "accelerate",
+      "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "reverse",
+      "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "rectangle",
+      "page": 342
+    },
+    {
+      "program": "vex",
+      "task": "octagon",
+      "page": 331
+    },
+    {
+      "program": "vex",
+      "task": "center",
+      "page": 342
+    },
+    {
+      "program": "vex",
+      "task": "circles",
+      "page": 331
+    },
+    {
+      "program": "vex",
+      "task": "square-diagonal",
+      "page": 343
     }
   ]
 }

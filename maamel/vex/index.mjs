@@ -1,0 +1,44 @@
+import {initial,commands,execute} from './model.mjs';
+import {el,button,field,select} from '../office-common/ui.mjs';
+export function mount(host,input,onChange){
+ const state=structuredClone(input||initial()),root=el('section'),bar=el('div'),panels=el('div'),palette=el('aside'),script=el('section'),board=el('section'),canvas=el('canvas'),out=el('output');
+ let timer,version=0;
+ root.dir='rtl';panels.style.cssText='display:flex;flex-wrap:wrap;gap:1rem';palette.style.cssText='display:grid;align-content:start;gap:.25rem;flex:1 1 9rem';
+ script.style.flex='2 1 16rem';board.style.flex='2 1 17rem';canvas.width=500;canvas.height=500;canvas.style.width='100%';canvas.setAttribute('aria-label','ساحة الروبوت');
+ root.append(bar,panels);panels.append(palette,script,board);board.append(canvas,out);host.replaceChildren(root);
+ function stop(){clearTimeout(timer);version++}
+ function save(){stop();onChange(structuredClone(state));draw([])}
+ const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
+ const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن']],v=>{state.field=v;save()});playground.value=state.field;
+ bar.append(field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([])}));
+ function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
+ for(const [op,[title]] of Object.entries(commands)){
+  const b=button(title,()=>insert(op,state.blocks.length));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',op);palette.append(b);
+ }
+ function render(){
+  script.replaceChildren(el('h3','عند بدء التشغيل'));
+  function drop(node,i){node.ondragover=e=>e.preventDefault();node.ondrop=e=>{e.preventDefault();e.stopPropagation();const op=e.dataTransfer.getData('text/plain');if(Object.hasOwn(commands,op))insert(op,i)}}
+  drop(script,state.blocks.length);
+  state.blocks.forEach((b,i)=>{
+   const row=el('div'),[label,def]=commands[b.op];row.style.cssText='padding:.35rem;margin:.15rem;background:#e0eefb;border-inline-start:4px solid #2767a0';row.append(el('span',label));drop(row,i);
+   if(def!==undefined){const val=el('input');val.type=b.op==='color'?'color':typeof def==='number'?'number':'text';val.style.width='5rem';val.value=b.value;val.maxLength=120;val.setAttribute('aria-label',label);val.oninput=()=>{b.value=val.value;save()};row.append(val)}
+   for(const [title,d] of [['أعلى',-1],['أسفل',1]]){const j=i+d,btn=button(title,()=>{[state.blocks[i],state.blocks[j]]=[state.blocks[j],state.blocks[i]];save();render()});btn.disabled=j<0||j>=state.blocks.length;row.append(btn)}
+   row.append(button('حذف',()=>{state.blocks.splice(i,1);save();render()}));script.append(row);
+  });
+ }
+ function draw(trace,message=''){
+  const ctx=canvas.getContext('2d'),px=n=>250+n/4,py=n=>250-n/4,origin=state.field==='grid'?-900:0;
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);ctx.strokeStyle='#ccd4d9';ctx.lineWidth=1;ctx.strokeRect(0,0,500,500);
+  if(state.field==='grid')for(let i=0;i<=500;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,500);ctx.moveTo(0,i);ctx.lineTo(500,i);ctx.stroke()}
+  for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
+  const last=trace.at(-1),[x,y]=last?.to||[origin,origin],angle=last?.angle||0;
+  ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();
+  out.textContent='X '+Math.round(x)+' مم · Y '+Math.round(y)+' مم · '+angle+'° '+message;
+ }
+ function play(){
+  stop();const token=version,r=execute(state);let i=0;
+  function next(){if(token!==version||!root.isConnected)return;draw(r.trace.slice(0,i),i===r.trace.length?[...r.messages,r.error].filter(Boolean).join(' · '):'');if(i<r.trace.length){const m=r.trace[i++],speed=['drive','back'].includes(m.op)?m.speed:m.turnSpeed;timer=setTimeout(next,Math.max(20,Math.min(450,Math.abs(m.v)/speed*15)))}}
+  next();
+ }
+ render();draw([]);return stop;
+}
