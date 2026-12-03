@@ -77,6 +77,20 @@
       "lesson": "الرسم باستخدام البرمجة",
       "start": 152,
       "end": 160
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "إرسال واستقبال رسائل البريد الإلكتروني",
+      "start": 194,
+      "end": 207
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "تنظيم البريد الإلكتروني",
+      "start": 208,
+      "end": 217
     }
   ],
   "activities": [
@@ -159,6 +173,21 @@
       "program": "python",
       "task": "turtle-free",
       "page": 160
+    },
+    {
+      "program": "mail",
+      "task": "places-album",
+      "page": 206
+    },
+    {
+      "program": "mail",
+      "task": "security-team",
+      "page": 207
+    },
+    {
+      "program": "mail",
+      "task": "robot-dates",
+      "page": 217
     }
   ]
 }
