@@ -16,7 +16,11 @@ const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18
 const shares=[1,5,11,10,21,44,8];
 const voteCounts=[192,100,52,178,100];
 const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/04','24/03/03','28/05/04','01/01/03'];
+const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 export const tasks=[
+ {id:'park-budget',title:'تحليل ميزانية الحديقة',page:241,instructions:'اختر خمسة عناصر من دليل G:I واكتب أسماءها وكمياتها في A2:B6. احسب المساحات ونسبها والتكاليف، ومساحة الحديقة في C7 وتكلفتها في E7. قارن النتائج بالميزانية ٥٧٠٠٠ ريال وبالمساحة المطلوبة. لدراسة إمكانية تحقيق الشرطين احسب في E9 أقل تكلفة نظرية لتغطية الحديقة باستخدام أقل سعر للمتر.'},
+ {id:'mixed-copy',title:'نسخ صيغ المراجع',page:264,instructions:'انسخ D2 إلى D3، ثم C4 إلى B4، ثم E2 إلى E3. لاحظ ما يبقى ثابتًا في الصيغة والنتيجة.'},
+ {id:'equipment-order',title:'طلب أجهزة لمعمل الحاسب',page:268,instructions:'اجمع أسعار الأجهزة وملحقاتها. أدخل المنتجات والمتاجر وتواريخ انتهاء الضمان. اجعل الخصم مبلغًا بالريال لكل قطعة. احسب السعر النهائي بعد الخصم وإجمالي الكمية بالصيغ، وافصل اليوم والشهر والسنة من تاريخ الضمان المكتوب بصيغة DD/MM/YYYY.'},
  {id:'subject-votes',title:'استبيان المادة المفضلة',page:240,instructions:'أدخل أعداد الأصوات للرياضيات والفيزياء والأدب والتاريخ واللغة العربية بالترتيب: 192، 100، 52، 178، 100. احسب المجموع في H3 وحصة كل مادة في B4:F4 ونسّقها كنسب مئوية.'},
  {id:'date-parts',title:'استخراج أجزاء التاريخ',page:263,instructions:'استخرج اليوم والشهر والسنة من تواريخ العمود A بالدوال النصية. ابدأ في B2:D2 ثم استخدم التعبئة لأسفل حتى الصف 10.'},
  {id:'nutrition-filter',title:'فرز جدول التغذية وتصفيته',page:225,instructions:'استورد G8.S1.1.2_Nutrition_Table.xlsx وحوّل النطاق إلى جدول. جرّب تصفية الأطعمة الخمسة وفرز البوتاسيوم تنازليًا. امسح التصفية ثم افرز حسب الكربوهيدرات ثم الماء، وطبّق شرطي البوتاسيوم أكبر من ٢٠٠ والصوديوم أقل من ١٠٠. يفحص التصحيح آخر حالة للجدول.'},
@@ -55,6 +59,16 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='park-budget'){
+  for(const [a,raw] of Object.entries({B1:'الكمية',C1:'المساحة (م²)',D1:'النسبة المئوية',E1:'القيمة',A7:'المجموع',A8:'نصف القطر (م)',B8:'50',A9:'الحد الأدنى النظري للتكلفة',G1:'العنصر',H1:'مساحة الوحدة',I1:'تكلفة الوحدة'}))cells[a]={raw};
+  parkItems.forEach((item,i)=>item.forEach((v,j)=>cells['GHI'[j]+(i+2)]={raw:String(v)}));
+ }
+ if(id==='mixed-copy'){
+  for(const [a,raw] of Object.entries({B2:'10',C2:'12',B3:'14',C3:'2',D2:'=B2+C2',C4:'=C2+$C$3',E2:'=$B2+$C$2'}))cells[a]={raw};
+ }
+ if(id==='equipment-order'){
+  ['المنتج','المتجر','سعر القطعة','خصم القطعة','العدد','السعر النهائي','الإجمالي','انتهاء الضمان','اليوم','الشهر','السنة'].forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
+ }
  if(id==='subject-votes'){
   for(const [a,raw] of Object.entries({A1:'نموذج استبيان',A2:'المادة',B2:'الرياضيات',C2:'الفيزياء',D2:'الأدب',E2:'التاريخ',F2:'اللغة العربية',H2:'المجموع',A3:'عدد الأصوات',A4:'النسبة المئوية'}))cells[a]={raw};
  }
@@ -224,6 +238,30 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='park-budget'){
+  const rows=[2,3,4,5,6],item=r=>parkItems.find(([name])=>name===cells['A'+r]?.raw?.trim());
+  const valid=rows.every(r=>item(r)&&Number.isInteger(evaluate(cells,'B'+r))&&evaluate(cells,'B'+r)>0);
+  return result([[valid&&new Set(rows.map(r=>item(r)[0])).size===5,'خمسة عناصر مختلفة وكميات موجبة'],
+   [formulaWorks(cells,'C7',['B8'],([r])=>3.14*r*r)&&evaluate(cells,'B8')===50,'مساحة الحديقة الدائرية'],
+   [valid&&rows.every(r=>formulaWorks(cells,'C'+r,['B'+r],([n])=>n*item(r)[1])),'مساحات العناصر'],
+   [rows.every(r=>formulaWorks(cells,'D'+r,['C'+r,'C7'],([area,total])=>area/total*(cells['D'+r]?.numberStyle==='percent'?1:100))),'نسب التغطية'],
+   [valid&&rows.every(r=>formulaWorks(cells,'E'+r,['B'+r],([n])=>n*item(r)[2])),'تكاليف العناصر'],
+   [formulaWorks(cells,'E7',rows.map(r=>'E'+r),sum),'التكلفة الإجمالية'],
+   [formulaWorks(cells,'E9',['C7'],([area])=>area*20),'أرخص تغطية تبلغ ٢٠ ريالًا للمتر، فتتجاوز الميزانية عند تغطية الحديقة كاملة']]);
+ }
+ if(id==='mixed-copy'){
+  const expected={D3:['=B3+C3',16],B4:['=B2+$C$3',12],E3:['=$B3+$C$2',26]};
+  return result(Object.entries(expected).map(([a,[raw,n]])=>[cells[a]?.raw?.replace(/\s/g,'').toUpperCase()===raw&&evaluate(cells,a)===n,'الصيغة المنسوخة في '+a]));
+ }
+ if(id==='equipment-order'){
+  const rows=Object.keys(cells).filter(a=>/^A[1-9]\d*$/.test(a)&&+a.slice(1)>1&&cells[a]?.raw?.trim()).map(a=>a.slice(1));
+  const every=fn=>rows.length>=2&&rows.every(fn);
+  return result([[every(r=>cells['B'+r]?.raw?.trim()&&evaluate(cells,'C'+r)>0&&evaluate(cells,'D'+r)>=0&&evaluate(cells,'D'+r)<=evaluate(cells,'C'+r)&&Number.isInteger(evaluate(cells,'E'+r))&&evaluate(cells,'E'+r)>0),'بيانات المنتجات والمتاجر والكميات'],
+   [every(r=>formulaWorks(cells,'F'+r,['C'+r,'D'+r],([p,d])=>p-d)),'سعر القطعة بعد الخصم'],
+   [every(r=>formulaWorks(cells,'G'+r,['C'+r,'D'+r,'E'+r],([p,d,q])=>(p-d)*q)),'إجمالي كل منتج'],
+   [every(r=>{const a='H'+r,date=cells[a]?.raw;if(!/^\d{2}\/\d{2}\/\d{4}$/.test(date))return false;
+    return [date,'03/07/2031'].every(v=>[...'IJK'].every((col,i)=>cells[col+r]?.raw?.startsWith('=')&&evaluate({...cells,[a]:{raw:v}},col+r)===v.split('/')[i]));}),'تفصيل تاريخ انتهاء الضمان']]);
+ }
  if(id==='subject-votes'){
   const refs=[...'BCDEF'].map(c=>c+'3');
   checks.push([refs.every((a,i)=>evaluate(cells,a)===voteCounts[i]),'إدخال أصوات الاستبيان'],[formulaWorks(cells,'H3',refs,sum),'مجموع الأصوات']);

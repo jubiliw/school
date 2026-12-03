@@ -140,6 +140,13 @@
       "lesson": "الدوال والمراجع",
       "start": 245,
       "end": 267
+    },
+    {
+      "term": 2,
+      "unit": "تحليل البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 268,
+      "end": 268
     }
   ],
   "activities": [
@@ -322,6 +329,21 @@
       "program": "sheets",
       "task": "date-parts",
       "page": 263
+    },
+    {
+      "program": "sheets",
+      "task": "mixed-copy",
+      "page": 264
+    },
+    {
+      "program": "sheets",
+      "task": "equipment-order",
+      "page": 268
+    },
+    {
+      "program": "sheets",
+      "task": "park-budget",
+      "page": 241
     }
   ]
 }
