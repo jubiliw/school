@@ -44,7 +44,14 @@ export function mount(host,input,onChange,task){
      inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit();move(e.key==='Tab'?1:0,e.key==='Enter'?1:0);}else if(e.key==='Escape'){e.preventDefault();ended=true;choose(a);}};td.append(inp);
     }else {
      const value=evaluate(state.body.cells,a,new Set(),cache);
-     td.textContent=typeof value==='number'&&Number.isInteger(record.decimals)?value.toFixed(Math.max(0,Math.min(10,record.decimals))):String(value);if(record.angle){const label=el('span',td.textContent);label.style.display='inline-block';label.style.transform='rotate('+Number(record.angle)+'deg)';td.replaceChildren(label);}
+     td.textContent=typeof value==='number'&&Number.isInteger(record.decimals)?value.toFixed(Math.max(0,Math.min(10,record.decimals))):String(value);if(typeof value==='number'){
+      const raw=record.raw?.trim().toUpperCase(),style=record.numberStyle&&record.numberStyle!=='auto'?record.numberStyle:raw==='=TODAY()'?'date':raw==='=NOW()'?'datetime':'';
+      if(style==='sar')td.textContent=new Intl.NumberFormat('ar-SA',{style:'currency',currency:'SAR'}).format(value);
+      if(['date','hijri','datetime'].includes(style)&&Math.abs(value)<1000000){
+       const instant=new Date(Math.round((value-25569)*86400000));
+       td.textContent=new Intl.DateTimeFormat('ar-SA',{calendar:style==='hijri'?'islamic-umalqura':'gregory',timeZone:'UTC',dateStyle:'short',...(style==='datetime'?{timeStyle:'short'}:{})}).format(instant);
+      }
+     }if(record.angle){const label=el('span',td.textContent);label.style.display='inline-block';label.style.transform='rotate('+Number(record.angle)+'deg)';td.replaceChildren(label);}
      if(tableBounds&&row>=tableBounds.top&&row<=tableBounds.bottom&&c>=tableBounds.left&&c<=tableBounds.right){
       if(row===tableBounds.top){
        td.style.backgroundColor='#286650';td.style.color='white';
@@ -113,7 +120,7 @@ export function mount(host,input,onChange,task){
   }]]);
  }
  function home(){const rb=ui.ribbon;rb.append(group('أنماط',button('تنسيق كجدول',formatTable),button('إزالة تنسيق الجدول',()=>{delete state.body.table;ui.touch();drawGrid();})),group('الحافظة',command('لصق','▤',paste),command('نسخ','▥',copy,true)),
-  group('تعبئة ورقم',button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
+  group('تعبئة ورقم',button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('تنسيق الرقم',select('تنسيق الرقم',[['auto','تلقائي'],['date','تاريخ ميلادي'],['hijri','تاريخ هجري'],['datetime','تاريخ ووقت'],['sar','عملة · ريال سعودي']],v=>format('numberStyle',v))),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
   group('محاذاة',button('دمج وتوسيط / إلغاء الدمج',mergeSelection),button('التفاف النص',()=>format('wrap',!cell().wrap)),field('اتجاه النص',select('زاوية النص',[0,45,-45,90,-90].map(n=>[n,n+'°']),v=>format('angle',Number(v)))),...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
   group('خلايا',button('إدراج صف',()=>structure('row',true)),button('إدراج عمود',()=>structure('column',true)),button('حذف صف',()=>structure('row',false)),button('حذف عمود',()=>structure('column',false)),sizeField(true),sizeField(false),button('احتواء تلقائي لعرض العمود',autoFitColumns)));}
  function autoFitColumns(){
@@ -150,6 +157,11 @@ export function mount(host,input,onChange,task){
  }
  function layout(){ui.ribbon.append(group('إعداد الصفحة',button('الاتجاه والهوامش',pageSetup)));ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
  function insertFunction(name){
+  if(['TODAY','NOW'].includes(name)){write('='+name+'()');return;}
+  if(['CONCAT','LEN'].includes(name)){
+   const args=el('input');args.dir='ltr';args.placeholder=name==='LEN'?'D4':'B4," ",C4';
+   ui.dialog(name,[field('وسيطات الدالة',args)],[['إدراج',()=>{if(!args.value.trim())return false;write('='+name+'('+args.value+')');}]]);return;
+  }
   const selection=range(),single=selection.length===1;
   const inp=el('input');inp.dir='ltr';inp.value=single?'':selection[0]+':'+selection.at(-1);inp.placeholder='A1:A5';
   ui.dialog(name,[field('النطاق',inp)],[['إدراج',()=>{
@@ -159,7 +171,7 @@ export function mount(host,input,onChange,task){
    write('='+name+'('+ref+')');
   }]]);
  }
- function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT'].map(name=>button(name,()=>insertFunction(name)))));}
+ function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT','TODAY','NOW','CONCAT','LEN'].map(name=>button(name,()=>insertFunction(name)))));}
  function dataTab(){
   const input=el('input');input.type='file';input.accept='.csv,text/csv';input.hidden=true;
   input.onchange=async()=>{

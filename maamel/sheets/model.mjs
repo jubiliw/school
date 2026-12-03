@@ -15,6 +15,8 @@ const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العن
 const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
 const shares=[1,5,11,10,21,44,8];
 export const tasks=[
+ {id:'clock-cells',title:'تاريخ اليوم والوقت الحالي',page:115,instructions:'أدخل TODAY في A1 وNOW في A2. قارن القيمتين وجرّب اختيار التقويم الهجري.'},
+ {id:'name-length',title:'دمج الاسم وحساب عدد أحرفه',page:112,instructions:'أدخل اسمًا تدريبيًا في B4 واسم الأب في C4. استخدم CONCAT في D4 مع مسافة بينهما ثم LEN في E4 لحساب الأحرف.'},
  {id:'habitat-database',title:'مشروع قاعدة بيانات الحيوانات',page:127,instructions:'اكتب أسماء الحيوانات في العمود A وبيئاتها في B. أضف خاصية أخرى في C. حوّل البيانات إلى جدول، ثم صفِّ حسب البيئة وجرّب البحث عن حيوان آخر مع زميلك.'},
  {id:'produce-database',title:'مشروع قاعدة بيانات الفواكه والخضار',page:127,instructions:'أدخل أسماء المنتجات في A ونوع كل منها في B وخاصية أخرى في C. حوّل السجلات إلى جدول، وافرزها حسب النوع ثم اختبر تصفيتها مع زميلك.'},
  {id:'database-table',title:'تنسيق السجلات كجدول بيانات',page:111,instructions:'حدّد البيانات A1:G7 واختر «تنسيق كجدول» مع صف العناوين. بيانات الأشخاص في التمرين اصطناعية.'},
@@ -85,7 +87,7 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  const src=arabicDigits(value.trim());
  if(!src.startsWith('='))return src!==''&&Number.isFinite(Number(src))?Number(src):value;
  if(src.includes('#REF!'))return error.ref;
- const tokens=src.slice(1).toUpperCase().match(/[A-Z]+[1-9]\d*|[A-Z]+|(?:\d*\.\d+|\d+)|[^\s]/g)||[];
+ const tokens=(value.trim().slice(1).match(/"(?:[^"]|"")*"|[A-Za-z]+[1-9]\d*|[A-Za-z]+|[0-9٠-٩]*[.٫][0-9٠-٩]+|[0-9٠-٩]+|[^\s]/g)||[]).map(t=>t.startsWith('"')?t:arabicDigits(t).toUpperCase());
  let pos=0;stack.add(address);
  function aggregate(name){
   if(tokens[pos++]!=='(')throw error.value;
@@ -118,6 +120,26 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  }
  function atom(){
   const t=tokens[pos++];
+  if(t==='TODAY'||t==='NOW'){
+   if(tokens[pos++]!=='('||tokens[pos++]!==')')throw error.value;
+   const d=new Date(),day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000+25569;
+   return t==='TODAY'?day:day+(d.getHours()*3600+d.getMinutes()*60+d.getSeconds())/86400;
+  }
+  if(t==='CONCAT'||t==='LEN'){
+   if(tokens[pos++]!=='(')throw error.value;
+   const parts=[];
+   do{
+    const arg=tokens[pos];let v;
+    if(arg?.startsWith('"')&&arg.endsWith('"')&&arg.length>=2){v=arg.slice(1,-1).replace(/""/g,'"');pos++;}
+    else if(/^[A-Z][1-9]\d{0,3}$/.test(arg)&&[',',';',')'].includes(tokens[pos+1])){v=evaluate(cells,arg,stack,cache);pos++;}
+    else v=atom();
+    if(Object.values(error).includes(v))throw v;
+    parts.push(String(v));if(tokens[pos]===')')break;
+    if(![',',';'].includes(tokens[pos++]))throw error.value;
+   }while(pos<tokens.length);
+   if(tokens[pos++]!==')'||t==='LEN'&&parts.length!==1)throw error.value;
+   return t==='LEN'?Array.from(parts[0]).length:parts.join('');
+  }
   if(['SUM','AVERAGE','COUNT','MIN','MAX'].includes(t))return aggregate(t);
   if(t==='+'||t==='-')return (t==='-'?-1:1)*atom();
   if(t==='('){const n=sum();if(tokens[pos++]!==')')throw error.value;return n;}
@@ -134,7 +156,7 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  function power(){let n=percent();while(tokens[pos]==='^'){pos++;n=n**percent();}return n;}
  function mul(){let n=power();while(['*','/'].includes(tokens[pos])){const op=tokens[pos++],v=power();if(op==='/'&&!v)throw error.zero;n=op==='*'?n*v:n/v;}return n;}
  function sum(){let n=mul();while(['+','-'].includes(tokens[pos])){const op=tokens[pos++],v=mul();n=op==='+'?n+v:n-v;}return n;}
- let out;try{out=sum();if(pos!==tokens.length||!Number.isFinite(out))out=error.value;}catch(e){out=Object.values(error).includes(e)?e:error.value;}
+ let out;try{out=sum();if(pos!==tokens.length||typeof out!=='string'&&!Number.isFinite(out))out=error.value;}catch(e){out=Object.values(error).includes(e)?e:error.value;}
  stack.delete(address);cache.set(address,out);return out;
 }
 function formulaWorks(cells,address,inputs,expected){
@@ -147,6 +169,13 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='clock-cells'){
+  return result([['A1','TODAY'],['A2','NOW']].map(([a,fn])=>[cells[a]?.raw?.toUpperCase().replace(/\s/g,'')==='='+fn+'()'&&Number.isFinite(evaluate(cells,a)),fn+' في '+a]));
+ }
+ if(id==='name-length'){
+  const full=c=>String(c.B4?.raw||'')+' '+String(c.C4?.raw||''),variant={...cells,B4:{raw:'ندى'},C4:{raw:'عامر'}};
+  return result([[cells.B4?.raw?.trim()&&cells.C4?.raw?.trim(),'إدخال الاسم واسم الأب'],[cells.D4?.raw?.toUpperCase().includes('CONCAT(')&&[cells,variant].every(c=>evaluate(c,'D4')===full(c)),'دمج الخليتين مع مسافة'],[cells.E4?.raw?.toUpperCase().includes('LEN(')&&[cells,variant].every(c=>evaluate(c,'E4')===Array.from(full(c)).length),'حساب طول الاسم المتغير']]);
+ }
  if(['habitat-database','produce-database'].includes(id)){
   const b=bounds(state.body.table?.source),ok=b?.left==='A'&&b?.right>='C'&&b?.top===1&&b.bottom>=3;
   const records=ok?Array.from({length:b.bottom-1},(_,i)=>['A','B','C'].map(k=>String(evaluate(cells,k+(i+2))).trim())):[];

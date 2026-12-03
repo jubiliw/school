@@ -33,3 +33,13 @@ test('record sort preserves fields; clearing a section filter restores rows',asy
  s.body.table.filters.D='2';assert.equal(grade(s,'filter-section').score,100);
  delete s.body.table.filters.D;assert([2,3,4,5,6,7].every(r=>rowVisible(s.body,r)));
 });
+test('grade-seven text functions preserve case and count spaces',()=>{
+ const s=initial('name-length'),c=s.body.cells;
+ Object.assign(c,{B4:{raw:'Ali'},C4:{raw:'عامر'},D4:{raw:'=CONCAT(B4," ",C4)'},E4:{raw:'=LEN(D4)'}});
+ assert.equal(evaluate(c,'D4'),'Ali عامر');assert.equal(evaluate(c,'E4'),8);assert.equal(grade(s,'name-length').score,100);
+ c.D4.raw='Ali عامر';assert.ok(grade(s,'name-length').score<100);
+});
+test('dates are numeric and argument-free',()=>{
+ const s=initial('clock-cells'),c=s.body.cells;Object.assign(c,{A1:{raw:'=TODAY()'},A2:{raw:'=NOW()'}});
+ const date=evaluate(c,'A1'),now=evaluate(c,'A2');assert.ok(Number.isInteger(date)&&now>=date&&now<date+1);assert.equal(grade(s,'clock-cells').score,100);c.A2.raw='=NOW(2)';assert.equal(evaluate(c,'A2'),'#VALUE!');
+});

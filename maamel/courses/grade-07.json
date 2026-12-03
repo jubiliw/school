@@ -28,6 +28,13 @@
       "lesson": "إتمام عملية الدمج",
       "start": 78,
       "end": 87
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
+      "lesson": "الدوال المتقدمة",
+      "start": 104,
+      "end": 116
     }
   ],
   "activities": [
@@ -55,6 +62,16 @@
       "program": "windows",
       "task": "desktop-order",
       "page": 50
+    },
+    {
+      "program": "sheets",
+      "task": "clock-cells",
+      "page": 115
+    },
+    {
+      "program": "sheets",
+      "task": "name-length",
+      "page": 112
     }
   ]
 }
