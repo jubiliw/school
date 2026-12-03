@@ -1,6 +1,10 @@
+import {mergedPages} from './mail-merge.mjs';
 import {spellingIssues} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'party-list',title:'دعوة وقائمة مستلمين',page:77,instructions:'اكتب دعوة تبدأ بكلمة عزيزي، وأنشئ قائمة عناوين بأسماء تدريبية من مراسلات ← تحديد المستلمين. خصص الحقول ثم احفظ المستند.'},
+ {id:'merged-invitations',title:'إتمام دمج الدعوات',page:86,instructions:'اكتب رسالة دعوة وأدرج حقول المستلمين. عاين الرسائل ثم أنشئ مستندًا مدمجًا وافتحه من قائمة ملف.'},
+
  {id:'illustrated-report',title:'مشروع التصميم المتقدم للمستندات',page:246,instructions:'اختر مع مجموعتك موضوعًا للبحث. اكتب مستندًا يتضمن نصكم وصورًا وجدولًا منظمًا. استخدم الأعمدة والرأس والتذييل وأضف غلافًا. احفظ الملف واعرضه على زملائك.'},
  {id:'riyadh-metro',title:'خطوط قطار الرياض',page:218,instructions:'أنشئ جدولًا من ٣ أعمدة و٦ صفوف باسم الخط والمحور والطول بالكيلومتر. بيانات الكتاب: الأزرق ٣٨ (العليا–البطحاء–الحاير)، الأحمر ٢٥٫٣ (الملك عبدالله)، البرتقالي ٤٠٫٧ (المدينة المنورة–الأمير سعد بن عبدالرحمن)، الأصفر ٢٩٫٦ (مطار الملك خالد)، الأخضر ١٢٫٩ (الملك عبدالعزيز). طبّق نمطًا وظلّل صف العناوين وأضف حدودًا خارجية ثم احفظ المستند.'},
  {id:'traditional-food',title:'وجبات الطعام التقليدية',page:253,instructions:'ابحث عن أطعمة من بلدك. أدرج الصور في مستند وضع تحت كل صورة وصفًا للوجبة. اكتب عنوان المصدر ورابطه في نهاية المستند، ثم احفظه باسم وجبات الطعام التقليدية.'},
@@ -26,6 +30,12 @@ function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').repla
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ if(id==='party-list'||id==='merged-invitations'){
+  const body=state?.body||{},list=body.mailings,rows=list?.rows||[],fields=list?.fields||[];
+  if(id==='party-list')return result([[lines.some(v=>v.includes('عزيزي')),'تحية الدعوة'],[text.replace('عزيزي','').trim().length>5,'نص الدعوة'],[fields.length>0&&rows.length>=2&&rows.every(r=>r.some(v=>v.trim())),'قائمة المستلمين'],[named(state),'حفظ المستند']]);
+  const merged=rows.length?mergedPages(ps,list):[],out=merged.flatMap((p,i)=>p.map((v,j)=>i&&j===0?{...v,newPage:true}:v));
+  return result([[rows.length>=2,'مستلمان على الأقل'],[fields.some(f=>text.includes(normalize('«'+f+'»'))),'حقل دمج في المستند'],[merged.length>=2&&new Set(merged.map(p=>p.map(plain).join(' '))).size>=2,'دعوات مخصصة'],[out.length>0&&state.files?.some(f=>JSON.stringify(f?.body?.paragraphs)===JSON.stringify(out)),'حفظ ناتج الدمج']]);
+ }
  if(id==='illustrated-report'){
   const page=state?.body?.page||{},table=ps.find(p=>p.type==='table');
   return result([[ps.some(p=>p.runs?.some(r=>r.text?.trim())),'كتابة محتوى البحث'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/'))),'إدراج صورة'],

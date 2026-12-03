@@ -213,12 +213,18 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function settings(body){
     const panel=h('div',undefined,'wm-settings-frame'),nav=h('nav'),form=h('div',undefined,'wm-settings')
-    const sections={display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
+    const sections={desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
     nav.setAttribute('aria-label','أقسام الإعدادات')
     for(const [key,text] of Object.entries(sections)){const b=btn(text,()=>{settingsPane=key;render()});if(key===settingsPane)b.setAttribute('aria-current','page');nav.append(b)}
     form.append(h('h3',sections[settingsPane]));panel.append(nav,form);body.append(panel)
     function choice(label,opts,current,change){const l=h('label',label),s=h('select');for(const [value,text] of opts){const o=h('option',text);o.value=value;s.append(o)}s.value=current;s.onchange=()=>change(s.value);l.append(s);form.append(l)}
     function set(settings){if(commit({type:'settings',settings})){render();report('حُفظ الإعداد.')}}
+    if(settingsPane==='desktop'){
+      choice('مكان شريط المهام',[['top','أعلى'],['bottom','أسفل']],state.settings.barSide||'bottom',v=>set({barSide:v}))
+      choice('أيقونات سطح المكتب',[['show','إظهار'],['hide','إخفاء']],state.settings.showIcons===false?'hide':'show',v=>set({showIcons:v==='show'}))
+      choice('حجم الأيقونات',[['small','صغير'],['medium','متوسط'],['large','كبير']],state.settings.iconSize||'medium',v=>set({iconSize:v}))
+      choice('ترتيب الأيقونات',[['manual','ترتيب يدوي'],['name','بالاسم']],state.settings.sortIcons?'name':'manual',v=>set({sortIcons:v==='name'}))
+    }
     if(settingsPane==='display')choice('دقة الشاشة',['800×600','1280×800','1920×1200'].map(x=>[x,x]),state.settings.resolution,v=>{
       desk.dataset.res=v
       dialog('هل تريد الاحتفاظ بإعدادات العرض؟',(form,dismiss)=>{dismiss.textContent='إرجاع';form.append(btn('الاحتفاظ بالتغييرات',()=>{closeModal();set({resolution:v})}),dismiss)})
@@ -298,7 +304,10 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         if(state.timings?.[route])shortcuts.append(h('span',label+' · '+(state.timings[route]/1000).toFixed(2)+' ث'))
       }
     }
-    bench.append(shortcuts)
+    if(state.settings.sortIcons){const sorted=[...shortcuts.children].sort((a,b)=>a.textContent.localeCompare(b.textContent,'ar',{ignorePunctuation:true}));shortcuts.replaceChildren(...sorted)}
+    if(state.settings.showIcons!==false)bench.append(shortcuts)
+    shortcuts.dataset.size=state.settings.iconSize||'medium'
+    if(state.settings.barSide==='top')desk.insertBefore(bar,bench);else desk.insertBefore(bench,bar)
     if(app&&!minimized){
       const win=h('section',undefined,'wm-window'+(maximized?' wm-max':'')),title=h('div',undefined,'wm-title');title.append(h('strong',apps[app]))
       for(const [txt,hint,fn] of [['−','تصغير',()=>{minimized=true;render()}],['□','تكبير أو استعادة',()=>{maximized=!maximized;render()}],['×','إغلاق',()=>{app='';render()}]]){
@@ -358,7 +367,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     }
     if(fn){e.preventDefault();fn()}
   })
-  bench.addEventListener('contextmenu',e=>{if(e.target===bench||e.target.className==='wm-shortcuts'){e.preventDefault();popup(e,[creationMenu(e,'desktop'),['مجلد جديد',()=>{openDir('desktop');create('folder')}],['إعدادات العرض',()=>{settingsPane='display';launch('settings')}],['تخصيص',()=>{settingsPane='background';launch('settings')}]])}})
+  bench.addEventListener('contextmenu',e=>{if(e.target===bench||e.target.className==='wm-shortcuts'){e.preventDefault();popup(e,[['عرض وترتيب الأيقونات',()=>{settingsPane='desktop';launch('settings')}],creationMenu(e,'desktop'),['مجلد جديد',()=>{openDir('desktop');create('folder')}],['إعدادات العرض',()=>{settingsPane='display';launch('settings')}],['تخصيص',()=>{settingsPane='background';launch('settings')}]])}})
   render()
   return ()=>{unmounted=true;clearInterval(timer);audioContext?.close().catch(()=>{});closeModal();host.replaceChildren()}
 }

@@ -7,6 +7,27 @@
       "lesson": "نظام التشغيل",
       "start": 24,
       "end": 40
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "إعدادات نظام التشغيل الأساسية",
+      "start": 41,
+      "end": 53
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "دمج المراسلات",
+      "start": 68,
+      "end": 77
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "إتمام عملية الدمج",
+      "start": 78,
+      "end": 87
     }
   ],
   "activities": [
@@ -19,6 +40,21 @@
       "program": "windows",
       "task": "world-folders",
       "page": 39
+    },
+    {
+      "program": "word",
+      "task": "party-list",
+      "page": 77
+    },
+    {
+      "program": "word",
+      "task": "merged-invitations",
+      "page": 86
+    },
+    {
+      "program": "windows",
+      "task": "desktop-order",
+      "page": 50
     }
   ]
 }

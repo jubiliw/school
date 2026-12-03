@@ -61,3 +61,5 @@
 .wm-paint-file{display:grid;align-content:start;justify-items:start;padding:10px;gap:8px}
 .wm-canvas{margin:auto;border:8px solid #dfe4e8;box-shadow:0 0 0 1px #abb9c2}
 @media(max-width:680px){.wm-bench{padding:6px 3px;min-height:440px}.wm-shortcuts{flex-direction:row;inset:3px}.wm-shortcuts button{width:auto;min-height:30px;max-width:105px;padding:3px 5px}.wm-window{margin:34px 0 0;width:100%}.wm-max{min-height:370px}.wm-bar button{font-size:12px}.wm-body{max-height:65vh}.wm-split{min-height:175px}.wm-trail{overflow-wrap:anywhere}.wm-tools{overflow-x:auto}.wm-settings-frame{grid-template-columns:1fr}.wm-settings-frame nav{flex-direction:row;flex-wrap:wrap;padding:3px}.wm-settings-frame nav button{font-size:13px}.wm-split nav{flex-direction:row;padding:3px}.wm-files .wm-tile{min-height:60px}}
+
+.wm-shortcuts[data-size=large] button{width:100px;font-size:16px}.wm-shortcuts[data-size=small] button{width:64px;min-height:32px;font-size:10px}
