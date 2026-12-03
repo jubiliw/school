@@ -14,6 +14,8 @@ const prompts = {
 }
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
 export const tasks = [
+  {id:'school-folders',title:'تنظيم مجلدات الدراسة',page:36,instructions:'أنشئ في المستندات مجلدًا باسم تختاره. أضف فيه برامج واختبارات وتمارين. اجعل وورد وإكسل داخل برامج. قسّم الاختبارات والتمارين إلى نظرية وعملية كما في مخطط الكتاب.'},
+  {id:'world-folders',title:'قارات العالم ودول آسيا',page:39,instructions:'أنشئ قارات العالم داخل المستندات، ثم المجلدات السبعة للقارات كما في الكتاب. داخل آسيا أضف المملكة العربية السعودية والإمارات العربية المتحدة وأوزبكستان ونيبال.'},
   {id:'storage-project',title:'مشروع أجهزة التخزين',page:'٥٥',instructions:'ابحث عن صور أجهزة التخزين. تتوفر رموز تدريبية أصلية في المستندات. أنشئ مجلدين على سطح المكتب باسم «أجهزة التخزين السابقة» و«أجهزة التخزين المستقبلية». ضع الصور المناسبة في كل مجلد، واضغط الأول. أنشئ اختصارًا للثاني ثم احذفه وافتح السلة وأفرغها.'},
   {id:'green-project',title:'ضغط مجلد المشروع واستخراج صورة',page:'٥٢–٥٣',instructions:'أنشئ «مشروع» في المستندات وانقل إليه ملفّي الرياض الخضراء وصورتي المشروع. اضغط المجلد وسمّ النسخة «مشروع_مضغوط». قارن الأحجام ثم احذف المجلدين. استعد المضغوط واحذف الأصل نهائيًا. استخرج صورة الأشجار إلى المستندات وسمّها «أشجاري»، ثم احذف المضغوط نهائيًا.'},
   {id:'file-compression',title:'مقارنة حجم النص والرسم',page:'٥٤',instructions:'اضغط ملف النص واقرأ حجمه قبل الضغط وبعده. افتح الرسام وارسم جملًا واحفظه في المستندات، ثم اضغط الرسم وقارن الأحجام من داخل المجلد المضغوط.'},
@@ -36,7 +38,7 @@ export function initial(task='animals'){
       {id:'species',kind:'text',name:'G5.S1.1.3_Tree_Types.txt',content:'تختار الأشجار المحلية الملائمة للمناخ.',parent:'docs'},
       ...[['trees','الأشجار','🌳'],['park','الحديقة','🌿']].map(([id,name])=>({id,kind:'image',asset:id,parent:'docs',name:name+'.png'}))
     ]:task==='file-compression'?[{id:'camel-text',name:'G5.S1.1.3_Date.txt',kind:'text',parent:'docs',content:'استخدم الناس الجمال للسفر ونقل الأمتعة عبر الصحراء. يساعد الجمل المسافر على قطع المسافات الطويلة في بيئات قليلة الماء.'}]:task==='shortcut-race'?[{id:'timing-file',kind:'text',parent:'docs',name:'G5.S1.1.3_Time.txt',content:'اسم الفريق: \nمستكشف الملفات: \nاختصار مجلد الوقت: \nاختصار سطح المكتب: '}]:task==='picture-shortcuts'?[folder('pictures','docs','الصور'),
-      ...animals.map(a=>({id:a.id,parent:'pictures',name:a.name+'.png',kind:'image',asset:a.id}))]:task==='free'?[]:[folder('samples','docs',animalFolder),
+      ...animals.map(a=>({id:a.id,parent:'pictures',name:a.name+'.png',kind:'image',asset:a.id}))]:['free','school-folders','world-folders'].includes(task)?[]:[folder('samples','docs',animalFolder),
     ...animals.map((a,i)=>({id:a.id,parent:'samples',kind:'image',name:'صورة '+(i+1)+'.png',asset:a.id}))])
   ],settings:{background:'jade',resolution:'1280×800',volume:60,clockOffset:0}}
 }
@@ -242,6 +244,23 @@ export function grade(state,task='animals'){
     add('منبّه مضبوط على وقت صالح',/^([01]\d|2[0-3]):[0-5]\d$/.test(s.settings.alarm?.time||'')&&s.settings.alarm?.enabled===true)
     add('صوت المنبه مختار ومسموع',s.settings.alarm?.enabled===true&&['bell','bird','wave'].includes(s.settings.alarm?.tone)&&s.settings.volume>0)
     add('اختيار خلفية جديدة',s.settings.background!=='jade')
+  }else if(task==='world-folders'){
+    const root=sub('docs','قارات العالم'),asia=sub(root,'آسيا')
+    add('قارات العالم في المستندات',root)
+    for(const name of ['آسيا','أفريقيا','أوروبا','أمريكا الشمالية','أمريكا الجنوبية','أستراليا','القطب الجنوبي'])add(name,root&&sub(root,name))
+    for(const name of ['المملكة العربية السعودية','الإمارات العربية المتحدة','أوزبكستان','نيبال'])add('آسيا / '+name,asia&&sub(asia,name))
+  }else if(task==='school-folders'){
+    const branches={'برامج':['وورد','إكسل'],'اختبارات':['اختبارات نظرية','اختبارات عملية'],'تمارين':['تمارين نظرية','تمارين عملية']}
+    const scores=children(s,'docs').filter(n=>n.kind==='folder').map(root=>{
+      const items=[]
+      for(const [name,leaves] of Object.entries(branches)){
+        const id=sub(root.id,name);items.push([name,!!id])
+        for(const leaf of leaves)items.push([name+' / '+leaf,!!id&&!!sub(id,leaf)])
+      }
+      return items
+    })
+    const best=scores.sort((a,b)=>b.filter(v=>v[1]).length-a.filter(v=>v[1]).length)[0]
+    if(best)for(const [label,ok] of best)add(label,ok);else add('إنشاء مجلد الدراسة في المستندات',false)
   }else if(task==='continents'){
     const root=sub('desktop','قارات العالم');add('وجود قارات العالم على سطح المكتب',root)
     for(const name of ['آسيا','أستراليا','أفريقيا','أمريكا','أوروبا'])add('مجلد '+name,sub(root,name))

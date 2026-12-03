@@ -203,6 +203,20 @@
       "lesson": "إنشاء الخرائط",
       "start": 363,
       "end": 377
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "مشروع الروبوت الحارس",
+      "start": 378,
+      "end": 378
+    },
+    {
+      "term": 2,
+      "unit": "تقويم الجزء الثاني",
+      "lesson": "اختبر نفسك",
+      "start": 387,
+      "end": 394
     }
   ],
   "activities": [
@@ -520,6 +534,31 @@
       "program": "robot",
       "task": "signal-brown",
       "page": 375
+    },
+    {
+      "program": "robot",
+      "task": "obstacle-turn",
+      "page": 376
+    },
+    {
+      "program": "robot",
+      "task": "guard",
+      "page": 378
+    },
+    {
+      "program": "robot",
+      "task": "stop-25",
+      "page": 393
+    },
+    {
+      "program": "robot",
+      "task": "stop-green",
+      "page": 393
+    },
+    {
+      "program": "robot",
+      "task": "stop-red",
+      "page": 394
     }
   ]
 }

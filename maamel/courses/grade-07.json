@@ -1,0 +1,24 @@
+{
+  "grade": 7,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "نظام التشغيل",
+      "start": 24,
+      "end": 40
+    }
+  ],
+  "activities": [
+    {
+      "program": "windows",
+      "task": "school-folders",
+      "page": 36
+    },
+    {
+      "program": "windows",
+      "task": "world-folders",
+      "page": 39
+    }
+  ]
+}

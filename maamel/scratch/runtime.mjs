@@ -108,7 +108,7 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
         execute(e.condition?b.body:b.otherwise||[],depth+1);break;
       }
       case 'evLight':e.lamp=b.lamp;e.mode=b.mode;break;
-      case 'motorsOn':motorSpeed=number(b.speed,30,0,100);break;
+      case 'motorsOn':e.speed=motorSpeed=number(b.speed,30,0,100);break;
       case 'motorsOff':motorSpeed=0;break;
       case 'waitRange':case 'waitColor':{
         if(!validObjects(state.objects))throw Error('scene');
