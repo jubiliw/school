@@ -15,6 +15,7 @@ const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العن
 const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
 const shares=[1,5,11,10,21,44,8];
 export const tasks=[
+ {id:'grocery-if',title:'قائمة البقالة الشرطية',page:238,instructions:'في E4 استخدم IF لإظهار «مكلفة» إذا تجاوز مجموع الصنف في D4 خمسة ريالات وإلا «رخيصة». عبّئ الصيغة حتى E9.'},
  {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
  {id:'clock-cells',title:'تاريخ اليوم والوقت الحالي',page:115,instructions:'أدخل TODAY في A1 وNOW في A2. قارن القيمتين وجرّب اختيار التقويم الهجري.'},
  {id:'name-length',title:'دمج الاسم وحساب عدد أحرفه',page:112,instructions:'أدخل اسمًا تدريبيًا في B4 واسم الأب في C4. استخدم CONCAT في D4 مع مسافة بينهما ثم LEN في E4 لحساب الأحرف.'},
@@ -47,6 +48,11 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='grocery-if'){
+  const values=[['لبن',2,19],['خبز',2,1],['عصير البرتقال',1,2.5],['تفاح',2,5],['بطاطس',3,1.95],['طماطم',1,3.95]];
+  ['العنصر','الكمية','السعر','المجموع','التصنيف'].forEach((v,i)=>cells['ABCDE'[i]+'3']={raw:v});
+  values.forEach((row,i)=>{const n=i+4;row.forEach((v,j)=>cells['ABC'[j]+n]={raw:String(v)});cells['D'+n]={raw:'=B'+n+'*C'+n};});
+ }
  if(id==='food-columns'||id==='shopping-doughnut'){
   const chartRows=id==='food-columns'?[['متوسط أسعار المواد الغذائية'],['','يناير ٢٠٢٣','فبراير ٢٠٢٣','مارس ٢٠٢٣'],...prices.map((r,i)=>[groceries[i+2][0],...r])]:
    [['قائمة التسوق'],['','حصة المنتج من التكلفة الإجمالية'],...shares.map((v,i)=>[groceries[i+2][0],'='+v+'%'])];
@@ -121,6 +127,21 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  }
  function atom(){
   const t=tokens[pos++];
+  if(t?.startsWith('"')&&t.endsWith('"')&&t.length>=2)return t.slice(1,-1).replace(/""/g,'"');
+  if(t==='IF'){
+   if(tokens[pos++]!=='(')throw error.value;
+   const left=sum();let op=tokens[pos++];
+   if(['<','>'].includes(op)&&tokens[pos]==='=')op+=tokens[pos++];
+   else if(op==='<'&&tokens[pos]==='>')op+=tokens[pos++];
+   const right=sum();
+   const tests={'=':left===right,'<>':left!==right,'>':left>right,'<':left<right,'>=':left>=right,'<=':left<=right};
+   if(!Object.hasOwn(tests,op)||![',',';'].includes(tokens[pos++]))throw error.value;
+   function skip(){let depth=0,start=pos;while(pos<tokens.length){const v=tokens[pos];if(depth===0&&[')',',',';'].includes(v))break;pos++;if(v==='(')depth++;else if(v===')')depth--;}if(pos===start||depth!==0)throw error.value;}
+   let chosen;if(tests[op])chosen=sum();else skip();
+   if(![',',';'].includes(tokens[pos++]))throw error.value;
+   if(tests[op])skip();else chosen=sum();
+   if(tokens[pos++]!==')')throw error.value;return chosen;
+  }
   if(t==='TODAY'||t==='NOW'){
    if(tokens[pos++]!=='('||tokens[pos++]!==')')throw error.value;
    const d=new Date(),day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000+25569;
@@ -170,6 +191,12 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='grocery-if'){
+  const rows=[4,5,6,7,8,9];return result(rows.map(r=>{const addr='E'+r;
+   const ok=cells[addr]?.raw?.toUpperCase().includes('IF(')&&[4,5,6].every(v=>evaluate({...cells,['D'+r]:{raw:String(v)}},addr)===(v>5?'مكلفة':'رخيصة'));
+   return [ok,'اختبار حدّ خمسة ريالات في '+addr];
+  }));
+ }
  if(id==='career-research'){
   const rows=Object.keys(cells).filter(a=>/^F[1-9]\d*$/.test(a)&&Number(a.slice(1))>=4).map(a=>Number(a.slice(1))).filter(i=>String(cells['C'+i]?.raw||'').trim()&&typeof evaluate(cells,'F'+i)==='number'&&evaluate(cells,'F'+i)>0);
   const salaries=rows.map(i=>evaluate(cells,'F'+i)),avg=salaries.reduce((a,b)=>a+b,0)/salaries.length;

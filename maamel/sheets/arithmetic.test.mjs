@@ -54,3 +54,9 @@ test('career project checks payroll data, numeric summaries and formats',()=>{
  c.F6={raw:'=AVERAGE(F4:F5)'};c.F7={raw:'=COUNT(F5)'};
  assert.equal(grade(s,'career-research').score,100);delete c.F6;assert.ok(grade(s,'career-research').score<100);
 });
+test('IF selects only its matching branch, including at the threshold',()=>{
+ const s=initial('grocery-if'),c=s.body.cells;
+ for(let i=4;i<=9;i++)c['E'+i]={raw:'=IF(D'+i+'>5;"مكلفة";"رخيصة")'};
+ assert.equal(grade(s,'grocery-if').score,100);
+ c.H3={raw:'=IF(4<=5,IF(1<>2,4,8),1/0)'};assert.equal(evaluate(c,'H3'),4);
+});

@@ -157,6 +157,10 @@ export function mount(host,input,onChange,task){
  }
  function layout(){ui.ribbon.append(group('إعداد الصفحة',button('الاتجاه والهوامش',pageSetup)));ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
  function insertFunction(name){
+  if(name==='IF'){
+   const test=el('input'),yes=el('input'),no=el('input');test.dir='ltr';test.placeholder='D4>5';yes.placeholder='"مكلفة"';no.placeholder='"رخيصة"';
+   ui.dialog('وسيطات IF',[field('الاختبار المنطقي',test),field('عند تحقق الشرط',yes),field('عند عدم تحققه',no)],[['إدراج',()=>{if(![test,yes,no].every(i=>i.value.trim()))return false;write('=IF('+[test,yes,no].map(i=>i.value.trim()).join(',')+')');}]]);return;
+  }
   if(['TODAY','NOW'].includes(name)){write('='+name+'()');return;}
   if(['CONCAT','LEN'].includes(name)){
    const args=el('input');args.dir='ltr';args.placeholder=name==='LEN'?'D4':'B4," ",C4';
@@ -171,7 +175,7 @@ export function mount(host,input,onChange,task){
    write('='+name+'('+ref+')');
   }]]);
  }
- function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT','TODAY','NOW','CONCAT','LEN'].map(name=>button(name,()=>insertFunction(name)))));}
+ function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT','TODAY','NOW','CONCAT','LEN','IF'].map(name=>button(name,()=>insertFunction(name)))));}
  function dataTab(){
   const input=el('input');input.type='file';input.accept='.csv,text/csv';input.hidden=true;
   input.onchange=async()=>{

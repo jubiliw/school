@@ -91,6 +91,13 @@
       "lesson": "تنظيم البريد الإلكتروني",
       "start": 208,
       "end": 217
+    },
+    {
+      "term": 2,
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "الدوال المنطقية",
+      "start": 235,
+      "end": 244
     }
   ],
   "activities": [
@@ -188,6 +195,11 @@
       "program": "mail",
       "task": "robot-dates",
       "page": 217
+    },
+    {
+      "program": "sheets",
+      "task": "grocery-if",
+      "page": 238
     }
   ]
 }
