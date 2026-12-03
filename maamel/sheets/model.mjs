@@ -15,6 +15,7 @@ const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العن
 const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
 const shares=[1,5,11,10,21,44,8];
 export const tasks=[
+ {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
  {id:'grocery-if',title:'قائمة البقالة الشرطية',page:238,instructions:'في E4 استخدم IF لإظهار «مكلفة» إذا تجاوز مجموع الصنف في D4 خمسة ريالات وإلا «رخيصة». عبّئ الصيغة حتى E9.'},
  {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
  {id:'clock-cells',title:'تاريخ اليوم والوقت الحالي',page:115,instructions:'أدخل TODAY في A1 وNOW في A2. قارن القيمتين وجرّب اختيار التقويم الهجري.'},
@@ -196,6 +197,13 @@ export function grade(state,task){
    const ok=cells[addr]?.raw?.toUpperCase().includes('IF(')&&[4,5,6].every(v=>evaluate({...cells,['D'+r]:{raw:String(v)}},addr)===(v>5?'مكلفة':'رخيصة'));
    return [ok,'اختبار حدّ خمسة ريالات في '+addr];
   }));
+ }
+ if(id==='crop-production'){
+  const rows=Object.keys(cells).filter(a=>/^B[1-9]\d*$/.test(a)&&+a.slice(1)>1&&!cells[a].raw.startsWith('=')&&Number.isFinite(evaluate(cells,a))&&String(cells['A'+a.slice(1)]?.raw||'').trim());
+  const refs=rows.sort((a,b)=>+a.slice(1)-+b.slice(1));
+  const calculated=(fn,expected)=>refs.length>=2&&Object.keys(cells).some(a=>cells[a]?.raw?.toUpperCase().includes(fn+'(')&&formulaWorks(cells,a,refs,expected));
+  const kinds=new Set((state.body.charts||[]).filter(c=>{const range=bounds(c.source);return range&&range.left==='A'&&range.right>='B'&&refs.length>=2&&refs.every(a=>+a.slice(1)>=range.top&&+a.slice(1)<=range.bottom);}).map(c=>c.kind));
+  return result([[new Set(refs.map(a=>cells['A'+a.slice(1)].raw.trim())).size>=2,'جدول الكميات لمحصولين مختلفين'],[calculated('SUM',sum),'مجموع الإنتاج'],[calculated('AVERAGE',xs=>sum(xs)/xs.length),'متوسط الإنتاج'],[kinds.size>=2,'مخططان من نوعين مرتبطان بجدول الإنتاج']]);
  }
  if(id==='career-research'){
   const rows=Object.keys(cells).filter(a=>/^F[1-9]\d*$/.test(a)&&Number(a.slice(1))>=4).map(a=>Number(a.slice(1))).filter(i=>String(cells['C'+i]?.raw||'').trim()&&typeof evaluate(cells,'F'+i)==='number'&&evaluate(cells,'F'+i)>0);

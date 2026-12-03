@@ -1,5 +1,8 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'five-cities',title:'خمس مدن في المملكة العربية السعودية',page:270,instructions:'أنشئ شريحة العنوان وشريحة بأسماء المدن الخمس، ثم شريحة بتخطيط محتوى مع تسمية توضيحية لكل مدينة تتضمن صورة المدينة وتعدادها ووصفها. أضف التاريخ ورقم الشريحة باستثناء شريحة العنوان واحفظ العرض باسم مشروع المدن.'},
+ {id:'cities-motion',title:'حركة عرض المدن وتوقيته',page:283,instructions:'افتح عرض المدن، وأضف انتقالات وحركات نص أو صورة. اضبط مدة الانتقال وتوقيت التقدم التلقائي، ثم أدرج فيديو ذا صلة وشغّل العرض.'},
+ {id:'saudi-topic',title:'مشروع العرض الجماعي',page:299,instructions:'اختر الرياض الخضراء أو الإبل أو مكافحة التسول. وزّع موضوعك على ثلاثة أو أربعة أجزاء مستخدمًا نصوصًا موجزة ووسائط مناسبة واذكر مصادر المواد، ثم قدّم العرض.'},
  {id:'saudi-population',title:'التعداد السكاني في المملكة العربية السعودية',page:281,instructions:'ابحث مع فريقك عن تغير السكان خلال عشر سنوات ورتّب المدن الرئيسية حسب السكان. نسّق البحث في مجلد مشترك. اعرض بيانات السنوات والمدن مع المراجع ثم احفظ العرض وقدّمه. يراجع المعلم دقة البيانات وترتيب المدن ومصداقية المصادر والتقديم.'},
  {id:'healthy',title:'عرض الأطعمة الصحية',page:188,instructions:'اختر نسق «الأساس» وخط Arial. اكتب عنوان «الأطعمة الصحية» واسمًا مستعارًا في الشريحة الأولى. أضف شريحة «عنوان ومحتوى» بعنوان «الوصف» واكتب فيها فائدة للغذاء المتوازن ثم احفظ.'},
  {id:'sport',title:'رياضتي المفضلة',page:197,instructions:'اكتب «الرياضات» عنوانًا واسمًا مستعارًا في العنوان الفرعي. أدرج صورة رياضية في الشريحة الأولى، وطبّق عليها إطارًا ثم كبّرها وانقلها إلى أسفل اليمين. أضف شريحة تشرح فيها رياضتك.'},
@@ -10,6 +13,17 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='five-cities'){
+  const cities=['الرياض','جدة','مكة','المدينة المنورة','الدمام','تبوك','أبها','بريدة'].filter(n=>normalize(second.text).includes(normalize(n)));
+  const details=cities.map(name=>ss.slice(2).find(s=>normalize(s.title).includes(normalize(name)))).filter(Boolean);
+  const foot=b.footer||{};
+  return result([[normalize(first.title).includes('خمس مدن')&&filled(first.text),'شريحة العنوان'],[second.layout==='content'&&cities.length===5,'قائمة المدن الخمس'],[details.length===5&&details.every(s=>s.layout==='caption'&&/[٠-٩0-9]/.test(s.text)&&s.text.length>12),'شريحة وصف وتعداد لكل مدينة'],[details.length===5&&details.every(s=>s.items?.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/'))),'صور المدن'],[foot.date&&foot.number&&foot.skipTitle,'تاريخ وترقيم باستثناء العنوان'],[named(state)&&state.name.includes('مشروع المدن'),'حفظ مشروع المدن']]);
+ }
+ if(id==='cities-motion'){
+  const multi=ss.length>=2;
+  return result([[multi&&ss.every(s=>s.transition&&s.transition!=='none'),'انتقالات العرض'],[ss.some(s=>s.duration>0&&s.duration!==0.6),'ضبط مدة الانتقال'],[ss.some(s=>s.textAnimation!=='none'&&s.textAnimation||s.items?.some(o=>o.animation&&o.animation!=='none')),'حركة نص أو عنصر'],[multi&&ss.every(s=>s.advance>0),'توقيت التقدم التلقائي'],[media.some(o=>o.kind==='video'&&o.src),'إدراج فيديو من الجهاز']]);
+ }
+ if(id==='saudi-topic')return result([[ss.some(s=>/الرياض الخضراء|الإبل|الابل|التسول/.test(s.title)),'عنوان الموضوع'],[ss.filter(s=>filled(s.title)&&filled(s.text)).length>=3,'محتوى منظم في ثلاثة أجزاء'],[media.some(o=>['image','audio','video'].includes(o.kind)),'وسائط داعمة'],[named(state),'حفظ العرض']]);
  if(id==='saudi-population'){
   const content=ss.filter(sl=>sl&&typeof sl==='object').map(sl=>[sl.title,sl.text,sl.notes].filter(v=>typeof v==='string').join(' ')).join(' ').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
   const years=new Set(content.match(/(?:19|20|14)\d{2}(?!\d)/g)||[]);

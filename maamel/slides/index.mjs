@@ -1,7 +1,7 @@
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
 import {initial,slide} from './model.mjs';
 import {images,video} from './assets.mjs';
-const layouts=[['title','شريحة عنوان'],['content','عنوان ومحتوى'],['section','عنوان المقطع'],['only','عنوان فقط'],['blank','فارغ']];
+const layouts=[['title','شريحة عنوان'],['content','عنوان ومحتوى'],['caption','محتوى مع تسمية توضيحية'],['section','عنوان المقطع'],['only','عنوان فقط'],['blank','فارغ']];
 const effects=[['none','بلا تأثير'],['fade','تلاشٍ'],['slide','دفع'],['zoom','تكبير']];
 const themes={plain:['#ffffff','#243944','#d6e1e5'],basis:['#f9f8ee','#45583c','#9eaf52'],coast:['#eaf6fb','#215269','#67b7c6'],date:['#fff4e8','#633b29','#c68a62']};
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -46,13 +46,25 @@ export function mount(host,input,onChange,task){
   }catch{ui.notify('تعذّرت قراءة الصورة.');}finally{URL.revokeObjectURL(url);}
  }
  function selectPicture(){const input=el('input');input.type='file';input.accept='image/png,image/jpeg,image/webp,image/gif';input.onchange=()=>importPicture(input.files[0]);input.click();}
+ function footerDialog(){
+  const settings=state.body.footer||{};
+  const entries=[['date','التاريخ والوقت'],['number','رقم الشريحة'],['skipTitle','عدم الإظهار في شريحة العنوان']].map(([key,label])=>{const input=el('input');input.type='checkbox';input.checked=!!settings[key];return {key,node:field(label,input),input};});
+  ui.dialog('رأس وتذييل الصفحة',entries.map(e=>e.node),[['تطبيق على الكل',()=>{state.body.footer=Object.fromEntries(entries.map(e=>[e.key,e.input.checked]));touch();paint();}]]);
+ }
+ function chooseMedia(kind){
+  const input=el('input');input.type='file';input.accept=kind==='audio'?'audio/mpeg,audio/wav,audio/ogg':'video/mp4,video/webm';
+  const target=active();input.onchange=async()=>{
+   const f=input.files[0];if(!f)return;if(!input.accept.split(',').includes(f.type)||f.size*2+JSON.stringify(state).length>420000){ui.notify('اختر مقطعًا أصغر يناسب مساحة حفظ العرض.');return;}
+   const reader=new FileReader();reader.onload=()=>{if(host.isConnected&&active()===target)addObject(kind,'device',{src:reader.result,title:f.name});};reader.readAsDataURL(f);
+  };input.click();
+ }
  function insert(){ui.ribbon.append(
   group('صور',button('صورة من هذا الجهاز',selectPicture),command('صور التدريب','▧',()=>ui.dialog('اختر صورة من معرض التدريب',[],[['كرة السلة',()=>addObject('image','sport')],['الجبال',()=>addObject('image','landscape')]]))),
   group('أشكال',...Object.entries({rect:'مستطيل',oval:'شكل بيضاوي',triangle:'مثلث'}).map(([type,label])=>button(label,()=>addObject('shape',type,{fill:'#4c8fb8'})))),group('نص',command('مربع نص','▣',()=>addObject('text','')),command('WordArt','𝑨',()=>addObject('art',''))),
-  group('وسائط',command('فيديو من مكتبة التدريب','▶',()=>addObject('video','sport-clip'))));}
+  group('تذييل',button('رأس وتذييل الصفحة',footerDialog)),group('وسائط',button('صوت من الجهاز',()=>chooseMedia('audio')),button('فيديو من الجهاز',()=>chooseMedia('video')),command('فيديو من مكتبة التدريب','▶',()=>addObject('video','sport-clip'))));}
  function design(){ui.ribbon.append(group('نُسق',pick([['plain','بسيط'],['basis','الأساس'],['coast','الساحل'],['date','الرمل']],'النسق',state.body.theme,v=>{state.body.theme=v;touch();paint();}),...Object.entries(themes).map(([id,colors])=>{const labels={plain:'بسيط',basis:'الأساس',coast:'الساحل',date:'الرمل'};const b=command(labels[id],'Aa',()=>{state.body.theme=id;touch();paint();ui.tabs.children[3].click();});b.style.backgroundColor=colors[0];b.style.borderBottom='3px solid '+colors[2];b.style.color=colors[1];b.setAttribute('aria-pressed',id===state.body.theme);return b;})),
   group('أشكال مختلفة',pick([['system-ui','الافتراضي'],['Arial','Arial'],['Georgia','Georgia'],['Tahoma','Tahoma']],'الخط',state.body.font,v=>{state.body.font=v;touch();paint();})));}
- function transitions(){ui.ribbon.append(group('نقل إلى هذه الشريحة',pick(effects,'انتقال الشريحة',active().transition,v=>set('transition',v)),command('معاينة','▷',()=>motion(stage,active().transition,active().duration))),group('التوقيت',pick([.3,.6,1,2].map(v=>[v,v+' ث']),'مدة الانتقال',active().duration,v=>set('duration',+v)),button('تطبيق على الكل',()=>{const a=active();state.body.slides.forEach(s=>{s.transition=a.transition;s.duration=a.duration;});touch();ui.notify('طُبّق الانتقال على الشرائح');})));}
+ function transitions(){ui.ribbon.append(group('نقل إلى هذه الشريحة',pick(effects,'انتقال الشريحة',active().transition,v=>set('transition',v)),command('معاينة','▷',()=>motion(stage,active().transition,active().duration))),group('التوقيت',pick([0,1,2,3,5,10,15,20,30].map(v=>[v,v?v+' ث':'بالنقر']),'تقدم الشريحة بعد',active().advance||0,v=>set('advance',+v)),pick([.3,.6,1,2].map(v=>[v,v+' ث']),'مدة الانتقال',active().duration,v=>set('duration',+v)),button('تطبيق على الكل',()=>{const a=active();state.body.slides.forEach(s=>{s.transition=a.transition;s.duration=a.duration;s.advance=a.advance||0;});touch();ui.notify('طُبّق الانتقال على الشرائح');})));}
  function animateTab(){const node=item()||active(),key=item()?'animation':'textAnimation';ui.ribbon.append(group('حركة',el('span',item()?'العنصر المحدد':'نص الشريحة'),pick(effects,'الحركة',node[key],v=>{node[key]=v;touch();paint();})),group('التوقيت',
    pick([.3,.8,1,2,3].map(v=>[v,v+' ث']),'مدة الحركة',node.motionDuration||.8,v=>{node.motionDuration=+v;touch();}),pick([0,.5,1,2,3].map(v=>[v,v+' ث']),'تأخير الحركة',node.delay||0,v=>{node.delay=+v;touch();}))); }
  function handles(){const obj=item();if(!obj){ui.ribbon.append(group('تنسيق العنصر',el('span','حدد صورة أو مربع نص داخل الشريحة.')));return;}
@@ -67,6 +79,7 @@ export function mount(host,input,onChange,task){
   canvas.style.background=palette[0];canvas.style.color=palette[1];canvas.style.fontFamily=s.font||state.body.font;
   function textBox(prop,label,top,height,big){
    const n=el(show?'div':'textarea');n.style.cssText='position:absolute;inset-inline:5%;width:90%;top:'+top+'%;height:'+height+'%;font:inherit;text-align:inherit;white-space:pre-line;overflow:auto;resize:none;border:1px '+(show?'solid transparent':'dashed #a9b8bb')+';color:inherit;background:transparent;padding:1%;font-size:'+(big?'clamp(15px,4.8cqw,42px)':'clamp(12px,3cqw,32px)')+';font-weight:'+(big?'700':'400');
+   if(s.layout==='caption'){n.style.width='37%';n.style.insetInlineEnd='auto';}
    if(s.align)n.style.textAlign=s.align;else if(s.layout==='title'||s.layout==='section')n.style.textAlign='center';if(s.bold)n.style.fontWeight='bold';if(s.italic)n.style.fontStyle='italic';
    if(show){n.textContent=prop==='text'&&s.bullets?s[prop].split('\n').filter(Boolean).map(v=>'• '+v).join('\n'):s[prop];motion(n,s.textAnimation,s.motionDuration,s.delay);}
    else{n.placeholder=label;n.setAttribute('aria-label',label);n.value=s[prop];n.maxLength=3000;n.onfocus=()=>{selected=null;};n.oninput=()=>{s[prop]=n.value;touch();if(prop==='title')drawThumbs();};if(prop==='text'&&s.bullets)n.style.borderInlineStart='5px dotted '+palette[2];}
@@ -74,10 +87,15 @@ export function mount(host,input,onChange,task){
   }
   if(s.layout!=='blank')textBox('title','عنوان الشريحة',s.layout==='title'?19:6,23,true);
   if(!['blank','only'].includes(s.layout))textBox('text',s.layout==='title'?'العنوان الفرعي':'محتوى الشريحة',s.layout==='title'?51:35,s.layout==='title'?30:55,false);
+  const footer=state.body.footer;
+  if(footer&&!(footer.skipTitle&&s.layout==='title')){
+   const text=[footer.date?new Date().toLocaleDateString('ar-SA'):'',footer.number?String(state.body.slides.indexOf(s)+1):''].filter(Boolean).join(' · ');
+   const label=el('small',text);label.style.cssText='position:absolute;bottom:1%;inset-inline-end:4%;';canvas.append(label);
+  }
   s.items.forEach((o,k)=>{const frame=el('div');frame.style.cssText='position:absolute;display:grid;align-items:start;touch-action:none;max-height:90%;transform-origin:center;';frame.style.left=o.x+'%';frame.style.top=o.y+'%';frame.style.width=Math.min(o.w,100-o.x)+'%';frame.style.transform='rotate('+o.angle+'deg)';if(o.frame==='frame')frame.style.border='4px solid white',frame.style.boxShadow='0 2px 7px #0006';if(!show&&selected===k)frame.style.outline='2px solid #187c73';
    let n;if(o.kind==='image'){n=el('img');const uploaded=o.asset==='device'&&typeof o.src==='string'&&o.src.startsWith('data:image/jpeg;base64,');n.src=uploaded?o.src:images[o.asset]||images.landscape;n.alt=uploaded?o.alt:o.asset==='sport'?'كرة سلة في الملعب':'منظر جبلي';n.draggable=false;}
    else if(o.kind==='shape'){n=el('div');n.style.aspectRatio='1.6';n.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(o.fill)?o.fill:'#4c8fb8';if(o.asset==='oval')n.style.borderRadius='50%';if(o.asset==='triangle')n.style.clipPath='polygon(50% 0,100% 100%,0 100%)';}
-   else if(o.kind==='video'){n=el('video');n.src=video;n.controls=show;n.preload='metadata';n.playsInline=true;n.title='مقطع تدريبي لكرة سلة';}
+   else if(o.kind==='video'||o.kind==='audio'){n=el(o.kind);n.src=typeof o.src==='string'&&/^data:(audio|video)\//.test(o.src)?o.src:o.kind==='video'?video:'';n.controls=show||o.kind==='audio';n.preload='metadata';n.playsInline=true;n.title=o.title||'وسائط التدريب';}
    else {n=el(show?'div':'textarea');if(show)n.textContent=o.text;else{n.value=o.text;n.placeholder=o.kind==='art'?'نص زخرفي':'أدخل النص';n.setAttribute('aria-label',n.placeholder);n.oninput=()=>{o.text=n.value;touch();};}
     n.style.cssText='min-height:2em;font:inherit;background:transparent;border:0;color:inherit;resize:vertical';if(o.kind==='art')n.style.textShadow='1px 2px #c89253',n.style.fontWeight='800';}
    n.style.width='100%';if(o.kind==='image'&&o.ratio)n.style.aspectRatio=String(o.ratio),n.style.objectFit='fill';frame.append(n);canvas.append(frame);
@@ -124,9 +142,9 @@ export function mount(host,input,onChange,task){
   if(!indices.length){ui.notify('كل الشرائح مخفية. أظهر شريحة من فارز الشرائح.');return;}
   let cursor=indices.findIndex(k=>k>=(Number.isInteger(start)?start:0));if(cursor===-1){ui.notify('لا توجد شرائح ظاهرة بعد موضع البدء.');return;}
   const dlg=el('dialog');dlg.setAttribute('aria-label','عرض الشرائح');dlg.style.cssText='width:min(1000px,96vw);max-width:98vw;padding:12px';
-  const board=el('div'),tools=el('div',null,'odlg-actions'),counter=el('span'),speaker=el('p');speaker.hidden=true;const update=()=>{const ix=indices[cursor],s=state.body.slides[ix];content(board,s,true);motion(board,s.transition,s.duration);counter.textContent=(ix+1)+' / '+state.body.slides.length;speaker.textContent=s.notes||'لا توجد ملاحظات';};
+  let timer;const board=el('div'),tools=el('div',null,'odlg-actions'),counter=el('span'),speaker=el('p');speaker.hidden=true;const update=()=>{clearTimeout(timer);const ix=indices[cursor],s=state.body.slides[ix];content(board,s,true);motion(board,s.transition,s.duration);counter.textContent=(ix+1)+' / '+state.body.slides.length;speaker.textContent=s.notes||'لا توجد ملاحظات';if(s.advance>0)timer=setTimeout(()=>{if(dlg.isConnected&&dlg.open)next();},1000*(Number(s.advance)+Number(s.duration||0)));};
   const next=()=>{if(cursor<indices.length-1){cursor++;update();}else dlg.close();},prev=()=>{if(cursor>0){cursor--;update();}};
-  tools.append(button('السابق',prev),counter,button('التالي',next),button('ملاحظات المتحدث',()=>{speaker.hidden=!speaker.hidden;}),button('إنهاء العرض',()=>dlg.close()));dlg.append(board,tools,speaker);board.onclick=e=>{if(e.target.tagName!=='VIDEO')next();};ui.r.append(dlg);dlg.onclose=()=>dlg.remove();
+  tools.append(button('السابق',prev),counter,button('التالي',next),button('ملاحظات المتحدث',()=>{speaker.hidden=!speaker.hidden;}),button('إنهاء العرض',()=>dlg.close()));dlg.append(board,tools,speaker);board.onclick=e=>{if(!['VIDEO','AUDIO'].includes(e.target.tagName))next();};ui.r.append(dlg);dlg.onclose=()=>{clearTimeout(timer);dlg.remove();};
   dlg.onkeydown=e=>{if(['ArrowRight','ArrowDown','Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}else if(['Backspace','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();prev();}};update();dlg.showModal();dlg.tabIndex=-1;dlg.focus();
  }
  function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('فارز الشرائح',slideSorter)))]]);
