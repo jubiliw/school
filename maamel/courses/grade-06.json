@@ -133,6 +133,34 @@
       "lesson": "تقويم الجزء الأول",
       "start": 194,
       "end": 203
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "تصميم المواقع الإلكترونية",
+      "start": 252,
+      "end": 271
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "إضافة الصفحات",
+      "start": 272,
+      "end": 282
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "نشر الموقع الإلكتروني",
+      "start": 283,
+      "end": 291
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "مشروع الوحدة",
+      "start": 292,
+      "end": 293
     }
   ],
   "activities": [
@@ -390,6 +418,26 @@
       "program": "review",
       "task": "sixth-review-202",
       "page": 202
+    },
+    {
+      "program": "siteslab",
+      "task": "city-event",
+      "page": 271
+    },
+    {
+      "program": "siteslab",
+      "task": "line-project",
+      "page": 282
+    },
+    {
+      "program": "siteslab",
+      "task": "explore-trojena",
+      "page": 291
+    },
+    {
+      "program": "siteslab",
+      "task": "personal-site",
+      "page": 292
     }
   ]
 }
