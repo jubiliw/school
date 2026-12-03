@@ -1,6 +1,9 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 export const tasks=[
+ ['welcome-function','الترحيب باسم الطالب',171,'اكتب دالة ترحيب تستخدم الاسم الممرر إليها. اختبرها باسم خالد ثم عدّل البرنامج الرئيس ليقرأ اسم المستخدم ويعرض الترحيب بهذا الاسم.'],
+ ['pass-function','نتيجة الطالب في أربع مواد',171,'اقرأ أربع درجات صحيحة من ١ إلى ٢٠ ومررها إلى دالة. اطبع «ناجح» إذا كان المتوسط أكبر من ١٢، و«غير ناجح» فيما عدا ذلك.'],
+ ['hourglass','مشروع الساعة الرملية',183,'اقرأ حجم الساعة الرملية واستدع دالة ترسم هرمًا مقلوبًا يليه هرم صاعد. استخدم حلقات for ووسّط صفوف النجوم لتلتقي عند نجمة واحدة.'],
  ['basketball','اختيار فريق كرة السلة',143,'اقرأ الطول بالمتر والوزن بالكيلوغرام. اقبل الانضمام عندما يزيد الطول عن ١٫٨٠ ويقع الوزن بين ٨٥ و١٢٥. اطبع «مقبول» أو «غير مقبول». يرسم الطالب المخطط الانسيابي للمراجعة.'],
  ['times-table','جدول الضرب',161,'استخدم الحلقات لطباعة نواتج الضرب من ١ إلى ١٠ في عشرة صفوف، أو اطبع معادلة لكل ناتج.'],
  ['number-pattern','النمط العددي',162,'اطبع خمسة صفوف تبدأ بالأعداد ٥ ثم ٤ ثم ٣ ثم ٢ ثم ١، وينتهي كل صف بالعدد ١.'],
@@ -25,6 +28,23 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['welcome-function','pass-function','hourglass'].includes(id)){
+  const tests=id==='welcome-function'?[['خالد'],['سارة']]:id==='pass-function'?[[12,12,12,12],[14,13,15,12],[1,2,3,4],[20,20,20,20]]:[[3],[5]];
+  let passed=0;
+  for(const input of tests)try{
+   const r=replay(s?.source,input),called=[...r.trace].some(t=>t.startsWith('call:'));if(!called||r.consumed!==input.length)continue;
+   let ok=false;
+   if(id==='welcome-function')ok=r.output.includes(input[0])&&/مرحبا|مرحبًا|أهلا|أهلًا/.test(r.output);
+   if(id==='pass-function')ok=r.lines.at(-1)?.join(' ').trim()===(input.reduce((a,b)=>a+b,0)>48?'ناجح':'غير ناجح');
+   if(id==='hourglass'){
+    const rows=r.output.trimEnd().split('\n').filter(row=>row.includes('*')),mid=(rows.length-1)/2;
+    const center=rows[0]?.indexOf('*')+rows[0]?.lastIndexOf('*');
+    ok=r.trace.has('for')&&Number.isInteger(mid)&&mid>=1&&(mid+1===input[0]||rows.length===input[0])&&rows.every((row,i)=>/^ *\*(?: *\*)* *$/.test(row)&&row.replace(/ /g,'').length===2*Math.abs(i-mid)+1&&row.indexOf('*')+row.lastIndexOf('*')===center);
+   }
+   if(ok)passed++;
+  }catch{}
+  return {score:Math.round(100*passed/tests.length),feedback:passed===tests.length?'تغيرت نتيجة الدالة كما يتطلب النشاط.':'تحقق من استدعاء الدالة والنتائج عند تغيير المدخلات.'};
+ }
  if(['basketball','times-table','number-pattern','average-function','max-function'].includes(id)){
   const source=s?.source||'';
   let n=0;

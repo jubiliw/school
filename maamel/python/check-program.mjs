@@ -32,6 +32,7 @@ export function replay(source,inputs){
     }
     if((t==='max'||t==='min')&&args.length&&args.every(n=>typeof n==='number'))return Math[t](...args);
     if(functions.has(t)){
+     trace.add('call:'+t);
      const fn=functions.get(t);if(args.length!==fn.params.length||calls>=12)fail();
      const previous=vars;vars=new Map(previous);fn.params.forEach((k,j)=>vars.set(k,args[j]));calls++;
      try{block(fn.start,fn.end,fn.indent,0)}catch(e){if(e?.tag===returned)return e.value;throw e}finally{vars=previous;calls--}
@@ -42,7 +43,11 @@ export function replay(source,inputs){
    if(!vars.has(t))fail();return vars.get(t);
   }
   function unary(){if(tokens[i]==='+'||tokens[i]==='-'){const sign=tokens[i++],v=unary();if(typeof v!=='number')fail();return sign==='-'?-v:v;}const v=atom();if(tokens[i]==='**'){i++;return v**unary();}return v;}
-  function product(){let v=unary();while(['*','/','//','%'].includes(tokens[i])){const op=tokens[i++],r=unary();if(typeof r!=='number'||typeof v!=='number')fail();v=op==='*'?v*r:op==='/'?v/r:op==='//'?Math.floor(v/r):v-r*Math.floor(v/r);if(!Number.isFinite(v))fail();}return v;}
+  function product(){let v=unary();while(['*','/','//','%'].includes(tokens[i])){const op=tokens[i++],r=unary();if(op==='*'&&(typeof v==='string'||typeof r==='string')){
+    const str=typeof v==='string'?v:r,count=typeof v==='string'?r:v;
+    if(!Number.isSafeInteger(count)||count>4000||str.length*Math.max(0,count)>4000)fail();
+    v=str.repeat(Math.max(0,count));continue;
+   }if(typeof r!=='number'||typeof v!=='number')fail();v=op==='*'?v*r:op==='/'?v/r:op==='//'?Math.floor(v/r):v-r*Math.floor(v/r);if(!Number.isFinite(v))fail();}return v;}
   function sum(){let v=product();while(['+','-'].includes(tokens[i])){const op=tokens[i++],r=product();if(typeof v!==typeof r||(op==='-'&&typeof v!=='number'))fail();v=op==='+'?v+r:v-r;if(typeof v==='string'&&v.length>4000)fail();}return v;}
   function compare(){
    let left=sum(),ok=true,found=false;

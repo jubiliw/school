@@ -91,6 +91,13 @@
       "lesson": "الدوال",
       "start": 163,
       "end": 171
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 183,
+      "end": 183
     }
   ],
   "activities": [
@@ -213,6 +220,21 @@
       "program": "python",
       "task": "max-function",
       "page": 171
+    },
+    {
+      "program": "python",
+      "task": "welcome-function",
+      "page": 171
+    },
+    {
+      "program": "python",
+      "task": "pass-function",
+      "page": 171
+    },
+    {
+      "program": "python",
+      "task": "hourglass",
+      "page": 183
     }
   ]
 }
