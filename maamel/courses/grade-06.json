@@ -161,6 +161,27 @@
       "lesson": "مشروع الوحدة",
       "start": 292,
       "end": 293
+    },
+    {
+      "term": 2,
+      "unit": "تصميم ألعاب جهاز الحاسب",
+      "lesson": "تخطيط وتصميم ألعاب جهاز الحاسب",
+      "start": 296,
+      "end": 313
+    },
+    {
+      "term": 2,
+      "unit": "تصميم ألعاب جهاز الحاسب",
+      "lesson": "برمجة ألعاب جهاز الحاسب",
+      "start": 314,
+      "end": 326
+    },
+    {
+      "term": 2,
+      "unit": "تصميم ألعاب جهاز الحاسب",
+      "lesson": "مشروع الوحدة",
+      "start": 327,
+      "end": 329
     }
   ],
   "activities": [
@@ -438,6 +459,21 @@
       "program": "siteslab",
       "task": "personal-site",
       "page": 292
+    },
+    {
+      "program": "kodu",
+      "task": "race-world",
+      "page": 313
+    },
+    {
+      "program": "kodu",
+      "task": "race-program",
+      "page": 326
+    },
+    {
+      "program": "kodu",
+      "task": "underwater",
+      "page": 328
     }
   ]
 }
