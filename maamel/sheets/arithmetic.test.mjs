@@ -60,3 +60,20 @@ test('IF selects only its matching branch, including at the threshold',()=>{
  assert.equal(grade(s,'grocery-if').score,100);
  c.H3={raw:'=IF(4<=5,IF(1<>2,4,8),1/0)'};assert.equal(evaluate(c,'H3'),4);
 });
+test('source worksheets recalculate survey shares and preserve leading zeroes in dates',async()=>{
+ const {copyFormula,fillDown,shiftSheet}=await import('./structure.mjs');
+ const votes=initial('subject-votes'),v=votes.body.cells;
+ v.H3={raw:'=SUM(B3:F3)'};
+ [192,100,52,178,100].forEach((n,i)=>{
+  const col='BCDEF'[i];v[col+'3']={raw:String(n)};
+  v[col+'4']={raw:copyFormula('=B3/$H$3',i,0),numberStyle:'percent'};
+ });
+ assert.equal(grade(votes,'subject-votes').score,100);
+ assert.equal(copyFormula('=CONCAT("B2",B$2,$C4,$D$6)',1,3),'=CONCAT("B2",C$2,$C7,$D$6)');
+ assert.equal(shiftSheet(votes.body,'row',2,true).cells.B5.raw,'=B4/$H$4');
+ const dates=initial('date-parts'),d=dates.body.cells;
+ d.B2={raw:'=LEFT(A2,2)'};d.C2={raw:'=MID(A2,4,2)'};d.D2={raw:'=RIGHT(A2,2)'};
+ dates.body.cells=fillDown(d,'B2','D10');assert.equal(grade(dates,'date-parts').score,100);
+ dates.body.cells.B2={raw:'13'};assert(grade(dates,'date-parts').score<100);
+ assert.equal(evaluate({A1:{raw:'=SUBSTITUTE("a-a-a","a","b",2)'}},'A1'),'a-b-a');
+});

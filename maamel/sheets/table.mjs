@@ -1,3 +1,4 @@
+import {copyFormula} from './structure.mjs';
 import {evaluate} from './model.mjs';
 export const headers=['الاسم','اسم العائلة','الصف','رقم الفصل','العنوان الوطني','تاريخ الميلاد هـ','تاريخ الميلاد م'];
 export const rows=['نورا','بدر','فهد','أمل','هند','رائد'].map((name,i)=>[name,'عائلة '+(i+1),6,[2,1,3,2,1,3][i],'TEST-'+(100+i),'١٤٣٣/٠١/٠'+(i+1),'2012-01-0'+(i+1)]);
@@ -42,7 +43,7 @@ export function sortRecords(body,col,descending,secondary){
   for(let k=b.left.charCodeAt(0);k<=b.right.charCodeAt(0);k++){
    const c=String.fromCharCode(k),v=body.cells[c+row];
    if(!v){delete cells[c+dest];continue;}
-   const raw=v.raw?.startsWith('=')?v.raw.replace(/\b([A-Z])([1-9]\d*)\b/gi,(_,l,n)=>+n+dest-row>0?l+(+n+dest-row):'#REF!'):v.raw;
+   const raw=v.raw?.startsWith('=')?copyFormula(v.raw,0,dest-row):v.raw;
    cells[c+dest]={...v,raw};
   }
  });body.cells=cells;

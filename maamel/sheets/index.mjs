@@ -1,7 +1,7 @@
 import {bounds,rowVisible,sortRecords} from './table.mjs';
 import {measurementBoard} from './ruler.mjs';
 import {defaults,preview} from './printing.mjs';
-import {shiftSheet,mergedRow,fillDown} from './structure.mjs';
+import {shiftSheet,mergedRow,fillDown,copyFormula} from './structure.mjs';
 import {readCSV,writeCSV} from './csv.mjs';
 import {chartData,drawChart} from './charts.mjs';
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
@@ -46,6 +46,7 @@ export function mount(host,input,onChange,task){
      const value=evaluate(state.body.cells,a,new Set(),cache);
      td.textContent=typeof value==='number'&&Number.isInteger(record.decimals)?value.toFixed(Math.max(0,Math.min(10,record.decimals))):String(value);if(typeof value==='number'){
       const raw=record.raw?.trim().toUpperCase(),style=record.numberStyle&&record.numberStyle!=='auto'?record.numberStyle:raw==='=TODAY()'?'date':raw==='=NOW()'?'datetime':'';
+      if(style==='percent')td.textContent=new Intl.NumberFormat('ar-SA',{style:'percent',minimumFractionDigits:record.decimals??0,maximumFractionDigits:record.decimals??0}).format(value);
       if(style==='sar')td.textContent=new Intl.NumberFormat('ar-SA',{style:'currency',currency:'SAR'}).format(value);
       if(['date','hijri','datetime'].includes(style)&&Math.abs(value)<1000000){
        const instant=new Date(Math.round((value-25569)*86400000));
@@ -82,7 +83,7 @@ export function mount(host,input,onChange,task){
  let clipboard=null;
  function copy(){clipboard=range().map(a=>({a,c:structuredClone(state.body.cells[a]||{raw:''})}));ui.notify('نُسخت الخلايا المحددة.');}
  function paste(){if(!clipboard?.length){ui.notify('انسخ خلية أو نطاقًا أولًا.');return;}const origin=clipboard[0].a;
-  for(const {a,c} of clipboard){const col=cols.indexOf(active[0])+cols.indexOf(a[0])-cols.indexOf(origin[0]),row=+active.slice(1)+Number(a.slice(1))-Number(origin.slice(1));if(row>=1&&row<=10000&&col>=0&&col<cols.length){const fresh=structuredClone(c);if(fresh.raw.startsWith('='))fresh.raw=fresh.raw.replace(/\b[A-Z][1-9]\d*\b/gi,ref=>{const col2=cols.indexOf(ref[0].toUpperCase())+col-cols.indexOf(a[0]),row2=+ref.slice(1)+row-Number(a.slice(1));return col2<0||col2>=cols.length||row2<1||row2>10000?'#REF!':cols[col2]+row2;});state.body.cells[cols[col]+row]=fresh;}}
+  for(const {a,c} of clipboard){const col=cols.indexOf(active[0])+cols.indexOf(a[0])-cols.indexOf(origin[0]),row=+active.slice(1)+Number(a.slice(1))-Number(origin.slice(1));if(row>=1&&row<=10000&&col>=0&&col<cols.length){const fresh=structuredClone(c);if(fresh.raw.startsWith('='))fresh.raw=copyFormula(fresh.raw,col-cols.indexOf(a[0]),row-Number(a.slice(1)));state.body.cells[cols[col]+row]=fresh;}}
   ui.touch();drawGrid();}
  function mergeSelection(){
   const previous=(state.body.merges||[]).find(r=>r.startsWith(active+':'));
@@ -124,7 +125,7 @@ export function mount(host,input,onChange,task){
   }]]);
  }
  function home(){const rb=ui.ribbon;rb.append(group('أنماط',button('تنسيق كجدول',formatTable),button('إزالة تنسيق الجدول',()=>{delete state.body.table;ui.touch();drawGrid();})),group('الحافظة',command('لصق','▤',paste),command('نسخ','▥',copy,true)),
-  group('تعبئة ورقم',button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('تنسيق الرقم',select('تنسيق الرقم',[['auto','تلقائي'],['date','تاريخ ميلادي'],['hijri','تاريخ هجري'],['datetime','تاريخ ووقت'],['sar','عملة · ريال سعودي']],v=>format('numberStyle',v))),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
+  group('تعبئة ورقم',button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('تنسيق الرقم',select('تنسيق الرقم',[['auto','تلقائي'],['percent','نسبة مئوية'],['date','تاريخ ميلادي'],['hijri','تاريخ هجري'],['datetime','تاريخ ووقت'],['sar','عملة · ريال سعودي']],v=>format('numberStyle',v))),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
   group('محاذاة',button('دمج وتوسيط / إلغاء الدمج',mergeSelection),button('التفاف النص',()=>format('wrap',!cell().wrap)),field('اتجاه النص',select('زاوية النص',[0,45,-45,90,-90].map(n=>[n,n+'°']),v=>format('angle',Number(v)))),...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
   group('خلايا',button('إدراج صف',()=>structure('row',true)),button('إدراج عمود',()=>structure('column',true)),button('حذف صف',()=>structure('row',false)),button('حذف عمود',()=>structure('column',false)),sizeField(true),sizeField(false),button('احتواء تلقائي لعرض العمود',autoFitColumns)));}
  function autoFitColumns(){
@@ -166,8 +167,8 @@ export function mount(host,input,onChange,task){
    ui.dialog('وسيطات IF',[field('الاختبار المنطقي',test),field('عند تحقق الشرط',yes),field('عند عدم تحققه',no)],[['إدراج',()=>{if(![test,yes,no].every(i=>i.value.trim()))return false;write('=IF('+[test,yes,no].map(i=>i.value.trim()).join(',')+')');}]]);return;
   }
   if(['TODAY','NOW'].includes(name)){write('='+name+'()');return;}
-  if(['CONCAT','LEN'].includes(name)){
-   const args=el('input');args.dir='ltr';args.placeholder=name==='LEN'?'D4':'B4," ",C4';
+  if(['CONCAT','LEN','LEFT','RIGHT','MID','SUBSTITUTE'].includes(name)){
+   const args=el('input');args.dir='ltr';args.placeholder=({LEN:'D4',CONCAT:'B4," ",C4',LEFT:'A2,2',RIGHT:'A2,2',MID:'A2,4,2',SUBSTITUTE:'A2,"/","-"'}[name]);
    ui.dialog(name,[field('وسيطات الدالة',args)],[['إدراج',()=>{if(!args.value.trim())return false;write('='+name+'('+args.value+')');}]]);return;
   }
   const selection=range(),single=selection.length===1;
@@ -179,7 +180,7 @@ export function mount(host,input,onChange,task){
    write('='+name+'('+ref+')');
   }]]);
  }
- function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT','TODAY','NOW','CONCAT','LEN','IF'].map(name=>button(name,()=>insertFunction(name)))));}
+ function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT','TODAY','NOW','CONCAT','LEN','LEFT','RIGHT','MID','SUBSTITUTE','IF'].map(name=>button(name,()=>insertFunction(name)))));}
  function dataTab(){
   const input=el('input');input.type='file';input.accept='.csv,text/csv';input.hidden=true;
   input.onchange=async()=>{

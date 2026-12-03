@@ -14,7 +14,11 @@ const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العن
  ['شاشة',1200,3,1],['فأرة',75,5,2],['لوحة مفاتيح',65,5,2],['قرص صلب',329,6,2],['قرص فيديو رقمي',139,8,3],['وحدة الذاكرة الفلاشية',25,10,3]];
 const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
 const shares=[1,5,11,10,21,44,8];
+const voteCounts=[192,100,52,178,100];
+const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/04','24/03/03','28/05/04','01/01/03'];
 export const tasks=[
+ {id:'subject-votes',title:'استبيان المادة المفضلة',page:240,instructions:'أدخل أعداد الأصوات للرياضيات والفيزياء والأدب والتاريخ واللغة العربية بالترتيب: 192، 100، 52، 178، 100. احسب المجموع في H3 وحصة كل مادة في B4:F4 ونسّقها كنسب مئوية.'},
+ {id:'date-parts',title:'استخراج أجزاء التاريخ',page:263,instructions:'استخرج اليوم والشهر والسنة من تواريخ العمود A بالدوال النصية. ابدأ في B2:D2 ثم استخدم التعبئة لأسفل حتى الصف 10.'},
  {id:'nutrition-filter',title:'فرز جدول التغذية وتصفيته',page:225,instructions:'استورد G8.S1.1.2_Nutrition_Table.xlsx وحوّل النطاق إلى جدول. جرّب تصفية الأطعمة الخمسة وفرز البوتاسيوم تنازليًا. امسح التصفية ثم افرز حسب الكربوهيدرات ثم الماء، وطبّق شرطي البوتاسيوم أكبر من ٢٠٠ والصوديوم أقل من ١٠٠. يفحص التصحيح آخر حالة للجدول.'},
  {id:'library-records',title:'قاعدة بيانات مكتبة المدرسة',page:227,instructions:'أنشئ جدولًا لبيانات المكتبة يتضمن عناوين الكتب وبيانات الاستعارة باستخدام أسماء تجريبية. جرّب الفرز والتصفية للإجابة عن أسئلتك الخمسة. يراجع المعلم تصميم الجداول والأسئلة والإجابات.'},
  {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
@@ -51,6 +55,13 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='subject-votes'){
+  for(const [a,raw] of Object.entries({A1:'نموذج استبيان',A2:'المادة',B2:'الرياضيات',C2:'الفيزياء',D2:'الأدب',E2:'التاريخ',F2:'اللغة العربية',H2:'المجموع',A3:'عدد الأصوات',A4:'النسبة المئوية'}))cells[a]={raw};
+ }
+ if(id==='date-parts'){
+  ['التاريخ','اليوم','الشهر','السنة'].forEach((raw,i)=>cells['ABCD'[i]+'1']={raw});
+  birthDates.forEach((raw,i)=>cells['A'+(i+2)]={raw});
+ }
  if(id==='grocery-if'){
   const values=[['لبن',2,19],['خبز',2,1],['عصير البرتقال',1,2.5],['تفاح',2,5],['بطاطس',3,1.95],['طماطم',1,3.95]];
   ['العنصر','الكمية','السعر','المجموع','التصنيف'].forEach((v,i)=>cells['ABCDE'[i]+'3']={raw:v});
@@ -97,7 +108,7 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  const src=arabicDigits(value.trim());
  if(!src.startsWith('='))return src!==''&&Number.isFinite(Number(src))?Number(src):value;
  if(src.includes('#REF!'))return error.ref;
- const tokens=(value.trim().slice(1).match(/"(?:[^"]|"")*"|[A-Za-z]+[1-9]\d*|[A-Za-z]+|[0-9٠-٩]*[.٫][0-9٠-٩]+|[0-9٠-٩]+|[^\s]/g)||[]).map(t=>t.startsWith('"')?t:arabicDigits(t).toUpperCase());
+ const tokens=(value.trim().slice(1).match(/"(?:[^"]|"")*"|\$?[A-Za-z]+\$?[1-9]\d*|[A-Za-z]+|[0-9٠-٩]*[.٫][0-9٠-٩]+|[0-9٠-٩]+|[^\s]/g)||[]).map(t=>t.startsWith('"')?t:arabicDigits(t).toUpperCase().replace(/^(\$?[A-Z]+)\$?([1-9]\d*)$/,(_,col,row)=>col.replace('$','')+row));
  let pos=0;stack.add(address);
  function aggregate(name){
   if(tokens[pos++]!=='(')throw error.value;
@@ -150,20 +161,39 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
    const d=new Date(),day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000+25569;
    return t==='TODAY'?day:day+(d.getHours()*3600+d.getMinutes()*60+d.getSeconds())/86400;
   }
-  if(t==='CONCAT'||t==='LEN'){
+  if(['CONCAT','LEN','LEFT','RIGHT','MID','SUBSTITUTE'].includes(t)){
    if(tokens[pos++]!=='(')throw error.value;
    const parts=[];
    do{
     const arg=tokens[pos];let v;
     if(arg?.startsWith('"')&&arg.endsWith('"')&&arg.length>=2){v=arg.slice(1,-1).replace(/""/g,'"');pos++;}
     else if(/^[A-Z][1-9]\d{0,3}$/.test(arg)&&[',',';',')'].includes(tokens[pos+1])){v=evaluate(cells,arg,stack,cache);pos++;}
-    else v=atom();
+    else v=sum();
     if(Object.values(error).includes(v))throw v;
     parts.push(String(v));if(tokens[pos]===')')break;
     if(![',',';'].includes(tokens[pos++]))throw error.value;
    }while(pos<tokens.length);
    if(tokens[pos++]!==')'||t==='LEN'&&parts.length!==1)throw error.value;
-   return t==='LEN'?Array.from(parts[0]).length:parts.join('');
+   const [input,second,third,fourth]=parts;
+   const chars=Array.from(input);
+   const integer=(s,min)=>{const n=Math.trunc(Number(s));if(!Number.isFinite(n)||n<min)throw error.value;return n;};
+   if(t==='LEFT'||t==='RIGHT'){
+    if(parts.length>2)throw error.value;
+    const n=integer(second??1,0);return (t==='LEFT'?chars.slice(0,n):chars.slice(Math.max(0,chars.length-n))).join('');
+   }
+   if(t==='MID'){
+    if(parts.length!==3)throw error.value;
+    const start=integer(second,1)-1;return chars.slice(start,start+integer(third,0)).join('');
+   }
+   if(t==='SUBSTITUTE'){
+    if(parts.length!==3&&parts.length!==4)throw error.value;
+    const occurrence=fourth===undefined?null:integer(fourth,1);
+    if(!second)return input;
+    const chunks=input.split(second);
+    if(occurrence===null)return chunks.join(third);
+    return chunks.map((chunk,i)=>(i===0?'':i===occurrence?third:second)+chunk).join('');
+   }
+   return t==='LEN'?chars.length:parts.join('');
   }
   if(['SUM','AVERAGE','COUNT','MIN','MAX'].includes(t))return aggregate(t);
   if(t==='+'||t==='-')return (t==='-'?-1:1)*atom();
@@ -194,6 +224,20 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='subject-votes'){
+  const refs=[...'BCDEF'].map(c=>c+'3');
+  checks.push([refs.every((a,i)=>evaluate(cells,a)===voteCounts[i]),'إدخال أصوات الاستبيان'],[formulaWorks(cells,'H3',refs,sum),'مجموع الأصوات']);
+  for(const [i,c] of [...'BCDEF'].entries())checks.push([formulaWorks(cells,c+'4',refs,v=>v[i]/sum(v))&&cells[c+'4'].numberStyle==='percent','حصة المادة في '+c+'4']);
+  return result(checks);
+ }
+ if(id==='date-parts'){
+  for(const [i,col] of [...'BCD'].entries())for(const [j,date] of birthDates.entries()){
+   const r=j+2,a=col+r,src='A'+r;
+   const ok=cells[src]?.raw===date&&cells[a]?.raw?.startsWith('=')&&[date,'07/02/98'].every(v=>evaluate({...cells,[src]:{raw:v}},a)===v.split('/')[i]);
+   checks.push([ok,'استخراج '+['اليوم','الشهر','السنة'][i]+' في '+a]);
+  }
+  return result(checks);
+ }
  if(['nutrition-filter','library-records'].includes(id)){
   const table=state?.body?.table,b=bounds(table?.source);if(!b)return result([[false,'تنسيق البيانات كجدول بعناوين']]);
   const cols=Array.from({length:b.right.charCodeAt(0)-b.left.charCodeAt(0)+1},(_,i)=>String.fromCharCode(b.left.charCodeAt(0)+i));

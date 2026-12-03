@@ -126,6 +126,20 @@
       "lesson": "مشروع الوحدة",
       "start": 226,
       "end": 227
+    },
+    {
+      "term": 2,
+      "unit": "تحليل البيانات",
+      "lesson": "العمليات الحسابية المركبة",
+      "start": 232,
+      "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "تحليل البيانات",
+      "lesson": "الدوال والمراجع",
+      "start": 245,
+      "end": 267
     }
   ],
   "activities": [
@@ -298,6 +312,16 @@
       "program": "sheets",
       "task": "library-records",
       "page": 227
+    },
+    {
+      "program": "sheets",
+      "task": "subject-votes",
+      "page": 240
+    },
+    {
+      "program": "sheets",
+      "task": "date-parts",
+      "page": 263
     }
   ]
 }
