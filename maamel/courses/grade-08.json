@@ -42,6 +42,34 @@
       "lesson": "مشروع الوحدة",
       "start": 104,
       "end": 105
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المعاملات الشرطية والمعاملات المنطقية في بايثون",
+      "start": 112,
+      "end": 121
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الجمل الشرطية في البايثون",
+      "start": 122,
+      "end": 128
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "اتخاذ القرارات",
+      "start": 129,
+      "end": 137
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الحلقات",
+      "start": 144,
+      "end": 152
     }
   ],
   "activities": [
@@ -104,6 +132,41 @@
       "program": "canva",
       "task": "team",
       "page": 104
+    },
+    {
+      "program": "python",
+      "task": "three-operations",
+      "page": 121
+    },
+    {
+      "program": "python",
+      "task": "negative-for",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "descending-five",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "seven-while",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "sum-through",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "weather-branch",
+      "page": 137
+    },
+    {
+      "program": "python",
+      "task": "largest-three",
+      "page": 128
     }
   ]
 }

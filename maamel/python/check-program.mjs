@@ -2,12 +2,13 @@
 const fail=()=>{throw Error('unsupported');};
 export function replay(source,inputs){
  if(typeof source!=='string'||source.length>12000)fail();
- const vars=new Map(),lines=[],values=[...inputs];let operations=0;
- const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|[=()+\-*/%,]/gy;
- for(const line of source.replace(/\r/g,'').split('\n')){
+ const vars=new Map(),lines=[],trace=new Set(),values=[...inputs];let operations=0;
+ const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|==|!=|<=|>=|[<>=()+\-*/%,]/gy;
+ function statement(line,mode='statement'){
+  if(++operations>30000)fail();
   const tokens=[];token.lastIndex=0;
   while(token.lastIndex<line.length){const m=token.exec(line);if(!m)fail();if(!/^\s|^#/.test(m[0]))tokens.push(m[0]);if(++operations>5000)fail();}
-  if(!tokens.length)continue;
+  if(!tokens.length)return;
   let i=0;
   function eat(t){if(tokens[i++]!==t)fail();}
   function argumentsList(){
@@ -33,10 +34,58 @@ export function replay(source,inputs){
   }
   function unary(){if(tokens[i]==='+'||tokens[i]==='-'){const sign=tokens[i++],v=unary();if(typeof v!=='number')fail();return sign==='-'?-v:v;}const v=atom();if(tokens[i]==='**'){i++;return v**unary();}return v;}
   function product(){let v=unary();while(['*','/','//','%'].includes(tokens[i])){const op=tokens[i++],r=unary();if(typeof r!=='number'||typeof v!=='number')fail();v=op==='*'?v*r:op==='/'?v/r:op==='//'?Math.floor(v/r):v-r*Math.floor(v/r);if(!Number.isFinite(v))fail();}return v;}
-  function expr(){let v=product();while(['+','-'].includes(tokens[i])){const op=tokens[i++],r=product();if(typeof v!==typeof r||(op==='-'&&typeof v!=='number'))fail();v=op==='+'?v+r:v-r;if(typeof v==='string'&&v.length>4000)fail();}return v;}
+  function sum(){let v=product();while(['+','-'].includes(tokens[i])){const op=tokens[i++],r=product();if(typeof v!==typeof r||(op==='-'&&typeof v!=='number'))fail();v=op==='+'?v+r:v-r;if(typeof v==='string'&&v.length>4000)fail();}return v;}
+  function compare(){
+   let left=sum(),ok=true,found=false;
+   while(['<','>','<=','>=','==','!='].includes(tokens[i])){
+    const op=tokens[i++],right=sum();found=true;
+    ok=ok&&(op==='<'?left<right:op==='>'?left>right:op==='<='?left<=right:op==='>='?left>=right:op==='=='?left===right:left!==right);left=right;
+   }return found?ok:left;
+  }
+  function conjunction(){let v=compare();while(tokens[i]==='and'){i++;const r=compare();v=v&&r}return v}
+  function expr(){let v=conjunction();while(tokens[i]==='or'){i++;const r=conjunction();v=v||r}return v}
+
+  if(mode==='expr'){const value=expr();if(i!==tokens.length)fail();return value}
+  if(mode==='range'){const args=argumentsList();if(i!==tokens.length||args.length<1||args.length>3||args.some(n=>!Number.isSafeInteger(n)))fail();return args}
   if(tokens[0]==='print'){i++;lines.push(argumentsList());}
   else{const key=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(key))fail();eat('=');vars.set(key,expr());}
   if(i!==tokens.length)fail();
  }
- return {vars,lines,consumed:inputs.length-values.length};
+ const program=[];
+ for(const raw of source.replace(/\r/g,'').split('\n')){
+  const line=raw.trim();if(!line||line.startsWith('#'))continue;
+  program.push({line,indent:raw.match(/^\s*/)[0].replace(/\t/g,'        ').length});
+ }
+ function block(start,end,indent,depth){
+  if(depth>12)fail();
+  for(let k=start;k<end;){
+   const row=program[k];if(row.indent!==indent)fail();
+   const header=/^(for|while|if)\s+(.+?):\s*(?:#.*)?$/.exec(row.line);
+   if(!header){
+    const aug=/^([A-Za-z_]\w*)\s*([+*-])=\s*(.+)$/.exec(row.line);
+    statement(aug?aug[1]+'='+aug[1]+aug[2]+'('+aug[3]+')':row.line);k++;continue;
+   }
+   const [,type,test]=header;trace.add(type);
+   let next=k+1;while(next<end&&program[next].indent>indent)next++;
+   if(next===k+1)fail();
+   function body(){if(++operations>30000)fail();block(k+1,next,program[k+1].indent,depth+1)}
+   if(type==='for'){
+    const range=/^([A-Za-z_]\w*)\s+in\s+range\s*(\(.*\))$/.exec(test);if(!range)fail();
+    const args=statement(range[2],'range'),from=args.length===1?0:args[0],to=args.length===1?args[0]:args[1],step=args[2]??1;if(!step)fail();
+    for(let n=from;step>0?n<to:n>to;n+=step){vars.set(range[1],n);body()}
+   }else if(type==='while'){while(statement(test,'expr'))body()}
+   else{
+    let matched=Boolean(statement(test,'expr'));if(matched)body();
+    while(next<end&&program[next].indent===indent){
+     const alternative=/^(?:elif\s+(.+?)|else)\s*:\s*(?:#.*)?$/.exec(program[next].line);if(!alternative)break;
+     const first=next+1;next=first;while(next<end&&program[next].indent>indent)next++;
+     if(first===next)fail();if(!matched&&(!alternative[1]||statement(alternative[1],'expr'))){block(first,next,program[first].indent,depth+1);matched=true}
+     if(!alternative[1])break;
+    }
+   }
+   k=next;
+  }
+ }
+ block(0,program.length,0,0);
+ return {vars,lines,trace,consumed:inputs.length-values.length};
 }
