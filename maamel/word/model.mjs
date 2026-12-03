@@ -1,6 +1,8 @@
 import {spellingIssues} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'illustrated-report',title:'مشروع التصميم المتقدم للمستندات',page:246,instructions:'اختر مع مجموعتك موضوعًا للبحث. اكتب مستندًا يتضمن نصكم وصورًا وجدولًا منظمًا. استخدم الأعمدة والرأس والتذييل وأضف غلافًا. احفظ الملف واعرضه على زملائك.'},
+ {id:'riyadh-metro',title:'خطوط قطار الرياض',page:218,instructions:'أنشئ جدولًا من ٣ أعمدة و٦ صفوف باسم الخط والمحور والطول بالكيلومتر. بيانات الكتاب: الأزرق ٣٨ (العليا–البطحاء–الحاير)، الأحمر ٢٥٫٣ (الملك عبدالله)، البرتقالي ٤٠٫٧ (المدينة المنورة–الأمير سعد بن عبدالرحمن)، الأصفر ٢٩٫٦ (مطار الملك خالد)، الأخضر ١٢٫٩ (الملك عبدالعزيز). طبّق نمطًا وظلّل صف العناوين وأضف حدودًا خارجية ثم احفظ المستند.'},
  {id:'traditional-food',title:'وجبات الطعام التقليدية',page:253,instructions:'ابحث عن أطعمة من بلدك. أدرج الصور في مستند وضع تحت كل صورة وصفًا للوجبة. اكتب عنوان المصدر ورابطه في نهاية المستند، ثم احفظه باسم وجبات الطعام التقليدية.'},
  {id:'research-project',title:'مشروع البحث المصوّر',page:97,instructions:'اختر موضوعًا عن السياحة في مدينتك أو توسعة الحرمين أو المنتخب السعودي. اجمع المعلومات واكتبها في مستند. نسّق الفقرات وأدرج صورة ورسمًا توضيحيًا ثم راجع المستند واحفظه. اعرضه على مجموعتك.'},
  {id:'security-proof',title:'تدقيق نص عن أمان الإنترنت',page:94,instructions:'راجع النص التدريبي البديل وصحّح الأخطاء الإملائية والنحوية. استخدم تبويب مراجعة أو حرّر النص مباشرة.'},
@@ -24,6 +26,23 @@ function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').repla
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ if(id==='illustrated-report'){
+  const page=state?.body?.page||{},table=ps.find(p=>p.type==='table');
+  return result([[ps.some(p=>p.runs?.some(r=>r.text?.trim())),'كتابة محتوى البحث'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/'))),'إدراج صورة'],
+   [table?.rows?.length>=2&&table.rows.every(r=>r.length>=2&&r.every(c=>c.blocks.map(plain).join('').trim())),'جدول ببيانات وعناوين'],[page.columns==='2','تقسيم النص إلى أعمدة'],
+   [page.header?.trim()&&page.footer?.trim(),'الرأس والتذييل'],[page.cover?.trim(),'عنوان الغلاف'],[named(state),'حفظ البحث']]);
+ }
+ if(id==='riyadh-metro'){
+  const t=ps.filter(p=>p.type==='table').sort((a,b)=>b.rows.length-a.rows.length)[0],rows=t?.rows||[];
+  const norm=v=>String(v).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.').replace(/[إأآ]/g,'ا').replace(/\s+/g,'');
+  const data=rows.map(r=>r.map(c=>norm(c.blocks.map(plain).join(' '))));
+  const checks=[[rows.length===6&&rows.every(r=>r.length===3&&r.every(c=>(c.span||1)===1)),'ستة صفوف وثلاثة أعمدة'],[data[0]?.length===3&&['الخط','محور','الطول'].every((v,i)=>data[0][i].includes(v)),'عناوين الأعمدة']];
+  for(const [line,axis,km] of [['الازرق',['العليا','البطحاء','الحاير'],38],['الاحمر',['الملكعبدالله'],25.3],['البرتقالي',['المدينةالمنورة','سعدبنعبدالرحمن'],40.7],['الاصفر',['مطارالملكخالد'],29.6],['الاخضر',['الملكعبدالعزيز'],12.9]]){
+   checks.push([data.slice(1).some(r=>r[0]?.includes(line)&&axis.every(k=>r[1]?.includes(k))&&Number(r[2]?.match(/[0-9]+(?:\.[0-9]+)?/)?.[0])===km),'بيانات الخط '+line]);
+  }
+  return result([...checks,[['blue','green'].includes(t?.theme),'نمط الجدول'],[rows[0]?.length===3&&rows[0].every(c=>c.fill),'تظليل صف العناوين'],[t?.border==='outside','الحدود الخارجية'],[named(state),'حفظ المستند']]);
+ }
+
  if(id==='traditional-food'){
   const captions=[];
   for(const [index,paragraph] of ps.entries()){

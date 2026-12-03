@@ -13,9 +13,16 @@ export function changeTable(table,row,col,op){
  }else if(op==='split'){
   if(cell.span===1)throw Error('اختر خلية مدمجة.');
   cells.splice(col+1,0,...Array.from({length:cell.span-1},emptyCell));cell.span=1;
- }else if(op==='row'){
+ }else if(op==='deleteRow'){
+  if(table.rows.length===1)throw Error('يتطلب الجدول صفًا واحدًا على الأقل.');
+  table.rows.splice(row,1);
+ }else if(op==='deleteColumn'){
+  if(width===1)throw Error('يتطلب الجدول عمودًا واحدًا على الأقل.');
+  const boundary=cells.slice(0,col).reduce((sum,c)=>sum+c.span,0);
+  for(const r of table.rows){let end=0;const index=r.findIndex(c=>(end+=c.span)>boundary);if(r[index].span>1)r[index].span--;else r.splice(index,1);}
+ }else if(op==='row'||op==='rowBefore'){
   if(table.rows.length>=200)throw Error('بلغ الجدول حد الصفوف.');
-  table.rows.splice(row+1,0,Array.from({length:width},emptyCell));
+  table.rows.splice(row+(op==='row'?1:0),0,Array.from({length:width},emptyCell));
  }else if(op==='column'){
   if(width>=30)throw Error('بلغ الجدول حد الأعمدة.');
   const boundary=cells.slice(0,col+1).reduce((sum,c)=>sum+c.span,0);

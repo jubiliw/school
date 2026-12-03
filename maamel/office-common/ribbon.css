@@ -66,3 +66,14 @@
 .ofc .sort-row{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid #ccd3d6;padding:.4rem}
 .ofc .sort-row button:first-child{flex:1 0 100%;text-align:start}
 .ofc .slide-thumb.hidden-in-show .thumb-content{border-style:dashed;opacity:.65}
+
+.ofc .paper .word-table[data-border=outside]{border:2px solid #415864}
+.ofc .paper .word-table[data-border=outside] td{border:0}
+.ofc .paper .word-table[data-theme=green] tr:nth-child(even){background:#e1efda}
+.ofc .paper .word-table[data-theme=blue] tr:nth-child(even){background:#deedf6}
+.ofc .paper .word-table[data-theme=green] tr:first-child,.ofc .paper .word-table[data-theme=blue] tr:first-child{font-weight:bold}
+
+.ofc .word-cover{background:#eef4fb;border-block-start:12px solid #365773;color:#28445c;min-height:12em;display:grid;place-items:center;text-align:center;margin:1em auto;max-width:760px}
+.ofc .word-running{margin:.6em auto;padding:.4em 1em;border-block-end:1px solid #bdc8cf;max-width:760px}
+.ofc .word-cover[hidden],.ofc .word-running[hidden]{display:none}
+.ofc .paper [data-page-break=true]{border-block-start:2px dashed #b3c0cb;padding-block-start:1em}

@@ -112,6 +112,27 @@
       "lesson": "مشروع الوحدة",
       "start": 191,
       "end": 191
+    },
+    {
+      "term": 2,
+      "unit": "التصميم المتقدم للمستندات",
+      "lesson": "إنشاء الجداول وتنسيقها",
+      "start": 211,
+      "end": 218
+    },
+    {
+      "term": 2,
+      "unit": "التصميم المتقدم للمستندات",
+      "lesson": "مشروع الوحدة",
+      "start": 246,
+      "end": 246
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "تقويم الجزء الأول",
+      "start": 194,
+      "end": 203
     }
   ],
   "activities": [
@@ -314,6 +335,61 @@
       "program": "scratch",
       "task": "dive-catch",
       "page": 191
+    },
+    {
+      "program": "word",
+      "task": "riyadh-metro",
+      "page": 218
+    },
+    {
+      "program": "word",
+      "task": "illustrated-report",
+      "page": 246
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-194",
+      "page": 194
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-195",
+      "page": 195
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-196",
+      "page": 196
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-197",
+      "page": 197
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-198",
+      "page": 198
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-199",
+      "page": 199
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-200",
+      "page": 200
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-201",
+      "page": 201
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-202",
+      "page": 202
     }
   ]
 }
