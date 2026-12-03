@@ -105,6 +105,27 @@
       "lesson": "مشروع الوحدة",
       "start": 183,
       "end": 183
+    },
+    {
+      "term": 2,
+      "unit": "جمع المعلومات",
+      "lesson": "قواعد البيانات والنماذج",
+      "start": 203,
+      "end": 217
+    },
+    {
+      "term": 2,
+      "unit": "جمع المعلومات",
+      "lesson": "التعامل مع قاعدة البيانات",
+      "start": 218,
+      "end": 225
+    },
+    {
+      "term": 2,
+      "unit": "جمع المعلومات",
+      "lesson": "مشروع الوحدة",
+      "start": 226,
+      "end": 227
     }
   ],
   "activities": [
@@ -257,6 +278,16 @@
       "program": "python",
       "task": "nutrition-low",
       "page": 182
+    },
+    {
+      "program": "forms",
+      "task": "awareness",
+      "page": 217
+    },
+    {
+      "program": "forms",
+      "task": "library-needs",
+      "page": 226
     }
   ]
 }
