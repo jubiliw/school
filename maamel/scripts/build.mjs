@@ -15,7 +15,7 @@ for(const dir of ['ui','studio','office-common',...Object.keys(labs)])for(const 
 }
 import {books} from '../courses/index.mjs';
 const catalog=createCatalog(labs,books);
-assets['/studio/python-frame.html']=read('studio/python-frame.html').replace('<!--BRIDGE-->',()=>'<script>'+read('studio/python-frame.mjs')+'</script>').replace('<!--RUNTIME-->',()=>'<script type="text/plain" id="runtime">'+['vendor/skulpt/skulpt.min.js','vendor/skulpt/skulpt-stdlib.js','studio/python-engine.js'].map(read).join('\n').replace(/<\/script/gi,'<\\/script')+'</script>');
+assets['/studio/python-frame.html']=read('studio/python-frame.html').replace('<!--BRIDGE-->',()=>'<script>'+read('studio/python-frame.mjs')+'</script>').replace('<!--RUNTIME-->',()=>'<script type="text/plain" id="runtime">'+[read('vendor/skulpt/skulpt.min.js'),read('vendor/skulpt/skulpt-stdlib.js'),'const maamelTurtle='+JSON.stringify(read('studio/turtle.py'))+';',read('studio/python-engine.js')].join('\n').replace(/<\/script/gi,'<\\/script')+'</script>');
 assets['/vendor/skulpt/LICENSE']=read('vendor/skulpt/LICENSE');
 assets['/catalog.json']=JSON.stringify(catalog);
 for(const lab of catalog){if(!assets['/'+lab.id+'/index.mjs'])throw Error('Missing simulator '+lab.id)}

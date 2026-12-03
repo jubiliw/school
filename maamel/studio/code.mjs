@@ -1,3 +1,4 @@
+import {showTurtle} from './turtle-view.mjs';
 export function initial(lang){return {name:lang==='html'?'index.html':'main.py',source:'',stdin:''}}
 export function mount(host,state,change,lang){
  const html=lang==='html',ext=html?'html':'py';
@@ -7,11 +8,11 @@ export function mount(host,state,change,lang){
  const sync=()=>{state={...state,source:source.value,name:name.value};change(state)};
  source.oninput=name.oninput=sync;
  let frame,channel,timeout,generation=0;
- const output=document.createElement('pre');
+ const output=document.createElement('pre'),canvas=document.createElement('canvas');canvas.width=600;canvas.height=400;canvas.style.maxWidth='100%';canvas.hidden=true;canvas.setAttribute('aria-label','رسم السلحفاة');
  if(!html){
   result.insertAdjacentHTML('beforeend','<label>مدخلات input (قيمة في كل سطر)<textarea data-input dir="auto"></textarea></label>');
   const input=$('[data-input]');input.value=state.stdin;input.oninput=()=>{state.stdin=input.value;sync()};
-  output.dir='ltr';output.setAttribute('aria-live','polite');result.append(output);
+  output.dir='ltr';output.setAttribute('aria-live','polite');result.append(output,canvas);
  }
  function stop(){generation++;clearTimeout(timeout);channel?.port1.close();frame?.remove();frame=null;if(!html)$('[data-stop]').disabled=true}
  function run(){
@@ -22,13 +23,14 @@ export function mount(host,state,change,lang){
    frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src data:; style-src &apos;unsafe-inline&apos;; form-action &apos;none&apos;; base-uri &apos;none&apos;">'+source.value;
    result.append(frame);return;
   }
-  output.textContent='';frame.setAttribute('sandbox','allow-scripts');frame.hidden=true;frame.src='/studio/python-frame.html';
+  output.textContent='';canvas.hidden=true;frame.setAttribute('sandbox','allow-scripts');frame.hidden=true;frame.src='/studio/python-frame.html';
   frame.onload=()=>{
    if(current!==generation)return;
    channel=new MessageChannel();channel.port1.onmessage=({data})=>{
     if(current!==generation)return;
     if(typeof data.text==='string')output.append(document.createTextNode(data.text));
     if(data.error)output.append(document.createTextNode('\n'+data.error));
+    if(Array.isArray(data.drawing)){canvas.hidden=false;showTurtle(canvas,data.drawing);}
     if(data.done)stop();
    };
    frame.contentWindow.postMessage({source:source.value,stdin:state.stdin},'*',[channel.port2]);

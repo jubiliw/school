@@ -8,3 +8,7 @@ test('two separate input sets are replayed for each numeric activity',()=>{
 test('repayments include deposit and six instalments in order',()=>{
  const source='price=float(input())+float(input())\ndeposit=price*.3\nprint(price,deposit,(price-deposit)/6)'.replace('*.3','*0.3');assert.equal(grade({source},'device-payments').score,100);
 });
+test('rectangle grading follows turns and loop iterations',()=>{
+ const source='from turtle import *\nt=Turtle()\nfor i in range(2):\n    t.forward(70)\n    t.left(90)\n    t.forward(35)\n    t.left(90)';
+ assert.equal(grade({source},'turtle-rectangle').score,100);assert.ok(grade({source:source.replace('35','70')},'turtle-rectangle').score<100);
+});

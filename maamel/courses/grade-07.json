@@ -70,6 +70,13 @@
       "lesson": "مشروع الوحدة",
       "start": 161,
       "end": 161
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الرسم باستخدام البرمجة",
+      "start": 152,
+      "end": 160
     }
   ],
   "activities": [
@@ -142,6 +149,16 @@
       "program": "python",
       "task": "device-payments",
       "page": 161
+    },
+    {
+      "program": "python",
+      "task": "turtle-rectangle",
+      "page": 155
+    },
+    {
+      "program": "python",
+      "task": "turtle-free",
+      "page": 160
     }
   ]
 }
