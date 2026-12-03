@@ -189,6 +189,20 @@
       "lesson": "مستشعرات الروبوت",
       "start": 334,
       "end": 347
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "اتخاذ القرارات",
+      "start": 348,
+      "end": 362
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "إنشاء الخرائط",
+      "start": 363,
+      "end": 377
     }
   ],
   "activities": [
@@ -491,6 +505,21 @@
       "program": "robot",
       "task": "stop-on-yellow",
       "page": 347
+    },
+    {
+      "program": "robot",
+      "task": "green-signal",
+      "page": 362
+    },
+    {
+      "program": "robot",
+      "task": "avoid-wall",
+      "page": 362
+    },
+    {
+      "program": "robot",
+      "task": "signal-brown",
+      "page": 375
     }
   ]
 }

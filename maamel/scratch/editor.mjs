@@ -86,10 +86,12 @@ export function mountEditor(host,previous,onChange,kind,initial){
  const sceneEditor=robot?sceneControls(view,()=>state,changed):null;
  const lcd=el('pre');lcd.setAttribute('aria-label','شاشة EV3');lcd.style.cssText='direction:ltr;text-align:left;background:#d7dfc9;color:#26311c;min-height:3em;padding:.5em';if(robot)view.append(lcd);
  let oscillator=null,displayEvents=[],displayIndex=0,displayRows=[];
- function lcdReset(){displayIndex=0;displayRows=Array(8).fill(' '.repeat(18));lcd.textContent='';}
- function lcdTick(){
+ const lamp=el('output');if(robot)view.append(lamp);
+ function lcdReset(){lamp.textContent='';lamp.style.opacity='1';displayIndex=0;displayRows=Array(8).fill(' '.repeat(18));lcd.textContent='';}
+ function lcdTick(){lamp.style.opacity=lamp.dataset.mode==='flash'&&Math.floor(clock/250)%2?'0.45':'1';
   while(displayIndex<displayEvents.length&&displayEvents[displayIndex].start<=clock){
    const e=displayEvents[displayIndex++];
+   if(e.op==='evLight'){lamp.textContent='ضوء الروبوت · '+({green:'أخضر',orange:'برتقالي',red:'أحمر'}[e.lamp]);lamp.style.borderInlineStart='1em solid '+e.lamp;lamp.dataset.mode=e.mode;continue;}
    if(e.op==='clearLCD')displayRows.fill(' '.repeat(18));
    else{const line=displayRows[e.row],text=e.text.slice(0,18-e.column);displayRows[e.row]=line.slice(0,e.column)+text+line.slice(e.column+text.length);}
    lcd.textContent=displayRows.join('\n').trimEnd();
@@ -166,7 +168,7 @@ export function mountEditor(host,previous,onChange,kind,initial){
     return run(start,kind,answers[i],key??(Number.isInteger(click)?(i===click?'clicked':'inactive'):'flag'));
    });result=runs[0];result.others=runs.slice(1);
    duration=Math.max(0,...runs.filter(r=>r.valid).map(r=>r.time));
-   if(robot){lcdReset();displayEvents=result.trace.filter(e=>e.op==='lcd'||e.op==='clearLCD');}
+   if(robot){lcdReset();displayEvents=result.trace.filter(e=>e.op==='lcd'||e.op==='clearLCD'||e.op==='evLight');}
    sounds=runs.filter(r=>r.valid).flatMap(r=>r.trace.filter(e=>e.op==='sound'||e.op==='tone')).sort((a,b)=>a.start-b.start);
   }
   simulate();
@@ -185,7 +187,7 @@ export function mountEditor(host,previous,onChange,kind,initial){
  }
  function add(op,list=target,at){const def=byOp.get(op);if(!def)return;if(total(state.blocks)>=160){status.textContent='بلغ المقطع الحد الأقصى للبنات.';return;}const block=newBlock(def);if(op==='sound')block.sound=(state.clips??['cat'])[0]??'cat';list.splice(at??list.length,0,block);changed();refresh();}
  function total(items){return items.reduce((sum,b)=>sum+1+(Array.isArray(b.body)?total(b.body):0)+(Array.isArray(b.otherwise)?total(b.otherwise):0),0);}
- function isProject(p){function valid(list,depth){return depth<=5&&Array.isArray(list)&&list.length<=160&&list.every(b=>b&&byOp.has(b.op)&&(!['ifCondition','untilVar','ifElseText','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)||valid(b.body,depth+1))&&(b.op!=='ifElseText'||valid(b.otherwise,depth+1))&&byOp.get(b.op).slice(3).every(f=>f.type==='text'?typeof b[f.key]==='string'&&b[f.key].length<=180:f.type==='color'?/^#[0-9a-f]{6}$/i.test(b[f.key]):f.type==='select'?f.options.some(([k])=>k===b[f.key]):Number.isFinite(b[f.key])&&b[f.key]>=f.min&&b[f.key]<=f.max));}
+ function isProject(p){function valid(list,depth){return depth<=5&&Array.isArray(list)&&list.length<=160&&list.every(b=>b&&byOp.has(b.op)&&(!['monitor','ifRange','ifSurface','ifCondition','untilVar','ifElseText','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)||valid(b.body,depth+1))&&(!['ifElseText','ifSurface'].includes(b.op)||valid(b.otherwise,depth+1))&&byOp.get(b.op).slice(3).every(f=>f.type==='text'?typeof b[f.key]==='string'&&b[f.key].length<=180:f.type==='color'?/^#[0-9a-f]{6}$/i.test(b[f.key]):f.type==='select'?f.options.some(([k])=>k===b[f.key]):Number.isFinite(b[f.key])&&b[f.key]>=f.min&&b[f.key]<=f.max));}
  return p&&validPlan(p.plan)&&(p.others===undefined||!robot&&Array.isArray(p.others)&&p.others.length<=11&&p.others.every(a=>a&&a.others===undefined&&isProject({...a,scene:p.scene,title:p.title})))&&(!robot||validObjects(p.objects))&&(p.clips===undefined||Array.isArray(p.clips)&&p.clips.length<=4&&p.clips.every(v=>['bird','bounce','cat','door'].includes(v)))&&(p.costume===undefined||poses.some(([id])=>id===p.costume))&&typeof p.title==='string'&&p.title.length<=80&&Number.isFinite(p.x)&&Math.abs(p.x)<=220&&Number.isFinite(p.y)&&Math.abs(p.y)<=160&&scenes[kind].some(([k])=>k===p.scene)&&valid(p.blocks,0)&&total(p.blocks)<=160;}
  function drop(list,container,at){container.ondragover=e=>{e.preventDefault();e.stopPropagation();};container.ondrop=e=>{e.preventDefault();e.stopPropagation();const op=e.dataTransfer.getData('application/x-maamel-op');
  if(dragged&&e.dataTransfer.getData('application/x-maamel-move')){
@@ -208,8 +210,8 @@ export function mountEditor(host,previous,onChange,kind,initial){
    params.append(label(spec.label,input));}
   const cmds=el('div');cmds.className='commands';const swap=delta=>{[list[i],list[i+delta]]=[list[i+delta],list[i]];changed();refresh();};const up=button('↑',()=>swap(-1)),down=button('↓',()=>swap(1));up.ariaLabel='انقل اللبنة للأعلى';down.ariaLabel='انقل اللبنة للأسفل';up.disabled=i===0;down.disabled=i===list.length-1;
   cmds.append(up,down,button('مضاعفة',()=>{if(total(state.blocks)+total([b])>160)return;list.splice(i+1,0,structuredClone(b));changed();refresh();}),button('حذف',()=>{list.splice(i,1);target=state.blocks;changed();refresh();}));const edit=el('details');edit.className='block-commands';const more=el('summary','خيارات اللبنة');edit.append(more,cmds);node.append(edit);node.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();edit.open=true;};
-  if(['ifCondition','untilVar','ifElseText','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)){const nest=el('div');nest.className='nest';if(depth<5){nest.append(button(!['ifCondition','ifElseText','ifAnswer','ifTextAnswer','ifTouch','ifColor','ifColorPair'].includes(b.op)?'أضف لبنات داخل التكرار':'أضف لبنات عند تحقق الشرط',()=>{target=b.body;refresh();}));drop(b.body,nest);}renderList(b.body,nest,depth+1);node.append(nest);}
-  if(b.op==='ifElseText'){const nest=el('div');nest.className='nest';nest.append(el('strong','وإلا'));if(depth<5){nest.append(button('أضف لبنات عند عدم تحقق الشرط',()=>{target=b.otherwise;refresh();}));drop(b.otherwise,nest);}renderList(b.otherwise,nest,depth+1);node.append(nest);}parent.append(node);
+  if(['monitor','ifRange','ifSurface','ifCondition','untilVar','ifElseText','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(b.op)){const nest=el('div');nest.className='nest';if(depth<5){nest.append(button(!['ifRange','ifSurface','ifCondition','ifElseText','ifAnswer','ifTextAnswer','ifTouch','ifColor','ifColorPair'].includes(b.op)?'أضف لبنات داخل التكرار':'أضف لبنات عند تحقق الشرط',()=>{target=b.body;refresh();}));drop(b.body,nest);}renderList(b.body,nest,depth+1);node.append(nest);}
+  if(['ifElseText','ifSurface'].includes(b.op)){const nest=el('div');nest.className='nest';nest.append(el('strong','وإلا'));if(depth<5){nest.append(button('أضف لبنات عند عدم تحقق الشرط',()=>{target=b.otherwise;refresh();}));drop(b.otherwise,nest);}renderList(b.otherwise,nest,depth+1);node.append(nest);}parent.append(node);
  }}
  const arrows=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '];
  if(!robot){

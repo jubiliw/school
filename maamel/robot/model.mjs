@@ -1,7 +1,11 @@
 import {houseChecks} from './house.mjs';
-import {defaultObjects} from './scene.mjs';
+import {sensors,defaultObjects} from './scene.mjs';
 import {run,assess,near} from '../scratch/runtime.mjs';
 export const tasks=[
+ ['avoid-wall','انعطاف الروبوت عند العائق',362,'تحرك نحو العائق. عند مسافة ٢٥ سم أو أقل أوقف المحرك وانتظر ١٠٠٠ مللي ثانية ثم استدر ١٨٠ درجة.'],
+ ['signal-brown','التوقف على الأسود',375,'أضف مساحتين بنية وسوداء إلى الخريطة. برمج الحركة وإضاءة الضوء الأحمر على البني، ثم التوقف على الأسود.'],
+ ['green-signal','إشارة مستشعر اللون',362,'برمج الروبوت للتحرك من النقطة A. اجعله يومض بالأخضر عند قراءة سطح أخضر وبالبرتقالي عند قراءة أي لون آخر.'],
+
  ['stop-before-rock','توقّف قبل العائق',347,'برمج الروبوت ليتقدم وينتظر حتى تصبح المسافة أمامه أقل من ٢٠ سم ثم أوقف المحركات. حرّك العائق وأعد اختبار البرنامج.'],
  ['stop-on-yellow','توقّف عند اللون الأصفر',347,'حرّك الروبوت للأمام حتى يكتشف المستشعر المساحة الصفراء ثم أوقفه.'],
 
@@ -20,9 +24,23 @@ export const tasks=[
  ['two-circles','دائرتان على خط',299,'تقدم على خط وارسم دائرتين مختلفتي الحجم بلبنتي توجيه، مع تقدم مستقيم بينهما ثم بعدهما.'],
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=(task)=>({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:task==='stop-before-rock'?[{shape:'disc',x:130,y:0,color:'#706651'}]:task==='stop-on-yellow'?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
+export const initial=(task)=>({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:['stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
 export function grade(s,id){
  const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
+ if(id==='avoid-wall'){
+  const passes=r.trace.filter(e=>e.op==='ifRange'&&e.condition);
+  const reaction=passes.find(e=>{const events=r.trace.filter(t=>t.start>=e.start&&t.end<=e.end);const stop=events.find(t=>t.op==='motorsOff'),wait=events.find(t=>t.op==='pauseMs'&&t.end-t.start===1000);return stop&&wait&&stop.start<=wait.start&&events.some(t=>t.op==='turn'&&near(Math.abs(t.toAngle-t.angle),180)&&t.start>=wait.end);});
+  return assess([['تقدم نحو العائق',r.frames.some(f=>f.x>r.origin.x)],['قرار عند ٢٥ سم',passes.some(e=>e.limit===25)],['توقف وانتظار ثم انعطاف عند الاكتشاف',!!reaction],['تنفيذ سليم',r.valid&&!!reaction&&passes.some(e=>e.limit===25)]]);
+ }
+ if(id==='signal-brown'){
+  const here=e=>sensors(s.objects,e).color.toLowerCase(),lit=r.trace.find(e=>e.op==='evLight'&&e.lamp==='red'&&here(e)==='#a52a2a');
+  const stop=r.trace.find(e=>e.op==='motorsOff'&&here(e)==='#000000'&&lit&&e.start>=lit.start);
+  return assess([['مساحة بنية وأخرى سوداء', ['#a52a2a','#000000'].every(c=>s.objects?.some(o=>o.shape?.startsWith('area')&&o.color.toLowerCase()===c))],['إضاءة حمراء على البني',!!lit],['توقف على الأسود بعد المرور بالبني',r.valid&&!!stop&&near(stop.x,r.x)&&near(stop.y,r.y)]]);
+ }
+ if(id==='green-signal'){
+  const lights=r.trace.filter(e=>e.op==='evLight'),onGreen=e=>sensors(s.objects,e).color.toLowerCase()==='#00ff00';
+  return assess([['تحرك الروبوت',r.valid&&r.frames.length>0],['وميض أخضر على الأخضر',lights.some(e=>onGreen(e)&&e.lamp==='green'&&e.mode==='flash')],['وميض برتقالي في غير ذلك',lights.some(e=>!onGreen(e)&&e.lamp==='orange'&&e.mode==='flash')],['متابعة اللون أثناء الحركة',r.valid&&lights.some(onGreen)&&lights.some(e=>!onGreen(e))&&lights.every(e=>e.mode==='flash'&&e.lamp===(onGreen(e)?'green':'orange'))]]);
+ }
  if(['stop-before-rock','stop-on-yellow'].includes(id)){
   const range=id==='stop-before-rock',op=range?'waitRange':'waitColor',idx=r.trace.findIndex(e=>e.op===op),e=r.trace[idx];
   return assess([['قيادة مستمرة قبل الانتظار',idx>0&&r.trace.slice(0,idx).some(b=>b.op==='motorsOn')],['ضبط شرط المستشعر',!!e&&(range?e.limit===20:e.target==='#ffff00')],['اكتشاف الهدف بعد الحركة',r.valid&&e?.reached&&!e.startedAtTarget&&Math.hypot(e.toX-e.x,e.toY-e.y)>0],['إيقاف الروبوت عند الهدف',r.valid&&e?.reached&&r.trace[idx+1]?.op==='motorsOff'&&r.x===e.toX&&r.y===e.toY]]);

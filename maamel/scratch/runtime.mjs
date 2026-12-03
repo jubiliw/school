@@ -37,8 +37,8 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       if(++visits>1200||frames.length>6000||time>600000) throw Error('limit');
       if(!b||typeof b.op!=='string') throw Error('block');
       const n=number(b.n,10,-480,480);
-      if(robot && !['motorsOn','motorsOff','waitColor','waitRange','drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
-      if(!robot && ['motorsOn','motorsOff','waitRange','waitColor','drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(robot && !['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitColor','waitRange','drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(!robot && ['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitRange','waitColor','drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
       const e={op:b.op,start:time,x,y,angle,n};
       trace.push(e);
       switch(b.op){
@@ -91,6 +91,23 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       case 'size':width=number(b.n,1,1,80);break;
       case 'sizeBy':width=clamp(width+n,1,80);break;
       case 'stamp':stamps.push({x,y,angle,time,costume});break;
+      case 'monitor':{
+        if(depth>0)throw Error('nested monitor');
+        const end=time+20000;
+        while(time<end){
+          execute(b.body,depth+1);
+          if(motorSpeed&&Math.abs(x)<=235&&Math.abs(y)<=175)move(motorSpeed/10,0,100);else time+=100;
+        }
+        break;
+      }
+      case 'ifRange':case 'ifSurface':{
+        if(!validObjects(state.objects))throw Error('scene');
+        const reading=sensors(state.objects,{x,y,angle});
+        e.limit=b.limit;
+        e.condition=b.op==='ifRange'?reading.range!==null&&reading.range<=number(b.limit,25,1,200):reading.color.toLowerCase()===String(b.target).toLowerCase();
+        execute(e.condition?b.body:b.otherwise||[],depth+1);break;
+      }
+      case 'evLight':e.lamp=b.lamp;e.mode=b.mode;break;
       case 'motorsOn':motorSpeed=number(b.speed,30,0,100);break;
       case 'motorsOff':motorSpeed=0;break;
       case 'waitRange':case 'waitColor':{

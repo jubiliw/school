@@ -46,7 +46,13 @@ export const scratchTools=[
  ['color','القلم','اجعل لون القلم',n('n','من ٠ إلى ١٠٠',60,0,100)],['colorBy','القلم','غيّر اللون بمقدار',n('n','مقدار التغيير',10,-100,100)],
  ['size','القلم','اجعل حجم القلم',n('n','السُمك',1,1,80)],['sizeBy','القلم','غيّر حجم القلم',n('n','التغيير',1,-80,80)]
 ];
+const surfaceColor=choice('target','السطح','#00ff00',[['#00ff00','أخضر'],['#ff0000','أحمر'],['#ffff00','أصفر'],['#ffffff','أبيض'],['#808080','رمادي'],['#000000','أسود'],['#a52a2a','بني']]);
 export const robotTools=[
+ ['monitor','التحكم','كرر مراقبة المشهد · معاينة ٢٠ ثانية'],
+ ['ifRange','التحكم','إذا كانت المسافة أقل من أو تساوي',n('limit','سم',25,1,200)],
+ ['ifSurface','التحكم','إذا كان لون السطح · وإلا',surfaceColor],
+ ['evLight','الحدث','ضوء الروبوت',choice('lamp','اللون','green',[['green','أخضر'],['orange','برتقالي'],['red','أحمر']]),choice('mode','النمط','flash',[['flash','وميض'],['on','مستمر']])],
+
  ['motorsOn','الحدث','قيادة مستمرة · Drive',speed],
  ['waitRange','المستشعرات','انتظر حتى · مسافة أقل من',n('limit','المسافة (سم)',20,1,200)],
  ['waitColor','المستشعرات','انتظر حتى · لون السطح',choice('target','اللون','#ff0000',[['#ff0000','أحمر'],['#ffff00','أصفر'],['#00ff00','أخضر'],['#0000ff','أزرق'],['#ffffff','أبيض']])],
@@ -62,4 +68,4 @@ export const robotTools=[
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
 export const scenes={scratch:[['blue-sky','سماء زرقاء'],['xy','شبكة الإحداثيات'],['rays','أشعة صفراء · Rays'],['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['ifCondition','untilVar','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(block.op==='ifElseText'){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export function newBlock(def){const block={op:def[0]};if(['monitor','ifRange','ifSurface','ifCondition','untilVar','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(['ifElseText','ifSurface'].includes(block.op)){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}
