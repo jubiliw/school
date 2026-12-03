@@ -15,6 +15,8 @@ const preorder=[['طلب مسبق'],[],['','الثمن','الكمية','العن
 const prices=[[1.11,1.11,1.11],[5.18,5.86,5.87],[9.91,9.56,9.81],[15.59,18.52,18.53],[73.92,75.7,75.87],[62.57,80.85,80.94],[14.08,12.7,14.22]];
 const shares=[1,5,11,10,21,44,8];
 export const tasks=[
+ {id:'nutrition-filter',title:'فرز جدول التغذية وتصفيته',page:225,instructions:'استورد G8.S1.1.2_Nutrition_Table.xlsx وحوّل النطاق إلى جدول. جرّب تصفية الأطعمة الخمسة وفرز البوتاسيوم تنازليًا. امسح التصفية ثم افرز حسب الكربوهيدرات ثم الماء، وطبّق شرطي البوتاسيوم أكبر من ٢٠٠ والصوديوم أقل من ١٠٠. يفحص التصحيح آخر حالة للجدول.'},
+ {id:'library-records',title:'قاعدة بيانات مكتبة المدرسة',page:227,instructions:'أنشئ جدولًا لبيانات المكتبة يتضمن عناوين الكتب وبيانات الاستعارة باستخدام أسماء تجريبية. جرّب الفرز والتصفية للإجابة عن أسئلتك الخمسة. يراجع المعلم تصميم الجداول والأسئلة والإجابات.'},
  {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
  {id:'grocery-if',title:'قائمة البقالة الشرطية',page:238,instructions:'في E4 استخدم IF لإظهار «مكلفة» إذا تجاوز مجموع الصنف في D4 خمسة ريالات وإلا «رخيصة». عبّئ الصيغة حتى E9.'},
  {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
@@ -192,6 +194,15 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(['nutrition-filter','library-records'].includes(id)){
+  const table=state?.body?.table,b=bounds(table?.source);if(!b)return result([[false,'تنسيق البيانات كجدول بعناوين']]);
+  const cols=Array.from({length:b.right.charCodeAt(0)-b.left.charCodeAt(0)+1},(_,i)=>String.fromCharCode(b.left.charCodeAt(0)+i));
+  const find=regex=>cols.find(c=>regex.test(String(evaluate(cells,c+b.top))));
+  const data=Array.from({length:b.bottom-b.top},(_,i)=>i+1+b.top).filter(r=>cols.some(c=>String(evaluate(cells,c+r)).trim()));
+  if(id==='library-records')return result([[!!find(/عنوان|كتاب|كتب/),'حقل الكتاب'],[!!find(/طالب|مستعير|استعار|إعار/),'بيانات الاستعارة'],[data.length>=2,'سجلات بيانات تجريبية'],[data.some(r=>rowVisible(state.body,r))&&data.some(r=>!rowVisible(state.body,r)),'تصفية السجلات للإجابة عن سؤال']]);
+  const k=find(/بوتاسيوم/),na=find(/صوديوم/),carb=find(/كربوهيدرات/),water=find(/الماء|ماء/),f=table.filters||{};
+  return result([[data.length>1&&!!k&&!!na,'حقول التغذية والسجلات'],[carb&&water&&table.sortLevels?.[0]?.col===carb&&table.sortLevels?.[1]?.col===water,'الفرز حسب الكربوهيدرات ثم الماء'],[k&&f[k]?.operator==='greater'&&f[k].value===200,'شرط البوتاسيوم'],[na&&f[na]?.operator==='less'&&f[na].value===100,'شرط الصوديوم']]);
+ }
  if(id==='grocery-if'){
   const rows=[4,5,6,7,8,9];return result(rows.map(r=>{const addr='E'+r;
    const ok=cells[addr]?.raw?.toUpperCase().includes('IF(')&&[4,5,6].every(v=>evaluate({...cells,['D'+r]:{raw:String(v)}},addr)===(v>5?'مكلفة':'رخيصة'));

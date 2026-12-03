@@ -110,11 +110,15 @@ export function mount(host,input,onChange,task){
   const prior=t.filters?.[col],allowed=Array.isArray(prior)?prior:[prior];
   choice.multiple=true;choice.size=Math.min(8,values.length+1);
   for(const opt of choice.options)opt.selected=opt.value==='all'?prior==null:allowed.includes(values[Number(opt.value)]);
-  const min=el('input');min.type='number';min.step='any';if(prior?.operator==='atLeast')min.value=prior.value;
-  function sort(desc){sortRecords(state.body,col,desc);ui.touch();drawGrid();}
-  ui.dialog('فرز وتصفية',[choice,field('حد أدنى رقمي (اختياري)',min)],[['فرز تصاعدي',()=>sort(false)],['فرز تنازلي',()=>sort(true)],['تطبيق التصفية',()=>{
+  const min=el('input');min.type='number';min.step='any';if(prior?.operator)min.value=prior.value;
+  const op=select('المقارنة العددية',[['atLeast','أكبر من أو يساوي'],['greater','أكبر من'],['less','أصغر من']],()=>{});op.value=prior?.operator||'atLeast';
+  const cols=Array.from({length:b.right.charCodeAt(0)-b.left.charCodeAt(0)+1},(_,i)=>String.fromCharCode(b.left.charCodeAt(0)+i)).filter(c=>c!==col);
+  const second=select('ثم حسب',[['','بدون مستوى ثانٍ'],...cols.map(c=>[c,String(evaluate(state.body.cells,c+b.top)||c)])],()=>{});
+  const direction=select('ترتيب المستوى الثاني',[['asc','تصاعدي'],['desc','تنازلي']],()=>{});
+  function sort(desc){sortRecords(state.body,col,desc,second.value?{col:second.value,descending:direction.value==='desc'}:null);ui.touch();drawGrid();}
+  ui.dialog('فرز وتصفية',[choice,field('شرط رقمي',op),field('قيمة المقارنة (اختياري)',min),field('ثم حسب',second),field('ترتيب المستوى الثاني',direction)],[['فرز تصاعدي',()=>sort(false)],['فرز تنازلي',()=>sort(true)],['تطبيق التصفية',()=>{
    t.filters||={};const picks=[...choice.selectedOptions].map(o=>o.value);
-   if(min.value!==''&&min.validity.valid)t.filters[col]={operator:'atLeast',value:Number(min.value)};
+   if(min.value!==''&&min.validity.valid)t.filters[col]={operator:op.value,value:Number(min.value)};
    else if(!picks.length||picks.includes('all'))delete t.filters[col];
    else {const chosen=picks.map(i=>values[Number(i)]);t.filters[col]=chosen.length===1?chosen[0]:chosen;}ui.touch();drawGrid();
   }]]);
@@ -188,6 +192,20 @@ export function mount(host,input,onChange,task){
     }]]);
    }catch(err){ui.notify(err.message);}finally{input.value='';}
   };
+  const excel=el('input');excel.type='file';excel.accept='.xlsx';excel.hidden=true;
+  excel.onchange=async()=>{
+   const f=excel.files[0];if(!f)return;
+   try{const {readWorkbook}=await import('../studio/workbook-read.mjs');const sheets=await readWorkbook(f);if(!host.isConnected)return;
+    const page=select('ورقة المصنف',sheets.map(([name],i)=>[String(i),name]),()=>{});
+    ui.dialog('استيراد من Excel',[field('ورقة المصنف',page),el('p','سيحل محتوى الورقة المستوردة محل الورقة الحالية.')],[['استيراد',()=>{
+     const [sheetName,source]=sheets[Number(page.value)];
+     if(Object.keys(source).some(k=>!/^([A-Z])([1-9]\d{0,3}|10000)$/.test(k))){ui.notify('تتجاوز الورقة مساحة المعمل');return false}
+     state.body={...initial('free').body,cells:Object.fromEntries(Object.entries(source).map(([k,v])=>[k,{raw:String(v)}])),sheetName};
+     active=anchor='A1';firstRow=1;ui.touch();render()
+    }]]);
+   }catch(err){ui.notify(err.message)}finally{excel.value=''}
+  };
+  ui.ribbon.append(group('مصنف Excel',button('استيراد XLSX',()=>excel.click()),excel));
   const exportCSV=()=>{
    const blob=new Blob([writeCSV(state.body.cells)],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=(state.body.sheetName||'ورقة')+'.csv';ui.r.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
   };

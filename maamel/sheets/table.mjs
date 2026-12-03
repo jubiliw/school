@@ -14,17 +14,28 @@ export function rowVisible(body,row){
  return Object.entries(t.filters||{}).every(([col,criterion])=>{
   const v=evaluate(body.cells,col+row);
   if(Array.isArray(criterion))return criterion.includes(String(v));
+  if(criterion?.operator==='greater')return typeof v==='number'&&v>criterion.value;
+  if(criterion?.operator==='less')return typeof v==='number'&&v<criterion.value;
   if(criterion?.operator==='atLeast')return typeof v==='number'&&v>=criterion.value;
   return String(v)===criterion;
  });
 }
-export function sortRecords(body,col,descending){
+export function sortRecords(body,col,descending,secondary){
  const b=bounds(body.table?.source);
  if(!b||col<b.left||col>b.right)return;
- const sorted=Array.from({length:b.bottom-b.top},(_,i)=>{const row=b.top+1+i;return {row,value:evaluate(body.cells,col+row)};});
+ const levels=[{col,descending}];
+ if(secondary&&secondary.col!==col&&secondary.col>=b.left&&secondary.col<=b.right)levels.push(secondary);
+ const sorted=Array.from({length:b.bottom-b.top},(_,i)=>{const row=b.top+1+i;return {row,values:levels.map(l=>evaluate(body.cells,l.col+row))}});
  const collator=new Intl.Collator('ar',{numeric:true});
- sorted.sort((a,b)=>{if(a.value==='')return b.value===''?0:1;if(b.value==='')return -1;
-  const cmp=typeof a.value==='number'&&typeof b.value==='number'?a.value-b.value:collator.compare(String(a.value),String(b.value));return descending?-cmp:cmp;});
+ sorted.sort((a,b)=>{
+  for(const [i,l] of levels.entries()){
+   const x=a.values[i],y=b.values[i];if(x===y)continue;
+   if(x==='')return 1;if(y==='')return -1;
+   const cmp=typeof x==='number'&&typeof y==='number'?x-y:collator.compare(String(x),String(y));
+   if(cmp)return l.descending?-cmp:cmp;
+  }return 0;
+ });
+ body.table.sortLevels=levels;
  const cells={...body.cells};
  sorted.forEach(({row},i)=>{
   const dest=b.top+i+1;
