@@ -7,6 +7,20 @@
       "lesson": "إنشاء فيلم",
       "start": 25,
       "end": 47
+    },
+    {
+      "term": 1,
+      "unit": "إنتاج مقطع فيديو",
+      "lesson": "التأثيرات البصرية",
+      "start": 48,
+      "end": 63
+    },
+    {
+      "term": 1,
+      "unit": "إنتاج مقطع فيديو",
+      "lesson": "مشروع الوحدة",
+      "start": 64,
+      "end": 64
     }
   ],
   "activities": [
@@ -14,6 +28,26 @@
       "program": "video",
       "task": "hobby-film",
       "page": 47
+    },
+    {
+      "program": "video",
+      "task": "wildlife-colors",
+      "page": 47
+    },
+    {
+      "program": "video",
+      "task": "wildlife-effects",
+      "page": 63
+    },
+    {
+      "program": "video",
+      "task": "hobby-effects",
+      "page": 63
+    },
+    {
+      "program": "video",
+      "task": "school-film",
+      "page": 64
     }
   ]
 }
