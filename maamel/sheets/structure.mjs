@@ -80,3 +80,17 @@ export function fillDown(cells,top,bottom){
  }
  return next;
 }
+
+export function fillAcross(cells,start,end){
+ const first=Math.min(start.charCodeAt(0),end.charCodeAt(0)),last=Math.max(start.charCodeAt(0),end.charCodeAt(0));
+ const next={...cells};
+ for(let r=Math.min(+start.slice(1),+end.slice(1));r<=Math.max(+start.slice(1),+end.slice(1));r++){
+  const source=cells[String.fromCharCode(first)+r];
+  for(let c=first+1;c<=last;c++){
+   const addr=String.fromCharCode(c)+r;
+   if(!source){delete next[addr];continue;}
+   next[addr]={...source,raw:source.raw?.startsWith('=')?copyFormula(source.raw,c-first,0):source.raw};
+  }
+ }
+ return next;
+}

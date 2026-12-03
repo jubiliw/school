@@ -147,6 +147,48 @@
       "lesson": "مشروع الوحدة",
       "start": 268,
       "end": 268
+    },
+    {
+      "term": 2,
+      "unit": "التواصل عبر الإنترنت",
+      "lesson": "أساسيات الشبكات",
+      "start": 273,
+      "end": 283
+    },
+    {
+      "term": 2,
+      "unit": "التواصل عبر الإنترنت",
+      "lesson": "أدوات التواصل والمواطنة الرقمية",
+      "start": 284,
+      "end": 295
+    },
+    {
+      "term": 2,
+      "unit": "التواصل عبر الإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 296,
+      "end": 296
+    },
+    {
+      "term": 2,
+      "unit": "المخططات البيانية",
+      "lesson": "المخططات البيانية المتقدمة",
+      "start": 300,
+      "end": 319
+    },
+    {
+      "term": 2,
+      "unit": "المخططات البيانية",
+      "lesson": "التعامل مع المخططات البيانية",
+      "start": 320,
+      "end": 331
+    },
+    {
+      "term": 2,
+      "unit": "المخططات البيانية",
+      "lesson": "مشروع الوحدة",
+      "start": 332,
+      "end": 332
     }
   ],
   "activities": [
@@ -344,6 +386,31 @@
       "program": "sheets",
       "task": "park-budget",
       "page": 241
+    },
+    {
+      "program": "word",
+      "task": "networks-article",
+      "page": 296
+    },
+    {
+      "program": "sheets",
+      "task": "store-sales",
+      "page": 266
+    },
+    {
+      "program": "sheets",
+      "task": "utility-bills",
+      "page": 319
+    },
+    {
+      "program": "sheets",
+      "task": "invoice-diagram",
+      "page": 331
+    },
+    {
+      "program": "sheets",
+      "task": "research-graphs",
+      "page": 332
     }
   ]
 }

@@ -1,3 +1,6 @@
+import {sparkValues} from './cell-charts.mjs';
+import {chartData} from './charts.mjs';
+import {copyFormula} from './structure.mjs';
 import {headers as rosterHeaders,rows as rosterRows,bounds,rowVisible} from './table.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 const marks=[
@@ -18,6 +21,10 @@ const voteCounts=[192,100,52,178,100];
 const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/04','24/03/03','28/05/04','01/01/03'];
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 export const tasks=[
+ {id:'research-graphs',title:'مشروع تحليل الإحصاءات',page:332,instructions:'اختر مع مجموعتك إحصاءات النفايات أو السياحة خلال خمس سنوات أو ميداليات الدول خلال عشر سنوات. وثّق المصادر في خلايا الورقة. حدّد البيانات واعرضها بمخطط من التحليل السريع ومخططات مصغّرة. نفّذ قاعدة التنسيق التي يحددها المعلم، واكتب أبرز النتائج في SmartArt وعدّل ألوانه ونمطه. يراجع المعلم صحة البيانات والاستنتاجات.'},
+ {id:'invoice-diagram',title:'تحرير مخططات الفواتير',page:331,instructions:'افتح مصنف الفواتير. اعرض اتجاه التكلفة بالمخططات المصغّرة في D1:D14 وقارن استهلاك الماء والكهرباء بمخططين من التحليل السريع. عدّل حجم المخططين ثم أدرج SmartArt يلخص الإجمالي. غيّر لونه ونمطه واحفظ عملك.'},
+ {id:'utility-bills',title:'تحليل فواتير الكهرباء والماء',page:319,instructions:'استورد مصنف G8.3.1.1_Invoice.xlsx. أنشئ مخطط أعمدة لمقارنة فواتير ثمانية أشهر ومخططًا خطيًا للإجمالي وقارن النتائج. حدّد E3:E14 وأدرج مخططات مصغرة من عمودَي التكلفة وميّز نقاطها، ثم طبّق تعبئة شرطية حمراء على القيم من ٥٠ إلى ٦٠ واحفظ المصنف.'},
+ {id:'store-sales',title:'مبيعات المتجر الإلكتروني',page:266,instructions:'استورد ورقة المبيعات من G8.S2.1.2_sample.xlsx. احسب إيراد الكاميرا لكل شهر في F10:F21 ثم عبّئ أعمدة الأجهزة التالية. احسب الضريبة السنوية لكل جهاز في F23:I23 من إيراداته ونسبته في المصنف. يفحص المعمل ترابط الصيغ عند التعبئة، ويراجع المعلم تطابق الإيرادات والضرائب مع الملف الأصلي.'},
  {id:'park-budget',title:'تحليل ميزانية الحديقة',page:241,instructions:'اختر خمسة عناصر من دليل G:I واكتب أسماءها وكمياتها في A2:B6. احسب المساحات ونسبها والتكاليف، ومساحة الحديقة في C7 وتكلفتها في E7. قارن النتائج بالميزانية ٥٧٠٠٠ ريال وبالمساحة المطلوبة. لدراسة إمكانية تحقيق الشرطين احسب في E9 أقل تكلفة نظرية لتغطية الحديقة باستخدام أقل سعر للمتر.'},
  {id:'mixed-copy',title:'نسخ صيغ المراجع',page:264,instructions:'انسخ D2 إلى D3، ثم C4 إلى B4، ثم E2 إلى E3. لاحظ ما يبقى ثابتًا في الصيغة والنتيجة.'},
  {id:'equipment-order',title:'طلب أجهزة لمعمل الحاسب',page:268,instructions:'اجمع أسعار الأجهزة وملحقاتها. أدخل المنتجات والمتاجر وتواريخ انتهاء الضمان. اجعل الخصم مبلغًا بالريال لكل قطعة. احسب السعر النهائي بعد الخصم وإجمالي الكمية بالصيغ، وافصل اليوم والشهر والسنة من تاريخ الضمان المكتوب بصيغة DD/MM/YYYY.'},
@@ -238,6 +245,35 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(['research-graphs','invoice-diagram'].includes(id)){
+  const body=state.body,charts=(body.charts||[]).filter(ch=>{try{return chartData(cells,ch.source).series.some(s=>s.points.filter(Number.isFinite).length>=2);}catch{return false;}});
+  const sparkCells=Object.entries(cells).filter(([a,c])=>c.spark&&sparkValues(cells,+a.slice(1),c.spark.columns,evaluate).filter(Number.isFinite).length>=2);
+  const diagram=(body.diagrams||[]).some(d=>d.items?.some(t=>t.trim().length>=5)&&d.tone!=='green'&&d.style==='raised');
+  if(id==='invoice-diagram')return result([[sparkCells.filter(([a])=>/^D(?:[1-9]|1[0-4])$/.test(a)).length>=2,'مخططات مصغرة لبيانات الفواتير'],[new Set(charts.map(ch=>ch.source)).size>=2,'مخططان بنطاقين مختلفين'],[charts.filter(ch=>ch.width&&ch.width!==540).length>=2,'تعديل أحجام المخططين'],[diagram,'رسم ملخص مع تعديل اللون والنمط'],[named(state),'حفظ التغييرات']]);
+  return result([[charts.length>0,'مخطط يرتبط بالبيانات'],[sparkCells.length>=2,'مخططات مصغرة بجوار البيانات'],[Object.entries(cells).some(([a,c])=>c.between&&Number.isFinite(evaluate(cells,a))),'تطبيق قاعدة تنسيق على بيانات عددية'],[diagram,'رسم للنتائج بألوان ونمط مختارين'],[Object.values(cells).some(c=>/https?:\/\/\S+/.test(c.raw)||/المصدر\s*[:：]\s*\S+/.test(c.raw)),'توثيق المصادر'],[named(state),'حفظ ملف المشروع']]);
+ }
+ if(id==='utility-bills'){
+  const series=(state.body.charts||[]).flatMap(ch=>{try{return [{...ch,data:chartData(cells,ch.source)}];}catch{return [];}});
+  const months=series.some(ch=>ch.kind==='column'&&ch.data.series.filter(s=>s.points.filter(Number.isFinite).length>=8).length>=2);
+  const line=series.some(ch=>ch.kind==='line'&&ch.data.series.some(s=>s.points.filter(Number.isFinite).length>=8));
+  const sparks=Array.from({length:12},(_,i)=>cells['E'+(i+3)]?.spark);
+  const effective=sparks.filter((s,i)=>s&&sparkValues(cells,i+3,s.columns,evaluate).filter(Number.isFinite).length>=2);
+  return result([[months,'مخطط أعمدة يقارن سلسلتين عبر ثمانية أشهر'],[line,'مخطط خطي للإجمالي؛ يراجع المعلم اختيار السلسلة'],
+   [sparks.every(s=>s?.markers)&&effective.length>=8,'مخططات مصغرة بنقاط مميزة في E3:E14'],
+   [Object.entries(cells).some(([a,c])=>Number.isFinite(evaluate(cells,a))&&c.between?.min===50&&c.between?.max===60&&/^#(?:ff0000|f00)$/i.test(c.between.color)),'قاعدة تعبئة حمراء للقيم بين ٥٠ و٦٠'],[named(state),'حفظ المصنف']]);
+ }
+ if(id==='store-sales'){
+  const relative=(origin,dest,dx,dy)=>{
+   const raw=cells[origin]?.raw,actual=cells[dest]?.raw;
+   if(!raw?.startsWith('=')||!actual?.startsWith('=')||!/[A-Z]\$?\d/i.test(raw)||!Number.isFinite(evaluate(cells,dest)))return false;
+   const norm=f=>f.toUpperCase().replace(/\s/g,'');
+   return norm(copyFormula(raw,dx,dy))===norm(actual)&&norm(raw)!==norm(actual);
+  };
+  const ready=(r)=>[...'FGHI'].every(c=>Number.isFinite(evaluate(cells,c+r)));
+  return result([[Array.from({length:11},(_,i)=>relative('F10','F'+(11+i),0,i+1)).every(Boolean),'تعبئة صيغ الكاميرا على الأشهر'],
+   [[...'GHI'].every((c,i)=>Array.from({length:12},(_,j)=>relative('F'+(10+j),c+(10+j),i+1,0)).every(Boolean)),'تعبئة إيرادات الأجهزة الأربعة'],
+   [ready(23)&&[...'GHI'].every((c,i)=>relative('F23',c+'23',i+1,0)),'صيغ الضريبة المنسوخة أفقيًا']]);
+ }
  if(id==='park-budget'){
   const rows=[2,3,4,5,6],item=r=>parkItems.find(([name])=>name===cells['A'+r]?.raw?.trim());
   const valid=rows.every(r=>item(r)&&Number.isInteger(evaluate(cells,'B'+r))&&evaluate(cells,'B'+r)>0);

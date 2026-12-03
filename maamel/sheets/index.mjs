@@ -1,7 +1,9 @@
+import {diagramEditor,drawDiagrams} from './diagram.mjs';
+import {sparkColumns,sparkValues,matchesRule,drawSpark} from './cell-charts.mjs';
 import {bounds,rowVisible,sortRecords} from './table.mjs';
 import {measurementBoard} from './ruler.mjs';
 import {defaults,preview} from './printing.mjs';
-import {shiftSheet,mergedRow,fillDown,copyFormula} from './structure.mjs';
+import {shiftSheet,mergedRow,fillDown,fillAcross,copyFormula} from './structure.mjs';
 import {readCSV,writeCSV} from './csv.mjs';
 import {chartData,drawChart} from './charts.mjs';
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
@@ -59,6 +61,8 @@ export function mount(host,input,onChange,task){
        const pick=button('▾',()=>tableMenu(c));pick.setAttribute('aria-label','فرز وتصفية '+(record.raw||c));pick.onclick=e=>{e.stopPropagation();tableMenu(c);};td.append(pick);
       }else if(!record.fill&&row%2===0)td.style.backgroundColor='#e4f2e9';
      }
+     if(matchesRule(record.between,value))td.style.backgroundColor=record.between.color;
+     if(record.spark)drawSpark(td,sparkValues(state.body.cells,row,record.spark.columns,(cells,key)=>evaluate(cells,key,new Set(),cache)),record.spark.markers);
      td.onclick=e=>{if(extendByTouch){extendByTouch=false;rangeButton.setAttribute('aria-pressed','false');choose(a,true);}else if(e.shiftKey||active!==a)choose(a,e.shiftKey);else editCell(a);};td.ondblclick=()=>editCell(a);
      td.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const dir=state.body.dir==='rtl'?-1:1;
       const moves={ArrowLeft:[-dir,0],ArrowRight:[dir,0],ArrowUp:[0,-1],ArrowDown:[0,1],Tab:[e.shiftKey?-1:1,0]};
@@ -69,11 +73,11 @@ export function mount(host,input,onChange,task){
      };
     }
     if(a===active&&!edit){
-     const handle=el('span');handle.title='اسحب لأسفل للتعبئة';handle.style.cssText='position:absolute;bottom:0;inset-inline-end:0;width:9px;height:9px;background:#167953;cursor:crosshair;touch-action:none';td.style.position='relative';td.append(handle);
+     const handle=el('span');handle.title='اسحب أفقيًا أو لأسفل للتعبئة';handle.style.cssText='position:absolute;bottom:0;inset-inline-end:0;width:9px;height:9px;background:#167953;cursor:crosshair;touch-action:none';td.style.position='relative';td.append(handle);
      handle.onclick=e=>e.stopPropagation();
      handle.onpointerdown=e=>{e.preventDefault();e.stopPropagation();handle.setPointerCapture(e.pointerId);};
      handle.onpointerup=e=>{const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('td[data-address]');if(!grid.contains(target)||!target)return;
-      const end=a[0]+target.dataset.address.slice(1);if(+end.slice(1)<=row)return;state.body.cells=fillDown(state.body.cells,a,end);anchor=a;active=end;ui.touch();drawGrid();};
+      const end=target.dataset.address;const across=end.slice(1)===a.slice(1)&&end[0]>a[0];if(!across&&(end[0]!==a[0]||+end.slice(1)<=row))return;state.body.cells=(across?fillAcross:fillDown)(state.body.cells,a,end);anchor=a;active=end;ui.touch();drawGrid();};
     }
     tr.append(td);
    }grid.append(tr);
@@ -125,7 +129,7 @@ export function mount(host,input,onChange,task){
   }]]);
  }
  function home(){const rb=ui.ribbon;rb.append(group('أنماط',button('تنسيق كجدول',formatTable),button('إزالة تنسيق الجدول',()=>{delete state.body.table;ui.touch();drawGrid();})),group('الحافظة',command('لصق','▤',paste),command('نسخ','▥',copy,true)),
-  group('تعبئة ورقم',button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('تنسيق الرقم',select('تنسيق الرقم',[['auto','تلقائي'],['percent','نسبة مئوية'],['date','تاريخ ميلادي'],['hijri','تاريخ هجري'],['datetime','تاريخ ووقت'],['sar','عملة · ريال سعودي']],v=>format('numberStyle',v))),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
+  group('تحليل سريع',button('مخططات',()=>chartDialog()),button('تنسيق',betweenDialog),button('مخططات مصغّرة',sparkDialog)),group('تعبئة ورقم',button('تنسيق شرطي',betweenDialog),button('تعبئة أفقية',()=>{if(active[0]===anchor[0]){ui.notify('حدد خلية المصدر والأعمدة التالية.');return;}state.body.cells=fillAcross(state.body.cells,anchor,active);ui.touch();drawGrid();}),button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('تنسيق الرقم',select('تنسيق الرقم',[['auto','تلقائي'],['percent','نسبة مئوية'],['date','تاريخ ميلادي'],['hijri','تاريخ هجري'],['datetime','تاريخ ووقت'],['sar','عملة · ريال سعودي']],v=>format('numberStyle',v))),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
   group('محاذاة',button('دمج وتوسيط / إلغاء الدمج',mergeSelection),button('التفاف النص',()=>format('wrap',!cell().wrap)),field('اتجاه النص',select('زاوية النص',[0,45,-45,90,-90].map(n=>[n,n+'°']),v=>format('angle',Number(v)))),...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
   group('خلايا',button('إدراج صف',()=>structure('row',true)),button('إدراج عمود',()=>structure('column',true)),button('حذف صف',()=>structure('row',false)),button('حذف عمود',()=>structure('column',false)),sizeField(true),sizeField(false),button('احتواء تلقائي لعرض العمود',autoFitColumns)));}
  function autoFitColumns(){
@@ -215,27 +219,43 @@ export function mount(host,input,onChange,task){
  function rename(){const inp=el('input');inp.maxLength=40;inp.value=state.body.sheetName;ui.dialog('اسم ورقة العمل',[inp],[['تسمية',()=>{if(!inp.value.trim())return false;state.body.sheetName=inp.value.trim();ui.touch();render();}]]);}
  let chartHost;
  function paintCharts(){
-  if(!chartHost)return;chartHost.replaceChildren();
+  if(!chartHost)return;chartHost.replaceChildren();drawDiagrams(chartHost,ui,state.body,paintCharts);
   for(const chart of state.body.charts||[]){
    const section=el('section'),plot=el('div',null,'sheet-chart');
    section.append(el('h3',chart.title),plot,button('تعديل المخطط',()=>chartDialog(chart)),button('حذف المخطط',()=>{state.body.charts.splice(state.body.charts.indexOf(chart),1);ui.touch();paintCharts()}));
-   chartHost.append(section);try{drawChart(plot,chart,chartData(state.body.cells,chart.source));}catch(err){plot.textContent='راجع نطاق بيانات المخطط.';}
+   chartHost.append(section);try{drawChart(plot,chart,chartData(state.body.cells,chart.source));const svg=plot.querySelector('svg');if(svg&&chart.width){svg.style.width=chart.width+'px';svg.style.maxWidth='100%';svg.style.height='auto';}}catch(err){plot.textContent='راجع نطاق بيانات المخطط.';}
   }
+ }
+ function betweenDialog(){
+  const low=el('input'),high=el('input'),color=el('input'),msg=el('output');
+  low.type=high.type='number';low.step=high.step='any';color.type='color';color.value='#ff0000';
+  ui.dialog('تنسيق شرطي — بين',[field('من',low),field('إلى',high),field('لون التعبئة',color),msg],[['تطبيق',()=>{
+   if(!Number.isFinite(low.valueAsNumber)||!Number.isFinite(high.valueAsNumber)||low.valueAsNumber>high.valueAsNumber){msg.textContent='أدخل حدين رقميين بالترتيب.';return false;}
+   format('between',{min:low.valueAsNumber,max:high.valueAsNumber,color:color.value});
+  }],['إزالة القاعدة',()=>format('between',null)]]);
+ }
+ function sparkDialog(){
+  const source=el('input'),markers=el('input'),msg=el('output');source.dir='ltr';source.placeholder='B:C';markers.type='checkbox';
+  ui.dialog('مخططات مصغرة للخلايا المحددة',[field('أعمدة البيانات في كل صف',source),field('تمييز نقاط البيانات',markers),msg],[['إدراج',()=>{
+   const columns=sparkColumns(source.value);if(!columns.length||range().some(a=>columns.includes(a[0]))){msg.textContent='حدد عمود الإخراج خارج أعمدة البيانات وأدخل نطاقًا مثل B:C.';return false;}
+   format('spark',{columns:columns[0]+':'+columns.at(-1),markers:markers.checked});
+  }],['إزالة المخطط',()=>format('spark',null)]]);
  }
  function chartDialog(existing){
   const source=el('input'),title=el('input'),msg=el('output');
   title.value=existing?.title||'مخطط البيانات';title.maxLength=80;source.dir='ltr';source.value=existing?.source||anchor+':'+active;
   const type=select('نوع المخطط',[['column','أعمدة'],['line','خطي'],['pie','دائري'],['doughnut','دائري مجوف']],()=>{});type.value=existing?.kind||'column';
+  const width=el('input');width.type='number';width.min=240;width.max=1200;width.value=existing?.width||540;
   const labels=el('input');labels.type='checkbox';labels.checked=Boolean(existing?.labels);
-  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('عرض النسب على المخطط الدائري',labels),msg],[['تطبيق',()=>{
-   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,labels:labels.checked};
+  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('عرض المخطط بالبكسل',width),field('عرض النسب على المخطط الدائري',labels),msg],[['تطبيق',()=>{
+   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,width:Math.min(1200,Math.max(240,width.valueAsNumber||540)),labels:labels.checked};
    try{const d=chartData(state.body.cells,chart.source);if(!d.series.some(s=>s.points.some(Number.isFinite)))throw Error('اختر نطاقًا يحتوي على قيم رقمية.')}catch(err){msg.textContent=err.message;return false;}
    if(existing)Object.assign(existing,chart);else(state.body.charts||=[]).push(chart);
    ui.touch();paintCharts();
   }]]);
  }
  let rangeButton;
- function render(){edit=false;extendByTouch=false;rows=Object.keys(state.body.cells).reduce((max,a)=>Math.max(max,Number(a.slice(1))||1),50);reveal(+active.slice(1));ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['تخطيط الصفحة',layout],['صيغ',functions],['بيانات',dataTab],['إدراج',()=>ui.ribbon.append(group('مخططات',button('إدراج مخطط',()=>chartDialog()))) ]]);
+ function render(){edit=false;extendByTouch=false;rows=Object.keys(state.body.cells).reduce((max,a)=>Math.max(max,Number(a.slice(1))||1),50);reveal(+active.slice(1));ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['تخطيط الصفحة',layout],['صيغ',functions],['بيانات',dataTab],['إدراج',()=>ui.ribbon.append(group('مخططات',button('إدراج مخطط',()=>chartDialog()),button('مخطط مصغّر',sparkDialog),button('SmartArt',()=>diagramEditor(ui,state.body,paintCharts)))) ]]);
   pos=el('input');pos.className='address';pos.setAttribute('aria-label','مربع الاسم');pos.dir='ltr';pos.onkeydown=e=>{if(e.key!=='Enter')return;const a=pos.value.trim().toUpperCase();if(/^[A-Z][1-9]\d{0,4}$/.test(a)&&Number(a.slice(1))<=10000)choose(a);else{pos.value=active;ui.notify('أدخل عنوانًا بين A1 وZ10000.');}};bar=el('input');bar.setAttribute('aria-label','شريط الصيغة');bar.maxLength=350;bar.dir='auto';bar.style.flex='1';bar.onchange=()=>write(bar.value);bar.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();write(bar.value);choose(active);}};
   const formula=el('div',null,'formula');formula.append(pos,el('span','ƒx','fx'),bar);grid=el('table');grid.style.cssText='border-collapse:collapse;background:white;min-width:100%;font-size:14px';const scroll=el('div',null,'gridbox');scroll.append(grid);
   const sheetTab=button(state.body.sheetName,rename);sheetTab.className='sheet-tab';sheetTab.title='إعادة تسمية ورقة العمل';const controls=el('div',null,'sheet-navigation');
