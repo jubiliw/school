@@ -21,6 +21,8 @@ const voteCounts=[192,100,52,178,100];
 const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/04','24/03/03','28/05/04','01/01/03'];
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 export const tasks=[
+ {id:'world-statistics',title:'إحصائيات العالم',page:352,instructions:'افتح ورقة الإحصاءات، وأضف خلفية وجمّد الصفين الأولين. أدخل رموز العملات في D ثم أضف في E2 عنوان المنطقة الزمنية (UTC) وقوائم اختيار في الخلايا تحته. أضف رأس التاريخ والوقت وأمّن خلايا بيانات العمود B وفعّل حماية الورقة.'},
+ {id:'survey-results',title:'تجميع نتائج الاستبانة',page:368,instructions:'نظّم نتائج استبانة المجموعة في ورقة عمل. استخدم قائمة للتحقق من صحة الإجابات وأمّن الخلايا التي ينبغي حمايتها من التعديل.'},
  {id:'after-school-chart',title:'ساعات الأنشطة بعد المدرسة',page:318,instructions:'استورد G8.3.1.1_After_school_activities.xlsx. قارن بيانات A2:G8 بمخطط أعمدة. أدخل ساعات الأنشطة الأسبوعية واجمعها ثم ارسم الإجماليات بمخطط دائري. في نطاق المخطط أدخل نطاق العناوين B7:G7 ثم فاصلة ثم نطاق القيم B10:G10.'},
  {id:'research-graphs',title:'مشروع تحليل الإحصاءات',page:332,instructions:'اختر مع مجموعتك إحصاءات النفايات أو السياحة خلال خمس سنوات أو ميداليات الدول خلال عشر سنوات. وثّق المصادر في خلايا الورقة. حدّد البيانات واعرضها بمخطط من التحليل السريع ومخططات مصغّرة. نفّذ قاعدة التنسيق التي يحددها المعلم، واكتب أبرز النتائج في SmartArt وعدّل ألوانه ونمطه. يراجع المعلم صحة البيانات والاستنتاجات.'},
  {id:'invoice-diagram',title:'تحرير مخططات الفواتير',page:331,instructions:'افتح مصنف الفواتير. اعرض اتجاه التكلفة بالمخططات المصغّرة في D1:D14 وقارن استهلاك الماء والكهرباء بمخططين من التحليل السريع. عدّل حجم المخططين ثم أدرج SmartArt يلخص الإجمالي. غيّر لونه ونمطه واحفظ عملك.'},
@@ -246,6 +248,13 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='world-statistics'||id==='survey-results'){
+  const entries=Object.entries(cells),body=state.body||{};
+  const rows=entries.filter(([k,c])=>/^B(?:[3-9]|[1-9]\d+)$/.test(k)&&c.raw?.trim());
+  const valid=c=>Array.isArray(c?.choices)&&c.choices.length>=2&&c.choices.includes(c.raw);
+  if(id==='survey-results')return result([[entries.filter(([,c])=>c.raw?.trim()).length>=4,'نتائج الاستبانة'],[entries.some(([,c])=>valid(c)),'اختيار إجابة من قائمة'],[body.protected&&entries.some(([,c])=>c.locked&&c.raw),'حماية البيانات'],[named(state),'حفظ المصنف']]);
+  return result([[body.background?.startsWith('data:image/jpeg;'),'خلفية الورقة'],[body.frozenRows===2,'تجميد أول صفين'],[rows.length>0&&rows.every(([k])=>/^[A-Z]{3}$/.test(cells['D'+k.slice(1)]?.raw||'')),'رموز العملات'],[/UTC/i.test(cells.E2?.raw)&&rows.length>0&&rows.every(([k])=>valid(cells['E'+k.slice(1)])),'قائمة المناطق الزمنية'],[body.headerDateTime,'رأس التاريخ والوقت'],[body.protected&&rows.length>0&&rows.every(([,c])=>c.locked),'تأمين بيانات العمود B'],[named(state),'حفظ المصنف']]);
+ }
  if(id==='after-school-chart'){
   const charts=state.body.charts||[];
   const bar=charts.some(ch=>ch.kind==='column'&&ch.source==='A2:G8'&&chartData(cells,ch.source).series.every(s=>s.points.filter(Number.isFinite).length>=5));

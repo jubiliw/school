@@ -360,6 +360,16 @@
       "program": "word",
       "task": "group-survey",
       "page": 368
+    },
+    {
+      "program": "sheets",
+      "task": "world-statistics",
+      "page": 352
+    },
+    {
+      "program": "sheets",
+      "task": "survey-results",
+      "page": 368
     }
   ]
 }
