@@ -38,6 +38,16 @@
       "program": "slides",
       "task": "solar-projects",
       "page": 115
+    },
+    {
+      "program": "word",
+      "task": "rgb-rectangle",
+      "page": 24
+    },
+    {
+      "program": "logic",
+      "task": "half-adder",
+      "page": 25
     }
   ]
 }
