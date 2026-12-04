@@ -154,6 +154,27 @@
       "lesson": "مشروع الوحدة",
       "start": 276,
       "end": 276
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "صيانة أجهزة الحاسب",
+      "start": 279,
+      "end": 292
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "التخزين السحابي",
+      "start": 293,
+      "end": 308
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "مشروع الوحدة",
+      "start": 309,
+      "end": 309
     }
   ],
   "activities": [
@@ -291,6 +312,16 @@
       "program": "localwp",
       "task": "store-project",
       "page": 276
+    },
+    {
+      "program": "gdrive",
+      "task": "park",
+      "page": 308
+    },
+    {
+      "program": "gdrive",
+      "task": "network",
+      "page": 309
     }
   ]
 }
