@@ -1,7 +1,10 @@
+import {distance,floorBit,encodedColumns} from './sensors.mjs';
 import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['wall-outline','تتبع الحائط الأيسر',393,'اختر شبكة الخريطة. ارسم مسارك بمحاذاة جدران الساحة. عند كل مربع افحص بعد الحائط الأيسر بالانعطاف 45 درجة، وأضف تعليقات توضح البرنامج.'],
+ ['read-bits','قراءة رسالة ثنائية',408,'اختر ملعب الرسالة المشفرة. اقرأ القيم الثماني على المسار الأول باستخدام العين، واطبعها بالتتابع. تجنب الحائط باستخدام العين الأمامية.'],
  ['petal-refactor','تنظيم رسم الزهرة',388,'على قماش الفن انقل أوامر رسم البتلة إلى تعريف لبنة، واستدعها بالتكرار حتى تحصل على الزهرة الزرقاء في الصورة.'],
  ['flower-leaves','زهرة ببتلات وورقتين',389,'عرّف لبنة بمعامل عددي لرسم البتلات والورقتين. غيّر الألوان في البرنامج الرئيس وارسم الساق كما في الصورة.'],
  ['flower-garden','مشروع حديقة الزهور',391,'ارسم ثلاث زهرات متباعدة على قماش الفن، ببتلات حمراء وزرقاء وحمراء على الترتيب، وأضف السيقان والأوراق الخضراء. استخدم لبنة بتلة ذات معامل لتغيير طول الجانب. يراجع المعلم شكل الرسم النهائي.'],
@@ -20,6 +23,7 @@ export const tasks=[
  ['rectangle','رسم مستطيل على قماش الفن',342,'اختر قماش الفن وأنزل القلم وارسم مستطيلاً. تأكد من أن كل ضلعين متقابلين متساويان.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const commands={
+ comment:['تعليق',''],distance:['اقرأ مسافة الحائط في متغير'],ifNear:['إذا كانت المسافة الأمامية أقل من (مم)',200],ifFront:['إذا رأت العين الأمامية الحائط'],printBit:['اطبع قيمة العين السفلية'],
  set:['اضبط المتغير إلى',0],change:['غيّر المتغير بمقدار',1],ifOdd:['إذا كان العدد فرديًا',1],ifEven:['إذا كان العدد زوجيًا',2],printValue:['اطبع القيمة',0],
  define:['تعريف لبنتي'],finish:['نهاية التعريف'],call:['استدعِ لبنتي',0],
  speed:['اضبط سرعة القيادة ٪',50],turnSpeed:['اضبط سرعة الانعطاف ٪',50],
@@ -31,9 +35,9 @@ export const commands={
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
  const start=s?.field==='art'?0:-900;
- let [x,y]=s?.field==='maze'?mazeStart:[start,start];let angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
+ let [x,y]=s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:[start,start];let angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
- const trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
+ const readings=[],trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
  if(!Array.isArray(blocks)||blocks.length>160)return {error:'برنامج غير صالح',trace:[],messages:[]};
  for(const [i,b] of blocks.entries()){
   if(!b||!Object.hasOwn(commands,b.op)){error='لبنة غير معروفة';break}
@@ -45,7 +49,7 @@ export function execute(s){
    if(!definition||open.length){error='نهاية تعريف غير مطابقة';break;}
    definition.end=i;definition=null;
   }
-  if(['repeat','ifX','ifY','ifAngle','ifOdd','ifEven'].includes(b.op))open.push(i);
+  if(['repeat','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront'].includes(b.op))open.push(i);
   if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(blocks[begin].op==='repeat')!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
  }
  if(definition)error='أكمل تعريف لبنتي';
@@ -66,6 +70,14 @@ export function execute(s){
   if(op==='set'||op==='change'){
    if(!validName(name)||(op==='change'&&!variables.has(name))){error='أنشئ المتغير أولًا باسم صالح';break;}
    variables.set(name,op==='set'?v:variables.get(name)+v);
+  }
+  if(['distance','ifNear','ifFront'].includes(op)){
+   const mm=distance(s.field,x,y,angle);readings.push({op,x,y,angle,mm});
+   if(op==='distance'){if(!validName(name)){error='أدخل اسم متغير المسافة';break;}variables.set(name,Math.round(mm));}
+   else if(!(mm<(op==='ifFront'?250:v)))pc=ends.get(pc-1)+1;
+  }
+  if(op==='printBit'){
+   const bit=s.field==='encoded'?floorBit(x,y):null;readings.push({op,x,y,bit});if(bit!==null)messages.push(bit);
   }
   if(op==='printValue')messages.push(String(v));
   if(op==='ifOdd'||op==='ifEven'){if(!Number.isInteger(v)||Math.abs(v%2)!==(op==='ifOdd'?1:0))pc=ends.get(pc-1)+1;}
@@ -97,13 +109,22 @@ export function execute(s){
    trace.push({op,v,from,to:[x,y],angle,speed,turnSpeed,ink:pen?color:null});
   }
  }
- return {trace,messages,error,x,y,angle,variables:Object.fromEntries(variables)};
+ return {trace,messages,readings,error,x,y,angle,variables:Object.fromEntries(variables)};
 }
 const close=(a,b)=>Math.abs(a-b)<.01;
 export function grade(s,task){
- const id=taskId(task),{trace,messages,error}=execute(s);
+ const id=taskId(task),{trace,messages,readings,error}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='read-bits'){
+  const bits=readings.filter(r=>r.op==='printBit'&&r.bit!==null);
+  return result([[s.field==='encoded'&&bits.length===8&&bits.every((r,i)=>Math.abs(r.x+700)<92&&Math.abs(r.y-(-700+i*200))<72),'قراءة ثمانية مواضع مختلفة'],[s.field==='encoded'&&messages.join('')===encodedColumns[0],'الرسالة المطبوعة'],[readings.some(r=>r.op==='ifFront'&&r.mm<250),'رصد الجدار الأمامي']]);
+ }
+ if(id==='wall-outline'){
+  const ink=moves.filter(m=>m.ink),at=(x,y)=>ink.some(m=>Math.hypot(x-m.to[0],y-m.to[1])<30);
+  const scans=readings.filter(r=>Math.abs(Math.abs(r.angle%90)-45)<.01);
+  return result([[s.field==='grid'&&[[-900,900],[900,900],[900,-900]].every(([x,y])=>at(x,y)),'الوصول بالقلم إلى زوايا المسار'],[ink.length>=4&&ink.every(m=>Math.min(Math.abs(Math.abs(m.from[0])-900)+Math.abs(Math.abs(m.to[0])-900),Math.abs(Math.abs(m.from[1])-900)+Math.abs(Math.abs(m.to[1])-900))<30),'الرسم بمحاذاة الحواف'],[new Set(scans.map(r=>Math.round(r.x)+','+Math.round(r.y))).size>=32,'فحص المسافة على امتداد المسار'],[s.blocks.some(b=>b.op==='comment'&&String(b.value).trim()),'شرح البرنامج بتعليق']]);
+ }
  if(['petal-refactor','flower-leaves','flower-garden'].includes(id)){
   // A petal is a closed ink path returning to its hub. Count distinct visible directions.
   const hubs=new Map();

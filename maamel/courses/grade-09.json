@@ -203,6 +203,34 @@
       "lesson": "مشروع الوحدة",
       "start": 368,
       "end": 368
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات المسافة",
+      "start": 375,
+      "end": 393
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات العين",
+      "start": 394,
+      "end": 408
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات الاصطدام",
+      "start": 409,
+      "end": 422
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مشروع الوحدة",
+      "start": 423,
+      "end": 423
     }
   ],
   "activities": [
@@ -380,6 +408,16 @@
       "program": "slides",
       "task": "research-findings",
       "page": 368
+    },
+    {
+      "program": "vex",
+      "task": "wall-outline",
+      "page": 393
+    },
+    {
+      "program": "vex",
+      "task": "read-bits",
+      "page": 408
     }
   ]
 }
