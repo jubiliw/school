@@ -68,7 +68,7 @@ export function mount(host,state,change,lang){
  $('[data-run]').onclick=run;
  if(!html)$('[data-stop]').onclick=()=>{stop();output.append('\nتوقف التنفيذ.')};
  $('[data-open]').onclick=()=>file.click();file.onchange=async()=>{const f=file.files[0];if(!f)return;source.value=await f.text();name.value=f.name;sync();if(html)run();file.value=''};
- $('[data-save]').onclick=()=>{const link=document.createElement('a');const url=URL.createObjectURL(new Blob([source.value],{type:html?'text/html':'text/x-python'}));link.href=url;link.download=name.value.trim()||initial(lang).name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ $('[data-save]').onclick=()=>{const link=document.createElement('a');const url=URL.createObjectURL(new Blob([source.value],{type:html?'text/html':'text/x-python'}));link.href=url;link.download=name.value.trim()||initial(lang).name;link.click();if(html){state.savedSource=source.value;state.savedName=name.value;sync();}setTimeout(()=>URL.revokeObjectURL(url),1000)};
  source.onkeydown=e=>{if(e.key==='F5'){e.preventDefault();run()}if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();source.setRangeText('    ',source.selectionStart,source.selectionEnd,'end');sync()}};
  if(html)run();return stop;
 }

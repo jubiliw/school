@@ -1,5 +1,7 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'family-ewaste',page:151,title:'النفايات الرقمية في المنزل',instructions:'قدّم لعائلتك عرضًا يشرح مشكلة نفايات الأجهزة الرقمية والحلول التي تستطيع الأسرة تطبيقها.'},
+ {id:'iot-energy',page:154,title:'إنترنت الأشياء في قطاع الطاقة',instructions:'اعرض استخدام إنترنت الأشياء في إنتاج الطاقة وتوزيعها واستهلاكها. اشرح الشبكات الذكية ومصادر الطاقة المتجددة واستشهد بمشروع سعودي حسب ص١٥٤–١٥٥.'},
  {id:'broadcast-deck',title:'إعداد عرض للبث',page:97,instructions:'اختر الأمن السيبراني أو المواطنة الرقمية أو الواقع المعزز أو التجارة الإلكترونية. أدرج نصًا وصورًا وفيديو وتعليقًا صوتيًا، واختر سمة وانتقالات. اضبط تقدم الشرائح بحيث لا تتجاوز مدة العرض ٩٠ ثانية، واحفظه في المستندات باسم Broadcast presentation.pptx.'},
  {id:'computing-history',title:'خط زمني لتطور الحاسب',page:68,instructions:'أنشئ عرضًا بخط زمني لأجيال الحاسب. ناقش تغير الأجهزة وأنظمة التشغيل، وخصص قسمًا لعلماء الحاسب ومساهماتهم، وأضف صورًا مناسبة ثم قدّم العرض.'},
  {id:'solar-projects',title:'مشروعات الطاقة الشمسية',page:115,instructions:'اعرض مشروعات الطاقة الشمسية في المملكة وما توفره من طاقة. اعرض بيانات الاستهلاك واقترح بدائل للنفط مستعينًا بمواد بحث فريقك.'},
@@ -21,6 +23,11 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='family-ewaste'||id==='iot-energy'){
+  const content=normalize(ss.map(s=>[s.title,s.text,s.notes].join(' ')).join(' '));
+  if(id==='family-ewaste')return result([[/نفايات|مخلفات/.test(content)&&/رقمي|الكترون|اجهزة/.test(content),'نفايات الأجهزة'],[/اعادة|تدوير|بيع|تبرع|اصلاح/.test(content),'حل يمكن للأسرة تطبيقه'],[ss.some(s=>filled(s.title)&&filled(s.text)),'شرح للأسرة']]);
+  return result([[/انترنت الاشياء|iot/i.test(content),'إنترنت الأشياء'],[/انتاج/.test(content)&&/توزيع|توصيل/.test(content)&&/استهلاك|استخدام/.test(content),'إنتاج الطاقة وتوزيعها واستهلاكها'],[/شبك.*ذكي|smart grid/i.test(content),'الشبكة الذكية'],[/شمس|رياح|مائي/.test(content),'طاقة متجددة'],[/السعودية|المملكة/.test(content)&&/مشروع|وزارة/.test(content),'تطبيق سعودي']]);
+ }
  if(id==='broadcast-deck'){
   const duration=ss.reduce((sum,s)=>sum+Number(s.advance)+Number(s.duration??0),0);
   const topic=ss.some(s=>/امن.*سيبراني|مواطن.*رقمي|واقع.*معزز|تجار.*الكتروني|cyber.?security|digital citizenship|augmented reality|e-commerce/i.test(normalize(s.title)));

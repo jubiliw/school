@@ -56,6 +56,41 @@
       "lesson": "إدارة الملاحظات",
       "start": 99,
       "end": 105
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "الصحة والبيئة",
+      "start": 145,
+      "end": 153
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "مشروع الوحدة",
+      "start": 154,
+      "end": 155
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "إنشاء موقع إلكتروني بلغة HTML",
+      "start": 159,
+      "end": 172
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "بنية المحتوى",
+      "start": 173,
+      "end": 187
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "إنشاء نموذج بلغة HTML",
+      "start": 188,
+      "end": 198
     }
   ],
   "activities": [
@@ -128,6 +163,46 @@
       "program": "notebook",
       "task": "holiday-book",
       "page": 105
+    },
+    {
+      "program": "html",
+      "task": "first-sports-page",
+      "page": 172
+    },
+    {
+      "program": "html",
+      "task": "my-page",
+      "page": 172
+    },
+    {
+      "program": "html",
+      "task": "friends-email",
+      "page": 187
+    },
+    {
+      "program": "html",
+      "task": "favorite-sport-form",
+      "page": 198
+    },
+    {
+      "program": "html",
+      "task": "education-form",
+      "page": 198
+    },
+    {
+      "program": "slides",
+      "task": "family-ewaste",
+      "page": 151
+    },
+    {
+      "program": "canva",
+      "task": "ewaste-poster",
+      "page": 153
+    },
+    {
+      "program": "slides",
+      "task": "iot-energy",
+      "page": 154
     }
   ]
 }
