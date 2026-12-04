@@ -12,3 +12,10 @@ test('rectangle grading follows turns and loop iterations',()=>{
  const source='from turtle import *\nt=Turtle()\nfor i in range(2):\n    t.forward(70)\n    t.left(90)\n    t.forward(35)\n    t.left(90)';
  assert.equal(grade({source},'turtle-rectangle').score,100);assert.ok(grade({source:source.replace('35','70')},'turtle-rectangle').score<100);
 });
+test('grade-nine sequence tasks use mutated data, negative indexes and immutable tuples',()=>{
+ const source='Subject=["Arabic","Math","Social","Biology"]\nprint(Subject[2])\nSubject[-2]="English"\nSubject[3]=input()\nprint(Subject)';
+ assert.equal(grade({source},'subject-list').score,100);
+ const tuple='Info=("اسم تدريبي",9,14,95)\nprint(Info)\nfor item in Info:\n    print(item)';
+ assert.equal(grade({source:tuple},'student-tuple').score,100);
+ assert.equal(grade({source:tuple+'\nInfo[0]="تعديل"'},'student-tuple').score,0);
+});

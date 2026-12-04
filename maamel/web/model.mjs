@@ -1,3 +1,4 @@
+import {totals} from './shop.mjs';
 import {calculate,exercises,vocabulary} from './search-tools.mjs';
 export const HOME='https://بحث.test/';
 export const pages=[
@@ -27,6 +28,8 @@ export function toggleFavorite(state,url){
  return {...state,favorites:saved.includes(url)?saved.filter(item=>item!==url):[...saved,url]};
 }
 export const tasks=[
+ {id:'shop-cart',title:'اختيار منتج وإضافته إلى السلة',page:106,instructions:'افتح المتجر التدريبي ثم اذهب للتسوق. اختر منتجًا وأضفه إلى السلة. اعرض السلة واضبط الكمية وراجع الإجمالي.'},
+ {id:'shop-order',title:'إتمام طلب تدريبي',page:122,instructions:'أضف منتجًا ثم حدّث عنوان الشحن التجريبي في السلة. تقدم لإتمام الطلب واختر اسمًا تدريبيًا والدفع نقدًا عند الاستلام ثم أكّد الطلب.'},
  {id:'search-math',title:'الحساب في محرك البحث',page:254,instructions:'اكتب كل معادلة في البحث، ثم سجّل ناتجها في الجدول.'},
  {id:'search-translation',title:'ترجمة الكلمات',page:254,instructions:'ابحث عن الكلمات الخمس وسجّل ترجمتها الإنجليزية في الجدول.'},
  {id:'three-favorites',title:'مواقعي المفضلة',page:254,instructions:'اختر ثلاثة مواقع مختلفة من مكتبة التدريب. افتح كل صفحة وأضفها إلى المفضلة، ثم افتح إحداها من قائمة المفضلة.'},
@@ -44,6 +47,12 @@ export function search(q){const words=norm(q).split(/\s+/).filter(Boolean);retur
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(id==='shop-cart'){const basket=totals(s?.shop?.cart);return {score:basket.lines.length&&basket.total>0?100:0,feedback:basket.lines.length?'السلة تحتوي على منتجات وكميات.':'أضف منتجًا إلى السلة.'};}
+ if(id==='shop-order'){
+  const r=s?.shop?.receipt,lines=Array.isArray(r?.lines)?r.lines:[],calculated=totals(Object.fromEntries(lines.map(l=>[l.id,l.qty])));
+  const checks=[calculated.total>0&&r?.total===calculated.total,['training-1','training-2'].includes(r?.address),['customer-1','customer-2'].includes(r?.customer)&&r?.payment==='cash'];
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:checks.every(Boolean)?'تضمّن الإيصال إجمالي السلة والشحن والدفع عند الاستلام.':'راجع السلة والعنوان وخيار الدفع ثم أكّد الطلب.'};
+ }
  if(['search-math','search-translation'].includes(id)){
   const expected=id==='search-math'?exercises.map(calculate):vocabulary.map(pair=>pair[1]);
   const count=expected.filter((answer,i)=>{

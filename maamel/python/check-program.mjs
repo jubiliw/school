@@ -5,7 +5,7 @@ export function replay(source,inputs){
  let vars=new Map(),operations=0,calls=0;
  const functions=new Map(),lines=[],trace=new Set(),values=[...inputs],returned=Symbol();
  let output='';
- const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|==|!=|<=|>=|[<>=()+\-*/%,]/gy;
+ const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|==|!=|<=|>=|[<>=()\[\]+\-*/%,.]/gy;
  function statement(line,mode='statement'){
   if(++operations>30000)fail();
   const tokens=[];token.lastIndex=0;
@@ -18,13 +18,26 @@ export function replay(source,inputs){
   }
   function atom(){
    const t=tokens[i++];if(!t)fail();
-   if(t==='('){const value=expr();eat(')');return value;}
+   if(t==='('||t==='['){
+    const close=t==='('?')':']',items=[];let comma=false;
+    while(tokens[i]!==close){const item=expr();if(Array.isArray(item)||items.length>=200)fail();items.push(item);if(tokens[i]!==',')break;comma=true;i++;}
+    eat(close);if(t==='('&&items.length===1&&!comma)return items[0];
+    return t==='('?Object.freeze(items):items;
+   }
    if(/^["']/.test(t))return t.slice(1,-1).replace(/\\([ntr\\"'])/g,(_,ch)=>({n:'\n',t:'\t',r:'\r'}[ch]??ch));
    if(/^\d/.test(t))return Number(t);
    if(tokens[i]==='('){
     const args=argumentsList();
     if(t==='input'&&args.length<=1&&values.length)return String(values.shift());
-    const v=args[0];if(t==='str'&&args.length===1)return String(v);
+    const v=args[0];
+    if(args.length===1&&Array.isArray(v)){
+     if(t==='len')return v.length;
+     if(v.length&&v.every(n=>typeof n==='number')){
+      if(t==='min'||t==='max')return Math[t](...v);
+      if(t==='sum')return v.reduce((a,b)=>a+b,0);
+     }
+    }
+    if(t==='str'&&args.length===1)return String(v);
     if(t==='round'&&[1,2].includes(args.length)&&typeof v==='number'&&Math.abs(args[1]||0)<=12)return Number(v.toFixed(Math.max(0,args[1]||0)));
     if(['float','int'].includes(t)&&args.length===1&&String(v).trim()!==''&&Number.isFinite(Number(v))){
      if(t==='int'&&typeof v==='string'&&!/^[+-]?\d+$/.test(v.trim()))fail();
@@ -40,7 +53,12 @@ export function replay(source,inputs){
     }
     fail();
    }
-   if(!vars.has(t))fail();return vars.get(t);
+   if(!vars.has(t))fail();const value=vars.get(t);
+   if(tokens[i]==='['){const n=subscript(value);return value[n];}return value;
+  }
+  function subscript(seq){
+   if(!Array.isArray(seq))fail();eat('[');let n=expr();eat(']');if(n<0)n+=seq.length;
+   if(!Number.isInteger(n)||n<0||n>=seq.length)fail();return n;
   }
   function unary(){if(tokens[i]==='+'||tokens[i]==='-'){const sign=tokens[i++],v=unary();if(typeof v!=='number')fail();return sign==='-'?-v:v;}const v=atom();if(tokens[i]==='**'){i++;return v**unary();}return v;}
   function product(){let v=unary();while(['*','/','//','%'].includes(tokens[i])){const op=tokens[i++],r=unary();if(op==='*'&&(typeof v==='string'||typeof r==='string')){
@@ -67,10 +85,15 @@ export function replay(source,inputs){
     if(['end','sep'].includes(tokens[i])&&tokens[i+1]==='='){const key=tokens[i];i+=2;const value=expr();if(typeof value!=='string')fail();if(key==='end')end=value;else sep=value}
     else args.push(expr());
     if(tokens[i]!==',')break;i++;
-   }eat(')');lines.push(args);output+=args.join(sep)+end;if(output.length>30000)fail();
+   }eat(')');lines.push(args.map(v=>Array.isArray(v)?[...v]:v));output+=args.join(sep)+end;if(output.length>30000)fail();
   }
   else if(tokens[0]==='return'){if(!calls)fail();i++;const value=expr();if(i!==tokens.length)fail();throw {tag:returned,value}}
   else if(tokens[1]==='('){expr();}
+  else if(tokens[1]==='['||tokens[1]==='.'){
+   const seq=vars.get(tokens[i++]);if(!Array.isArray(seq)||Object.isFrozen(seq))fail();
+   if(tokens[i]==='['){const n=subscript(seq);eat('=');const v=expr();if(Array.isArray(v))fail();seq[n]=v;}
+   else {eat('.');eat('append');const args=argumentsList();if(args.length!==1||Array.isArray(args[0])||seq.length>=200)fail();seq.push(args[0]);}
+  }
 
   else{const key=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(key))fail();eat('=');vars.set(key,expr());}
   if(i!==tokens.length)fail();
@@ -101,6 +124,8 @@ export function replay(source,inputs){
    if(next===k+1)fail();
    function body(){if(++operations>30000)fail();block(k+1,next,program[k+1].indent,depth+1)}
    if(type==='for'){
+    const iterable=/^([A-Za-z_]\w*)\s+in\s+([A-Za-z_]\w*)$/.exec(test);
+    if(iterable){const seq=vars.get(iterable[2]);if(!Array.isArray(seq))fail();for(const value of seq){vars.set(iterable[1],value);body();}k=next;continue;}
     const range=/^([A-Za-z_]\w*)\s+in\s+range\s*(\(.*\))$/.exec(test);if(!range)fail();
     const args=statement(range[2],'range'),from=args.length===1?0:args[0],to=args.length===1?args[0]:args[1],step=args[2]??1;if(!step)fail();
     for(let n=from;step>0?n<to:n>to;n+=step){vars.set(range[1],n);body()}

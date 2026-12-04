@@ -1,3 +1,4 @@
+import {drawShop,shopURL} from './shop.mjs';
 import {calculate,translate,exercises,vocabulary} from './search-tools.mjs';
 import {windowView} from './window.mjs';
 import {HOME,pages,search,navigate,save,initial,safety,tabAction,favorites,toggleFavorite} from './model.mjs';
@@ -33,7 +34,8 @@ export function mount(host,state,onChange,task){
   for(const url of saved)btn(list,pages.find(page=>page.url===url).title,()=>go(url));
  }
  function draw(){drawFavorites();drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
- if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;f.append(input);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){
+ if(url.startsWith(shopURL)){drawShop(article,url,s.shop||{},next=>{change({...s,shop:next});draw();},go);return;}
+ if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');if(!q)btn(article,'فتح المتجر التدريبي',()=>go(shopURL));const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;f.append(input);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){
  const answer=calculate(q)??translate(q);
  if(answer!==null)txt('p','النتيجة · '+answer);
  const results=search(q);txt('p',results.length+' نتائج');results.forEach(p=>{btn(article,p.title+' · '+p.publisher,()=>go(p.url)).className='result';txt('small',p.url).className='site-source';});}return;}

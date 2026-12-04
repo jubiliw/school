@@ -49,6 +49,34 @@
       "lesson": "مشروع الوحدة",
       "start": 95,
       "end": 95
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "مقدمة في التجارة الإلكترونية",
+      "start": 99,
+      "end": 110
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "التعاملات عبر الإنترنت",
+      "start": 111,
+      "end": 126
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "مشروع الوحدة",
+      "start": 127,
+      "end": 127
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القوائم وصفوف البيانات",
+      "start": 133,
+      "end": 147
     }
   ],
   "activities": [
@@ -81,6 +109,31 @@
       "program": "access",
       "task": "hospital",
       "page": 95
+    },
+    {
+      "program": "web",
+      "task": "shop-cart",
+      "page": 106
+    },
+    {
+      "program": "web",
+      "task": "shop-order",
+      "page": 122
+    },
+    {
+      "program": "word",
+      "task": "store-review",
+      "page": 127
+    },
+    {
+      "program": "python",
+      "task": "subject-list",
+      "page": 147
+    },
+    {
+      "program": "python",
+      "task": "student-tuple",
+      "page": 147
     }
   ]
 }

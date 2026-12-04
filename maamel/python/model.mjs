@@ -1,6 +1,8 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 export const tasks=[
+ ['subject-list','تعديل قائمة المواد',147,'أنشئ Subject بالقيم Arabic وMath وSocial وBiology. اطبع العنصر الثالث ثم غيّره إلى English. عيّن العنصر الرابع إلى قيمة يكتبها المستخدم ثم اطبع القائمة.'],
+ ['student-tuple','صف البيانات Info',147,'أنشئ صف بيانات Info من أربعة عناصر تمثل اسمًا تجريبيًا وصفًا وعمرًا ودرجة. اطبع الصف كاملًا ثم اطبع عناصره بالتتابع باستخدام for.'],
  ['nutrition-cell','تعديل قيمة خلية التغذية',179,'استورد مصنف التغذية المرافق للدرس. حمّله في بايثون واختر ورقة arabic ثم غيّر قيمة B1 إلى 30 جرام واحفظ المصنف داخل مساحة المعمل.'],
  ['nutrition-low','قراءة القيم المنخفضة',182,'استورد nutrition.xlsx، ثم اطبع جميع القيم الغذائية العددية الأصغر من ٢٥ في الجدول. استخدم نطاق بيانات الأغذية في الورقة arabic.'],
  ['nutrition-column','تصفية الأغذية حسب العمود الخامس',182,'استورد nutrition.xlsx واختر الورقة arabic. مرّ على الصفوف ٣ إلى ١٢ واطبع اسم الغذاء في العمود الأول عندما تقل قيمة العمود الخامس عن ٢.'],
@@ -31,6 +33,21 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(id==='subject-list'||id==='student-tuple'){
+  const checks=[];
+  try{
+   if(id==='subject-list'){
+    for(const input of ['Physics','History']){
+     const r=replay(s.source,[input]),wanted=['Arabic','Math','English',input],same=v=>JSON.stringify(v)===JSON.stringify(wanted);
+     checks.push(r.lines[0]?.[0]==='Social',r.consumed===1&&same(r.vars.get('Subject'))&&same(r.lines.at(-1)?.[0]));
+    }
+   }else{
+    const r=replay(s.source,[]),info=r.vars.get('Info');
+    checks.push(Array.isArray(info)&&Object.isFrozen(info)&&info.length===4,Array.isArray(info)&&JSON.stringify(r.lines[0]?.[0])===JSON.stringify(info),r.trace.has('for')&&Array.isArray(info)&&JSON.stringify(r.lines.slice(1).map(a=>a[0]))===JSON.stringify(info));
+   }
+  }catch{return {score:0,feedback:'تحقق من الفهارس والإدخال وصيغة القائمة أو صف البيانات.'};}
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:checks.every(Boolean)?'طابقت البيانات والمخرجات المطلوب.':'راجع نوع البيانات وترتيب المخرجات.'};
+ }
  if(['nutrition-cell','nutrition-low','nutrition-column'].includes(id)){
   const rows=s?.books?.['nutrition.xlsx'],cells=Array.isArray(rows)?rows.find(row=>row?.[0]==='arabic')?.[1]:null;
   if(!cells)return {score:0,feedback:'استورد ملف التغذية الأصلي nutrition.xlsx وراجع وجود ورقة arabic.'};
