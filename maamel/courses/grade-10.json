@@ -28,6 +28,13 @@
       "lesson": "العمل مع المستندات عبر الإنترنت",
       "start": 71,
       "end": 78
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الخرائط الذهنية",
+      "start": 106,
+      "end": 114
     }
   ],
   "activities": [
@@ -60,6 +67,16 @@
       "program": "gdrive",
       "task": "national-day-planning",
       "page": 78
+    },
+    {
+      "program": "freeplane",
+      "task": "computer-map",
+      "page": 114
+    },
+    {
+      "program": "freeplane",
+      "task": "renewable-map",
+      "page": 113
     }
   ]
 }
