@@ -1,0 +1,43 @@
+{
+  "grade": 10,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "تمثيل البيانات",
+      "start": 13,
+      "end": 25
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "مشروع الوحدة",
+      "start": 68,
+      "end": 68
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 115,
+      "end": 116
+    }
+  ],
+  "activities": [
+    {
+      "program": "media",
+      "task": "bitmap-size",
+      "page": 24
+    },
+    {
+      "program": "slides",
+      "task": "computing-history",
+      "page": 68
+    },
+    {
+      "program": "slides",
+      "task": "solar-projects",
+      "page": 115
+    }
+  ]
+}

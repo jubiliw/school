@@ -1,5 +1,7 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'computing-history',title:'خط زمني لتطور الحاسب',page:68,instructions:'أنشئ عرضًا بخط زمني لأجيال الحاسب. ناقش تغير الأجهزة وأنظمة التشغيل، وخصص قسمًا لعلماء الحاسب ومساهماتهم، وأضف صورًا مناسبة ثم قدّم العرض.'},
+ {id:'solar-projects',title:'مشروعات الطاقة الشمسية',page:115,instructions:'اعرض مشروعات الطاقة الشمسية في المملكة وما توفره من طاقة. اعرض بيانات الاستهلاك واقترح بدائل للنفط مستعينًا بمواد بحث فريقك.'},
  {id:'riyadh-art',title:'مشروع الرياض آرت',page:367,instructions:'صمّم عرضًا عن الرياض آرت. طبّق إعدادات الشريحة الرئيسة، وأضف خلفية مصورة وغيّر حجم الشرائح وتخطيطها. جرّب الألوان والتدرج الرمادي واعرض الشرائح أو مجموعة منها، ثم صدّر العرض.'},
  {id:'research-findings',title:'عرض نتائج البحث الجماعي',page:368,instructions:'أنشئ عرضًا يلخص بيانات استبانة مجموعتك ومصادر البحث والاستنتاجات. احفظه وقدمه للصف.'},
  {id:'safe-online',title:'عرض توعوي بالأمن السيبراني',page:41,instructions:'اختر مع فريقك موضوعًا عن الأمان عند الاتصال بالإنترنت أو مواجهة التنمر أو الوقاية من الجرائم الإلكترونية. اكتب نصائح عملية، وأضف صورة مناسبة ووثّق مصادر البحث. اعرضه على زملائك وعدّله بعد النقاش ثم سلّمه لمعلمك.'},
@@ -18,6 +20,12 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='computing-history'||id==='solar-projects'){
+  const text=ss.map(s=>s.title+' '+s.text).join(' ');
+  const years=[...text.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).matchAll(/\b(?:19|20)\d{2}\b/g)].map(m=>Number(m[0]));
+  const criteria=id==='computing-history'?[[years.length>=2&&new Set(years).size>=2&&years.every((y,i)=>!i||y>=years[i-1]),'أحداث مؤرخة مرتبة زمنيًا'],[/تشغيل/.test(text),'تطور أنظمة التشغيل'],[/عالِم|علماء|باحث|ساهم|مساهمة/.test(text),'قسم العلماء ومساهماتهم'],[media.some(m=>m.kind==='image'),'صور توضيحية']]:[[/شمس/.test(text)&&ss.length>=2,'مشروعات الطاقة الشمسية'],[/واط|وات|Wh|طاقة/i.test(text)&&/\d|[٠-٩]/.test(text),'بيانات الطاقة'],[/استهلاك/.test(text),'الاستهلاك'],[/نفط|بديل|بدائل/.test(text),'البدائل المقترحة']];
+  return result([...criteria,[named(state),'حفظ العرض']]);
+ }
  if(id==='riyadh-art'){
   const m=b.master||{};
   return result([[ss.some(s=>/الرياض|Riyadh/i.test(s.title+' '+s.text)),'موضوع العرض'],[filled(m.caption)||filled(m.font)||filled(m.background),'تطبيق الشريحة الرئيسة'],[[m.background,...ss.map(s=>s.background)].some(v=>v?.startsWith('data:image/jpeg;base64,')),'خلفية مصورة'],[['wide','standard','portrait'].includes(b.size),'ضبط حجم العرض'],[ss.length>=2&&new Set(ss.map(s=>s.layout)).size>=2,'تنويع التخطيطات'],[named(state),'حفظ العرض']]);

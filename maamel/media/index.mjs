@@ -1,3 +1,4 @@
+import {comparisonPanel} from './compare-ui.mjs';
 import {photoWindow} from './window.mjs';
 import {assets,initial,fresh,edit,mark,save} from './model.mjs';
 import {render} from './art.mjs';
@@ -6,6 +7,7 @@ function mountPhotos(host,state,onChange){
  root.innerHTML=photoWindow;
  const $=q=>root.querySelector(q),c=$('.mx-stage canvas'),sel=$('select'),note=t=>$('output').textContent=t;
  const change=v=>{s=v;onChange(s);}, btn=(where,label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;where.append(b);return b;};
+ comparisonPanel(root,()=>s.comparison,value=>change({...s,comparison:value}));
  const e=()=>s.edits[s.selected]||s.saved[s.selected]||fresh();
  function redraw(){if(!s.selected){c.hidden=true;return;}c.hidden=false;render(c,s.selected,e(),Boolean(mode));}
  function patch(d){if(!s.selected)return;change(edit(s,s.selected,{...e(),...d}));redraw();}
