@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'safe-online',title:'عرض توعوي بالأمن السيبراني',page:41,instructions:'اختر مع فريقك موضوعًا عن الأمان عند الاتصال بالإنترنت أو مواجهة التنمر أو الوقاية من الجرائم الإلكترونية. اكتب نصائح عملية، وأضف صورة مناسبة ووثّق مصادر البحث. اعرضه على زملائك وعدّله بعد النقاش ثم سلّمه لمعلمك.'},
  {id:'climate-presentation',page:348,title:'عرض تغير المناخ',instructions:'اطلب ثلاثة مواضيع عن تغير المناخ وراجعها. أعد لطلاب الأول المتوسط ثلاث شرائح محتوى مدة تقديم كل منها خمس دقائق. أضف شريحة افتتاح وشريحة ختام، واقترح لهما صورتين، واكتب في الختام سؤالًا أو سؤالين يدعوان إلى التفكير. يمكنك تدوين اقتراحات الصور في ملاحظات المتحدث. يراجع المعلم استخدام التوجيهات ودقة المعلومات.'},
  {id:'hardware-sales',title:'إحصائيات شركة عالم الحاسب',page:296,instructions:'قدّم مبيعات الأجهزة في ثلاث شرائح. سمّ الشركة ثم رتّب الأصناف في SmartArt حسب المبيعات وأضف المجاميع للملاحظات. ارسم مخططًا خطيًا بوحدة رأسية ٢٥. استخدم ترتيب الفأرة والطابعة ولوحة المفاتيح والشاشة. الربيع (104، 71، 148، 40)، الصيف (239، 65، 76، 103)، الخريف (173، 150، 98، 98)، الشتاء (198، 104، 136، 54). أضف عنوانًا وحركة لكل رسم واحفظ ملف الإحصائيات في المستندات.'},
  {id:'five-cities',title:'خمس مدن في المملكة العربية السعودية',page:270,instructions:'أنشئ شريحة العنوان وشريحة بأسماء المدن الخمس، ثم شريحة بتخطيط محتوى مع تسمية توضيحية لكل مدينة تتضمن صورة المدينة وتعدادها ووصفها. أضف التاريخ ورقم الشريحة باستثناء شريحة العنوان واحفظ العرض باسم مشروع المدن.'},
@@ -15,6 +16,10 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='safe-online'){
+  const text=ss.map(sl=>[sl.title,sl.text,sl.notes].join(' ')).join(' ');
+  return result([[ss.some(sl=>/تنمر|سيبراني|أمان|جرائم|حماية/.test(sl.title)),'عنوان موضوع التوعية'],[ss.some(sl=>filled(sl.text)&&sl.text.trim().length>=15),'محتوى توعوي يراجعه المعلم'],[media.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/')),'إدراج الصورة'],[/https?:\/\/\S+|(?:المصدر|المرجع)\s*[:：]\s*\S+/.test(text),'توثيق مصدر المعلومات'],[named(state),'حفظ العرض']]);
+ }
  if(id==='climate-presentation'){
   const last=ss.at(-1)||{},middle=ss.slice(1,-1),visual=s=>s.items?.some(o=>o.kind==='image')||filled(s.notes);
   return result([[ss.length===5,'افتتاح وثلاث شرائح محتوى وختام'],[ss.some(s=>/المناخ/.test(s.title+' '+s.text)),'موضوع المناخ'],[middle.length===3&&middle.every(s=>filled(s.title)&&filled(s.text)),'محتوى الشرائح الثلاث'],[filled(first.title)&&visual(first)&&filled(last.title)&&visual(last),'عنوانين واقتراحَي صورة للافتتاح والختام'],[/[؟?]/.test(last.text||''),'سؤال ختامي للتأمل أو العمل']]);

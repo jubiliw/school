@@ -9,7 +9,7 @@ function add(file,route='/'+file){assets[route]=read(file)}
 assets['/ui/kufi-headings.woff']=fs.readFileSync('ui/kufi-headings.woff').toString('base64');
 add('vendor/noto/LICENSE');
 for(const program of ['word','sheets','python']){const file='ui/scene-'+program+'.webp';assets['/'+file]=fs.readFileSync(file).toString('base64');}
-add('index.html','/');add('backend/admin-ui.mjs','/admin-ui.mjs');
+assets['/access/frame.html']=read('access/frame.html').replace('/* QUERY_ENGINE */',()=>read('access/query.mjs').replace('export function queryRows','function queryRows')+'\n'+read('access/query-ui.js'));add('index.html','/');add('backend/admin-ui.mjs','/admin-ui.mjs');
 for(const dir of ['ui','studio','office-common',...Object.keys(labs)])for(const file of fs.readdirSync(dir)){
  if(/\.(mjs|css|svg)$/.test(file)&&!file.includes('.test.'))add(dir+'/'+file)
 }

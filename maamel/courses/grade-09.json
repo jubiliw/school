@@ -1,0 +1,86 @@
+{
+  "grade": 9,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "مقدمة في الأمن السيبراني",
+      "start": 13,
+      "end": 24
+    },
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "حماية جهاز الحاسب الشخصي",
+      "start": 25,
+      "end": 40
+    },
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "مشروع الوحدة",
+      "start": 41,
+      "end": 41
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "إنشاء قواعد البيانات",
+      "start": 45,
+      "end": 75
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "الاستعلام في قاعدة البيانات",
+      "start": 76,
+      "end": 84
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "التقارير في قواعد البيانات",
+      "start": 85,
+      "end": 94
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 95,
+      "end": 95
+    }
+  ],
+  "activities": [
+    {
+      "program": "slides",
+      "task": "safe-online",
+      "page": 41
+    },
+    {
+      "program": "access",
+      "task": "olympic-schema",
+      "page": 74
+    },
+    {
+      "program": "access",
+      "task": "olympic-forms",
+      "page": 75
+    },
+    {
+      "program": "access",
+      "task": "olympic-queries",
+      "page": 84
+    },
+    {
+      "program": "access",
+      "task": "swim-report",
+      "page": 94
+    },
+    {
+      "program": "access",
+      "task": "hospital",
+      "page": 95
+    }
+  ]
+}
