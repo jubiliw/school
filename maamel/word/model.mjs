@@ -2,6 +2,8 @@ import {mergedPages} from './mail-merge.mjs';
 import {spellingIssues} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'sustainability',title:'وثيقة التنمية المستدامة',page:331,instructions:'اكتب عن الطاقة المتجددة، والبيئة والمحافظة عليها وحمايتها، والمدن الخضراء الصالحة للعيش. طبّق أنماط العنوان وأدرج جدول المحتويات. أنشئ قائمة متعددة المستويات للاقتصاد الدائري للكربون، واستورد محتوى بحثك من ملف نصي. حدّد مصطلح الطاقة المتجددة وترجمه من تبويب مراجعة.'},
+ {id:'group-survey',title:'استبانة البحث الجماعي',page:368,instructions:'اختر موضوعًا مع مجموعتك، وصمّم استبانة لجمع البيانات حوله. احفظ أسئلة الاستبانة في مستند لعرضها على زملائك.'},
  {id:'store-review',title:'تقرير تقييم متجر إلكتروني',page:127,instructions:'اختر متجرًا يبيع أجهزة محمولة. دوّن اسمه أو رابطه وناقش إشارات الثقة وعلامات التحذير وأمان الاتصال ووسائل الدفع. قارن بمتجر آخر وبرّر اختيارك. يراجع المعلم دقة الأدلة والاستنتاج.'},
  {id:'networks-article',title:'مقال مصوّر عن الشبكات وأدوات التواصل',page:296,instructions:'ابحث مع فريقك عن أنواع الشبكات وتاريخها وأدوات التواصل الحديثة. تحقّق من مصادرك واستعن بمعلمك. اكتب المقال بأسلوبك وأدرج صورة مناسبة واذكر المصدر أو المؤلف. يراجع المعلم دقة المحتوى والتعاون.'},
  {id:'party-list',title:'دعوة وقائمة مستلمين',page:77,instructions:'اكتب دعوة تبدأ بكلمة عزيزي، وأنشئ قائمة عناوين بأسماء تدريبية من مراسلات ← تحديد المستلمين. خصص الحقول ثم احفظ المستند.'},
@@ -32,6 +34,11 @@ function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').repla
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ if(id==='group-survey')return result([[lines.filter(Boolean).length>=3,'عنوان وفقرات للأسئلة'],[lines.filter(l=>/[؟?]|^(هل|كيف|ما|كم)/.test(l)).length>=2,'أسئلة لجمع المعلومات'],[named(state),'حفظ الاستبانة']]);
+ if(id==='sustainability'){
+  const headings=ps.filter(p=>p.heading).map(plain),toc=ps.find(p=>p.type==='toc');
+  return result([[[/الطاقة المتجددة/,/البيئة/,/المدن الخضراء/].every(rx=>headings.some(h=>rx.test(h))),'عناوين أقسام البحث'],[headings.length>=3&&JSON.stringify(toc?.entries)===JSON.stringify(headings),'جدول محتويات محدث'],[ps.some(p=>p.list&&p.level===2),'قائمة متعددة المستويات'],[ps.some(p=>p.imported&&plain(p).trim()),'نص مستورد'],[named(state),'مستند محفوظ']]);
+ }
  if(id==='store-review')return result([[/https?:\/\/\S+|متجر\s+\S+/.test(text),'تحديد المتجر'],[/ثقة|موثوق|احتيال|تحذير/.test(text)&&/اتصال|HTTPS|تشفير/i.test(text),'مناقشة مؤشرات الثقة والاتصال'],[/دفع|الدفع/.test(text),'مناقشة خيارات الدفع'],[lines.filter(l=>l.length>15).length>=2,'تقرير ومبررات الاختيار'],[named(state),'حفظ التقرير']]);
  if(id==='networks-article'){
   return result([[lines.some(l=>/شبك|LAN|WAN/i.test(l))&&lines.filter(l=>l.length>20).length>=2,'كتابة المقال عن الشبكات في فقرات'],
