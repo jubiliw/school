@@ -1,6 +1,8 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 export const tasks=[
+ ['fruit-order','ترتيب قائمة الفواكه',224,'ابدأ بـ apple وorange وbanana واطبع القائمة. احذف apple وأضف cherry واطبعها، ثم اطبعها بعد الفرز ومرة أخرى بعد عكس الترتيب.'],
+ ['number-keys','مفاتيح قاموس الأعداد',226,'اربط الأعداد 1 و2 و3 بالكلمات One وTwo وThree. اطبع القاموس ومفاتيحه وقيمه، ثم أفرغه واطبعه.'],
  ['name-dict','قاموس الاسم',193,'خزّن الاسم الأول واسم العائلة في قاموس واطبعه. استخدم اسمًا تدريبيًا.'],
  ['contact-dict','قاموس الهاتف والاسم',193,'اقرأ رقم هاتف تجريبي ثم اسمًا افتراضيًا، وخزّنهما في قاموس واطبعهما.'],
  ['friends-dict','تعديل قاموس الأصدقاء',194,'أنشئ قاموسًا بأسماء أولى وأسماء عائلات لثلاث شخصيات افتراضية، ثم أضف رابعة، ثم أفرغ القاموس. اطبع القاموس بعد كل خطوة.'],
@@ -42,6 +44,17 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(id==='fruit-order'||id==='number-keys'){
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  try{
+   const printed=replay(s.source,[]).lines.map(args=>args[0]);
+   const keys=[1,2,3],words=['One','Two','Three'];
+   const checks=id==='fruit-order'?
+    [['apple','orange','banana'],['orange','banana','cherry'],['banana','cherry','orange'],['orange','cherry','banana']].map((v,i)=>same(v,printed[i])):
+    [printed[0] instanceof Map&&keys.every((k,i)=>printed[0].get(k)===words[i])&&printed[0].size===3,same(printed[1],keys),same(printed[2],words),printed[3] instanceof Map&&printed[3].size===0];
+   return {score:25*checks.filter(Boolean).length,feedback:'تُفحص المخرجات بعد كل عملية بالترتيب.'};
+  }catch{return {score:0,feedback:'راجع عمليات تعديل البيانات وطباعتها.'};}
+ }
  if(['name-dict','contact-dict','friends-dict','marks-dict','families-list'].includes(id)){
   const inputs=id==='contact-dict'?['5550102','ريم']:[];
   const checks=[];

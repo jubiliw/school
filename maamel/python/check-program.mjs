@@ -115,7 +115,14 @@ export function replay(source,inputs){
    }
    else if(!Array.isArray(seq)||Object.isFrozen(seq))fail();
    else if(tokens[i]==='['){const n=subscript(seq);eat('=');const v=expr();if(Array.isArray(v))fail();seq[n]=v;}
-   else {eat('.');eat('append');const args=argumentsList();if(args.length!==1||Array.isArray(args[0])||seq.length>=200)fail();seq.push(args[0]);}
+   else {
+    eat('.');const method=tokens[i++],args=argumentsList();
+    if(method==='append'&&args.length===1&&scalar(args[0])&&seq.length<200)seq.push(args[0]);
+    else if(method==='remove'&&args.length===1&&seq.includes(args[0]))seq.splice(seq.indexOf(args[0]),1);
+    else if(method==='reverse'&&!args.length)seq.reverse();
+    else if(method==='sort'&&!args.length&&seq.every(v=>typeof v===typeof seq[0]&&scalar(v)))seq.sort((a,b)=>a<b?-1:a>b?1:0);
+    else fail();
+   }
   }
 
   else{const key=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(key))fail();eat('=');vars.set(key,expr());}
