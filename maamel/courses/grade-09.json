@@ -77,6 +77,48 @@
       "lesson": "القوائم وصفوف البيانات",
       "start": 133,
       "end": 147
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المكتبات البرمجية",
+      "start": 148,
+      "end": 170
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "بناء الواجهات الرسومية بلغة بايثون",
+      "start": 171,
+      "end": 182
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القواميس",
+      "start": 183,
+      "end": 194
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القوائم المتداخلة",
+      "start": 195,
+      "end": 200
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الملفات",
+      "start": 201,
+      "end": 214
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 215,
+      "end": 215
     }
   ],
   "activities": [
@@ -134,6 +176,26 @@
       "program": "python",
       "task": "student-tuple",
       "page": 147
+    },
+    {
+      "program": "python",
+      "task": "riyadh-file",
+      "page": 213
+    },
+    {
+      "program": "python",
+      "task": "profile-file",
+      "page": 213
+    },
+    {
+      "program": "python",
+      "task": "weekly-temperature",
+      "page": 214
+    },
+    {
+      "program": "python",
+      "task": "grade-files",
+      "page": 215
     }
   ]
 }

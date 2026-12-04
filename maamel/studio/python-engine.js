@@ -16,6 +16,23 @@ self.onmessage=async({data})=>{
   const next=JSON.parse(json);if(JSON.stringify({...books,[name]:next}).length>240000)throw Error('تجاوز المصنف مساحة الحفظ');books[name]=next;changed.add(name);
  };
  Sk.builtinFiles.files['src/lib/_maamel_book.js']='var $builtinmodule=function(){return {read_books:new Sk.builtin.func(function(){return Sk.ffi.remapToPy(self.maamelBookRead())}),store_book:new Sk.builtin.func(function(n,v){self.maamelBookStore(n.v,JSON.stringify(Sk.ffi.remapToJs(v)));return Sk.builtin.none.none$})}};';
+ const texts=Object.assign(Object.create(null),data.textFiles||{}),filesRead=new Set();let fileChanged=false;
+ const nameOK=n=>typeof n==='string'&&/^[^/\\:\x00-\x1f]{1,76}\.txt$/i.test(n);
+ self.maamelLoadText=(name,mode)=>{
+  if(!nameOK(name))throw new Sk.builtin.IOError('استخدم اسم ملف نصي داخل مساحة المعمل');
+  if(mode==='r'){if(!Object.hasOwn(texts,name))throw new Sk.builtin.IOError('ملف غير موجود: '+name);filesRead.add(name);}
+  else{
+   if(!Object.hasOwn(texts,name)&&Object.keys(texts).length>=24)throw new Sk.builtin.IOError('تجاوز عدد الملفات');
+   if(mode==='w'||!Object.hasOwn(texts,name))texts[name]='';fileChanged=true;
+  }
+  return texts[name];
+ };
+ self.maamelStoreText=(name,chunk)=>{
+  if(!Object.hasOwn(texts,name)||chunk.length+Object.values(texts).reduce((n,s)=>n+s.length,0)>80000)throw new Sk.builtin.IOError('تجاوز مساحة الملفات النصية');
+  fileChanged=true;return texts[name]+=chunk;
+ };
+ Sk.builtinFiles.files['src/lib/_maamel_files.py']=maamelTextFiles;
+ Sk.builtinFiles.files['src/lib/_maamel_fs.js']='var $builtinmodule=function(){return {load_text:new Sk.builtin.func(function(n,m){return new Sk.builtin.str(self.maamelLoadText(n.v,m.v))}),store_text:new Sk.builtin.func(function(n,t){return new Sk.builtin.str(self.maamelStoreText(n.v,t.v))})}};';
  const lines=data.stdin.split('\n');
  let count=0;
  Sk.configure({__future__:Sk.python3,execLimit:10000,output:text=>{
@@ -23,6 +40,7 @@ self.onmessage=async({data})=>{
   self.postMessage({text});
  },inputfun:prompt=>{self.postMessage({text:String(prompt||'')});if(!lines.length)throw Error('أدخل قيم input في حقل المدخلات ثم شغّل البرنامج.');return lines.shift()},
  read:path=>{const file=Sk.builtinFiles.files[path];if(file===undefined)throw Error('Module unavailable: '+path);return file}});
- try{await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));self.postMessage({done:true,...(changed.size?{books}:{}),...(events.length?{drawing:events}:{})})}
+ try{const fsModule=await Sk.misceval.asyncToPromise(()=>Sk.importModule('_maamel_files',false,true));Sk.builtins.open=fsModule.$d.open;
+ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));self.postMessage({done:true,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books}:{}),...(events.length?{drawing:events}:{})})}
  catch(error){self.postMessage({error:String(error),done:true})}
 };

@@ -1,6 +1,10 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 export const tasks=[
+ ['riyadh-file','قراءة ملف الرياض',213,'أنشئ file.txt واكتب Riyadh ثم سطرًا جديدًا يحمل 2023. أعد فتح الملف للقراءة واطبع محتواه.'],
+ ['profile-file','قراءة ملف وإلحاق عنوان',213,'أنشئ name.txt باسم تدريبي ثلاثي. اقرأ الاسم ثم ألحق عنوانًا افتراضيًا في سطر مستقل. استخدم بيانات مصطنعة.'],
+ ['weekly-temperature','متوسط حرارة يناير',214,'اكتب متوسطات الحرارة الأسبوعية لمدينة الرياض في temperature.txt، كل قيمة في سطر، ثم اقرأها واحسب المتوسط وألحقه في سطر أخير.'],
+ ['grade-files','مشروع حساب الدرجات',215,'أنشئ ملفات math.txt وscience.txt وsocial.txt. اكتب ثلاث درجات تدريبية في كل ملف واقرأها في قوائم ثم اجمعها في قائمة متداخلة. اطبع المتوسط وعدد تكرارات الدرجة 19 واسم المادة ذات أعلى درجة.'],
  ['subject-list','تعديل قائمة المواد',147,'أنشئ Subject بالقيم Arabic وMath وSocial وBiology. اطبع العنصر الثالث ثم غيّره إلى English. عيّن العنصر الرابع إلى قيمة يكتبها المستخدم ثم اطبع القائمة.'],
  ['student-tuple','صف البيانات Info',147,'أنشئ صف بيانات Info من أربعة عناصر تمثل اسمًا تجريبيًا وصفًا وعمرًا ودرجة. اطبع الصف كاملًا ثم اطبع عناصره بالتتابع باستخدام for.'],
  ['nutrition-cell','تعديل قيمة خلية التغذية',179,'استورد مصنف التغذية المرافق للدرس. حمّله في بايثون واختر ورقة arabic ثم غيّر قيمة B1 إلى 30 جرام واحفظ المصنف داخل مساحة المعمل.'],
@@ -33,6 +37,25 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['riyadh-file','profile-file','weekly-temperature','grade-files'].includes(id)){
+  const files=s?.textFiles||{},run=s?.fileRun,read=Array.isArray(run?.read)&&run.source===s.source?run.read:[];
+  const values=v=>String(v??'').trim().split(/\s+/).map(Number);
+  const checks=[];
+  if(id==='riyadh-file'){
+   const text=String(files['file.txt']??'').trim();checks.push(/^Riyadh\n\s*2023$/.test(text),read.includes('file.txt')&&run.output.includes(text)&&text.length>0);
+  }else if(id==='profile-file'){
+   const lines=String(files['name.txt']||'').trim().split(/\r?\n/);
+   checks.push(lines[0].trim().split(/\s+/).length>=3,read.includes('name.txt'),lines.slice(1).some(l=>l.trim().length>=3)&&/["']a[t]?["']/.test(s.source));
+  }else if(id==='weekly-temperature'){
+   const numbers=values(files['temperature.txt']),weeks=numbers.slice(0,-1),avg=weeks.reduce((a,b)=>a+b,0)/weeks.length;
+   checks.push(weeks.length>=4&&weeks.length<=5&&weeks.every(Number.isFinite),read.includes('temperature.txt'),weeks.length>=4&&Math.abs(avg-numbers.at(-1))<0.011);
+  }else{
+   const subjects=[['math.txt','الرياضيات'],['science.txt','العلوم'],['social.txt','الاجتماعيات']],rows=subjects.map(([name])=>values(files[name])),valid=rows.every(r=>r.length===3&&r.every(Number.isFinite)),numbers=rows.flat(),out=String(run?.output||''),observed=(out.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+   const allRead=subjects.every(([name])=>read.includes(name));checks.push(valid,allRead);
+   checks.push(valid&&allRead&&observed.some(n=>Math.abs(n-numbers.reduce((a,b)=>a+b,0)/9)<.011),valid&&allRead&&observed.includes(numbers.filter(n=>n===19).length),valid&&allRead&&subjects.some(([key,label],i)=>Math.max(...rows[i])===Math.max(...numbers)&&(out.includes(label)||out.toLowerCase().includes(key.split('.')[0]))));
+  }
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:checks.every(Boolean)?'تطابقت الملفات والنتائج مع معايير النشاط.':'راجع أسماء الملفات ومحتواها ثم شغّل أحدث نسخة.'};
+ }
  if(id==='subject-list'||id==='student-tuple'){
   const checks=[];
   try{
