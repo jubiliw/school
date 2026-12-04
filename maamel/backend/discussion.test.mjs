@@ -30,6 +30,15 @@ test('approved classmates share only explicit discussion messages within the ass
   assert.equal(peer.data.messages.length,1);assert.equal(peer.data.messages[0].body,draft.body);assert.equal(peer.data.messages[0].mine,0);
   assert.equal((await call(room,'GET',undefined,students[2].cookie)).status,404);
   assert.equal((await call(room,'POST',{...draft,body:'مختلف'},students[0].cookie)).status,409);
+  const b=await call('assignments','POST',{title:'دفتر المدن',classId:c.data.id,lab:'notebook',task:'holiday-book',grade:10,term:1},teacher.cookie);
+  const pages='assignments/'+b.data.id+'/pages';
+  const page={pageId:crypto.randomUUID(),version:0,title:'المتاحف',section:'الرياض',body:'متحف'};
+  assert.equal((await call(pages,'PUT',page,students[0].cookie)).data.version,1);
+  assert.equal((await call(pages,'GET',undefined,students[1].cookie)).data.pages[0].body,page.body);
+  assert.equal((await call(pages,'PUT',{...page,version:1,body:'متحفان'},students[1].cookie)).data.version,2);
+  assert.equal((await call(pages,'PUT',{...page,version:1},students[0].cookie)).status,409);
+  assert.equal((await call(pages,'GET',undefined,students[2].cookie)).status,404);
+  assert.equal((await call('assignments/'+a.data.id+'/pages','GET',undefined,students[0].cookie)).status,404);
   DB.sq.prepare("UPDATE assignments SET dueAt='2020-01-01T00:00:00.000Z' WHERE id=?").run(a.data.id);
   assert.equal((await call(room,'POST',{...draft,messageId:crypto.randomUUID()},students[1].cookie)).status,403);
  }finally{DB.close();}

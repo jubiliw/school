@@ -49,6 +49,13 @@
       "lesson": "بث العرض التقديمي",
       "start": 92,
       "end": 98
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "إدارة الملاحظات",
+      "start": 99,
+      "end": 105
     }
   ],
   "activities": [
@@ -106,6 +113,21 @@
       "program": "slides",
       "task": "broadcast-deck",
       "page": 97
+    },
+    {
+      "program": "notebook",
+      "task": "school-project",
+      "page": 103
+    },
+    {
+      "program": "notebook",
+      "task": "devices-book",
+      "page": 104
+    },
+    {
+      "program": "notebook",
+      "task": "holiday-book",
+      "page": 105
     }
   ]
 }

@@ -172,7 +172,7 @@ export function createApi({grade,initial,validateLab,isAssigned}){
    await list('SELECT c.id,c.name,c.createdAt FROM classes c JOIN members m ON c.id=m.classId WHERE m.studentId=? ORDER BY c.createdAt DESC',user.id);
   return json({classes});
  }
- const programIds=['freeplane','logic','gdrive','localwp','access','forms','canva','vex','mail','kodu','siteslab','cad','clipchamp','blog','cloud','teams','audacity','windows','word','slides','sheets','scratch','robot','media','ai','web','av','python','html','video'];
+ const programIds=['notebook','freeplane','logic','gdrive','localwp','access','forms','canva','vex','mail','kodu','siteslab','cad','clipchamp','blog','cloud','teams','audacity','windows','word','slides','sheets','scratch','robot','media','ai','web','av','python','html','video'];
  if(method==='GET' && path==='/api/programs'){
   if(user.role!=='student')return json({programs:programIds});
   const rows=await list('SELECT s.programs FROM classes c LEFT JOIN class_settings s ON s.classId=c.id WHERE c.teacherId IN ('+paidOwner+') AND c.id IN (SELECT classId FROM members WHERE studentId=? UNION SELECT classId FROM class_devices WHERE studentId=?)',user.id,user.id);
@@ -245,7 +245,7 @@ export function createApi({grade,initial,validateLab,isAssigned}){
   await db.batch([query('INSERT INTO assignments VALUES(?,?,?,?,?,?,?)',assignment.id,c.id,title,lab,JSON.stringify(persisted),assignment.dueAt,assignment.createdAt),query("UPDATE class_settings SET programs=json_insert(programs,'$[#]',?) WHERE classId=? AND programs IS NOT NULL AND NOT EXISTS(SELECT 1 FROM json_each(programs) WHERE value=?)",lab,c.id,lab),audit(user.id,'assignment.create',assignment.id)]);
   return json({assignment,id:assignment.id},201);
  }
- const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|grade|discussion))?$/);
+ const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|grade|discussion|pages))?$/);
  if(match){
   const [,assignmentId,action]=match;
   const record=await one(select+' AND a.id=?',user.id,assignmentId);
@@ -256,6 +256,24 @@ export function createApi({grade,initial,validateLab,isAssigned}){
    assignment.dueAt=extension?.extendedUntil??assignment.dueAt;
   }
   if(!teacher && assignment.startsAt>today())fail(403,'لم يبدأ وقت الواجب.');
+  if(action==='pages'){
+   const document=assignment.lab==='gdrive'&&assignment.task==='national-day-planning';
+   if(!document&&!(assignment.lab==='notebook'&&['school-project','holiday-book'].includes(assignment.task)))return unrecognized();
+   if(method==='GET')return json({pages:await list('SELECT pageId,version,section,title,body FROM assignment_pages WHERE assignmentId=? ORDER BY section,title,pageId',assignmentId)});
+   if(method==='PUT'){
+    role(user,'student');
+    if(assignment.dueAt&&assignment.dueAt<today())fail(403,'انتهت فترة التحرير.');
+    const b=await input();
+    if(!Number.isSafeInteger(b.version)||b.version<0||typeof b.pageId!=='string'||!(document?b.pageId==='national-day':/^[0-9a-f-]{36}$/i.test(b.pageId)))fail(400,'صفحة غير صالحة.');
+    const title=field(b.title,1,100,'أدخل عنوان الصفحة.'),section=field(b.section,1,100,'أدخل اسم القسم.');
+    if(typeof b.body!=='string'||b.body.length>6000)fail(400,'تجاوز النص مساحة الصفحة.');
+    const result=b.version===0?
+     await query('INSERT OR IGNORE INTO assignment_pages SELECT ?,?,1,?,?,? WHERE (SELECT count(*) FROM assignment_pages WHERE assignmentId=?)<80',assignmentId,b.pageId,section,title,b.body,assignmentId).run():
+     await query('UPDATE assignment_pages SET version=version+1,section=?,title=?,body=? WHERE assignmentId=? AND pageId=? AND version=?',section,title,b.body,assignmentId,b.pageId,b.version).run();
+    if(!result.meta.changes)fail(409,'تعذر اعتماد الصفحة. حدّث الصفحات لمراجعة آخر نسخة أو اختر صفحة موجودة.');
+    return json({version:b.version+1});
+   }
+  }
   if(action==='discussion'){
    const supported=(assignment.lab==='gdrive'&&assignment.task==='national-day-planning')||
     (assignment.lab==='teams'&&['online-meeting','national-day-meeting'].includes(assignment.task));
