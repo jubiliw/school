@@ -1,0 +1,82 @@
+import {named,result,taskId} from '../office-common/model.mjs';
+export const tasks=[
+ {id:'broadcast-deck',title:'إعداد عرض للبث',page:97,instructions:'اختر الأمن السيبراني أو المواطنة الرقمية أو الواقع المعزز أو التجارة الإلكترونية. أدرج نصًا وصورًا وفيديو وتعليقًا صوتيًا، واختر سمة وانتقالات. اضبط تقدم الشرائح بحيث لا تتجاوز مدة العرض ٩٠ ثانية، واحفظه في المستندات باسم Broadcast presentation.pptx.'},
+ {id:'computing-history',title:'خط زمني لتطور الحاسب',page:68,instructions:'أنشئ عرضًا بخط زمني لأجيال الحاسب. ناقش تغير الأجهزة وأنظمة التشغيل، وخصص قسمًا لعلماء الحاسب ومساهماتهم، وأضف صورًا مناسبة ثم قدّم العرض.'},
+ {id:'solar-projects',title:'مشروعات الطاقة الشمسية',page:115,instructions:'اعرض مشروعات الطاقة الشمسية في المملكة وما توفره من طاقة. اعرض بيانات الاستهلاك واقترح بدائل للنفط مستعينًا بمواد بحث فريقك.'},
+ {id:'riyadh-art',title:'مشروع الرياض آرت',page:367,instructions:'صمّم عرضًا عن الرياض آرت. طبّق إعدادات الشريحة الرئيسة، وأضف خلفية مصورة وغيّر حجم الشرائح وتخطيطها. جرّب الألوان والتدرج الرمادي واعرض الشرائح أو مجموعة منها، ثم صدّر العرض.'},
+ {id:'research-findings',title:'عرض نتائج البحث الجماعي',page:368,instructions:'أنشئ عرضًا يلخص بيانات استبانة مجموعتك ومصادر البحث والاستنتاجات. احفظه وقدمه للصف.'},
+ {id:'safe-online',title:'عرض توعوي بالأمن السيبراني',page:41,instructions:'اختر مع فريقك موضوعًا عن الأمان عند الاتصال بالإنترنت أو مواجهة التنمر أو الوقاية من الجرائم الإلكترونية. اكتب نصائح عملية، وأضف صورة مناسبة ووثّق مصادر البحث. اعرضه على زملائك وعدّله بعد النقاش ثم سلّمه لمعلمك.'},
+ {id:'climate-presentation',page:348,title:'عرض تغير المناخ',instructions:'اطلب ثلاثة مواضيع عن تغير المناخ وراجعها. أعد لطلاب الأول المتوسط ثلاث شرائح محتوى مدة تقديم كل منها خمس دقائق. أضف شريحة افتتاح وشريحة ختام، واقترح لهما صورتين، واكتب في الختام سؤالًا أو سؤالين يدعوان إلى التفكير. يمكنك تدوين اقتراحات الصور في ملاحظات المتحدث. يراجع المعلم استخدام التوجيهات ودقة المعلومات.'},
+ {id:'hardware-sales',title:'إحصائيات شركة عالم الحاسب',page:296,instructions:'قدّم مبيعات الأجهزة في ثلاث شرائح. سمّ الشركة ثم رتّب الأصناف في SmartArt حسب المبيعات وأضف المجاميع للملاحظات. ارسم مخططًا خطيًا بوحدة رأسية ٢٥. استخدم ترتيب الفأرة والطابعة ولوحة المفاتيح والشاشة. الربيع (104، 71، 148، 40)، الصيف (239، 65، 76، 103)، الخريف (173، 150، 98، 98)، الشتاء (198، 104، 136، 54). أضف عنوانًا وحركة لكل رسم واحفظ ملف الإحصائيات في المستندات.'},
+ {id:'five-cities',title:'خمس مدن في المملكة العربية السعودية',page:270,instructions:'أنشئ شريحة العنوان وشريحة بأسماء المدن الخمس، ثم شريحة بتخطيط محتوى مع تسمية توضيحية لكل مدينة تتضمن صورة المدينة وتعدادها ووصفها. أضف التاريخ ورقم الشريحة باستثناء شريحة العنوان واحفظ العرض باسم مشروع المدن.'},
+ {id:'cities-motion',title:'حركة عرض المدن وتوقيته',page:283,instructions:'افتح عرض المدن، وأضف انتقالات وحركات نص أو صورة. اضبط مدة الانتقال وتوقيت التقدم التلقائي، ثم أدرج فيديو ذا صلة وشغّل العرض.'},
+ {id:'saudi-topic',title:'مشروع العرض الجماعي',page:299,instructions:'اختر الرياض الخضراء أو الإبل أو مكافحة التسول. وزّع موضوعك على ثلاثة أو أربعة أجزاء مستخدمًا نصوصًا موجزة ووسائط مناسبة واذكر مصادر المواد، ثم قدّم العرض.'},
+ {id:'saudi-population',title:'التعداد السكاني في المملكة العربية السعودية',page:281,instructions:'ابحث مع فريقك عن تغير السكان خلال عشر سنوات ورتّب المدن الرئيسية حسب السكان. نسّق البحث في مجلد مشترك. اعرض بيانات السنوات والمدن مع المراجع ثم احفظ العرض وقدّمه. يراجع المعلم دقة البيانات وترتيب المدن ومصداقية المصادر والتقديم.'},
+ {id:'healthy',title:'عرض الأطعمة الصحية',page:188,instructions:'اختر نسق «الأساس» وخط Arial. اكتب عنوان «الأطعمة الصحية» واسمًا مستعارًا في الشريحة الأولى. أضف شريحة «عنوان ومحتوى» بعنوان «الوصف» واكتب فيها فائدة للغذاء المتوازن ثم احفظ.'},
+ {id:'sport',title:'رياضتي المفضلة',page:197,instructions:'اكتب «الرياضات» عنوانًا واسمًا مستعارًا في العنوان الفرعي. أدرج صورة رياضية في الشريحة الأولى، وطبّق عليها إطارًا ثم كبّرها وانقلها إلى أسفل اليمين. أضف شريحة تشرح فيها رياضتك.'},
+ {id:'introduce',title:'قدّم نفسك',page:202,instructions:'أنشئ خمس شرائح معنونة عن شخصية خيالية واهتماماتها. أضف انتقالًا بين الشرائح وتأثير حركة على عنصر، ثم شغّل العرض.'},
+ {id:'holiday',title:'عرض عن مكان العطلة',page:213,instructions:'اكتب شريحتين عن مكان تختاره، وأدرج صورة ومقطع فيديو، وأضف تأثير حركة وانتقالًا. اكتب ملاحظات للعرض واحفظه. يقيّم المعلم التقديم الشفهي.'}
+];
+export function slide(layout='title'){return {layout,title:'',text:'',notes:'',transition:'none',duration:0.6,items:[],textAnimation:'none'};}
+export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
+export function grade(state,task){
+ const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='broadcast-deck'){
+  const duration=ss.reduce((sum,s)=>sum+Number(s.advance)+Number(s.duration??0),0);
+  const topic=ss.some(s=>/امن.*سيبراني|مواطن.*رقمي|واقع.*معزز|تجار.*الكتروني|cyber.?security|digital citizenship|augmented reality|e-commerce/i.test(normalize(s.title)));
+  const imported=kind=>media.some(o=>o.kind===kind&&typeof o.src==='string'&&o.src.startsWith('data:'+kind+'/'));
+  return result([[topic&&ss.some(s=>filled(s.text)),'الموضوع ومحتوى الشرائح'],[media.some(o=>o.kind==='image'),'صورة'],[imported('video'),'فيديو'],[imported('audio'),'تعليق صوتي'],[filled(b.theme)&&b.theme!=='plain','سمة'],[ss.some(s=>s.transition&&s.transition!=='none'),'انتقال'],[ss.length>0&&ss.every(s=>Number(s.advance)>0)&&duration<=90,'مدة تلقائية حتى ٩٠ ثانية'],[named(state)&&/^broadcast presentation(?:\.pptx)?$/i.test(state.name)&&(state.folder||'docs')==='docs','اسم العرض وحفظه في المستندات']]);
+ }
+ if(id==='computing-history'||id==='solar-projects'){
+  const text=ss.map(s=>s.title+' '+s.text).join(' ');
+  const years=[...text.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).matchAll(/\b(?:19|20)\d{2}\b/g)].map(m=>Number(m[0]));
+  const criteria=id==='computing-history'?[[years.length>=2&&new Set(years).size>=2&&years.every((y,i)=>!i||y>=years[i-1]),'أحداث مؤرخة مرتبة زمنيًا'],[/تشغيل/.test(text),'تطور أنظمة التشغيل'],[/عالِم|علماء|باحث|ساهم|مساهمة/.test(text),'قسم العلماء ومساهماتهم'],[media.some(m=>m.kind==='image'),'صور توضيحية']]:[[/شمس/.test(text)&&ss.length>=2,'مشروعات الطاقة الشمسية'],[/واط|وات|Wh|طاقة/i.test(text)&&/\d|[٠-٩]/.test(text),'بيانات الطاقة'],[/استهلاك/.test(text),'الاستهلاك'],[/نفط|بديل|بدائل/.test(text),'البدائل المقترحة']];
+  return result([...criteria,[named(state),'حفظ العرض']]);
+ }
+ if(id==='riyadh-art'){
+  const m=b.master||{};
+  return result([[ss.some(s=>/الرياض|Riyadh/i.test(s.title+' '+s.text)),'موضوع العرض'],[filled(m.caption)||filled(m.font)||filled(m.background),'تطبيق الشريحة الرئيسة'],[[m.background,...ss.map(s=>s.background)].some(v=>v?.startsWith('data:image/jpeg;base64,')),'خلفية مصورة'],[['wide','standard','portrait'].includes(b.size),'ضبط حجم العرض'],[ss.length>=2&&new Set(ss.map(s=>s.layout)).size>=2,'تنويع التخطيطات'],[named(state),'حفظ العرض']]);
+ }
+ if(id==='research-findings')return result([[filled(first.title),'عنوان البحث'],[ss.filter(s=>filled(s.title)&&filled(s.text)).length>=2,'عرض البيانات والاستنتاجات'],[ss.some(s=>/استنت|نتيج|نتائج|يتضح/.test(s.text+' '+s.title)),'النتائج'],[named(state),'حفظ العرض']]);
+ if(id==='safe-online'){
+  const text=ss.map(sl=>[sl.title,sl.text,sl.notes].join(' ')).join(' ');
+  return result([[ss.some(sl=>/تنمر|سيبراني|أمان|جرائم|حماية/.test(sl.title)),'عنوان موضوع التوعية'],[ss.some(sl=>filled(sl.text)&&sl.text.trim().length>=15),'محتوى توعوي يراجعه المعلم'],[media.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/')),'إدراج الصورة'],[/https?:\/\/\S+|(?:المصدر|المرجع)\s*[:：]\s*\S+/.test(text),'توثيق مصدر المعلومات'],[named(state),'حفظ العرض']]);
+ }
+ if(id==='climate-presentation'){
+  const last=ss.at(-1)||{},middle=ss.slice(1,-1),visual=s=>s.items?.some(o=>o.kind==='image')||filled(s.notes);
+  return result([[ss.length===5,'افتتاح وثلاث شرائح محتوى وختام'],[ss.some(s=>/المناخ/.test(s.title+' '+s.text)),'موضوع المناخ'],[middle.length===3&&middle.every(s=>filled(s.title)&&filled(s.text)),'محتوى الشرائح الثلاث'],[filled(first.title)&&visual(first)&&filled(last.title)&&visual(last),'عنوانين واقتراحَي صورة للافتتاح والختام'],[/[؟?]/.test(last.text||''),'سؤال ختامي للتأمل أو العمل']]);
+ }
+ if(id==='hardware-sales'){
+  const third=ss[2]||{},products=['فارة','طابعة','لوحة مفاتيح','شاشة'];
+  const norm=v=>normalize(v).replace(/ال/g,'').replace(/فأرة|فاره|فأرة/g,'فارة').replace(/ة/g,'ه').trim();
+  const diagram=second.items?.find(o=>o.kind==='diagram'),chart=third.items?.find(o=>o.kind==='chart');
+  const grid=Array.isArray(chart?.grid)?chart.grid:[],columns=products.map(name=>grid[0]?.findIndex(label=>norm(label)===norm(name))??-1);
+  const quarters=['الربيع','الصيف','الخريف','الشتاء'],values=[[104,71,148,40],[239,65,76,103],[173,150,98,98],[198,104,136,54]];
+  const matches=quarters.every((q,r)=>{const row=grid.slice(1).find(v=>norm(v[0])===norm(q));return row&&columns.every((c,j)=>c>0&&Number(row[c])===values[r][j])});
+  const ranked=['فارة','لوحة مفاتيح','طابعة','شاشة'].map(norm),labels=(diagram?.labels||[]).map(norm);
+  const notes=String(second.notes||'').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  const titles=[second,third].every((s,i)=>[s.title,...(s.items||[]).map(o=>o.text)].some(v=>norm(v).includes(norm(i?'مقارنة مفصلة للمبيعات':'مقارنة أولية للمبيعات'))));
+  return result([[filled(first.title),'اسم الشركة'],[ranked.every((v,i)=>labels[i]?.includes(v)),'ترتيب الأصناف في SmartArt'],[[714,458,390,295].every(v=>notes.match(/\d+/g)?.includes(String(v))),'مجاميع المبيعات في الملاحظات'],[matches,'بيانات المخطط الخطي حسب الفصل والصنف'],[chart?.unit===25,'الوحدة الرئيسية ٢٥'],[titles,'عنوان لكل مقارنة'],[[diagram,chart].every(o=>o?.animation&&o.animation!=='none'),'تحريك الرسمين'],[named(state)&&norm(state.name).includes(norm('إحصائيات شركة عالم الحاسب'))&&(state.folder||'docs')==='docs','حفظ ملف الإحصائيات في المستندات']]);
+ }
+ if(id==='five-cities'){
+  const cities=['الرياض','جدة','مكة','المدينة المنورة','الدمام','تبوك','أبها','بريدة'].filter(n=>normalize(second.text).includes(normalize(n)));
+  const details=cities.map(name=>ss.slice(2).find(s=>normalize(s.title).includes(normalize(name)))).filter(Boolean);
+  const foot=b.footer||{};
+  return result([[normalize(first.title).includes('خمس مدن')&&filled(first.text),'شريحة العنوان'],[second.layout==='content'&&cities.length===5,'قائمة المدن الخمس'],[details.length===5&&details.every(s=>s.layout==='caption'&&/[٠-٩0-9]/.test(s.text)&&s.text.length>12),'شريحة وصف وتعداد لكل مدينة'],[details.length===5&&details.every(s=>s.items?.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/'))),'صور المدن'],[foot.date&&foot.number&&foot.skipTitle,'تاريخ وترقيم باستثناء العنوان'],[named(state)&&state.name.includes('مشروع المدن'),'حفظ مشروع المدن']]);
+ }
+ if(id==='cities-motion'){
+  const multi=ss.length>=2;
+  return result([[multi&&ss.every(s=>s.transition&&s.transition!=='none'),'انتقالات العرض'],[ss.some(s=>s.duration>0&&s.duration!==0.6),'ضبط مدة الانتقال'],[ss.some(s=>s.textAnimation!=='none'&&s.textAnimation||s.items?.some(o=>o.animation&&o.animation!=='none')),'حركة نص أو عنصر'],[multi&&ss.every(s=>s.advance>0),'توقيت التقدم التلقائي'],[media.some(o=>o.kind==='video'&&o.src),'إدراج فيديو من الجهاز']]);
+ }
+ if(id==='saudi-topic')return result([[ss.some(s=>/الرياض الخضراء|الإبل|الابل|التسول/.test(s.title)),'عنوان الموضوع'],[ss.filter(s=>filled(s.title)&&filled(s.text)).length>=3,'محتوى منظم في ثلاثة أجزاء'],[media.some(o=>['image','audio','video'].includes(o.kind)),'وسائط داعمة'],[named(state),'حفظ العرض']]);
+ if(id==='saudi-population'){
+  const content=ss.filter(sl=>sl&&typeof sl==='object').map(sl=>[sl.title,sl.text,sl.notes].filter(v=>typeof v==='string').join(' ')).join(' ').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  const years=new Set(content.match(/(?:19|20|14)\d{2}(?!\d)/g)||[]);
+  return result([[ss.some(sl=>/السكان|السكاني/.test(sl?.title)&&/المملكة|السعودية/.test(content)),'عنوان العرض وموضوعه'],[years.size>=2,'بيانات سنوات مختلفة'],[ss.some(sl=>/المدن|مدن|الرياض|جدة/.test(sl?.title+' '+sl?.text)),'عرض المدن'],[/https?:\/\/[^\s]+|الهيئة العامة للإحصاء/.test(content),'ذكر مصدر للبيانات'],[named(state),'حفظ العرض']]);
+ }
+ if(id==='healthy')return result([[b.theme==='basis'&&b.font==='Arial','نسق الأساس وخط Arial'],[normalize(first.title)==='الاطعمة الصحية','عنوان الأطعمة الصحية'],[filled(first.text),'العنوان الفرعي'],[second.layout==='content'&&normalize(second.title)==='الوصف','شريحة الوصف وتخطيطها'],[second.text?.trim().length>=10,'وصف الفائدة'],[named(state),'حفظ العرض']]);
+ if(id==='sport'){const pic=first.items?.find(x=>x.kind==='image'&&x.asset==='sport');return result([[first.title?.trim()==='الرياضات'&&filled(first.text),'عنوان واسم مستعار'],[!!pic,'صورة رياضية في الأولى'],[pic?.frame==='frame','نمط الصورة'],[pic?.w>28,'تكبير الصورة'],[pic?.x>=50&&pic?.y>=48,'نقل الصورة إلى أسفل اليمين'],[second.text?.trim().length>=8,'شريحة تصف الرياضة']]);}
+ if(id==='introduce')return result([[ss.length===5,'خمس شرائح'],[ss.length===5&&ss.every(s=>filled(s.title)),'عنوان في كل شريحة'],[new Set(ss.map(s=>s.text?.trim()).filter(Boolean)).size>=3,'ثلاثة نصوص مختلفة على الأقل'],[ss.slice(1).some(s=>s.transition&&s.transition!=='none'),'انتقال لشريحة تالية'],[ss.some(s=>s.textAnimation&&s.textAnimation!=='none'||s.items?.some(i=>i.animation&&i.animation!=='none')),'حركة على عنصر']]);
+ if(id==='holiday')return result([[ss.filter(s=>filled(s.title)&&filled(s.text)).length>=2,'شريحتان بمحتوى'],[media.some(i=>i.kind==='image'),'صورة'],[media.some(i=>i.kind==='video'),'مقطع فيديو'],[ss.some(s=>s.transition&&s.transition!=='none'),'انتقال'],[ss.some(s=>s.textAnimation&&s.textAnimation!=='none'||s.items?.some(i=>i.animation&&i.animation!=='none')),'تأثير حركة'],[ss.some(s=>filled(s.notes)),'ملاحظات المتحدث'],[named(state),'حفظ العرض']]);
+ return {score:0,feedback:'تدريب غير معروف'};
+}

@@ -1,0 +1,118 @@
+import {mergedPages} from './mail-merge.mjs';
+import {spellingIssues} from './proofing.mjs';
+import {named,result,taskId} from '../office-common/model.mjs';
+export const tasks=[
+ {id:'rgb-rectangle',title:'تعبئة شكل بقيم RGB',page:24,instructions:'حوّل AC و5E و2F من الستة عشري إلى العشري، ثم أدرج مستطيلًا واضبط تعبئته بقنوات اللون الناتجة.'},
+ {id:'sustainability',title:'وثيقة التنمية المستدامة',page:331,instructions:'اكتب عن الطاقة المتجددة، والبيئة والمحافظة عليها وحمايتها، والمدن الخضراء الصالحة للعيش. طبّق أنماط العنوان وأدرج جدول المحتويات. أنشئ قائمة متعددة المستويات للاقتصاد الدائري للكربون، واستورد محتوى بحثك من ملف نصي. حدّد مصطلح الطاقة المتجددة وترجمه من تبويب مراجعة.'},
+ {id:'group-survey',title:'استبانة البحث الجماعي',page:368,instructions:'اختر موضوعًا مع مجموعتك، وصمّم استبانة لجمع البيانات حوله. احفظ أسئلة الاستبانة في مستند لعرضها على زملائك.'},
+ {id:'store-review',title:'تقرير تقييم متجر إلكتروني',page:127,instructions:'اختر متجرًا يبيع أجهزة محمولة. دوّن اسمه أو رابطه وناقش إشارات الثقة وعلامات التحذير وأمان الاتصال ووسائل الدفع. قارن بمتجر آخر وبرّر اختيارك. يراجع المعلم دقة الأدلة والاستنتاج.'},
+ {id:'networks-article',title:'مقال مصوّر عن الشبكات وأدوات التواصل',page:296,instructions:'ابحث مع فريقك عن أنواع الشبكات وتاريخها وأدوات التواصل الحديثة. تحقّق من مصادرك واستعن بمعلمك. اكتب المقال بأسلوبك وأدرج صورة مناسبة واذكر المصدر أو المؤلف. يراجع المعلم دقة المحتوى والتعاون.'},
+ {id:'party-list',title:'دعوة وقائمة مستلمين',page:77,instructions:'اكتب دعوة تبدأ بكلمة عزيزي، وأنشئ قائمة عناوين بأسماء تدريبية من مراسلات ← تحديد المستلمين. خصص الحقول ثم احفظ المستند.'},
+ {id:'merged-invitations',title:'إتمام دمج الدعوات',page:86,instructions:'اكتب رسالة دعوة وأدرج حقول المستلمين. عاين الرسائل ثم أنشئ مستندًا مدمجًا وافتحه من قائمة ملف.'},
+
+ {id:'illustrated-report',title:'مشروع التصميم المتقدم للمستندات',page:246,instructions:'اختر مع مجموعتك موضوعًا للبحث. اكتب مستندًا يتضمن نصكم وصورًا وجدولًا منظمًا. استخدم الأعمدة والرأس والتذييل وأضف غلافًا. احفظ الملف واعرضه على زملائك.'},
+ {id:'riyadh-metro',title:'خطوط قطار الرياض',page:218,instructions:'أنشئ جدولًا من ٣ أعمدة و٦ صفوف باسم الخط والمحور والطول بالكيلومتر. بيانات الكتاب: الأزرق ٣٨ (العليا–البطحاء–الحاير)، الأحمر ٢٥٫٣ (الملك عبدالله)، البرتقالي ٤٠٫٧ (المدينة المنورة–الأمير سعد بن عبدالرحمن)، الأصفر ٢٩٫٦ (مطار الملك خالد)، الأخضر ١٢٫٩ (الملك عبدالعزيز). طبّق نمطًا وظلّل صف العناوين وأضف حدودًا خارجية ثم احفظ المستند.'},
+ {id:'traditional-food',title:'وجبات الطعام التقليدية',page:253,instructions:'ابحث عن أطعمة من بلدك. أدرج الصور في مستند وضع تحت كل صورة وصفًا للوجبة. اكتب عنوان المصدر ورابطه في نهاية المستند، ثم احفظه باسم وجبات الطعام التقليدية.'},
+ {id:'research-project',title:'مشروع البحث المصوّر',page:97,instructions:'اختر موضوعًا عن السياحة في مدينتك أو توسعة الحرمين أو المنتخب السعودي. اجمع المعلومات واكتبها في مستند. نسّق الفقرات وأدرج صورة ورسمًا توضيحيًا ثم راجع المستند واحفظه. اعرضه على مجموعتك.'},
+ {id:'security-proof',title:'تدقيق نص عن أمان الإنترنت',page:94,instructions:'راجع النص التدريبي البديل وصحّح الأخطاء الإملائية والنحوية. استخدم تبويب مراجعة أو حرّر النص مباشرة.'},
+ {id:'mosque-proof',title:'مراجعة نص المسجد العائم',page:95,instructions:'افحص النص التدريبي البديل عن المسجد العائم. قارن اقتراحات التصحيح ثم أصلح الأخطاء في مواضعها.'},
+ {id:'oil-print',title:'إعداد مستند للطباعة',page:96,instructions:'افتح ملف ← طباعة لمعاينة المستند. اضبط اتجاه الصفحة عموديًا واضبط عدد النسخ بحسب عدد أفراد الفريق. تستطيع فتح نافذة طباعة الجهاز بعد المعاينة.'},
+ {id:'design-process',title:'خطوات تصميم المجلة',page:89,instructions:'استخدم إدراج ثم SmartArt، واختر رسمًا يعرض مراحل تصميم مجلة بالترتيب. اكتب كل مرحلة في عنصر مستقل.'},
+ {id:'family-hierarchy',title:'شجرة العائلة',page:89,instructions:'أنشئ مستندًا واختر تخطيطًا هيكليًا يمثل شجرة عائلة. استخدم أسماء افتراضية.'},
+ {id:'nutrition-pyramid',title:'الهرم الغذائي',page:89,instructions:'اكتب عنوان الهرم الغذائي، وأدرج رسمًا هرميًا. سمّ مستويات الهرم وغيّر لون الرسم ثم احفظ المستند.'},
+ {id:'illustrated-facts',title:'تنسيق مستند باستخدام الصور',page:66,instructions:'أنشئ مستند «هل تعلم؟» وفق مثال الكتاب. أضف عناوين وفقرات عن المسجد الحرام والمها العربي ونيوم والعنكبوت، وأدرج صورتين مناسبتين من جهازك، ثم اضبط التفاف النص والحدود والتظليل.'},
+ {id:'weekend-paragraphs',title:'تنسيق النص والفقرات',page:76,instructions:'اكتب ثلاث فقرات تصف عطلة نهاية الأسبوع. اضغط مفتاح الإدخال مرة عند نهاية كل فقرة واترك السطر يلتف تلقائيًا.'},
+ {id:'fruit',title:'قائمة الفواكه بلغتين',page:52,instructions:'اكتب أسماء الفواكه تفاح، أناناس، موز، ثم apple وpineapple وbanana. ضع كل اسم في سطر مستقل.'},
+ {id:'edit',title:'تحرير الكلمات',page:63,instructions:'استبدل «التفاح» بعبارة «المشروبات الغازية»، واستبدل «مفيد» بعبارة «غير صحي»، ثم احذف كلمة «أيضًا». راجع الناتج.'},
+ {id:'headline',title:'تنسيق عنوان المقال',page:73,instructions:'حدد العنوان «التغير المناخي»، ثم طبّق عليه الغامق والمائل والتسطير. ميّزه بالأصفر واضبط حجمه على 16 نقطة. احفظ الملف باسم مناسب. هذا نص تدريبي بديل لملف الأنشطة الخارجي.'},
+ {id:'months',title:'ترقيم الشهور',page:79,instructions:'اكتب أسماء اثني عشر شهرًا هجريًا أو ميلاديًا، كل شهر في فقرة منفصلة. حدد الفقرات وطبّق عليها التعداد الرقمي.'},
+ {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
+];
+const paragraph=text=>({runs:[{text}]});
+export function initial(task){const id=taskId(task);const lines=id==='security-proof'?['نصائح الأمان عبر الإنترنت','المستخدمون يحمي البيانت على الحاسوبب بكلمة المرورر.']:id==='mosque-proof'?['المسجد العائم','المصلون يزور المسجدد قرب الشاطىء.']:id==='oil-print'?['النفط والغاز','تستخدم المصانع مشتقات النفط في صناعة منتجات متعددة.','يساعد الغاز على تشغيل محطات توليد الطاقة.']:id==='edit'?['التفاح لذيذ','إنه مفيد لصحتك أيضًا']:id==='headline'?['التغير المناخي','يبحث الطلاب أثر الاحتباس الحراري في مدينتهم.','يستعرض المقال طرق ترشيد الطاقة.']:[''];return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};}
+export function plain(p){if(p?.type==='diagram')return p.items.join(' ');if(p?.type==='table')return p.rows.flatMap(row=>row.map(cell=>cell.blocks.map(plain).join(' '))).join(' ');return (p?.runs||[]).map(r=>typeof r?.text==='string'?r.text:'').join('');}
+function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').toLowerCase();}
+function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
+export function grade(state,task){
+ const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ if(id==='rgb-rectangle'){const shapes=ps.filter(p=>p.type==='rectangle');return result([[shapes.length>0,'رسم المستطيل'],[shapes.some(p=>p.color?.toLowerCase()==='#ac5e2f'),'تعبئة الشكل بقيم RGB المطلوبة']]);}
+ if(id==='group-survey')return result([[lines.filter(Boolean).length>=3,'عنوان وفقرات للأسئلة'],[lines.filter(l=>/[؟?]|^(هل|كيف|ما|كم)/.test(l)).length>=2,'أسئلة لجمع المعلومات'],[named(state),'حفظ الاستبانة']]);
+ if(id==='sustainability'){
+  const headings=ps.filter(p=>p.heading).map(plain),toc=ps.find(p=>p.type==='toc');
+  return result([[[/الطاقة المتجددة/,/البيئة/,/المدن الخضراء/].every(rx=>headings.some(h=>rx.test(h))),'عناوين أقسام البحث'],[headings.length>=3&&JSON.stringify(toc?.entries)===JSON.stringify(headings),'جدول محتويات محدث'],[ps.some(p=>p.list&&p.level===2),'قائمة متعددة المستويات'],[ps.some(p=>p.imported&&plain(p).trim()),'نص مستورد'],[named(state),'مستند محفوظ']]);
+ }
+ if(id==='store-review')return result([[/https?:\/\/\S+|متجر\s+\S+/.test(text),'تحديد المتجر'],[/ثقة|موثوق|احتيال|تحذير/.test(text)&&/اتصال|HTTPS|تشفير/i.test(text),'مناقشة مؤشرات الثقة والاتصال'],[/دفع|الدفع/.test(text),'مناقشة خيارات الدفع'],[lines.filter(l=>l.length>15).length>=2,'تقرير ومبررات الاختيار'],[named(state),'حفظ التقرير']]);
+ if(id==='networks-article'){
+  return result([[lines.some(l=>/شبك|LAN|WAN/i.test(l))&&lines.filter(l=>l.length>20).length>=2,'كتابة المقال عن الشبكات في فقرات'],
+   [/تواصل|اتصال|مكالم/.test(text),'ذكر أدوات التواصل'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/'))),'صورة توضيحية'],
+   [lines.some(l=>/https?:\/\/[^\s]+|(?:المصدر|المؤلف|المرجع)\s*[:：]\s*\S{3}/i.test(l)),'نسبة المعلومات إلى المصدر'],[named(state),'حفظ نسخة المقال']]);
+ }
+ if(id==='party-list'||id==='merged-invitations'){
+  const body=state?.body||{},list=body.mailings,rows=list?.rows||[],fields=list?.fields||[];
+  if(id==='party-list')return result([[lines.some(v=>v.includes('عزيزي')),'تحية الدعوة'],[text.replace('عزيزي','').trim().length>5,'نص الدعوة'],[fields.length>0&&rows.length>=2&&rows.every(r=>r.some(v=>v.trim())),'قائمة المستلمين'],[named(state),'حفظ المستند']]);
+  const merged=rows.length?mergedPages(ps,list):[],out=merged.flatMap((p,i)=>p.map((v,j)=>i&&j===0?{...v,newPage:true}:v));
+  return result([[rows.length>=2,'مستلمان على الأقل'],[fields.some(f=>text.includes(normalize('«'+f+'»'))),'حقل دمج في المستند'],[merged.length>=2&&new Set(merged.map(p=>p.map(plain).join(' '))).size>=2,'دعوات مخصصة'],[out.length>0&&state.files?.some(f=>JSON.stringify(f?.body?.paragraphs)===JSON.stringify(out)),'حفظ ناتج الدمج']]);
+ }
+ if(id==='illustrated-report'){
+  const page=state?.body?.page||{},table=ps.find(p=>p.type==='table');
+  return result([[ps.some(p=>p.runs?.some(r=>r.text?.trim())),'كتابة محتوى البحث'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/'))),'إدراج صورة'],
+   [table?.rows?.length>=2&&table.rows.every(r=>r.length>=2&&r.every(c=>c.blocks.map(plain).join('').trim())),'جدول ببيانات وعناوين'],[page.columns==='2','تقسيم النص إلى أعمدة'],
+   [page.header?.trim()&&page.footer?.trim(),'الرأس والتذييل'],[page.cover?.trim(),'عنوان الغلاف'],[named(state),'حفظ البحث']]);
+ }
+ if(id==='riyadh-metro'){
+  const t=ps.filter(p=>p.type==='table').sort((a,b)=>b.rows.length-a.rows.length)[0],rows=t?.rows||[];
+  const norm=v=>String(v).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.').replace(/[إأآ]/g,'ا').replace(/\s+/g,'');
+  const data=rows.map(r=>r.map(c=>norm(c.blocks.map(plain).join(' '))));
+  const checks=[[rows.length===6&&rows.every(r=>r.length===3&&r.every(c=>(c.span||1)===1)),'ستة صفوف وثلاثة أعمدة'],[data[0]?.length===3&&['الخط','محور','الطول'].every((v,i)=>data[0][i].includes(v)),'عناوين الأعمدة']];
+  for(const [line,axis,km] of [['الازرق',['العليا','البطحاء','الحاير'],38],['الاحمر',['الملكعبدالله'],25.3],['البرتقالي',['المدينةالمنورة','سعدبنعبدالرحمن'],40.7],['الاصفر',['مطارالملكخالد'],29.6],['الاخضر',['الملكعبدالعزيز'],12.9]]){
+   checks.push([data.slice(1).some(r=>r[0]?.includes(line)&&axis.every(k=>r[1]?.includes(k))&&Number(r[2]?.match(/[0-9]+(?:\.[0-9]+)?/)?.[0])===km),'بيانات الخط '+line]);
+  }
+  return result([...checks,[['blue','green'].includes(t?.theme),'نمط الجدول'],[rows[0]?.length===3&&rows[0].every(c=>c.fill),'تظليل صف العناوين'],[t?.border==='outside','الحدود الخارجية'],[named(state),'حفظ المستند']]);
+ }
+
+ if(id==='traditional-food'){
+  const captions=[];
+  for(const [index,paragraph] of ps.entries()){
+   const runs=paragraph.runs??[];
+   for(const [position,run] of runs.entries()){
+    if(run.kind!=='picture'||!run.src?.startsWith('data:image/jpeg;base64,'))continue;
+    const following=runs.slice(position+1).map(part=>part.text??'').join('').trim()||plain(ps[index+1]).trim();
+    captions.push(following.length>=3&&!following.includes('://'));
+   }
+  }
+  const last=lines.filter(line=>line.trim()).slice(-2).join(' ');
+  return result([[captions.length>=2,'إدراج صور الوجبات'],[captions.length>=2&&captions.every(Boolean),'كتابة وصف بعد كل صورة'],[/https?:\/\/[^\s]+/.test(last),'ذكر رابط المصدر في نهاية المستند'],[named(state)&&normalize(state.name).includes('وجبات الطعام التقليدية'),'حفظ أحدث نسخة باسم النشاط']]);
+ }
+ if(id==='research-project'){
+  const body=ps.filter(p=>!p.type&&plain(p).trim().length>=18);
+  const drawings=ps.filter(p=>p.type==='diagram');
+  return result([[body.length>=2,'معلومات البحث في فقرتين'],[body.some(p=>p.align||p.border||p.fill||p.runs?.some(r=>r.bold||r.color)),'تنسيق النص'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/jpeg;base64,'))),'إدراج صورة'],[drawings.some(d=>d.items?.filter(t=>t.trim()).length>=2),'رسم توضيحي بعناصر معنونة'],[named(state),'حفظ أحدث نسخة']]);
+ }
+ if(['security-proof','mosque-proof'].includes(id)){
+  const initialText=initial(id).body.paragraphs.map(plain),issues=spellingIssues(initialText);
+  return result(issues.map(([wrong,right])=>[text.includes(normalize(right))&&!spellingIssues(ps.map(plain)).some(([error])=>error===wrong),right]));
+ }
+ if(id==='oil-print')return result([[state?.body?.page?.orientation==='portrait','اتجاه عمودي'],[Number.isInteger(state?.body?.print?.copies)&&state.body.print.copies>0,'تعيين عدد النسخ'],[lines.some(l=>l.includes('النفط')),'الإبقاء على محتوى المستند']]);
+ const diagramTasks={'design-process':'process','family-hierarchy':'hierarchy','nutrition-pyramid':'pyramid'};
+ if(Object.hasOwn(diagramTasks,id)){
+  const diagram=ps.find(p=>p.type==='diagram'&&p.layout===diagramTasks[id]);
+  const checks=[[!!diagram,'التخطيط المناسب'],[new Set(diagram?.items?.map(normalize).filter(Boolean)).size>=3,'تسمية ثلاثة عناصر مختلفة']];
+  if(id==='nutrition-pyramid')checks.push([lines.some(l=>l.includes('الهرم الغذائي')),'عنوان الهرم الغذائي'],[diagram?.color&&diagram.color!=='#bee6db','تغيير لون الهرم'],[named(state),'حفظ المستند']);
+  return result(checks);
+ }
+ if(id==='illustrated-facts'){
+  const images=ps.flatMap(p=>p.runs??[]).filter(r=>r.kind==='picture'&&r.src?.startsWith('data:image/jpeg;base64,'));
+  return result([[text.includes('هل تعلم'),'عنوان المستند'],[lines.filter(l=>l.length>16).length>=4,'أربع فقرات معلومات'],[images.length>=2,'إدراج صورتين'],[images.some(r=>['left','right'].includes(r.wrap)),'التفاف النص حول صورة'],[ps.some(p=>p.border),'حدود الفقرة'],[ps.some(p=>p.fill),'تظليل الفقرة']]);
+ }
+ if(id==='weekend-paragraphs')return result([[lines.filter(Boolean).length===3,'ثلاث فقرات مستقلة'],...Array.from({length:3},(_,i)=>[(lines.filter(Boolean)[i]||'').split(/\s+/).length>=3,'كتابة محتوى الفقرة '+(i+1)])]);
+ if(id==='fruit'){return result(['تفاح','اناناس','موز','apple','pineapple','banana'].map((v,i)=>[lines[i]===v,'السطر '+(i+1)+' '+v]));}
+ if(id==='edit')return result([[text.includes('المشروبات الغازية')&&!text.includes('التفاح'),'استبدال التفاح'],[text.includes('غير صحي')&&!text.includes('مفيد'),'تعديل الوصف'],[text.length>15&&!text.includes('ايضا'),'حذف الكلمة الأخيرة'],[text.includes('لذيذ')&&text.includes('لصحتك'),'الإبقاء على بقية النص']]);
+ if(id==='headline'){const title=ps[0];return result([[lines[0]==='التغير المناخي','الإبقاء على العنوان'],[styled(title,'bold'),'خط غامق'],[styled(title,'italic'),'خط مائل'],[styled(title,'underline'),'تسطير'],[styled(title,'highlight',v=>['yellow','#ffff00','rgb(255, 255, 0)'].includes(v)),'تمييز أصفر'],[styled(title,'size',v=>Number(v)===16),'حجم 16 نقطة'],[named(state),'حفظ أحدث نسخة']]);}
+ if(id==='months'){
+  const sets=[['محرم','صفر','ربيع الاول','ربيع الاخر','جمادى الاولى','جمادى الاخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'],['يناير','فبراير','مارس','ابريل','مايو','يونيو','يوليو','اغسطس','سبتمبر','اكتوبر','نوفمبر','ديسمبر']];
+  const canon=t=>t.replace('الثاني','الاخر').replace('الثانية','الاخرة').replace(/^ذي /,'ذو ').replace(/^ذو القعده$/,'ذو القعدة');
+  const which=sets.map(s=>s.filter(v=>lines.map(canon).includes(v)).length);const months=sets[which[1]>which[0]?1:0];return result(months.map(v=>[ps.some((p,i)=>canon(lines[i])===v&&p.list==='ol'),'ترقيم '+v]));
+ }
+ if(id==='city'){const body=ps.slice(1).filter(p=>plain(p).trim().length>=12);return result([[lines[0]?.length>=3&&styled(ps[0],'bold'),'عنوان مميز'],[body.length>=2,'فقرتان تصفان المكانين'],[body.length>=2&&body.every(p=>p.border),'إطار كل فقرة'],[new Set(body.map(p=>p.fill).filter(Boolean)).size>=2,'تظليل مختلف'],[named(state),'حفظ المقال']]);}
+ return {score:0,feedback:'تدريب غير معروف'};
+}

@@ -1,0 +1,38 @@
+import {initial} from './model.mjs';
+export function mount(host,state,onChange){
+ let s={...initial(),...state},mode='files',busy=false;
+ const root=document.createElement('section');root.dir='rtl';root.className='mx-cloud';
+ root.innerHTML='<style>.mx-cloud header{background:#17639a;color:white;padding:14px}.mx-cloud nav,.mx-cloud article{display:flex;flex-wrap:wrap;gap:10px;padding:14px;align-items:center}.mx-cloud label{display:inline-grid;gap:4px}.mx-cloud output{display:block;padding:6px}.mx-cloud article{min-height:130px;align-content:start}</style><header>محرك الملفات · مساحة تدريبية</header><nav></nav><article></article><output role="status"></output>';
+ host.replaceChildren(root);const nav=root.querySelector('nav'),area=root.querySelector('article'),status=root.querySelector('output');
+ function node(parent,tag,text){const el=document.createElement(tag);el.textContent=text||'';parent.append(el);return el;}
+ function btn(parent,title,action){const b=node(parent,'button',title);b.type='button';b.onclick=action;return b;}
+ function save(next){s=next;onChange(s);draw();}
+ function update(id,patch){save({...s,folders:s.folders.map(f=>f.id===id?{...f,...patch}:f)});}
+ function draw(){nav.replaceChildren();area.replaceChildren();
+ const f=s.folders.find(f=>f.id===s.current);
+ btn(nav,'ملفاتي',()=>{mode='files';save({...s,current:null});});
+ if(!f){
+  btn(nav,'جديد · مجلد',()=>{mode='new';draw();});
+  if(mode==='new'){const l=node(area,'label','اسم المجلد'),input=node(l,'input');input.maxLength=80;btn(area,'إنشاء',()=>{const name=input.value.trim();if(!name||s.folders.some(f=>f.name===name)){status.textContent='أدخل اسمًا جديدًا.';return;}mode='files';save({...s,folders:[...s.folders,{id:crypto.randomUUID(),name,files:[],share:null}]});});}
+  for(const folder of s.folders)btn(area,'▣ '+folder.name,()=>{mode='files';save({...s,current:folder.id});});return;
+ }
+ node(nav,'strong',f.name);btn(nav,'مشاركة',()=>{mode='share';draw();});btn(nav,'الملفات',()=>{mode='files';draw();});
+ if(mode==='share'){const recipients=['science@example.test','arts@example.test','tech@example.test'].map(email=>{const l=node(area,'label',email),input=node(l,'input');input.type='checkbox';input.checked=f.share?.recipients.includes(email)||false;return {email,input};});
+  const label=node(area,'label','رسالة المشاركة'),msg=node(label,'textarea');msg.maxLength=400;msg.value=f.share?.message||'';
+  const access=node(area,'label','السماح بالتحرير'),edit=node(access,'input');edit.type='checkbox';edit.checked=!!f.share?.edit;
+  btn(area,'إرسال',()=>{const ids=recipients.filter(v=>v.input.checked).map(v=>v.email);if(!ids.length){status.textContent='اختر مستلمًا من دليل التدريب.';return;}mode='files';update(f.id,{share:{recipients:ids,message:msg.value,edit:edit.checked}});status.textContent='حُفظت المشاركة داخل المحاكاة.';});return;
+ }
+ const l=node(area,'label','تحميل ملفات من جهازك'),pick=node(l,'input');pick.type='file';pick.multiple=true;pick.accept='.doc,.docx,.odt,.txt,.json,.png,.jpg,.jpeg,.webp';
+ pick.onchange=async()=>{if(busy)return;busy=true;const chosen=[...pick.files];try{
+ const total=s.folders.flatMap(f=>f.files).reduce((n,x)=>n+x.data.length,0);
+ if(total+chosen.reduce((n,x)=>n+4*Math.ceil(x.size/3),0)>360000)throw Error('يتجاوز الاختيار مساحة النشاط. اختر صورًا أصغر.');
+ const files=[...f.files];for(const file of chosen){if(!file.size||!(/\.(docx?|odt|txt|json|png|jpe?g|webp)$/i).test(file.name))throw Error('نوع ملف غير مدعوم أو ملف فارغ.');
+ if(files.some(x=>x.name===file.name))throw Error('اسم الملف مستخدم بالفعل.');
+ const bytes=new Uint8Array(await file.arrayBuffer());let raw='';for(const byte of bytes)raw+=String.fromCharCode(byte);files.push({name:file.name,data:btoa(raw)});}
+ update(f.id,{files});status.textContent='اكتمل التحميل.';
+ }catch(e){status.textContent=e.message;}finally{busy=false;}};
+ for(const file of f.files){const link=node(area,'a',file.name);link.href='data:application/octet-stream;base64,'+file.data;link.download=file.name;}
+ if(f.share)node(area,'p','تمت المشاركة مع '+f.share.recipients.join('، ')+(f.share.edit?' · يمكن التحرير':' · عرض فقط'));
+ }
+ draw();
+}

@@ -1,0 +1,111 @@
+{
+  "grade": 10,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "تمثيل البيانات",
+      "start": 13,
+      "end": 25
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "مشروع الوحدة",
+      "start": 68,
+      "end": 68
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 115,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "العمل مع المستندات عبر الإنترنت",
+      "start": 71,
+      "end": 78
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الخرائط الذهنية",
+      "start": 106,
+      "end": 114
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الاجتماعات عبر الإنترنت",
+      "start": 79,
+      "end": 91
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "بث العرض التقديمي",
+      "start": 92,
+      "end": 98
+    }
+  ],
+  "activities": [
+    {
+      "program": "media",
+      "task": "bitmap-size",
+      "page": 24
+    },
+    {
+      "program": "slides",
+      "task": "computing-history",
+      "page": 68
+    },
+    {
+      "program": "slides",
+      "task": "solar-projects",
+      "page": 115
+    },
+    {
+      "program": "word",
+      "task": "rgb-rectangle",
+      "page": 24
+    },
+    {
+      "program": "logic",
+      "task": "half-adder",
+      "page": 25
+    },
+    {
+      "program": "gdrive",
+      "task": "national-day-planning",
+      "page": 78
+    },
+    {
+      "program": "freeplane",
+      "task": "computer-map",
+      "page": 114
+    },
+    {
+      "program": "freeplane",
+      "task": "renewable-map",
+      "page": 113
+    },
+    {
+      "program": "teams",
+      "task": "online-meeting",
+      "page": 90
+    },
+    {
+      "program": "teams",
+      "task": "national-day-meeting",
+      "page": 91
+    },
+    {
+      "program": "slides",
+      "task": "broadcast-deck",
+      "page": 97
+    }
+  ]
+}

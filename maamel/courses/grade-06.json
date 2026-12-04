@@ -1,0 +1,564 @@
+{
+  "grade": 6,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "التصميم ثلاثي الأبعاد",
+      "lesson": "مقدمة إلى النمذجة ثلاثية الأبعاد",
+      "start": 12,
+      "end": 35
+    },
+    {
+      "term": 1,
+      "unit": "التصميم ثلاثي الأبعاد",
+      "lesson": "معالجة الأشكال ثلاثية الأبعاد",
+      "start": 36,
+      "end": 55
+    },
+    {
+      "term": 1,
+      "unit": "التصميم ثلاثي الأبعاد",
+      "lesson": "مشروع الوحدة",
+      "start": 56,
+      "end": 56
+    },
+    {
+      "term": 1,
+      "unit": "جداول البيانات",
+      "lesson": "تنفيذ العمليات الحسابية",
+      "start": 61,
+      "end": 78
+    },
+    {
+      "term": 1,
+      "unit": "جداول البيانات",
+      "lesson": "المخططات البيانية",
+      "start": 79,
+      "end": 90
+    },
+    {
+      "term": 1,
+      "unit": "جداول البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 91,
+      "end": 91
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "إنشاء قاعدة بيانات",
+      "start": 108,
+      "end": 117
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "الفرز والتصفية",
+      "start": 118,
+      "end": 122
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 127,
+      "end": 127
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "التكرار في سكراتش",
+      "start": 134,
+      "end": 141
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "برمجة العمليات الحسابية",
+      "start": 142,
+      "end": 152
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "اتخاذ القرارات",
+      "start": 153,
+      "end": 155
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "الإحداثيات في سكراتش",
+      "start": 160,
+      "end": 171
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "المعاملات المنطقية في سكراتش",
+      "start": 172,
+      "end": 179
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "الألعاب في سكراتش",
+      "start": 180,
+      "end": 190
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام سكراتش",
+      "lesson": "مشروع الوحدة",
+      "start": 191,
+      "end": 191
+    },
+    {
+      "term": 2,
+      "unit": "التصميم المتقدم للمستندات",
+      "lesson": "إنشاء الجداول وتنسيقها",
+      "start": 211,
+      "end": 218
+    },
+    {
+      "term": 2,
+      "unit": "التصميم المتقدم للمستندات",
+      "lesson": "مشروع الوحدة",
+      "start": 246,
+      "end": 246
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "تقويم الجزء الأول",
+      "start": 194,
+      "end": 203
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "تصميم المواقع الإلكترونية",
+      "start": 252,
+      "end": 271
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "إضافة الصفحات",
+      "start": 272,
+      "end": 282
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "نشر الموقع الإلكتروني",
+      "start": 283,
+      "end": 291
+    },
+    {
+      "term": 2,
+      "unit": "تصميم المواقع الإلكترونية",
+      "lesson": "مشروع الوحدة",
+      "start": 292,
+      "end": 293
+    },
+    {
+      "term": 2,
+      "unit": "تصميم ألعاب جهاز الحاسب",
+      "lesson": "تخطيط وتصميم ألعاب جهاز الحاسب",
+      "start": 296,
+      "end": 313
+    },
+    {
+      "term": 2,
+      "unit": "تصميم ألعاب جهاز الحاسب",
+      "lesson": "برمجة ألعاب جهاز الحاسب",
+      "start": 314,
+      "end": 326
+    },
+    {
+      "term": 2,
+      "unit": "تصميم ألعاب جهاز الحاسب",
+      "lesson": "مشروع الوحدة",
+      "start": 327,
+      "end": 329
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "مستشعرات الروبوت",
+      "start": 334,
+      "end": 347
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "اتخاذ القرارات",
+      "start": 348,
+      "end": 362
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "إنشاء الخرائط",
+      "start": 363,
+      "end": 377
+    },
+    {
+      "term": 2,
+      "unit": "المستشعرات في علم الروبوت",
+      "lesson": "مشروع الروبوت الحارس",
+      "start": 378,
+      "end": 378
+    },
+    {
+      "term": 2,
+      "unit": "تقويم الجزء الثاني",
+      "lesson": "اختبر نفسك",
+      "start": 387,
+      "end": 394
+    }
+  ],
+  "activities": [
+    {
+      "program": "cad",
+      "task": "size-solids",
+      "page": 34
+    },
+    {
+      "program": "cad",
+      "task": "turn-solids",
+      "page": 35
+    },
+    {
+      "program": "cad",
+      "task": "desk-base",
+      "page": 38
+    },
+    {
+      "program": "cad",
+      "task": "pencil-holder",
+      "page": 40
+    },
+    {
+      "program": "cad",
+      "task": "hollow-cup",
+      "page": 44
+    },
+    {
+      "program": "cad",
+      "task": "hollow-box",
+      "page": 48
+    },
+    {
+      "program": "cad",
+      "task": "murabba-cube",
+      "page": 53
+    },
+    {
+      "program": "cad",
+      "task": "color-solids",
+      "page": 54
+    },
+    {
+      "program": "cad",
+      "task": "stack-solids",
+      "page": 54
+    },
+    {
+      "program": "cad",
+      "task": "drink-holder",
+      "page": 51
+    },
+    {
+      "program": "cad",
+      "task": "hex-opening",
+      "page": 55
+    },
+    {
+      "program": "cad",
+      "task": "kingdom-centre",
+      "page": 56
+    },
+    {
+      "program": "sheets",
+      "task": "order-operations",
+      "page": 66
+    },
+    {
+      "program": "sheets",
+      "task": "grocery-discount",
+      "page": 69
+    },
+    {
+      "program": "sheets",
+      "task": "power-percent",
+      "page": 73
+    },
+    {
+      "program": "sheets",
+      "task": "preorder-tax",
+      "page": 74
+    },
+    {
+      "program": "sheets",
+      "task": "food-columns",
+      "page": 83
+    },
+    {
+      "program": "sheets",
+      "task": "shopping-doughnut",
+      "page": 85
+    },
+    {
+      "program": "sheets",
+      "task": "print-margins",
+      "page": 87
+    },
+    {
+      "program": "sheets",
+      "task": "shape-areas",
+      "page": 76
+    },
+    {
+      "program": "sheets",
+      "task": "research-chart",
+      "page": 91
+    },
+    {
+      "program": "sheets",
+      "task": "database-table",
+      "page": 111
+    },
+    {
+      "program": "sheets",
+      "task": "sort-roster",
+      "page": 120
+    },
+    {
+      "program": "sheets",
+      "task": "filter-section",
+      "page": 121
+    },
+    {
+      "program": "sheets",
+      "task": "habitat-database",
+      "page": 127
+    },
+    {
+      "program": "sheets",
+      "task": "produce-database",
+      "page": 127
+    },
+    {
+      "program": "scratch",
+      "task": "until-space",
+      "page": 140
+    },
+    {
+      "program": "scratch",
+      "task": "until-s",
+      "page": 140
+    },
+    {
+      "program": "scratch",
+      "task": "turn-until-key",
+      "page": 140
+    },
+    {
+      "program": "scratch",
+      "task": "sum-inputs",
+      "page": 148
+    },
+    {
+      "program": "scratch",
+      "task": "choose-turn",
+      "page": 154
+    },
+    {
+      "program": "scratch",
+      "task": "instant-origin",
+      "page": 164
+    },
+    {
+      "program": "scratch",
+      "task": "glide-origin",
+      "page": 164
+    },
+    {
+      "program": "scratch",
+      "task": "place-sports",
+      "page": 170
+    },
+    {
+      "program": "scratch",
+      "task": "wait-pointer",
+      "page": 176
+    },
+    {
+      "program": "scratch",
+      "task": "two-keys-stamp",
+      "page": 179
+    },
+    {
+      "program": "scratch",
+      "task": "rocket-arrows",
+      "page": 181
+    },
+    {
+      "program": "scratch",
+      "task": "city-scroll",
+      "page": 182
+    },
+    {
+      "program": "scratch",
+      "task": "rocket-points",
+      "page": 187
+    },
+    {
+      "program": "scratch",
+      "task": "dive-catch",
+      "page": 191
+    },
+    {
+      "program": "word",
+      "task": "riyadh-metro",
+      "page": 218
+    },
+    {
+      "program": "word",
+      "task": "illustrated-report",
+      "page": 246
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-194",
+      "page": 194
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-195",
+      "page": 195
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-196",
+      "page": 196
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-197",
+      "page": 197
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-198",
+      "page": 198
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-199",
+      "page": 199
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-200",
+      "page": 200
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-201",
+      "page": 201
+    },
+    {
+      "program": "review",
+      "task": "sixth-review-202",
+      "page": 202
+    },
+    {
+      "program": "siteslab",
+      "task": "city-event",
+      "page": 271
+    },
+    {
+      "program": "siteslab",
+      "task": "line-project",
+      "page": 282
+    },
+    {
+      "program": "siteslab",
+      "task": "explore-trojena",
+      "page": 291
+    },
+    {
+      "program": "siteslab",
+      "task": "personal-site",
+      "page": 292
+    },
+    {
+      "program": "kodu",
+      "task": "race-world",
+      "page": 313
+    },
+    {
+      "program": "kodu",
+      "task": "race-program",
+      "page": 326
+    },
+    {
+      "program": "kodu",
+      "task": "underwater",
+      "page": 328
+    },
+    {
+      "program": "robot",
+      "task": "stop-before-rock",
+      "page": 347
+    },
+    {
+      "program": "robot",
+      "task": "stop-on-yellow",
+      "page": 347
+    },
+    {
+      "program": "robot",
+      "task": "green-signal",
+      "page": 362
+    },
+    {
+      "program": "robot",
+      "task": "avoid-wall",
+      "page": 362
+    },
+    {
+      "program": "robot",
+      "task": "signal-brown",
+      "page": 375
+    },
+    {
+      "program": "robot",
+      "task": "obstacle-turn",
+      "page": 376
+    },
+    {
+      "program": "robot",
+      "task": "guard",
+      "page": 378
+    },
+    {
+      "program": "robot",
+      "task": "stop-25",
+      "page": 393
+    },
+    {
+      "program": "robot",
+      "task": "stop-green",
+      "page": 393
+    },
+    {
+      "program": "robot",
+      "task": "stop-red",
+      "page": 394
+    }
+  ]
+}
