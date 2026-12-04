@@ -1,6 +1,11 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 export const tasks=[
+ ['name-dict','قاموس الاسم',193,'خزّن الاسم الأول واسم العائلة في قاموس واطبعه. استخدم اسمًا تدريبيًا.'],
+ ['contact-dict','قاموس الهاتف والاسم',193,'اقرأ رقم هاتف تجريبي ثم اسمًا افتراضيًا، وخزّنهما في قاموس واطبعهما.'],
+ ['friends-dict','تعديل قاموس الأصدقاء',194,'أنشئ قاموسًا بأسماء أولى وأسماء عائلات لثلاث شخصيات افتراضية، ثم أضف رابعة، ثم أفرغ القاموس. اطبع القاموس بعد كل خطوة.'],
+ ['marks-dict','مفاتيح قاموس المعدلات وقيمه',194,'أنشئ قاموسًا لخمسة أسماء افتراضية ومعدلاتها. اطبع المفاتيح والقيم، أضف اسمًا ومعدله ثم اطبع القيم الجديدة وأفرغ القاموس.'],
+ ['families-list','إحصاء بيانات العوائل',200,'أنشئ القائمة المتداخلة Families بصفوف Hamad وJassem وIbrahem. أعداد الذكور والإناث بالترتيب (2،3) و(2،4) و(4،0). اعرض البيانات ثم اطبع مجموع الذكور ومجموع الإناث.'],
  ['riyadh-file','قراءة ملف الرياض',213,'أنشئ file.txt واكتب Riyadh ثم سطرًا جديدًا يحمل 2023. أعد فتح الملف للقراءة واطبع محتواه.'],
  ['profile-file','قراءة ملف وإلحاق عنوان',213,'أنشئ name.txt باسم تدريبي ثلاثي. اقرأ الاسم ثم ألحق عنوانًا افتراضيًا في سطر مستقل. استخدم بيانات مصطنعة.'],
  ['weekly-temperature','متوسط حرارة يناير',214,'اكتب متوسطات الحرارة الأسبوعية لمدينة الرياض في temperature.txt، كل قيمة في سطر، ثم اقرأها واحسب المتوسط وألحقه في سطر أخير.'],
@@ -37,6 +42,32 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['name-dict','contact-dict','friends-dict','marks-dict','families-list'].includes(id)){
+  const inputs=id==='contact-dict'?['5550102','ريم']:[];
+  const checks=[];
+  try{
+   const r=replay(s.source,inputs),printed=r.lines.flat(),dicts=printed.filter(v=>v instanceof Map);
+   const final=[...r.vars.values()].filter(v=>v instanceof Map);
+   const words=v=>typeof v==='string'&&v.trim().length>0;
+   if(id==='name-dict'){
+    checks.push(dicts.some(d=>d.size===1&&[...d].every(([k,v])=>words(k)&&words(v))||d.size===2&&[...d.values()].every(words)));
+   }else if(id==='contact-dict'){
+    const hasContact=d=>inputs.every(x=>[...d.keys(),...d.values()].some(v=>String(v)===x));
+    checks.push(r.consumed===2,final.some(hasContact),dicts.some(hasContact)||inputs.every(x=>printed.some(v=>String(v)===x)));
+   }else if(id==='friends-dict'){
+    const [first,next,end]=dicts;
+    checks.push(first?.size===3&&[...first].every(([k,v])=>words(k)&&words(v)),next?.size===4&&first?.size===3&&[...first].every(([k,v])=>next.get(k)===v),end?.size===0&&final.some(d=>!d.size));
+   }else if(id==='marks-dict'){
+    const lists=printed.filter(Array.isArray),[keys,before,after]=lists;
+    checks.push(keys?.length===5&&keys.every(words)&&new Set(keys).size===5,before?.length===5&&before.every(Number.isFinite),after?.length===6&&after.every(Number.isFinite)&&before?.every((v,i)=>after[i]===v),final.some(d=>!d.size));
+   }else{
+    const expected=[['Hamad',2,3],['Jassem',2,4],['Ibrahem',4,0]];
+    const shown=printed.flat(2).map(String);
+    checks.push(JSON.stringify(r.vars.get('Families'))===JSON.stringify(expected),expected.flat().every((v,i)=>shown[i]===String(v)),shown.slice(9).join(' ').match(/\b8\b/)!=null&&shown.slice(9).join(' ').match(/\b7\b/)!=null);
+   }
+  }catch{return {score:0,feedback:'تحقق من تشغيل البرنامج. يستطيع المعلم مراجعة الحلول البديلة.'};}
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'راجع البيانات المطبوعة وترتيب الخطوات في النشاط.'};
+ }
  if(['riyadh-file','profile-file','weekly-temperature','grade-files'].includes(id)){
   const files=s?.textFiles||{},run=s?.fileRun,read=Array.isArray(run?.read)&&run.source===s.source?run.read:[];
   const values=v=>String(v??'').trim().split(/\s+/).map(Number);

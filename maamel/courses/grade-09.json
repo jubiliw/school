@@ -196,6 +196,31 @@
       "program": "python",
       "task": "grade-files",
       "page": 215
+    },
+    {
+      "program": "python",
+      "task": "name-dict",
+      "page": 193
+    },
+    {
+      "program": "python",
+      "task": "contact-dict",
+      "page": 193
+    },
+    {
+      "program": "python",
+      "task": "friends-dict",
+      "page": 194
+    },
+    {
+      "program": "python",
+      "task": "marks-dict",
+      "page": 194
+    },
+    {
+      "program": "python",
+      "task": "families-list",
+      "page": 200
     }
   ]
 }
