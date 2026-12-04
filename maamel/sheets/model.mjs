@@ -21,6 +21,7 @@ const voteCounts=[192,100,52,178,100];
 const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/04','24/03/03','28/05/04','01/01/03'];
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 export const tasks=[
+ {id:'after-school-chart',title:'ساعات الأنشطة بعد المدرسة',page:318,instructions:'استورد G8.3.1.1_After_school_activities.xlsx. قارن بيانات A2:G8 بمخطط أعمدة. أدخل ساعات الأنشطة الأسبوعية واجمعها ثم ارسم الإجماليات بمخطط دائري. في نطاق المخطط أدخل نطاق العناوين B7:G7 ثم فاصلة ثم نطاق القيم B10:G10.'},
  {id:'research-graphs',title:'مشروع تحليل الإحصاءات',page:332,instructions:'اختر مع مجموعتك إحصاءات النفايات أو السياحة خلال خمس سنوات أو ميداليات الدول خلال عشر سنوات. وثّق المصادر في خلايا الورقة. حدّد البيانات واعرضها بمخطط من التحليل السريع ومخططات مصغّرة. نفّذ قاعدة التنسيق التي يحددها المعلم، واكتب أبرز النتائج في SmartArt وعدّل ألوانه ونمطه. يراجع المعلم صحة البيانات والاستنتاجات.'},
  {id:'invoice-diagram',title:'تحرير مخططات الفواتير',page:331,instructions:'افتح مصنف الفواتير. اعرض اتجاه التكلفة بالمخططات المصغّرة في D1:D14 وقارن استهلاك الماء والكهرباء بمخططين من التحليل السريع. عدّل حجم المخططين ثم أدرج SmartArt يلخص الإجمالي. غيّر لونه ونمطه واحفظ عملك.'},
  {id:'utility-bills',title:'تحليل فواتير الكهرباء والماء',page:319,instructions:'استورد مصنف G8.3.1.1_Invoice.xlsx. أنشئ مخطط أعمدة لمقارنة فواتير ثمانية أشهر ومخططًا خطيًا للإجمالي وقارن النتائج. حدّد E3:E14 وأدرج مخططات مصغرة من عمودَي التكلفة وميّز نقاطها، ثم طبّق تعبئة شرطية حمراء على القيم من ٥٠ إلى ٦٠ واحفظ المصنف.'},
@@ -245,6 +246,12 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='after-school-chart'){
+  const charts=state.body.charts||[];
+  const bar=charts.some(ch=>ch.kind==='column'&&ch.source==='A2:G8'&&chartData(cells,ch.source).series.every(s=>s.points.filter(Number.isFinite).length>=5));
+  const pie=charts.some(ch=>{if(ch.kind!=='pie'||!/^B7:G7\s*[,;]\s*B10:G10$/i.test(ch.source))return false;const d=chartData(cells,ch.source);return d.labels.every(Boolean)&&d.series[0].points.every(n=>Number.isFinite(n)&&n>=0)&&d.series[0].points.some(n=>n>0);});
+  return result([[bar,'أعمدة لساعات الأنشطة'],[[...'BCDEFG'].every(c=>cells[c+'10']?.raw?.startsWith('=')&&Number.isFinite(evaluate(cells,c+'10'))),'صيغ الإجماليات في الصف العاشر'],[pie,'مخطط دائري بالعناوين والقيم من النطاقين المطلوبين']]);
+ }
  if(['research-graphs','invoice-diagram'].includes(id)){
   const body=state.body,charts=(body.charts||[]).filter(ch=>{try{return chartData(cells,ch.source).series.some(s=>s.points.filter(Number.isFinite).length>=2);}catch{return false;}});
   const sparkCells=Object.entries(cells).filter(([a,c])=>c.spark&&sparkValues(cells,+a.slice(1),c.spark.columns,evaluate).filter(Number.isFinite).length>=2);

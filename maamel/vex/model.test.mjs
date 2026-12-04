@@ -25,3 +25,12 @@ test('checks geometric results of the circle and square projects',()=>{
  square.push(['print','ضلع'],['drive',400],['right',90],['end'],['speed',25],['turnSpeed',25],['heading',45],['untilX',400],['print','النهاية']);
  assert.equal(grade(program('art',square),'square-diagonal').score,100);
 });
+test('numeric variables, arithmetic, parity and parameterized motion',()=>{
+ const parity=program('grid',[['set',7],['set',3],['ifOdd','a-b'],['print','العدد فردي'],['endif'],['ifEven','a-b'],['print','العدد زوجي'],['endif']]);
+ parity.blocks[0].name='a';parity.blocks[1].name='b';assert.equal(grade(parity,'difference-parity').score,100);
+ const spiral=program('art',[['set',20],['penDown'],['repeat',9],['drive','side'],['change',10],['right',120],['end']]);spiral.blocks[0].name=spiral.blocks[4].name='side';assert.equal(grade(spiral,'triangle-spiral').score,100);
+ for(const [n,length,id] of [[4,400,'four-squares'],[9,200,'nine-squares']]){
+  const s=program('grid',[['penDown'],['repeat',n],['call',length],['penUp'],['drive',length],['right',90],['drive',length],['left',90],['penDown'],['end'],['define'],['repeat',4],['drive','side'],['right',90],['end'],['finish']]);
+  s.blocks[2].name=s.blocks[10].name='square';s.blocks[10].param='side';assert.equal(grade(s,id).score,100);
+ }
+});

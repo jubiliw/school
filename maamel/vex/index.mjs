@@ -1,3 +1,4 @@
+import {mazeStart,drawMaze} from './maze.mjs';
 import {initial,commands,execute} from './model.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 export function mount(host,input,onChange){
@@ -9,7 +10,7 @@ export function mount(host,input,onChange){
  function stop(){clearTimeout(timer);version++}
  function save(){stop();onChange(structuredClone(state));draw([])}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
- const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن']],v=>{state.field=v;save()});playground.value=state.field;
+ const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
  bar.append(field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([])}));
  function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
  for(const [op,[title]] of Object.entries(commands)){
@@ -21,7 +22,12 @@ export function mount(host,input,onChange){
   drop(script,state.blocks.length);
   state.blocks.forEach((b,i)=>{
    const row=el('div'),[label,def]=commands[b.op];row.style.cssText='padding:.35rem;margin:.15rem;background:#e0eefb;border-inline-start:4px solid #2767a0';row.append(el('span',label));drop(row,i);
-   if(def!==undefined){const val=el('input');val.type=b.op==='color'?'color':typeof def==='number'?'number':'text';val.style.width='5rem';val.value=b.value;val.maxLength=120;val.setAttribute('aria-label',label);val.oninput=()=>{b.value=val.value;save()};row.append(val)}
+   if(['set','change','define','call'].includes(b.op)){
+    const label=['set','change'].includes(b.op)?'اسم المتغير':'اسم اللبنة';
+    const inp=el('input');inp.placeholder=label;inp.setAttribute('aria-label',label);inp.maxLength=32;inp.value=b.name||'';inp.oninput=()=>{b.name=inp.value.trim();save();};row.append(inp);
+    if(b.op==='define'){const param=el('input');param.placeholder='معامل اختياري';param.setAttribute('aria-label','اسم المعامل');param.maxLength=32;param.value=b.param||'';param.oninput=()=>{b.param=param.value.trim();save();};row.append(param);}
+   }
+   if(def!==undefined){const val=el('input');val.type=b.op==='color'?'color':'text';val.style.width='5rem';val.value=b.value;val.maxLength=120;val.setAttribute('aria-label',label);val.oninput=()=>{b.value=val.value;save()};row.append(val)}
    for(const [title,d] of [['أعلى',-1],['أسفل',1]]){const j=i+d,btn=button(title,()=>{[state.blocks[i],state.blocks[j]]=[state.blocks[j],state.blocks[i]];save();render()});btn.disabled=j<0||j>=state.blocks.length;row.append(btn)}
    row.append(button('حذف',()=>{state.blocks.splice(i,1);save();render()}));script.append(row);
   });
@@ -30,8 +36,9 @@ export function mount(host,input,onChange){
   const ctx=canvas.getContext('2d'),px=n=>250+n/4,py=n=>250-n/4,origin=state.field==='grid'?-900:0;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);ctx.strokeStyle='#ccd4d9';ctx.lineWidth=1;ctx.strokeRect(0,0,500,500);
   if(state.field==='grid')for(let i=0;i<=500;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,500);ctx.moveTo(0,i);ctx.lineTo(500,i);ctx.stroke()}
+  if(state.field==='maze')drawMaze(ctx,px,py);
   for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
-  const last=trace.at(-1),[x,y]=last?.to||[origin,origin],angle=last?.angle||0;
+  const last=trace.at(-1),[x,y]=last?.to||(state.field==='maze'?mazeStart:[origin,origin]),angle=last?.angle||0;
   ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();
   out.textContent='X '+Math.round(x)+' مم · Y '+Math.round(y)+' مم · '+angle+'° '+message;
  }

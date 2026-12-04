@@ -243,13 +243,22 @@ export function mount(host,input,onChange,task){
  }
  function chartDialog(existing){
   const source=el('input'),title=el('input'),msg=el('output');
-  title.value=existing?.title||'مخطط البيانات';title.maxLength=80;source.dir='ltr';source.value=existing?.source||anchor+':'+active;
+  title.value=existing?.title||'مخطط البيانات';title.maxLength=80;source.dir='ltr';source.placeholder='A1:C9 أو B7:G7,B10:G10';source.value=existing?.source||anchor+':'+active;
   const type=select('نوع المخطط',[['column','أعمدة'],['line','خطي'],['pie','دائري'],['doughnut','دائري مجوف']],()=>{});type.value=existing?.kind||'column';
+  const seriesIndex=el('input'),seriesColor=el('input');seriesIndex.type='number';seriesIndex.min=1;seriesIndex.max=9;seriesIndex.value=1;
+  seriesColor.type='color';seriesColor.value=existing?.seriesColors?.[0]||'#246b94';let changedColor=false;
+  seriesIndex.oninput=()=>{seriesColor.value=existing?.seriesColors?.[Number(seriesIndex.value)-1]||'#246b94';changedColor=false;};
+  seriesColor.oninput=()=>{changedColor=true;};
   const width=el('input');width.type='number';width.min=240;width.max=1200;width.value=existing?.width||540;
   const labels=el('input');labels.type='checkbox';labels.checked=Boolean(existing?.labels);
-  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('عرض المخطط بالبكسل',width),field('عرض النسب على المخطط الدائري',labels),msg],[['تطبيق',()=>{
+  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('رقم سلسلة البيانات',seriesIndex),field('تعبئة السلسلة',seriesColor),field('عرض المخطط بالبكسل',width),field('عرض النسب على المخطط الدائري',labels),msg],[['تطبيق',()=>{
    const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,width:Math.min(1200,Math.max(240,width.valueAsNumber||540)),labels:labels.checked};
    try{const d=chartData(state.body.cells,chart.source);if(!d.series.some(s=>s.points.some(Number.isFinite)))throw Error('اختر نطاقًا يحتوي على قيم رقمية.')}catch(err){msg.textContent=err.message;return false;}
+   if(changedColor){
+    const n=seriesIndex.valueAsNumber,count=chartData(state.body.cells,chart.source).series.length;
+    if(!Number.isInteger(n)||n<1||n>count){msg.textContent='اختر رقم سلسلة موجودة في النطاق.';return false;}
+    chart.seriesColors={...existing?.seriesColors,[n-1]:seriesColor.value};
+   }
    if(existing)Object.assign(existing,chart);else(state.body.charts||=[]).push(chart);
    ui.touch();paintCharts();
   }]]);

@@ -77,3 +77,9 @@ test('source worksheets recalculate survey shares and preserve leading zeroes in
  dates.body.cells.B2={raw:'13'};assert(grade(dates,'date-parts').score<100);
  assert.equal(evaluate({A1:{raw:'=SUBSTITUTE("a-a-a","a","b",2)'}},'A1'),'a-b-a');
 });
+test('pie labels and totals may come from nonadjacent rows and respond to edits',async()=>{
+ const {chartData}=await import('./charts.mjs'),c={B7:{raw:'الأول'},C7:{raw:'الثاني'},B10:{raw:'2'},C10:{raw:'=B10+4'}};
+ const first=chartData(c,'B7:C7,B10:C10');assert.deepEqual(first.labels,['الأول','الثاني']);assert.deepEqual(first.series[0].points,[2,6]);
+ c.B10.raw='6';assert.deepEqual(chartData(c,'B7:C7;B10:C10').series[0].points,[6,10]);
+ assert.throws(()=>chartData(c,'B7:C7,B10:D10'));
+});

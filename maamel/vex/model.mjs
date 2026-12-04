@@ -1,5 +1,16 @@
+import {mazeStart,crossesWall} from './maze.mjs';
+import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['petal-refactor','تنظيم رسم الزهرة',388,'على قماش الفن انقل أوامر رسم البتلة إلى تعريف لبنة، واستدعها بالتكرار حتى تحصل على الزهرة الزرقاء في الصورة.'],
+ ['flower-leaves','زهرة ببتلات وورقتين',389,'عرّف لبنة بمعامل عددي لرسم البتلات والورقتين. غيّر الألوان في البرنامج الرئيس وارسم الساق كما في الصورة.'],
+ ['flower-garden','مشروع حديقة الزهور',391,'ارسم ثلاث زهرات متباعدة على قماش الفن، ببتلات حمراء وزرقاء وحمراء على الترتيب، وأضف السيقان والأوراق الخضراء. استخدم لبنة بتلة ذات معامل لتغيير طول الجانب. يراجع المعلم شكل الرسم النهائي.'],
+ ['maze-c','الوصول إلى الحرف C',390,'اختر جدار المتاهة. عرّف لبنتين ترسمان مساري التعرج يمينًا ويسارًا بخطوات ٢٥٠ مم، ثم استدعِ اللبنات ووجّه الروبوت من البداية الخضراء إلى الحرف C دون عبور جدار.'],
+ ['decelerate','إبطاء حركة الروبوت',363,'ابدأ بسرعة ١٠٠٪، ثم استخدم متغير السرعة لتتحرك بسرعات متناقصة.'],
+ ['triangle-spiral','ثلاث مثلثات حلزونية',363,'على قماش الفن ارسم حلزونًا مثلثيًا من ثلاث دورات باستخدام التكرار ومتغير. اجعل كل ضلع أطول من سابقه.'],
+ ['difference-parity','زوجية فرق عددين',363,'اضبط متغيرين عدديين في أول لبنتين. احسب الفرق بينهما واختبر زوجيته، ثم اطبع «العدد فردي» أو «العدد زوجي». يغيّر التصحيح قيمتي البداية للتحقق من السلوكين.'],
+ ['nine-squares','سلسلة تسعة مربعات',389,'عرّف لبنة للرسم واستدعها لرسم تسعة مربعات على قطر شبكة الخريطة. طول الضلع ٢٠٠ مم.'],
+ ['four-squares','مربعات بمعامل',389,'أضف معامل طول الضلع إلى تعريف لبنتك واستخدمه لرسم أربعة مربعات متتابعة على قطر شبكة الخريطة بطول ٤٠٠ مم للضلع.'],
  ['accelerate','التسارع على أربع مراحل',318,'قد الروبوت أربع مرات لمسافة ٤٠٠ مم، بسرعات ٢٥ ثم ٥٠ ثم ٧٥ ثم ١٠٠ بالمئة.'],
  ['reverse','حركة الروبوت على الشبكة',318,'اضبط سرعة القيادة على ٢٠٪، وتقدّم خمسة مربعات. اضبط سرعة الانعطاف على ٥٠٪، وانعطف يسارًا ٩٠ درجة ثم ارجع خمسة مربعات. طول المربع ٢٠٠ مم.'],
  ['circles','دوائر بأحجام مختلفة',331,'ارسم الدائرتين الحمراء والخضراء كما في الدرس، وأضف دائرة أصغر من الحمراء ودائرة أكبر من الخضراء. استخدم التكرار لضبط الحركة والانعطاف.'],
@@ -9,6 +20,8 @@ export const tasks=[
  ['rectangle','رسم مستطيل على قماش الفن',342,'اختر قماش الفن وأنزل القلم وارسم مستطيلاً. تأكد من أن كل ضلعين متقابلين متساويان.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const commands={
+ set:['اضبط المتغير إلى',0],change:['غيّر المتغير بمقدار',1],ifOdd:['إذا كان العدد فرديًا',1],ifEven:['إذا كان العدد زوجيًا',2],printValue:['اطبع القيمة',0],
+ define:['تعريف لبنتي'],finish:['نهاية التعريف'],call:['استدعِ لبنتي',0],
  speed:['اضبط سرعة القيادة ٪',50],turnSpeed:['اضبط سرعة الانعطاف ٪',50],
  drive:['قد للأمام (مم)',200],back:['قد للخلف (مم)',200],left:['انعطف يسارًا (درجة)',90],right:['انعطف يمينًا (درجة)',90],
  untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['اضبط زاوية المواجهة',0],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
@@ -18,18 +31,44 @@ export const commands={
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
  const start=s?.field==='art'?0:-900;
- let x=start,y=start,angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
+ let [x,y]=s?.field==='maze'?mazeStart:[start,start];let angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
+ const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
  const trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
  if(!Array.isArray(blocks)||blocks.length>160)return {error:'برنامج غير صالح',trace:[],messages:[]};
  for(const [i,b] of blocks.entries()){
   if(!b||!Object.hasOwn(commands,b.op)){error='لبنة غير معروفة';break}
-  if(['repeat','ifX','ifY','ifAngle'].includes(b.op))open.push(i);
+  if(b.op==='define'){
+   if(definition||open.length||!validName(b.name)||definitions.has(b.name)||(b.param&&!validName(b.param))){error='تحقق من اسم وتعريف لبنتي';break;}
+   definition={start:i,param:b.param};definitions.set(b.name,definition);
+  }
+  if(b.op==='finish'){
+   if(!definition||open.length){error='نهاية تعريف غير مطابقة';break;}
+   definition.end=i;definition=null;
+  }
+  if(['repeat','ifX','ifY','ifAngle','ifOdd','ifEven'].includes(b.op))open.push(i);
   if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(blocks[begin].op==='repeat')!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
  }
+ if(definition)error='أكمل تعريف لبنتي';
  if(open.length)error='أكمل حلقة التكرار';
  while(!error&&pc<blocks.length){
   if(++steps>3000){error='تجاوز البرنامج حد خطوات التشغيل';break}
-  const {op,value}=blocks[pc++],v=Number(value);
+  const {op,value,name}=blocks[pc++];let v=0;
+  if(typeof commands[op][1]==='number'){
+   try{v=numberValue(value,k=>calls.at(-1)?.param===k?calls.at(-1).arg:variables.get(k));}catch(err){error=err.message;break;}
+  }
+  if(op==='define'){pc=definitions.get(name).end+1;continue;}
+  if(op==='call'){
+   const def=definitions.get(name);
+   if(!def||calls.length>=16){error='تحقق من اسم اللبنة وعمق الاستدعاء';break;}
+   calls.push({back:pc,param:def.param,arg:v});pc=def.start+1;continue;
+  }
+  if(op==='finish'){pc=calls.pop().back;continue;}
+  if(op==='set'||op==='change'){
+   if(!validName(name)||(op==='change'&&!variables.has(name))){error='أنشئ المتغير أولًا باسم صالح';break;}
+   variables.set(name,op==='set'?v:variables.get(name)+v);
+  }
+  if(op==='printValue')messages.push(String(v));
+  if(op==='ifOdd'||op==='ifEven'){if(!Number.isInteger(v)||Math.abs(v%2)!==(op==='ifOdd'?1:0))pc=ends.get(pc-1)+1;}
   if(typeof commands[op][1]==='number'&&(!Number.isFinite(v)||Math.abs(v)>10000)){error='تحقق من قيمة اللبنة';break}
   if(op==='speed'||op==='turnSpeed'){if(v<=0||v>100){error='السرعة بين ١ و١٠٠';break}if(op==='speed')speed=v;else turnSpeed=v;}
   if(op==='penDown'||op==='penUp')pen=op==='penDown';
@@ -54,16 +93,75 @@ export function execute(s){
    }
    else angle=op==='heading'?v:angle+(op==='right'?v:-v);
    if(Math.max(Math.abs(x),Math.abs(y))>1000.01){error='وصل الروبوت إلى حدود الساحة';break}
+   if(s.field==='maze'&&['drive','back','untilX','untilY'].includes(op)&&crossesWall(from,[x,y])){[x,y]=from;error='يصطدم المسار بجدار المتاهة';break;}
    trace.push({op,v,from,to:[x,y],angle,speed,turnSpeed,ink:pen?color:null});
   }
  }
- return {trace,messages,error,x,y,angle};
+ return {trace,messages,error,x,y,angle,variables:Object.fromEntries(variables)};
 }
 const close=(a,b)=>Math.abs(a-b)<.01;
 export function grade(s,task){
  const id=taskId(task),{trace,messages,error}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(['petal-refactor','flower-leaves','flower-garden'].includes(id)){
+  // A petal is a closed ink path returning to its hub. Count distinct visible directions.
+  const hubs=new Map();
+  for(let i=0;i<moves.length;i++){
+   const first=moves[i];if(!first.ink)continue;
+   let far=0,direction=0;
+   for(let j=i;j<Math.min(i+100,moves.length);j++){
+    const m=moves[j];if(m.ink!==first.ink)break;
+    const dx=m.to[0]-first.from[0],dy=m.to[1]-first.from[1],dist=Math.hypot(dx,dy);
+    if(dist>far){far=dist;direction=Math.atan2(dy,dx);}
+    if(j<i+2||dist>.1||far<3)continue;
+    const key=[...first.from.map(Math.round),first.ink].join(',');
+    if(!hubs.has(key))hubs.set(key,{x:first.from[0],color:first.ink,angles:[]});
+    const h=hubs.get(key);if(!h.angles.some(a=>Math.cos(a-direction)>.99))h.angles.push(direction);break;
+   }
+  }
+  const blooms=[...hubs.values()].filter(h=>h.angles.length>=4).sort((a,b)=>a.x-b.x);
+  const colorClass=hex=>{const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));return rgb.indexOf(Math.max(...rgb));};
+  const custom=s.blocks.some(b=>b.op==='define'&&(id==='petal-refactor'||b.param)&&s.blocks.some(c=>c.op==='call'&&c.name===b.name));
+  const checks=[[s.field==='art'&&blooms.length>0,'بتلات مرئية حول مركز الزهرة على قماش الفن'],[custom,'تعريف لبنة الرسم واستدعاؤها']];
+  if(id==='petal-refactor')checks.push([blooms.some(h=>colorClass(h.color)===2),'البتلات الزرقاء']);
+  else{
+   const leaves=[...hubs.values()].filter(h=>colorClass(h.color)===1&&h.angles.length>=2);
+   checks.push([leaves.length>=(id==='flower-garden'?3:1),'ورقتان خضراوان تخرجان من قاعدة كل ساق']);
+   if(id==='flower-garden')checks.push([blooms.some((a,i)=>colorClass(a.color)===0&&blooms.slice(i+1).some(b=>b.x>a.x+1&&colorClass(b.color)===2&&blooms.some(c=>c.x>b.x+1&&colorClass(c.color)===0))),'ثلاث زهرات مرتبة بالألوان المطلوبة']);
+  }
+  return result(checks);
+ }
+ if(id==='maze-c'){
+  const used=new Set(s.blocks.filter(b=>b.op==='call').map(b=>b.name));
+  const end=trace.at(-1)?.to;
+  return result([[s.field==='maze'&&moves.length>0,'الانطلاق في متاهة الجدار'],[s.blocks.filter(b=>b.op==='define'&&used.has(b.name)).length>=2,'تعريف واستدعاء لبنتين للمسار'],[s.field==='maze'&&end&&end[0]<-750&&end[1]>750,'الوصول إلى C عبر ممرات المتاهة']]);
+ }
+ if(id==='decelerate'){
+  return result([[moves[0]?.speed===100,'بدء الحركة بسرعة ١٠٠٪'],[moves.length>=2&&moves.slice(1).every((m,i)=>m.speed<moves[i].speed),'انخفاض سرعة الحركات المتعاقبة'],[s.blocks.some(b=>b.op==='set')&&s.blocks.some(b=>b.op==='speed'&&/\p{L}/u.test(String(b.value))),'استخدام متغير لضبط السرعة']]);
+ }
+ if(id==='triangle-spiral'){
+  const ink=moves.filter(m=>m.ink),length=m=>Math.hypot(m.to[0]-m.from[0],m.to[1]-m.from[1]);
+  const angle=m=>Math.atan2(m.to[1]-m.from[1],m.to[0]-m.from[0])*180/Math.PI;
+  const sweep=ink.slice(1).map((m,i)=>(angle(m)-angle(ink[i])+540)%360-180);
+  return result([[s.field==='art'&&ink.length===9,'تسعة أضلاع مرسومة'],[ink.length>=3&&ink.slice(1).every((m,i)=>length(m)>length(ink[i])),'تزايد طول الضلع'],[sweep.length>=2&&sweep.every(a=>close(a,sweep[0])&&close(Math.abs(a),120)),'انعطافات الحلزون المثلثي'],[s.blocks.some(b=>b.op==='repeat')&&s.blocks.some(b=>b.op==='change'),'تكرار وتغيير متغير']]);
+ }
+ if(id==='difference-parity'){
+  const [a,b]=s.blocks;
+  if(a?.op!=='set'||b?.op!=='set'||a.name===b.name)return result([[false,'اضبط متغيرين مستقلين في بداية البرنامج']]);
+  return result([[5,2],[2,6],[7,7],[0,3]].map(([x,y])=>{
+   const run=execute({...s,blocks:[{...a,value:x},{...b,value:y},...s.blocks.slice(2)]});
+   return [!run.error&&run.messages.length===1&&run.messages[0].trim()===(Math.abs(x-y)%2?'العدد فردي':'العدد زوجي'),'اختبار فرق '+x+' و'+y];
+  }));
+ }
+ if(['nine-squares','four-squares'].includes(id)){
+  const large=id==='four-squares',n=large?4:9,side=large?400:200;
+  const key=(x,y)=>Math.round(x)+','+Math.round(y),edge=(a,b)=>[a,b].sort().join(':');
+  const edges=new Set(moves.filter(m=>m.ink).map(m=>edge(key(...m.from),key(...m.to))));
+  const squares=Array.from({length:n},(_,i)=>{const low=-900+i*side,hi=low+side,p=[key(low,low),key(hi,low),key(hi,hi),key(low,hi)];return p.every((a,j)=>edges.has(edge(a,p[(j+1)%4])));});
+  const def=s.blocks.some(b=>b.op==='define'&&(!large||b.param)&&s.blocks.some(c=>c.op==='call'&&c.name===b.name));
+  return result([[s.field==='grid'&&def,'تعريف اللبنة واستدعاؤها في شبكة الخريطة'],...squares.map((ok,i)=>[ok,'اكتمال المربع '+(i+1)+' في موضعه'])]);
+ }
  if(id==='accelerate')return result([[moves.length===4,'أربع حركات'],[moves.length===4&&moves.every(m=>m.op==='drive'&&m.v===400),'٤٠٠ مم للأمام كل مرة'],[moves.length===4&&moves.every((m,i)=>m.speed===25*(i+1)),'تدرّج سرعات القيادة']]);
  if(id==='reverse')return result([[moves[0]?.op==='drive'&&moves[0].v===1000&&moves[0].speed===20,'التقدم خمسة مربعات بسرعة ٢٠٪'],[turns.length===1&&turns[0].op==='left'&&turns[0].v===90&&turns[0].turnSpeed===50,'الانعطاف يسارًا بسرعة ٥٠٪'],[trace.length===3&&trace[1]===turns[0]&&moves[1]?.op==='back'&&moves[1].v===1000&&moves[1].speed===20,'الرجوع خمسة مربعات بعد الانعطاف']]);
  if(id==='center'){

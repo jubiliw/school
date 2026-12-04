@@ -1,5 +1,13 @@
 import {evaluate} from './model.mjs';
 export function chartData(cells,source){
+ const pair=/^([A-Z])([1-9]\d*):([A-Z])\2\s*[,;]\s*\1([1-9]\d*):\3\4$/i.exec(source.trim());
+ if(pair){
+  const [,first,labelRow,last,valueRow]=pair,left=first.toUpperCase().charCodeAt(0),right=last.toUpperCase().charCodeAt(0);
+  if(left>right||+labelRow>10000||+valueRow>10000||labelRow===valueRow)throw Error('أدخل نطاق العناوين ثم نطاق القيم المطابق.');
+  const cols=Array.from({length:right-left+1},(_,i)=>String.fromCharCode(left+i));
+  const labels=cols.map(c=>String(evaluate(cells,c+labelRow))),points=cols.map(c=>{const n=evaluate(cells,c+valueRow);return Number.isFinite(n)?n:null;});
+  return {labels,series:[{name:'الإجمالي',points}]};
+ }
  const match=/^([A-Z])([1-9]\d{0,4}):([A-Z])([1-9]\d{0,4})$/i.exec(source.trim());
  if(!match)throw Error('اكتب نطاقًا مثل A1:B6.');
  const letters=[match[1],match[3]].map(x=>x.toUpperCase().charCodeAt(0)).sort((a,b)=>a-b);
@@ -60,7 +68,7 @@ export function drawChart(container,chart,data){
  labels.forEach((label,i)=>svg.append(svgNode('text',{x:x(i),y:181,'text-anchor':'middle','font-size':11},label.slice(0,12))));
  const legend=document.createElement('p');
  series.forEach((s,j)=>{
-  const color=colors[j%colors.length],bw=.74*step/series.length;let last=null;
+  const color=chart.seriesColors?.[j]||colors[j%colors.length],bw=.74*step/series.length;let last=null;
   const item=document.createElement('span');item.style.borderInlineStart='6px solid '+color;item.style.paddingInline='6px';item.textContent=s.name;legend.append(item);
   s.points.forEach((v,i)=>{if(v==null){last=null;return;}let mark;
    if(chart.kind==='line'){
