@@ -21,6 +21,13 @@
       "lesson": "مشروع الوحدة",
       "start": 115,
       "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "العمل مع المستندات عبر الإنترنت",
+      "start": 71,
+      "end": 78
     }
   ],
   "activities": [
@@ -48,6 +55,11 @@
       "program": "logic",
       "task": "half-adder",
       "page": 25
+    },
+    {
+      "program": "gdrive",
+      "task": "national-day-planning",
+      "page": 78
     }
   ]
 }
