@@ -6,6 +6,7 @@ export const peers = [
 export const questions=['ماذا يمكنك أن ترسل بالرسائل الفورية؟','ما البرنامج الأكثر شيوعًا للمحادثة في رأيك؟','ما مزايا الرسالة النصية؟','ما الذي أعجبك في البرنامج؟','هل يمكنك مراسلة صديق غير متصل؟'];
 export const tasks=[{id:'class-chat',title:'التواصل بين مجموعات الفصل',page:268,instructions:'استخدم دليل الفصل التجريبي لإرسال طلب محادثة، واقبل طلب مجموعة الفنون. تبادل الرسائل ودوّن إجاباتك الخمس. يمكنك تجربة مكالمة فيديو محلية.'}];
 tasks.push({id:'group-chat',title:'إنشاء مجموعة وتخصيصها',page:263,instructions:'أنشئ محادثة باسم «مشروع الوحدة» تضم مجموعتين من الدليل. أرسل رسالة للمجموعة ثم أوقف إشعارات المحادثة.'});
+tasks.push({id:'online-meeting',title:'إدارة اجتماع عبر الإنترنت',page:90,instructions:'أنشئ اجتماعًا بموضوع تختاره، وأضف ثلاث مجموعات تدريبية. غيّر الخلفية وجهز نافذة عرض وشارك محتواها داخل القاعة المحلية.'});
 export const presenceOptions=['متاح','مشغول','ممنوع الإزعاج','سأعود حالًا','الظهور بالخارج','الظهور غير متصل'];
 export function makeGroup(s,name,members){
  const title=name.trim().slice(0,80),ids=peers.map(p=>p.id).filter(id=>members.includes(id));
@@ -26,6 +27,11 @@ export function send(s,body){
  return {...s,threads:{...s.threads,[s.selected]:{...t,messages}}};
 }
 export function grade(s,task){
+ if(task==='online-meeting'){
+  const m=s?.meeting;
+  const marks=[typeof m?.title==='string'&&m.title.trim(),peers.every(p=>m?.members?.includes(p.id)),['مكتبة','استوديو'].includes(m?.background),typeof m?.sharedBoard==='string'&&m.sharedBoard.trim()];
+  return {score:25*marks.filter(Boolean).length,feedback:'تُقيّم تسمية الاجتماع والمشاركون والخلفية ومحتوى النافذة المعروضة.'};
+ }
  if(task==='group-chat'){
   const scores=Object.values(s?.threads??{}).filter(t=>Array.isArray(t?.members)&&peers.filter(p=>t.members.includes(p.id)).length>=2).map(t=>
    40+20*Number(t.name==='مشروع الوحدة')+20*Number(t.muted===true)+20*Number(t.messages?.some(m=>m?.author==='me'&&typeof m.body==='string'&&m.body.trim())===true));

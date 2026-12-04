@@ -35,6 +35,13 @@
       "lesson": "الخرائط الذهنية",
       "start": 106,
       "end": 114
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الاجتماعات عبر الإنترنت",
+      "start": 79,
+      "end": 91
     }
   ],
   "activities": [
@@ -77,6 +84,11 @@
       "program": "freeplane",
       "task": "renewable-map",
       "page": 113
+    },
+    {
+      "program": "teams",
+      "task": "online-meeting",
+      "page": 90
     }
   ]
 }
