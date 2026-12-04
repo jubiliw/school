@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'broadcast-deck',title:'إعداد عرض للبث',page:97,instructions:'اختر الأمن السيبراني أو المواطنة الرقمية أو الواقع المعزز أو التجارة الإلكترونية. أدرج نصًا وصورًا وفيديو وتعليقًا صوتيًا، واختر سمة وانتقالات. اضبط تقدم الشرائح بحيث لا تتجاوز مدة العرض ٩٠ ثانية، واحفظه في المستندات باسم Broadcast presentation.pptx.'},
  {id:'computing-history',title:'خط زمني لتطور الحاسب',page:68,instructions:'أنشئ عرضًا بخط زمني لأجيال الحاسب. ناقش تغير الأجهزة وأنظمة التشغيل، وخصص قسمًا لعلماء الحاسب ومساهماتهم، وأضف صورًا مناسبة ثم قدّم العرض.'},
  {id:'solar-projects',title:'مشروعات الطاقة الشمسية',page:115,instructions:'اعرض مشروعات الطاقة الشمسية في المملكة وما توفره من طاقة. اعرض بيانات الاستهلاك واقترح بدائل للنفط مستعينًا بمواد بحث فريقك.'},
  {id:'riyadh-art',title:'مشروع الرياض آرت',page:367,instructions:'صمّم عرضًا عن الرياض آرت. طبّق إعدادات الشريحة الرئيسة، وأضف خلفية مصورة وغيّر حجم الشرائح وتخطيطها. جرّب الألوان والتدرج الرمادي واعرض الشرائح أو مجموعة منها، ثم صدّر العرض.'},
@@ -20,6 +21,12 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='broadcast-deck'){
+  const duration=ss.reduce((sum,s)=>sum+Number(s.advance)+Number(s.duration??0),0);
+  const topic=ss.some(s=>/امن.*سيبراني|مواطن.*رقمي|واقع.*معزز|تجار.*الكتروني|cyber.?security|digital citizenship|augmented reality|e-commerce/i.test(normalize(s.title)));
+  const imported=kind=>media.some(o=>o.kind===kind&&typeof o.src==='string'&&o.src.startsWith('data:'+kind+'/'));
+  return result([[topic&&ss.some(s=>filled(s.text)),'الموضوع ومحتوى الشرائح'],[media.some(o=>o.kind==='image'),'صورة'],[imported('video'),'فيديو'],[imported('audio'),'تعليق صوتي'],[filled(b.theme)&&b.theme!=='plain','سمة'],[ss.some(s=>s.transition&&s.transition!=='none'),'انتقال'],[ss.length>0&&ss.every(s=>Number(s.advance)>0)&&duration<=90,'مدة تلقائية حتى ٩٠ ثانية'],[named(state)&&/^broadcast presentation(?:\.pptx)?$/i.test(state.name)&&(state.folder||'docs')==='docs','اسم العرض وحفظه في المستندات']]);
+ }
  if(id==='computing-history'||id==='solar-projects'){
   const text=ss.map(s=>s.title+' '+s.text).join(' ');
   const years=[...text.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).matchAll(/\b(?:19|20)\d{2}\b/g)].map(m=>Number(m[0]));

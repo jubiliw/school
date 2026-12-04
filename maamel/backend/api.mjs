@@ -245,7 +245,7 @@ export function createApi({grade,initial,validateLab,isAssigned}){
   await db.batch([query('INSERT INTO assignments VALUES(?,?,?,?,?,?,?)',assignment.id,c.id,title,lab,JSON.stringify(persisted),assignment.dueAt,assignment.createdAt),query("UPDATE class_settings SET programs=json_insert(programs,'$[#]',?) WHERE classId=? AND programs IS NOT NULL AND NOT EXISTS(SELECT 1 FROM json_each(programs) WHERE value=?)",lab,c.id,lab),audit(user.id,'assignment.create',assignment.id)]);
   return json({assignment,id:assignment.id},201);
  }
- const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|grade))?$/);
+ const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|grade|discussion))?$/);
  if(match){
   const [,assignmentId,action]=match;
   const record=await one(select+' AND a.id=?',user.id,assignmentId);
@@ -256,6 +256,30 @@ export function createApi({grade,initial,validateLab,isAssigned}){
    assignment.dueAt=extension?.extendedUntil??assignment.dueAt;
   }
   if(!teacher && assignment.startsAt>today())fail(403,'لم يبدأ وقت الواجب.');
+  if(action==='discussion'){
+   const supported=(assignment.lab==='gdrive'&&assignment.task==='national-day-planning')||
+    (assignment.lab==='teams'&&['online-meeting','national-day-meeting'].includes(assignment.task));
+   if(!supported)return unrecognized();
+   if(method==='GET'){
+    const rows=await list('SELECT messageId,body,authorId=? AS mine,createdAt FROM assignment_messages WHERE assignmentId=? ORDER BY createdAt DESC,rowid DESC LIMIT 100',user.id,assignmentId);
+    return json({messages:rows.reverse()});
+   }
+   if(method==='POST'){
+    role(user,'student');
+    if(assignment.dueAt&&assignment.dueAt<today())fail(403,'انتهى وقت النقاش.');
+    const b=await input(),body=field(b.body,1,1200,'اكتب مساهمة حتى ١٢٠٠ حرف.');
+    if(typeof b.messageId!=='string'||!(/^[0-9a-f-]{36}$/i).test(b.messageId))fail(400,'معرف الرسالة غير صالح.');
+    const prior=await one('SELECT body FROM assignment_messages WHERE assignmentId=? AND authorId=? AND messageId=?',assignmentId,user.id,b.messageId);
+    if(prior&&prior.body!==body)fail(409,'تعارضت نسختا الرسالة.');
+    if(!prior){
+     await rateLimit(db,'discussion:'+assignmentId+':'+user.id,60,3600000);
+     await query('INSERT OR IGNORE INTO assignment_messages VALUES(?,?,?,?,?)',assignmentId,user.id,b.messageId,body,today()).run();
+     const saved=await one('SELECT body FROM assignment_messages WHERE assignmentId=? AND authorId=? AND messageId=?',assignmentId,user.id,b.messageId);
+     if(saved?.body!==body)fail(409,'تعارضت نسختا الرسالة.');
+    }
+    return json({ok:true});
+   }
+  }
   if(!action && method==='GET'){
    const row=teacher?null:await one('SELECT * FROM work WHERE assignmentId=? AND studentId=?',assignmentId,user.id);
    const attempts=teacher?[]:await list('SELECT score,version,submittedAt,feedback FROM attempts WHERE assignmentId=? AND studentId=? ORDER BY version DESC',assignmentId,user.id);

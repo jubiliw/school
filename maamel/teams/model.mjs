@@ -7,6 +7,7 @@ export const questions=['ماذا يمكنك أن ترسل بالرسائل ال
 export const tasks=[{id:'class-chat',title:'التواصل بين مجموعات الفصل',page:268,instructions:'استخدم دليل الفصل التجريبي لإرسال طلب محادثة، واقبل طلب مجموعة الفنون. تبادل الرسائل ودوّن إجاباتك الخمس. يمكنك تجربة مكالمة فيديو محلية.'}];
 tasks.push({id:'group-chat',title:'إنشاء مجموعة وتخصيصها',page:263,instructions:'أنشئ محادثة باسم «مشروع الوحدة» تضم مجموعتين من الدليل. أرسل رسالة للمجموعة ثم أوقف إشعارات المحادثة.'});
 tasks.push({id:'online-meeting',title:'إدارة اجتماع عبر الإنترنت',page:90,instructions:'أنشئ اجتماعًا بموضوع تختاره، وأضف ثلاث مجموعات تدريبية. غيّر الخلفية وجهز نافذة عرض وشارك محتواها داخل القاعة المحلية.'});
+tasks.push({id:'national-day-meeting',title:'اجتماع اختيار عرض اليوم الوطني',page:91,instructions:'أنشئ اجتماعًا حول اليوم الوطني وادع المجموعات. ناقش الملفات وسجّل اختيار المجموعة قبل إنهاء الاجتماع. في الواجب تستطيع إرسال الاقتراحات إلى زملاء فصلك.'});
 export const presenceOptions=['متاح','مشغول','ممنوع الإزعاج','سأعود حالًا','الظهور بالخارج','الظهور غير متصل'];
 export function makeGroup(s,name,members){
  const title=name.trim().slice(0,80),ids=peers.map(p=>p.id).filter(id=>members.includes(id));
@@ -27,6 +28,11 @@ export function send(s,body){
  return {...s,threads:{...s.threads,[s.selected]:{...t,messages}}};
 }
 export function grade(s,task){
+ if(task==='national-day-meeting'){
+  const m=s?.meeting;
+  const checks=[typeof m?.title==='string'&&m.title.trim(),peers.every(p=>m?.members?.includes(p.id)),typeof m?.sharedBoard==='string'&&m.sharedBoard.trim(),m?.messages?.some(t=>typeof t==='string'&&t.trim()),m?.ended===true];
+  return {score:20*checks.filter(Boolean).length,feedback:'يُفحص موضوع الاجتماع والمجموعات والمحتوى المعروض والنقاش وإنهاء الاجتماع. يراجع المعلم اختيار الملف.'};
+ }
  if(task==='online-meeting'){
   const m=s?.meeting;
   const marks=[typeof m?.title==='string'&&m.title.trim(),peers.every(p=>m?.members?.includes(p.id)),['مكتبة','استوديو'].includes(m?.background),typeof m?.sharedBoard==='string'&&m.sharedBoard.trim()];

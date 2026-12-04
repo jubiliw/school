@@ -104,6 +104,7 @@ dialogBody.querySelectorAll('[data-act]').forEach((b,n)=>b.onclick=async()=>{
  dialog.classList.add('wide');const target=dialogBody.querySelector('#snapshot');const cleanup=ui.mount(target,structuredClone(h.attempts[n].state),()=>{},d.assignment.task);target.inert=true;
  dialog.addEventListener('close',()=>{dialog.classList.remove('wide');if(typeof cleanup==='function')cleanup();target.replaceChildren()},{once:true});
 })}catch(e){notify(e.message)}})})}
+import {mountDiscussion} from './discussion.mjs';
 async function workspace(lab,taskId,assignmentId,epoch,grade,term){
  let detail=null;if(assignmentId){detail=await api('assignments/'+assignmentId);lab=detail.assignment.lab;taskId=detail.assignment.task;grade=detail.assignment.grade;term=detail.assignment.term}
  if(!assignmentId&&(!user||!(await api('programs')).programs.includes(lab)))throw Error('يلزم الحصول على صلاحية المعمل.');
@@ -127,8 +128,10 @@ async function workspace(lab,taskId,assignmentId,epoch,grade,term){
  const cleanup=ui.mount(host,state,next=>{if(locked||dead)return;state=next;changeNo++;dirty=true;const ok=cache();status.textContent=assignmentId?(ok?'مسودة على الجهاز · بانتظار المزامنة':'تغييرات بانتظار الحفظ'):(ok?'محفوظ على الجهاز':'تعذر الحفظ على الجهاز');if(assignmentId){clearTimeout(timer);timer=setTimeout(()=>persist(),650)}},taskId);
  status.textContent=revision?'سبق التسليم. يمكنك تعديل العمل وإعادة تسليمه قبل النهاية.':locked?'تم التسليم':resumable?'استُعيدت المسودة':assignmentId?'العمل مرتبط بحسابك':'تدريب حر على هذا الجهاز';host.inert=locked;
  if(locked||revision)result(detail.work.score,detail.work.feedback);
+ const collaborative=assignmentId&&['national-day-planning','national-day-meeting','online-meeting'].includes(taskId);
+ const closeDiscussion=collaborative?mountDiscussion(main,(method,body)=>api('assignments/'+assignmentId+'/discussion',method,body)):null;
  connect('save',()=>persist());connect('submit',()=>persist(true));const online=()=>{if(dirty&&!locked)persist()};window.addEventListener('online',online);if(dirty&&assignmentId)timer=setTimeout(()=>persist(),700);
- destroy=()=>{dead=true;clearTimeout(timer);window.removeEventListener('online',online);if(typeof cleanup==='function')cleanup();else cleanup?.destroy?.()}}
+ destroy=()=>{dead=true;closeDiscussion?.();clearTimeout(timer);window.removeEventListener('online',online);if(typeof cleanup==='function')cleanup();else cleanup?.destroy?.()}}
 async function openDesktop(lab,epoch,fileId){
  if(!user){main.innerHTML='<section class="box"><p>سجّل الدخول لفتح المعمل بحسابك.</p>'+button('دخول الحساب','auth')+'</section>';connect('auth',()=>auth());auth();return}if(!(await api('programs')).programs.includes(lab))throw Error('لم يُتح لك هذا المعمل.');if(!desktopPrograms(catalog).includes(lab))throw Error('البرنامج غير متاح');
  const standalone=['html','python','video'].includes(lab);

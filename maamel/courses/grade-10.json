@@ -42,6 +42,13 @@
       "lesson": "الاجتماعات عبر الإنترنت",
       "start": 79,
       "end": 91
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "بث العرض التقديمي",
+      "start": 92,
+      "end": 98
     }
   ],
   "activities": [
@@ -89,6 +96,16 @@
       "program": "teams",
       "task": "online-meeting",
       "page": 90
+    },
+    {
+      "program": "teams",
+      "task": "national-day-meeting",
+      "page": 91
+    },
+    {
+      "program": "slides",
+      "task": "broadcast-deck",
+      "page": 97
     }
   ]
 }
