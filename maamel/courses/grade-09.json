@@ -418,6 +418,16 @@
       "program": "vex",
       "task": "read-bits",
       "page": 408
+    },
+    {
+      "program": "vex",
+      "task": "bumper-two",
+      "page": 419
+    },
+    {
+      "program": "vex",
+      "task": "green-disk",
+      "page": 407
     }
   ]
 }

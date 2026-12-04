@@ -1,8 +1,10 @@
-import {distance,floorBit,encodedColumns} from './sensors.mjs';
+import {distance,floorBit,encodedColumns,marker} from './sensors.mjs';
 import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['green-disk','مستشعر العين والقرص الأخضر',407,'اختر متاهة القرص، وتقدم إلى أن تكشف العين الأمامية القرص الأخضر. انتظر ثانيتين ثم ارجع ٢٠٠ مم.'],
+ ['bumper-two','الوصول إلى الرقم ٢ بمستشعر الاصطدام',419,'في جدار المتاهة قد الروبوت حتى يلمس المصد الجدار أو ترصد العين السفلية اللون الأخضر. انعطف يسارًا ٩٠ درجة عند الاصطدام وتوقف عند أول علامة خضراء على المسار.'],
  ['wall-outline','تتبع الحائط الأيسر',393,'اختر شبكة الخريطة. ارسم مسارك بمحاذاة جدران الساحة. عند كل مربع افحص بعد الحائط الأيسر بالانعطاف 45 درجة، وأضف تعليقات توضح البرنامج.'],
  ['read-bits','قراءة رسالة ثنائية',408,'اختر ملعب الرسالة المشفرة. اقرأ القيم الثماني على المسار الأول باستخدام العين، واطبعها بالتتابع. تجنب الحائط باستخدام العين الأمامية.'],
  ['petal-refactor','تنظيم رسم الزهرة',388,'على قماش الفن انقل أوامر رسم البتلة إلى تعريف لبنة، واستدعها بالتكرار حتى تحصل على الزهرة الزرقاء في الصورة.'],
@@ -23,6 +25,8 @@ export const tasks=[
  ['rectangle','رسم مستطيل على قماش الفن',342,'اختر قماش الفن وأنزل القلم وارسم مستطيلاً. تأكد من أن كل ضلعين متقابلين متساويان.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const commands={
+ untilDisk:['قد حتى ترصد العين الأمامية القرص الأخضر'],wait:['انتظر (ثوانٍ)',2],
+ driveContact:['قد حتى الاصطدام أو علامة خضراء'],ifBumper:['إذا ضُغط مستشعر الاصطدام الأمامي'],ifGreen:['إذا رأت العين السفلية اللون الأخضر'],stop:['توقف عن التشغيل'],
  comment:['تعليق',''],distance:['اقرأ مسافة الحائط في متغير'],ifNear:['إذا كانت المسافة الأمامية أقل من (مم)',200],ifFront:['إذا رأت العين الأمامية الحائط'],printBit:['اطبع قيمة العين السفلية'],
  set:['اضبط المتغير إلى',0],change:['غيّر المتغير بمقدار',1],ifOdd:['إذا كان العدد فرديًا',1],ifEven:['إذا كان العدد زوجيًا',2],printValue:['اطبع القيمة',0],
  define:['تعريف لبنتي'],finish:['نهاية التعريف'],call:['استدعِ لبنتي',0],
@@ -35,7 +39,7 @@ export const commands={
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
  const start=s?.field==='art'?0:-900;
- let [x,y]=s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:[start,start];let angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
+ let [x,y]=s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:s?.field==='disk'?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
  const readings=[],trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
  if(!Array.isArray(blocks)||blocks.length>160)return {error:'برنامج غير صالح',trace:[],messages:[]};
@@ -49,7 +53,7 @@ export function execute(s){
    if(!definition||open.length){error='نهاية تعريف غير مطابقة';break;}
    definition.end=i;definition=null;
   }
-  if(['repeat','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront'].includes(b.op))open.push(i);
+  if(['repeat','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen'].includes(b.op))open.push(i);
   if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(blocks[begin].op==='repeat')!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
  }
  if(definition)error='أكمل تعريف لبنتي';
@@ -76,6 +80,11 @@ export function execute(s){
    if(op==='distance'){if(!validName(name)){error='أدخل اسم متغير المسافة';break;}variables.set(name,Math.round(mm));}
    else if(!(mm<(op==='ifFront'?250:v)))pc=ends.get(pc-1)+1;
   }
+  if(op==='stop')break;
+  if(op==='ifBumper'||op==='ifGreen'){
+   const hit=op==='ifBumper'?bumper:s.field==='maze'&&marker(x,y)>0;
+   readings.push({op,x,y,hit});if(!hit)pc=ends.get(pc-1)+1;
+  }
   if(op==='printBit'){
    const bit=s.field==='encoded'?floorBit(x,y):null;readings.push({op,x,y,bit});if(bit!==null)messages.push(bit);
   }
@@ -92,9 +101,28 @@ export function execute(s){
   if(op==='print')messages.push(String(value).slice(0,120));
   if(op==='repeat'){if(!Number.isInteger(v)||v<0||v>100){error='عدد التكرارات بين ٠ و١٠٠';break}if(v===0)pc=ends.get(pc-1)+1;else loops.push({pc,n:v});}
   if(op==='end'){const loop=loops.at(-1);if(--loop.n)pc=loop.pc;else loops.pop()}
-  if(['drive','back','left','right','heading','untilX','untilY'].includes(op)){
+  if(op==='wait'){if(v<0||v>10){error='مدة الانتظار من صفر إلى عشر ثوانٍ';break;}trace.push({op,v,from:[x,y],to:[x,y],angle,speed,turnSpeed,ink:null});}
+  if(['untilDisk','driveContact','drive','back','left','right','heading','untilX','untilY'].includes(op)){
    const from=[x,y],a=angle*Math.PI/180;
-   if(op==='drive'||op==='back'){const d=op==='drive'?v:-v;x+=Math.sin(a)*d;y+=Math.cos(a)*d}
+   bumper=false;
+   if(op==='untilDisk'){
+    if(s.field!=='disk'){error='اختر ملعب متاهة القرص';break;}
+    const limit=Math.max(0,distance(s.field,x,y,angle)-85);
+    let travel=0,detected=false;
+    do{
+     const dx=-x,dy=200-y,forward=dx*Math.sin(a)+dy*Math.cos(a),side=dx*Math.cos(a)-dy*Math.sin(a);
+     if(forward>=0&&forward<=180&&Math.abs(side)<=65){detected=true;break;}
+     if(travel>=limit)break;
+     const step=Math.min(5,limit-travel);travel+=step;x+=step*Math.sin(a);y+=step*Math.cos(a);
+    }while(true);
+    if(!detected){error='لم ترصد العين القرص في مسار الحركة';break;}
+    v=travel;readings.push({op,x,y,color:'green'});
+   }else if(op==='driveContact'){
+    const available=Math.max(0,distance(s.field,x,y,angle)-85);
+    let travel=0;
+    while(travel<available){travel=Math.min(available,travel+5);x=from[0]+Math.sin(a)*travel;y=from[1]+Math.cos(a)*travel;if(s.field==='maze'&&marker(x,y))break;}
+    bumper=Math.abs(travel-available)<.001;v=travel;
+   }else if(op==='drive'||op==='back'){const d=op==='drive'?v:-v;x+=Math.sin(a)*d;y+=Math.cos(a)*d}
    else if(op==='untilX'||op==='untilY'){
     const axis=op==='untilX'?x:y,direction=op==='untilX'?Math.sin(a):Math.cos(a);
     if(!close(axis,v)){
@@ -116,6 +144,14 @@ export function grade(s,task){
  const id=taskId(task),{trace,messages,readings,error}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='green-disk'){
+  const at=trace.findIndex(m=>m.op==='untilDisk'),remaining=trace.slice(at+1);
+  return result([[s.field==='disk'&&at>=0&&readings.some(r=>r.color==='green'),'رصد القرص بالعين الأمامية'],[at>=0&&remaining[0]?.op==='wait'&&remaining[0].v===2,'الانتظار ثانيتين'],[at>=0&&remaining[1]?.op==='back'&&close(remaining[1].v,200),'الرجوع ٢٠٠ مم بعد الانتظار']]);
+ }
+ if(id==='bumper-two'){
+  const end=trace.at(-1)?.to,turns=trace.filter(m=>m.op==='left'||m.op==='right');
+  return result([[s.field==='maze'&&readings.some(r=>r.op==='ifBumper'&&r.hit),'اكتشاف اصطدام فعلي'],[turns.length>0&&turns.every(m=>m.op==='left'&&close(m.v,90)),'انعطاف يساري عند الجدار'],[end&&marker(...end)===2&&readings.some(r=>r.op==='ifGreen'&&r.hit&&marker(r.x,r.y)===2),'التوقف عند العلامة الخضراء رقم ٢']]);
+ }
  if(id==='read-bits'){
   const bits=readings.filter(r=>r.op==='printBit'&&r.bit!==null);
   return result([[s.field==='encoded'&&bits.length===8&&bits.every((r,i)=>Math.abs(r.x+700)<92&&Math.abs(r.y-(-700+i*200))<72),'قراءة ثمانية مواضع مختلفة'],[s.field==='encoded'&&messages.join('')===encodedColumns[0],'الرسالة المطبوعة'],[readings.some(r=>r.op==='ifFront'&&r.mm<250),'رصد الجدار الأمامي']]);

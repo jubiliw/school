@@ -23,3 +23,10 @@ export function drawEncoded(ctx,px,py){
   ctx.fillStyle=bit==='1'?'#157245':'#194470';ctx.fillRect(x-22,y-15,44,30);ctx.fillStyle='white';ctx.fillText(bit,x-3,y+4);
  }
 }
+
+export function marker(x,y){
+ const c=Math.floor((x+1000)/250),r=Math.floor((1000-y)/250);
+ const number=({'1,6':2,'1,2':3,'7,0':4,'6,7':1})[c+','+r];
+ const dx=x-(c*250-875),dy=y-(875-r*250);
+ return number&&Math.abs(dx)<=96&&Math.abs(dy)<=96?number:0;
+}

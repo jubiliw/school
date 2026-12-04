@@ -27,6 +27,10 @@ export function drawMaze(ctx,px,py){
  for(let i=0;i<=8;i++){const d=i*62.5;ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d,500);ctx.moveTo(0,d);ctx.lineTo(500,d);ctx.stroke();}
  ctx.strokeStyle='#a54d39';ctx.lineWidth=3;ctx.strokeRect(1,1,498,498);
  for(const [a,b,c,d] of mazeWalls){ctx.beginPath();ctx.moveTo(px(a),py(b));ctx.lineTo(px(c),py(d));ctx.stroke();}
+ for(const [col,row,n] of [[1,6,2],[1,2,3],[7,0,4],[6,7,1]]){
+  ctx.fillStyle='#258345';ctx.fillRect(col*62.5+7,row*62.5+7,48,48);
+  ctx.fillStyle='white';ctx.font='bold 19px sans-serif';ctx.fillText(String(n),col*62.5+25,row*62.5+37);
+ }
  ctx.textAlign='center';ctx.font='bold 20px sans-serif';
  for(const [col,row,label] of [[0,0,'C'],[5,3,'D'],[0,4,'B'],[3,7,'A'],[4,7,'بدء']]){
   ctx.fillStyle=label==='بدء'?'#287548':'#286b9c';ctx.fillText(label,(col+.5)*62.5,(row+.5)*62.5+6);
