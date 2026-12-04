@@ -370,6 +370,16 @@
       "program": "sheets",
       "task": "survey-results",
       "page": 368
+    },
+    {
+      "program": "slides",
+      "task": "riyadh-art",
+      "page": 367
+    },
+    {
+      "program": "slides",
+      "task": "research-findings",
+      "page": 368
     }
   ]
 }

@@ -1,5 +1,7 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'riyadh-art',title:'مشروع الرياض آرت',page:367,instructions:'صمّم عرضًا عن الرياض آرت. طبّق إعدادات الشريحة الرئيسة، وأضف خلفية مصورة وغيّر حجم الشرائح وتخطيطها. جرّب الألوان والتدرج الرمادي واعرض الشرائح أو مجموعة منها، ثم صدّر العرض.'},
+ {id:'research-findings',title:'عرض نتائج البحث الجماعي',page:368,instructions:'أنشئ عرضًا يلخص بيانات استبانة مجموعتك ومصادر البحث والاستنتاجات. احفظه وقدمه للصف.'},
  {id:'safe-online',title:'عرض توعوي بالأمن السيبراني',page:41,instructions:'اختر مع فريقك موضوعًا عن الأمان عند الاتصال بالإنترنت أو مواجهة التنمر أو الوقاية من الجرائم الإلكترونية. اكتب نصائح عملية، وأضف صورة مناسبة ووثّق مصادر البحث. اعرضه على زملائك وعدّله بعد النقاش ثم سلّمه لمعلمك.'},
  {id:'climate-presentation',page:348,title:'عرض تغير المناخ',instructions:'اطلب ثلاثة مواضيع عن تغير المناخ وراجعها. أعد لطلاب الأول المتوسط ثلاث شرائح محتوى مدة تقديم كل منها خمس دقائق. أضف شريحة افتتاح وشريحة ختام، واقترح لهما صورتين، واكتب في الختام سؤالًا أو سؤالين يدعوان إلى التفكير. يمكنك تدوين اقتراحات الصور في ملاحظات المتحدث. يراجع المعلم استخدام التوجيهات ودقة المعلومات.'},
  {id:'hardware-sales',title:'إحصائيات شركة عالم الحاسب',page:296,instructions:'قدّم مبيعات الأجهزة في ثلاث شرائح. سمّ الشركة ثم رتّب الأصناف في SmartArt حسب المبيعات وأضف المجاميع للملاحظات. ارسم مخططًا خطيًا بوحدة رأسية ٢٥. استخدم ترتيب الفأرة والطابعة ولوحة المفاتيح والشاشة. الربيع (104، 71، 148، 40)، الصيف (239، 65، 76، 103)، الخريف (173، 150، 98، 98)، الشتاء (198، 104، 136، 54). أضف عنوانًا وحركة لكل رسم واحفظ ملف الإحصائيات في المستندات.'},
@@ -16,6 +18,11 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='riyadh-art'){
+  const m=b.master||{};
+  return result([[ss.some(s=>/الرياض|Riyadh/i.test(s.title+' '+s.text)),'موضوع العرض'],[filled(m.caption)||filled(m.font)||filled(m.background),'تطبيق الشريحة الرئيسة'],[[m.background,...ss.map(s=>s.background)].some(v=>v?.startsWith('data:image/jpeg;base64,')),'خلفية مصورة'],[['wide','standard','portrait'].includes(b.size),'ضبط حجم العرض'],[ss.length>=2&&new Set(ss.map(s=>s.layout)).size>=2,'تنويع التخطيطات'],[named(state),'حفظ العرض']]);
+ }
+ if(id==='research-findings')return result([[filled(first.title),'عنوان البحث'],[ss.filter(s=>filled(s.title)&&filled(s.text)).length>=2,'عرض البيانات والاستنتاجات'],[ss.some(s=>/استنت|نتيج|نتائج|يتضح/.test(s.text+' '+s.title)),'النتائج'],[named(state),'حفظ العرض']]);
  if(id==='safe-online'){
   const text=ss.map(sl=>[sl.title,sl.text,sl.notes].join(' ')).join(' ');
   return result([[ss.some(sl=>/تنمر|سيبراني|أمان|جرائم|حماية/.test(sl.title)),'عنوان موضوع التوعية'],[ss.some(sl=>filled(sl.text)&&sl.text.trim().length>=15),'محتوى توعوي يراجعه المعلم'],[media.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/')),'إدراج الصورة'],[/https?:\/\/\S+|(?:المصدر|المرجع)\s*[:：]\s*\S+/.test(text),'توثيق مصدر المعلومات'],[named(state),'حفظ العرض']]);
