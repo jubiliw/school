@@ -1,3 +1,4 @@
+import {projectTools,previewPage} from './html-project.mjs';
 import {showTurtle} from './turtle-view.mjs';
 export function initial(lang){return {name:lang==='html'?'index.html':'main.py',source:'',stdin:''}}
 export function mount(host,state,change,lang){
@@ -7,6 +8,7 @@ export function mount(host,state,change,lang){
  file.accept='.'+ext;source.value=state.source;name.value=state.name;
  const sync=()=>{state={...state,source:source.value,name:name.value};change(state)};
  source.oninput=name.oninput=sync;
+ if(html)projectTools(host.querySelector('header'),()=>state,patch=>{state={...state,...patch};sync();},(key,value)=>{source.value=value;name.value=key;sync();run();});
  let refreshTexts=()=>{};
  let frame,channel,timeout,generation=0;
  const output=document.createElement('pre'),canvas=document.createElement('canvas');canvas.width=600;canvas.height=400;canvas.style.maxWidth='100%';canvas.hidden=true;canvas.setAttribute('aria-label','رسم السلحفاة');
@@ -39,8 +41,7 @@ export function mount(host,state,change,lang){
   stop();const current=generation,runSource=source.value;
   frame=document.createElement('iframe');frame.title=html?'معاينة HTML':'مشغل Python';
   if(html){
-   frame.setAttribute('sandbox','');frame.referrerPolicy='no-referrer';
-   frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src data:; style-src &apos;unsafe-inline&apos;; form-action &apos;none&apos;; base-uri &apos;none&apos;">'+source.value;
+   frame.referrerPolicy='no-referrer';previewPage(frame,state,name.value);
    result.append(frame);return;
   }
   output.textContent='';canvas.hidden=true;frame.setAttribute('sandbox','allow-scripts');frame.hidden=true;frame.src='/studio/python-frame.html';

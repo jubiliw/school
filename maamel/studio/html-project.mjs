@@ -1,0 +1,33 @@
+import {el,field,button} from '../office-common/ui.mjs';
+export const pageName=name=>typeof name==='string'&&/^[^/\\:<>"?*#%\x00-\x1f]{1,74}\.html?$/i.test(name)&&!['.','..'].includes(name);
+export function projectTools(header,getState,update,open){
+ const group=el('details'),head=el('summary','ملفات المشروع'),pages=el('div'),status=el('output'),asset=el('input');
+ asset.type='file';asset.accept='image/png,image/jpeg,image/webp,video/mp4,video/webm';
+ function save(){const s=getState(),key=s.name.trim(),files={...s.pages,[key]:s.source};if(!pageName(key)||Object.keys(files).length>16||JSON.stringify(files).length>125000){status.textContent='تحقق من اسم صفحة HTML أو مساحة المشروع.';return false;}update({pages:files});draw();status.textContent='حُفظت '+key;return true;}
+ function draw(){pages.replaceChildren();for(const key of Object.keys(getState().pages||{}))pages.append(button(key,()=>{if(save()){const s=getState();open(key,s.pages[key]);}}));for(const key of Object.keys(getState().assets||{}))pages.append(el('span',key));}
+ asset.onchange=async()=>{const f=asset.files[0];if(!f)return;try{if(!asset.accept.split(',').includes(f.type)||!f.size||f.size>160000||/[\/\\:#%?]/.test(f.name))throw Error();const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);});if(!asset.isConnected)return;const assets={...getState().assets,[f.name]:data};if(JSON.stringify(assets).length>240000)throw Error();update({assets});draw();status.textContent='اكتب اسم الملف في الخاصية src.';}catch{status.textContent='اختر صورة أو فيديو أصغر يناسب مساحة المشروع.';}finally{asset.value='';}};
+ group.append(head,button('حفظ الصفحة في المشروع',save),button('صفحة جديدة',()=>{if(!save())return;let n=1;while(Object.hasOwn(getState().pages,'page'+n+'.html'))n++;open('page'+n+'.html','');}),field('إضافة صورة أو فيديو',asset),pages,status);header.after(group);draw();return save;
+}
+export function previewPage(frame,state,start){
+ // Construct the display from an inert template. Navigation stays inside the private project.
+ const allowed=new Set('style article section header footer main nav aside h1 h2 h3 h4 h5 h6 p br hr div span strong em b i u ul ol li a img video source form fieldset legend label input textarea button select option table tr td th thead tbody dl dt dd blockquote pre code'.split(' '));
+ let page=start;
+ const render=(name,anchor='')=>{
+  const doc=frame.contentDocument;if(!doc)return;
+  const tpl=document.createElement('template');tpl.innerHTML=name===start?state.source:state.pages[name];const out=doc.createDocumentFragment();
+  function copy(n,parent){
+   if(n.nodeType===3){parent.append(doc.createTextNode(n.data));return;}
+   const tag=n.localName;if(!tag||['script','title','template','iframe','object','svg','math'].includes(tag))return;
+   const node=allowed.has(tag)?doc.createElement(tag):parent;
+   if(node!==parent){
+    for(const attr of ['class','style','id','dir','lang','title','alt','width','height','placeholder','for','rows','cols','value','required','checked','controls','name','type','multiple','selected'])if(n.hasAttribute(attr))node.setAttribute(attr,n.getAttribute(attr));
+    if(tag==='img'||tag==='video'||tag==='source'){const key=(n.getAttribute('src')||'').replace(/^\.\//,'');const src=Object.hasOwn(state.assets||{},key)?state.assets[key]:key;if(/^data:(?:image\/(?:png|jpeg|webp)|video\/(?:mp4|webm));base64,/i.test(src))node.setAttribute('src',src);}
+    if(tag==='a'&&n.hasAttribute('href')){node.href='#';node.onclick=e=>{e.preventDefault();const [target,fragment]=n.getAttribute('href').replace(/^\.\//,'').split('#');if(!target)doc.getElementById(fragment)?.scrollIntoView();else if(target===start||Object.hasOwn(state.pages||{},target))render(target,fragment);};}
+    if(tag==='form')node.onsubmit=e=>e.preventDefault();parent.append(node);
+   }
+   for(const child of n.childNodes)copy(child,node);
+  }
+  for(const n of tpl.content.childNodes)copy(n,out);doc.body.replaceChildren(out);page=name;doc.title=page;if(anchor)doc.getElementById(anchor)?.scrollIntoView();
+ };
+ frame.setAttribute('sandbox','allow-same-origin');frame.onload=()=>render(start);frame.srcdoc='<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src data:; media-src data:; style-src &apos;unsafe-inline&apos;; form-action &apos;none&apos;; base-uri &apos;none&apos;"><body dir="auto"></body>';
+}

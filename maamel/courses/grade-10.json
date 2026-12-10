@@ -91,6 +91,13 @@
       "lesson": "إنشاء نموذج بلغة HTML",
       "start": 188,
       "end": 198
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "مشروع الوحدة",
+      "start": 199,
+      "end": 199
     }
   ],
   "activities": [
@@ -203,6 +210,21 @@
       "program": "slides",
       "task": "iot-energy",
       "page": 154
+    },
+    {
+      "program": "html",
+      "page": 187,
+      "task": "tourism-media"
+    },
+    {
+      "program": "html",
+      "page": 198,
+      "task": "tourism-contact"
+    },
+    {
+      "program": "html",
+      "page": 199,
+      "task": "profile-site"
     }
   ]
 }
