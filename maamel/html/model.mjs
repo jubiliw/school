@@ -1,5 +1,9 @@
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'civic-page',page:212,title:'آداب الذوق العام',instructions:'أنشئ عنوان آداب الذوق العام وفقرة منسّقة تصف السلوكيات، ثم أضف صورة مناسبة بحد ظاهر.'},
+ {id:'internal-css',page:230,title:'تنسيق الفقرات بصفحة أنماط داخلية',instructions:'طبّق قاعدة داخل عنصر style تجعل لون جميع الفقرات أحمر، ثم عاين النتيجة.'},
+ {id:'external-css',page:231,title:'ورقة الأنماط الخارجية',instructions:'اربط الصفحة بملف mystyle.css في المشروع، وطبّق اللون الأزرق على عناصر الفئة colortext.'},
+ {id:'responsive-image',page:269,title:'صورة تتكيّف مع عرض الجهاز',instructions:'أضف وسم viewport واستعلام وسائط للشاشات بعرض 500 بكسل فأقل. اضبط عرض الصورة على 60% وارتفاعها تلقائيًا، وقارن المعاينة عند 375 و768 بكسل.'},
  {id:'tourism-media',page:187,title:'دليل السفر المصوّر',instructions:'افتح مشروعك السياحي. اربط عناصر قائمة التنقل الأربعة بأقسام الصفحة، وأدرج صورًا وفيديو من ملفات المشروع وقائمة روابط مفيدة في الأسفل.'},
  {id:'tourism-contact',page:198,title:'صفحة اتصل بنا',instructions:'أضف إلى موقع السفر صفحة نموذج بالاسم والبريد والموضوع والرسالة وزر إرسال. اربطها من شريط تنقل الصفحة الرئيسية ثم احفظ الصفحتين.'},
  {id:'profile-site',page:199,title:'موقع شخصية مؤثرة',instructions:'أنشئ صفحة تعرض صفات الشخصية وأعمالها وصورها. أضف قائمة تنقل تقود إلى صفحة نموذج الاتصال، واحفظ ملفات الموقع.'},
@@ -10,8 +14,8 @@ export const tasks=[
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
 export const initial=()=>({name:'index.html',source:'',stdin:''});
-const selectors=['title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]'];
-const attrNames=['href','target','type','name','value','src','id'];
+const selectors=['title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark'];
+const attrNames=['href','target','type','name','value','src','id','rel','style','class','content'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
  if(typeof HTMLRewriter==='function'){
@@ -33,9 +37,20 @@ async function inspect(source){
 }
 export async function grade(state,id){
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
- const tags=await inspect(state.source),norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' '),heading=['h1','h2','h3','h4','h5','h6'].flatMap(k=>tags[k]).map(x=>norm(x.text)).filter(Boolean);
+ const files={...state.pages,[state.name]:state.source};
+ const current=/\.css$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
+ const tags=await inspect(files[current]??state.source),norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' '),heading=['h1','h2','h3','h4','h5','h6'].flatMap(k=>tags[k]).map(x=>norm(x.text)).filter(Boolean);
  const paragraphs=tags.p.map(p=>norm(p.text)).filter(Boolean),inputs=tags['form input'],radios=inputs.filter(i=>i.type.toLowerCase()==='radio');
  const submit=inputs.some(i=>i.type.toLowerCase()==='submit')||tags['form button'].some(b=>['','submit'].includes(b.type.toLowerCase()));
+ const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>l.href.replace(/^\.\//,'')).filter(k=>/^[^/\\:]+\.css$/i.test(k)&&Object.hasOwn(files,k));
+ const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
+ if(id==='internal-css')return result([[paragraphs.length>0,'فقرة ذات محتوى'],[/(?:^|})\s*p\s*\{[^{}]*\bcolor\s*:\s*(?:red|#f00|#ff0000)\s*(?:;|})/.test(inside),'قاعدة داخلية للفقرات باللون الأحمر']]);
+ if(id==='external-css')return result([[localCSS.includes('mystyle.css'),'ربط ملف mystyle.css'],[tags['[class]'].some(n=>n.class.split(/\s+/).includes('colortext')),'استخدام الفئة في الصفحة'],[localCSS.includes('mystyle.css')&&/\.colortext\s*\{[^{}]*\bcolor\s*:\s*(?:blue|#00f|#0000ff)\s*(?:;|})/.test(clean(files['mystyle.css'])),'لون الفئة في الملف المرتبط']]);
+ if(id==='civic-page')return result([[heading.some(h=>h.includes(norm('آداب الذوق العام'))),'العنوان'],[paragraphs.length>0&&['p strong','p em','p i','p b','p mark'].some(k=>tags[k].some(t=>t.text.trim())),'فقرة منسقة'],[tags.img.some(i=>i.src&&/border\s*:/i.test(i.style))||tags.img.length>0&&/img\s*\{[^}]*border\s*:/.test(css),'صورة بحد']]);
+ if(id==='responsive-image'){
+  const media=css.match(/@media[^{}]*\(\s*max-width\s*:\s*500px\s*\)\s*\{\s*img\s*\{([^{}]*)}/)?.[1]||'';
+  return result([[tags.meta.some(m=>m.name.toLowerCase()==='viewport'&&/width\s*=\s*device-width/i.test(m.content)),'إطار العرض'],[tags.img.some(i=>i.src),'صورة الصفحة'],[/\bwidth\s*:\s*60%/.test(media),'العرض عند 500 بكسل وأقل'],[/\bheight\s*:\s*auto/.test(media),'الارتفاع التلقائي']]);
+ }
  if(['tourism-media','tourism-contact','profile-site'].includes(id)){
   const files=Object.entries(state.pages||{}).filter(([k,v])=>/\.html?$/i.test(k)&&typeof v==='string'&&v.length<=125000);
   if(files.length>16)return result([[false,'عدد صفحات المشروع']]);

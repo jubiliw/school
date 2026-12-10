@@ -5,9 +5,13 @@ export function mount(host,state,change,lang){
  const html=lang==='html',ext=html?'html':'py';
  host.innerHTML='<section class="code-studio"><header><button data-open>فتح ملف</button><input type="file" hidden><button data-save>تنزيل الملف</button><button data-run>'+ (html?'معاينة':'تشغيل F5')+'</button>'+(!html?'<button data-stop disabled>إيقاف</button>':'')+'</header><div class="editor-columns"><section><label>اسم الملف<input data-name dir="ltr"></label><textarea data-source dir="ltr" aria-label="محرر الشيفرة" spellcheck="false"></textarea></section><section data-result><h3>'+(html?'معاينة الصفحة':'Python Shell')+'</h3></section></div></section>';
  const $=selector=>host.querySelector(selector),source=$('[data-source]'),name=$('[data-name]'),result=$('[data-result]'),file=$('[type=file]');
- file.accept='.'+ext;source.value=state.source;name.value=state.name;
+ file.accept=html?'.html,.htm,.css':'.'+ext;source.value=state.source;name.value=state.name;
  const sync=()=>{state={...state,source:source.value,name:name.value};change(state)};
  source.oninput=name.oninput=sync;
+ let previewWidth='';
+ if(html){const select=document.createElement('select');select.setAttribute('aria-label','عرض معاينة الموقع');
+  for(const [w,label] of [['','عرض مساحة العمل'],['375','هاتف 375px'],['500','500px'],['768','لوحي 768px'],['1024','حاسب 1024px']])select.add(new Option(label,w));
+  select.onchange=()=>{previewWidth=select.value;run();};host.querySelector('header').append(select);result.style.overflowX='auto';}
  if(html)projectTools(host.querySelector('header'),()=>state,patch=>{state={...state,...patch};sync();},(key,value)=>{source.value=value;name.value=key;sync();run();});
  let refreshTexts=()=>{};
  let frame,channel,timeout,generation=0;
@@ -41,7 +45,7 @@ export function mount(host,state,change,lang){
   stop();const current=generation,runSource=source.value;
   frame=document.createElement('iframe');frame.title=html?'معاينة HTML':'مشغل Python';
   if(html){
-   frame.referrerPolicy='no-referrer';previewPage(frame,state,name.value);
+   if(previewWidth){frame.style.width=previewWidth+'px';frame.style.maxWidth='none';}frame.referrerPolicy='no-referrer';previewPage(frame,state,name.value);
    result.append(frame);return;
   }
   output.textContent='';canvas.hidden=true;frame.setAttribute('sandbox','allow-scripts');frame.hidden=true;frame.src='/studio/python-frame.html';
@@ -69,7 +73,7 @@ export function mount(host,state,change,lang){
  $('[data-run]').onclick=run;
  if(!html)$('[data-stop]').onclick=()=>{stop();output.append('\nتوقف التنفيذ.')};
  $('[data-open]').onclick=()=>file.click();file.onchange=async()=>{const f=file.files[0];if(!f)return;source.value=await f.text();name.value=f.name;sync();if(html)run();file.value=''};
- $('[data-save]').onclick=()=>{const link=document.createElement('a');const url=URL.createObjectURL(new Blob([source.value],{type:html?'text/html':'text/x-python'}));link.href=url;link.download=name.value.trim()||initial(lang).name;link.click();if(html){state.savedSource=source.value;state.savedName=name.value;sync();}setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ $('[data-save]').onclick=()=>{const link=document.createElement('a');const url=URL.createObjectURL(new Blob([source.value],{type:html?(/\.css$/i.test(name.value)?'text/css':'text/html'):'text/x-python'}));link.href=url;link.download=name.value.trim()||initial(lang).name;link.click();if(html){state.savedSource=source.value;state.savedName=name.value;sync();}setTimeout(()=>URL.revokeObjectURL(url),1000)};
  source.onkeydown=e=>{if(e.key==='F5'){e.preventDefault();run()}if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();source.setRangeText('    ',source.selectionStart,source.selectionEnd,'end');sync()}};
  if(html)run();return stop;
 }
