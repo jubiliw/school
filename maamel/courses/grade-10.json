@@ -168,6 +168,20 @@
       "lesson": "بناء شبكة محلية",
       "start": 380,
       "end": 380
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "إنشاء اتصال إنترنت عبر الكابل",
+      "start": 381,
+      "end": 395
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "مشروع الوحدة",
+      "start": 396,
+      "end": 396
     }
   ],
   "activities": [
@@ -350,6 +364,16 @@
       "program": "network",
       "task": "wired-lan",
       "page": 380
+    },
+    {
+      "program": "slides",
+      "task": "mobile-coverage",
+      "page": 396
+    },
+    {
+      "program": "network",
+      "task": "dsl-lan",
+      "page": 395
     }
   ]
 }

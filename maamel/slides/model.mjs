@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'mobile-coverage',page:396,title:'تغطية شبكات الهاتف النقال',instructions:'اختر مع مجموعتك شبكة نقال في المملكة. أنشئ عرضًا يوضح تغطيتها في المدن، وأدرج متوسط سرعة التنزيل والتحميل ووقت تنزيل تطبيق مع مصادر البيانات. يراجع المعلم دقة المقارنة.'},
  {id:'family-ewaste',page:151,title:'النفايات الرقمية في المنزل',instructions:'قدّم لعائلتك عرضًا يشرح مشكلة نفايات الأجهزة الرقمية والحلول التي تستطيع الأسرة تطبيقها.'},
  {id:'iot-energy',page:154,title:'إنترنت الأشياء في قطاع الطاقة',instructions:'اعرض استخدام إنترنت الأشياء في إنتاج الطاقة وتوزيعها واستهلاكها. اشرح الشبكات الذكية ومصادر الطاقة المتجددة واستشهد بمشروع سعودي حسب ص١٥٤–١٥٥.'},
  {id:'broadcast-deck',title:'إعداد عرض للبث',page:97,instructions:'اختر الأمن السيبراني أو المواطنة الرقمية أو الواقع المعزز أو التجارة الإلكترونية. أدرج نصًا وصورًا وفيديو وتعليقًا صوتيًا، واختر سمة وانتقالات. اضبط تقدم الشرائح بحيث لا تتجاوز مدة العرض ٩٠ ثانية، واحفظه في المستندات باسم Broadcast presentation.pptx.'},
@@ -23,6 +24,18 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='mobile-coverage'){
+  const lines=ss.flatMap(s=>[s.title,s.text,s.notes,...(s.items||[]).map(item=>item.text)]).filter(v=>typeof v==='string').flatMap(v=>normalize(v).split(/[\n؛;]/));
+  const content=lines.join(' '),hasMetric=pattern=>lines.some(line=>pattern.test(line)&&/[0-9٠-٩]/.test(line));
+  return result([
+   [/تغطي/.test(content)&&/شبك|اتصالات|موبايلي|زين|stc/i.test(content),'الشبكة والتغطية'],
+   [/مدينة|المدن|الرياض|جدة|الدمام|جيزان|جازان|نجران|مكة/.test(content),'نطاق التغطية في المدن'],
+   [hasMetric(/سرعة.{0,15}(تنزيل|تحميل هابط)|download speed/i),'بيانات سرعة التنزيل'],
+   [hasMetric(/سرعة.{0,15}(تحميل|رفع)|upload speed/i),'بيانات سرعة الرفع'],
+   [hasMetric(/(وقت|زمن|مدة).{0,30}تطبيق/),'زمن تنزيل التطبيق'],
+   [/https?:\/\/[^\s]+|هيئة الاتصالات|اوبن سيجنال|opensignal/i.test(content),'مصدر البيانات']
+  ]);
+ }
  if(id==='family-ewaste'||id==='iot-energy'){
   const content=normalize(ss.map(s=>[s.title,s.text,s.notes].join(' ')).join(' '));
   if(id==='family-ewaste')return result([[/نفايات|مخلفات/.test(content)&&/رقمي|الكترون|اجهزة/.test(content),'نفايات الأجهزة'],[/اعادة|تدوير|بيع|تبرع|اصلاح/.test(content),'حل يمكن للأسرة تطبيقه'],[ss.some(s=>filled(s.title)&&filled(s.text)),'شرح للأسرة']]);

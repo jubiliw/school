@@ -1,4 +1,5 @@
-export const tasks=[{id:'wired-lan',page:380,title:'بناء شبكة محلية',instructions:'اربط ثلاثة حواسيب وطابعة بموزع، وسمّ الأجهزة. اضبط عناوين الحواسيب 169.254.151.22 و169.254.72.209 و169.254.231.56 والطابعة 169.254.3.59 بقناع 255.255.0.0. اختبر الاتصال من الحاسب الأول إلى الطابعة.'}];
+import {gradeDsl} from './dsl.mjs';
+export const tasks=[{id:'dsl-lan',page:395,title:'إنشاء اتصال إنترنت DSL',instructions:'اربط الموزع بالموجّه، ثم بالمودم والسحابة والخادم. اضبط مزوّد DSL، ومنافذ Modem4 وEthernet6، وخدمتي DHCP وDNS، وفعّل العنونة التلقائية للحواسيب والطابعة. اختبر زيارة cisco.com من حاسب الشبكة.'},{id:'wired-lan',page:380,title:'بناء شبكة محلية',instructions:'اربط ثلاثة حواسيب وطابعة بموزع، وسمّ الأجهزة. اضبط عناوين الحواسيب 169.254.151.22 و169.254.72.209 و169.254.231.56 والطابعة 169.254.3.59 بقناع 255.255.0.0. اختبر الاتصال من الحاسب الأول إلى الطابعة.'}];
 export const initial=()=>({devices:[],probe:null});
 const addresses=['169.254.151.22','169.254.72.209','169.254.231.56','169.254.3.59'];
 function ipv4(value){
@@ -14,7 +15,8 @@ export function reachable(devices,a,b){
  for(const m of [mask,other]){const inv=~m>>>0;if((inv&(inv+1))!==0||(ip&m)!==(peer&m))return false;}
  return [ip,peer].every(address=>devices.filter(d=>d.hub===x.hub&&ipv4(d.ip)===address).length===1);
 }
-export function grade(s){
+export function grade(s,id){
+ if((id?.id||id)==='dsl-lan')return gradeDsl(s||initial());
  const ds=Array.isArray(s?.devices)?s.devices.filter(d=>d&&typeof d.id==='string'):[],hosts=ds.filter(d=>['pc','printer'].includes(d.type));
  const match=addresses.map((ip,i)=>hosts.find(d=>d.ip===ip&&d.type===(i===3?'printer':'pc')&&d.mask==='255.255.0.0'));
  const structure=hosts.filter(d=>d.type==='pc').length===3&&hosts.filter(d=>d.type==='printer').length===1;
