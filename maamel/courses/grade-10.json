@@ -182,6 +182,34 @@
       "lesson": "مشروع الوحدة",
       "start": 396,
       "end": 396
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "مقدمة إلى المايكروبت",
+      "start": 401,
+      "end": 424
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "المتغيرات والتكرارات",
+      "start": 425,
+      "end": 439
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "اتخاذ القرارات",
+      "start": 440,
+      "end": 453
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "مشروع الوحدة",
+      "start": 454,
+      "end": 454
     }
   ],
   "activities": [
@@ -374,6 +402,31 @@
       "program": "network",
       "task": "dsl-lan",
       "page": 395
+    },
+    {
+      "program": "microbit",
+      "task": "welcome",
+      "page": 422
+    },
+    {
+      "program": "microbit",
+      "task": "duck",
+      "page": 439
+    },
+    {
+      "program": "microbit",
+      "task": "button-face",
+      "page": 451
+    },
+    {
+      "program": "microbit",
+      "task": "temperature",
+      "page": 452
+    },
+    {
+      "program": "microbit",
+      "task": "squares",
+      "page": 454
     }
   ]
 }
