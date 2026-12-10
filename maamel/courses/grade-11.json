@@ -105,6 +105,13 @@
       "lesson": "التصميم المستجيب للمواقع الإلكترونية",
       "start": 252,
       "end": 274
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "الموقع الإلكتروني التفاعلي",
+      "start": 275,
+      "end": 300
     }
   ],
   "activities": [
@@ -227,6 +234,21 @@
       "program": "html",
       "task": "responsive-image",
       "page": 269
+    },
+    {
+      "program": "html",
+      "task": "old-info-alert",
+      "page": 298
+    },
+    {
+      "program": "html",
+      "task": "page-date",
+      "page": 299
+    },
+    {
+      "program": "html",
+      "task": "button-date",
+      "page": 300
     }
   ]
 }

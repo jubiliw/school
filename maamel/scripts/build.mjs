@@ -7,7 +7,7 @@ const read=p=>fs.readFileSync(p,'utf8');
 const assets={};
 function add(file,route='/'+file){assets[route]=read(file)}
 assets['/ui/kufi-headings.woff']=fs.readFileSync('ui/kufi-headings.woff').toString('base64');
-add('vendor/noto/LICENSE');
+add('vendor/noto/LICENSE');add('vendor/acorn/LICENSE');
 for(const program of ['word','sheets','python']){const file='ui/scene-'+program+'.webp';assets['/'+file]=fs.readFileSync(file).toString('base64');}
 assets['/access/frame.html']=read('access/frame.html').replace('/* QUERY_ENGINE */',()=>read('access/query.mjs').replace('export function queryRows','function queryRows')+'\n'+read('access/query-ui.js'));add('index.html','/');add('backend/admin-ui.mjs','/admin-ui.mjs');
 for(const dir of ['ui','studio','office-common',...Object.keys(labs)])for(const file of fs.readdirSync(dir)){

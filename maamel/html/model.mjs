@@ -1,5 +1,9 @@
+import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'old-info-alert',page:298,title:'تنبيه زائر الصفحة',instructions:'برمج تنبيهًا يظهر عند فتح الصفحة برسالة انتبه! معلومات الصفحة قديمة.'},
+ {id:'page-date',page:299,title:'عرض التاريخ والوقت',instructions:'أضف JavaScript يعرض التاريخ والوقت الحاليين عند فتح الصفحة.'},
+ {id:'button-date',page:300,title:'عرض الوقت عند الضغط',instructions:'أنشئ زرًا يحدّث التاريخ والوقت في صفحة الويب عند الضغط عليه.'},
  {id:'civic-page',page:212,title:'آداب الذوق العام',instructions:'أنشئ عنوان آداب الذوق العام وفقرة منسّقة تصف السلوكيات، ثم أضف صورة مناسبة بحد ظاهر.'},
  {id:'internal-css',page:230,title:'تنسيق الفقرات بصفحة أنماط داخلية',instructions:'طبّق قاعدة داخل عنصر style تجعل لون جميع الفقرات أحمر، ثم عاين النتيجة.'},
  {id:'external-css',page:231,title:'ورقة الأنماط الخارجية',instructions:'اربط الصفحة بملف mystyle.css في المشروع، وطبّق اللون الأزرق على عناصر الفئة colortext.'},
@@ -14,8 +18,8 @@ export const tasks=[
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
 export const initial=()=>({name:'index.html',source:'',stdin:''});
-const selectors=['title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark'];
-const attrNames=['href','target','type','name','value','src','id','rel','style','class','content'];
+const selectors=['title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','script','button','input'];
+const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
  if(typeof HTMLRewriter==='function'){
@@ -38,10 +42,25 @@ async function inspect(source){
 export async function grade(state,id){
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
  const files={...state.pages,[state.name]:state.source};
- const current=/\.css$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
+ const current=/\.(?:css|js)$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
  const tags=await inspect(files[current]??state.source),norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' '),heading=['h1','h2','h3','h4','h5','h6'].flatMap(k=>tags[k]).map(x=>norm(x.text)).filter(Boolean);
  const paragraphs=tags.p.map(p=>norm(p.text)).filter(Boolean),inputs=tags['form input'],radios=inputs.filter(i=>i.type.toLowerCase()==='radio');
  const submit=inputs.some(i=>i.type.toLowerCase()==='submit')||tags['form button'].some(b=>['','submit'].includes(b.type.toLowerCase()));
+ if(['old-info-alert','page-date','button-date'].includes(id)){
+  let moment=new Date('2024-04-02T09:13:17Z'),output='',alerts=[];
+  const nodes=new Map(tags['[id]'].map(t=>[t.id,{textContent:t.text,className:t.class}]));
+  const execute=pageScript({now:()=>new Date(moment),byId:key=>nodes.get(key),alert:t=>alerts.push(t),write:t=>output+=t});
+  const visible=()=>output+' '+Array.from(nodes.values(),n=>n.textContent).join(' ');
+  const hasTime=()=>[moment.toString(),moment.toLocaleString()].some(t=>visible().includes(t))||visible().includes(moment.toLocaleTimeString())&&visible().includes(moment.toLocaleDateString());
+  try{
+   for(const script of tags.script){if(script.src){const key=script.src.replace(/^\.\//,'');if(Object.hasOwn(files,key))execute(files[key]);}else execute(script.text);}
+   if(id==='old-info-alert')return result([[alerts.length>0,'تنبيه عند فتح الصفحة'],[alerts.some(t=>norm(t).replace(/[^ء-ي ]/g,'').includes(norm('انتبه معلومات الصفحة قديمة'))),'رسالة التنبيه المطلوبة']]);
+   if(id==='page-date')return result([[hasTime(),'تاريخ ووقت فعليان عند الفتح']]);
+   const triggers=[...tags.button,...tags.input.filter(e=>e.type==='button')].filter(b=>b.onclick);
+   const before=visible();moment=new Date('2031-09-21T15:41:23Z');for(const t of triggers)execute(t.onclick);
+   return result([[triggers.length>0,'زر مرتبط بتعليمة'],[visible()!==before&&hasTime(),'تحديث الوقت عند الضغط']]);
+  }catch{return result([[false,'تحقق من المقطع البرمجي واسم عنصر العرض']]);}
+ }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>l.href.replace(/^\.\//,'')).filter(k=>/^[^/\\:]+\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
  if(id==='internal-css')return result([[paragraphs.length>0,'فقرة ذات محتوى'],[/(?:^|})\s*p\s*\{[^{}]*\bcolor\s*:\s*(?:red|#f00|#ff0000)\s*(?:;|})/.test(inside),'قاعدة داخلية للفقرات باللون الأحمر']]);
