@@ -112,6 +112,20 @@
       "lesson": "الموقع الإلكتروني التفاعلي",
       "start": 275,
       "end": 300
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "تصميم الموقع الإلكتروني",
+      "start": 232,
+      "end": 251
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "مشروع الوحدة",
+      "start": 315,
+      "end": 315
     }
   ],
   "activities": [
@@ -249,6 +263,16 @@
       "program": "html",
       "task": "button-date",
       "page": 300
+    },
+    {
+      "program": "html",
+      "task": "recipe",
+      "page": 250
+    },
+    {
+      "program": "html",
+      "task": "school-newsletter",
+      "page": 315
     }
   ]
 }
