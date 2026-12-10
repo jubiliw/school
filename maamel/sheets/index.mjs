@@ -1,4 +1,4 @@
-import {listOptions,accepts} from './validation.mjs';
+import {listOptions,accepts,keepRule} from './validation.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
 import {diagramEditor,drawDiagrams} from './diagram.mjs';
 import {sparkColumns,sparkValues,matchesRule,drawSpark} from './cell-charts.mjs';
@@ -20,7 +20,7 @@ export function mount(host,input,onChange,task){
  }
  function cell(){return state.body.cells[active]||={raw:''};}
  function blocked(){if(!state.body.protected)return false;ui.notify('ألغ حماية الورقة لتغيير بنيتها.');return true;}
- function valid(a,v){if(accepts(state.body,a,v))return true;ui.notify('الخلية محمية أو القيمة خارج قائمة التحقق.');return false;}
+ function valid(a,v){if(accepts(state.body,a,v))return true;ui.notify(state.body.protected&&state.body.cells[a]?.locked?'الخلية محمية.':state.body.cells[a]?.validation?.message||'القيمة لا تطابق قاعدة التحقق لهذه الخلية.');return false;}
  function write(text){if(!valid(active,text)){drawGrid();return;}cell().raw=text.slice(0,350);ui.touch();drawGrid();}
  function range(){const a=cols.indexOf(active[0]),b=cols.indexOf(anchor[0]),r=Number(active.slice(1)),s=Number(anchor.slice(1)),ids=[];for(let row=Math.min(r,s);row<=Math.max(r,s);row++)for(let c=Math.min(a,b);c<=Math.max(a,b);c++)ids.push(cols[c]+row);return ids;}
  function format(prop,value){for(const a of range()){state.body.cells[a]||={raw:''};state.body.cells[a][prop]=value;}ui.touch();drawGrid();}
@@ -88,7 +88,7 @@ export function mount(host,input,onChange,task){
      handle.onclick=e=>e.stopPropagation();
      handle.onpointerdown=e=>{e.preventDefault();e.stopPropagation();handle.setPointerCapture(e.pointerId);};
      handle.onpointerup=e=>{const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('td[data-address]');if(!grid.contains(target)||!target)return;
-      const end=target.dataset.address;const across=end.slice(1)===a.slice(1)&&end[0]>a[0];if(!across&&(end[0]!==a[0]||+end.slice(1)<=row))return;const filled=(across?fillAcross:fillDown)(state.body.cells,a,end);const targets=Object.keys(filled).filter(k=>filled[k]?.raw!==state.body.cells[k]?.raw);if(targets.some(k=>!valid(k,filled[k].raw)))return;for(const k of targets)if(state.body.cells[k]?.choices)filled[k].choices=state.body.cells[k].choices;state.body.cells=filled;anchor=a;active=end;ui.touch();drawGrid();};
+      const end=target.dataset.address;const across=end.slice(1)===a.slice(1)&&end[0]>a[0];if(!across&&(end[0]!==a[0]||+end.slice(1)<=row))return;const filled=(across?fillAcross:fillDown)(state.body.cells,a,end);const targets=Object.keys(filled).filter(k=>filled[k]?.raw!==state.body.cells[k]?.raw);if(targets.some(k=>!valid(k,filled[k].raw)))return;for(const k of targets)keepRule(state.body.cells[k],filled[k]);state.body.cells=filled;anchor=a;active=end;ui.touch();drawGrid();};
     }
     tr.append(td);
    }if(row<=frozen){for(const cell of tr.children){cell.style.position='sticky';cell.style.top=frozenTop+'px';cell.style.zIndex='2';cell.style.backgroundColor=cell.style.backgroundColor||'white';}frozenTop+=state.body.heights[row]||30;}grid.append(tr);
@@ -98,7 +98,7 @@ export function mount(host,input,onChange,task){
  let clipboard=null;
  function copy(){clipboard=range().map(a=>({a,c:structuredClone(state.body.cells[a]||{raw:''})}));ui.notify('نُسخت الخلايا المحددة.');}
  function paste(){if(!clipboard?.length){ui.notify('انسخ خلية أو نطاقًا أولًا.');return;}const origin=clipboard[0].a;
-  const updates={};for(const {a,c} of clipboard){const col=cols.indexOf(active[0])+cols.indexOf(a[0])-cols.indexOf(origin[0]),row=+active.slice(1)+Number(a.slice(1))-Number(origin.slice(1));if(row>=1&&row<=10000&&col>=0&&col<cols.length){const fresh=structuredClone(c);if(fresh.raw.startsWith('='))fresh.raw=copyFormula(fresh.raw,col-cols.indexOf(a[0]),row-Number(a.slice(1)));const target=cols[col]+row;if(!valid(target,fresh.raw))return;if(state.body.cells[target]?.choices)fresh.choices=state.body.cells[target].choices;updates[target]=fresh;}}
+  const updates={};for(const {a,c} of clipboard){const col=cols.indexOf(active[0])+cols.indexOf(a[0])-cols.indexOf(origin[0]),row=+active.slice(1)+Number(a.slice(1))-Number(origin.slice(1));if(row>=1&&row<=10000&&col>=0&&col<cols.length){const fresh=structuredClone(c);if(fresh.raw.startsWith('='))fresh.raw=copyFormula(fresh.raw,col-cols.indexOf(a[0]),row-Number(a.slice(1)));const target=cols[col]+row;if(!valid(target,fresh.raw))return;keepRule(state.body.cells[target],fresh);updates[target]=fresh;}}
   Object.assign(state.body.cells,updates);ui.touch();drawGrid();}
  function mergeSelection(){if(blocked())return;
   const previous=(state.body.merges||[]).find(r=>r.startsWith(active+':'));
@@ -199,7 +199,19 @@ export function mount(host,input,onChange,task){
  function validation(){
   if(blocked())return;
   const box=el('textarea');box.maxLength=1000;box.value=(state.body.cells[active]?.choices||[]).join('، ');
-  ui.dialog('التحقق من صحة البيانات',[field('مصدر القائمة (قيم مفصولة بفاصلة)',box)],[['تطبيق',()=>{const options=listOptions(box.value);format('choices',options);} ]]);
+  const rule=state.body.cells[active]?.validation,low=el('input'),high=el('input'),message=el('input');
+  low.type=high.type='number';low.step=high.step='any';low.value=rule?.min??'';high.value=rule?.max??'';message.maxLength=180;message.value=rule?.message||'';
+  const listField=field('مصدر القائمة (قيم مفصولة بفاصلة)',box),lo=field('الحد الأدنى',low),hi=field('الحد الأعلى',high),alert=field('رسالة الخطأ الاختيارية',message);
+  const kind=select('السماح',[['list','قائمة'],['decimal','عدد عشري'],['integer','عدد صحيح'],['any','أي قيمة']],refresh);kind.value=rule?.kind||'list';
+  function refresh(){listField.hidden=kind.value!=='list';lo.hidden=hi.hidden=alert.hidden=!['decimal','integer'].includes(kind.value);}
+  refresh();ui.dialog('التحقق من صحة البيانات',[field('السماح',kind),listField,lo,hi,alert],[['تطبيق',()=>{
+   const min=low.value===''?null:low.valueAsNumber,max=high.value===''?null:high.valueAsNumber;
+   if(!lo.hidden&&(low.validity.badInput||high.validity.badInput||(min!=null&&max!=null&&min>max))){ui.notify('راجع حدود النطاق.');return false;}
+   const choices=kind.value==='list'?listOptions(box.value):[];
+   for(const a of range()){const c=state.body.cells[a]||={raw:''};c.choices=choices;
+    if(['decimal','integer'].includes(kind.value))c.validation={kind:kind.value,min,max,message:message.value.trim()};else delete c.validation;}
+   ui.touch();drawGrid();
+  }]]);
  }
  function sheetReview(){ui.ribbon.append(group('حماية',button('تأمين الخلايا المحددة',()=>{if(!blocked())format('locked',true);}),button('إلغاء تأمين الخلايا المحددة',()=>{if(!blocked())format('locked',false);}),button(state.body.protected?'إلغاء حماية الورقة':'حماية الورقة',()=>{state.body.protected=!state.body.protected;ui.touch();render();})));}
  function sheetBackground(){

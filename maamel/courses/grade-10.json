@@ -210,6 +210,13 @@
       "lesson": "مشروع الوحدة",
       "start": 454,
       "end": 454
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي رفيقًا دراسيًا",
+      "start": 455,
+      "end": 457
     }
   ],
   "activities": [
@@ -427,6 +434,16 @@
       "program": "microbit",
       "task": "squares",
       "page": 454
+    },
+    {
+      "program": "canva",
+      "task": "vision-brief",
+      "page": 457
+    },
+    {
+      "program": "slides",
+      "task": "vision-bilingual",
+      "page": 457
     }
   ]
 }

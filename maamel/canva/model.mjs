@@ -1,5 +1,6 @@
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['vision-brief','مخطط معلومات عن مشروع من رؤية ٢٠٣٠',457,'نظّم خلاصة بحثك في مخطط يتناول أهداف المشروع وجدوله الزمني وفوائده للمملكة والتحديات المحتملة. يراجع المعلم دقة المعلومات.'],
  ['ewaste-poster','ملصق النفايات الرقمية',153,'صمّم ملصقًا لحملة مدرستك عن التلوث الناجم عن النفايات الرقمية. أدرج صورة مناسبة، وأضف رسمًا من تصميمك.'],
  ['zakat','مخطط الزكاة',89,'اختر قالبًا، ثم وضح فكرة الزكاة وفائدتها ومن يعطيها ومن يأخذها. أضف صورًا وأشكالًا ومصادر ثم صدّر PDF.'],
  ['kingdom','صورة معلوماتية عن المملكة',89,'اختر قالبًا واجعل الصورة أساسًا للتصميم. أضف أهم المعلومات التي اخترتها عن المملكة ثم صدّر PDF.'],
@@ -12,6 +13,7 @@ export const tasks=[
 export const initial=()=>({name:'تصميمي',template:'',background:'#ffffff',items:[],revision:0,pdfRevision:null});
 export function grade(s,task){
  const id=taskId(task),items=Array.isArray(s?.items)?s.items:[],texts=items.filter(o=>['title','text','source'].includes(o.kind)&&typeof o.text==='string'&&o.text.trim()),words=texts.map(o=>o.text).join(' ');
+ if(id==='vision-brief')return result([[texts.some(o=>o.kind==='title'&&o.text.trim().length>2),'اسم المشروع'],[/هدف|أهداف|اهداف/.test(words),'الأهداف'],[/زمني|المرحلة|عام|سنة|موعد/.test(words)&&/[0-9٠-٩]/.test(words),'الجدول الزمني'],[/فائدة|فوائد|منفع|وظائف|فرص/.test(words),'الفوائد'],[/تحد|عقبة|صعوب/.test(words),'التحديات']]);
  if(id==='ewaste-poster')return result([[/نفايات|مخلفات/.test(words)&&/رقمي|إلكترون|الكترون/.test(words),'موضوع الملصق'],[items.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/')),'صورة'],[items.some(o=>o.kind==='shape'),'رسم تعبيري']]);
  const terms={zakat:/زكاة|زكاه/,kingdom:/المملكة|السعودية/,alzheimers:/زهايمر|زهايمر/,education:/تعليم|تعلّم|التعلم/,conduct:/السلوك|رقمي/,trip:/رحلة|السعودية|المملكة/,team:/الألعاب|العاب|سلامة|السلامة|تراث/};
  const checks=[[terms[id]?.test(words)&&texts.some(o=>o.kind==='title'),'عنوان يتصل بالموضوع'],[texts.filter(o=>o.kind==='text').some(o=>o.text.trim().length>=12),'شرح في جسم التصميم']];

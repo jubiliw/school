@@ -1,0 +1,29 @@
+{
+  "grade": 11,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "جمع البيانات والتحقق من صحتها",
+      "start": 25,
+      "end": 44
+    }
+  ],
+  "activities": [
+    {
+      "program": "sheets",
+      "task": "range-five",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "negative-six",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "year-column",
+      "page": 44
+    }
+  ]
+}

@@ -21,6 +21,9 @@ const voteCounts=[192,100,52,178,100];
 const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/04','24/03/03','28/05/04','01/01/03'];
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 export const tasks=[
+ {id:'range-five',title:'التحقق من نطاق القيم',page:44,instructions:'حدّد A3:B12 واقصر الإدخال على الأرقام من ‎−5 إلى 5، مع ترك رسالة الخطأ الافتراضية. جرّب إدخال ‎−20.'},
+ {id:'negative-six',title:'أعداد سالبة حتى ست خانات',page:44,instructions:'ضع قاعدة واحدة لخلايا تختارها تسمح بالأعداد الصحيحة السالبة حتى ست خانات. اختبر الصفر وعددًا من سبع خانات.'},
+ {id:'year-column',title:'التحقق من السنة',page:44,instructions:'اختر خلايا في عمود واحد واضبط التحقق لقبول سنة مؤلفة من أربعة أرقام. اختبر قيمة من ثلاثة أرقام وقيمة عشرية.'},
  {id:'world-statistics',title:'إحصائيات العالم',page:352,instructions:'افتح ورقة الإحصاءات، وأضف خلفية وجمّد الصفين الأولين. أدخل رموز العملات في D ثم أضف في E2 عنوان المنطقة الزمنية (UTC) وقوائم اختيار في الخلايا تحته. أضف رأس التاريخ والوقت وأمّن خلايا بيانات العمود B وفعّل حماية الورقة.'},
  {id:'survey-results',title:'تجميع نتائج الاستبانة',page:368,instructions:'نظّم نتائج استبانة المجموعة في ورقة عمل. استخدم قائمة للتحقق من صحة الإجابات وأمّن الخلايا التي ينبغي حمايتها من التعديل.'},
  {id:'after-school-chart',title:'ساعات الأنشطة بعد المدرسة',page:318,instructions:'استورد G8.3.1.1_After_school_activities.xlsx. قارن بيانات A2:G8 بمخطط أعمدة. أدخل ساعات الأنشطة الأسبوعية واجمعها ثم ارسم الإجماليات بمخطط دائري. في نطاق المخطط أدخل نطاق العناوين B7:G7 ثم فاصلة ثم نطاق القيم B10:G10.'},
@@ -248,6 +251,15 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='range-five'){
+  const rows=Array.from({length:10},(_,i)=>i+3);
+  return result(rows.map(row=>[['A','B'].every(col=>{const r=cells[col+row]?.validation;return r&&r.min===-5&&r.max===5&&!r.message;}),'نطاق الصف '+row]));
+ }
+ if(id==='negative-six'||id==='year-column'){
+  const year=id==='year-column',entries=Object.entries(cells).filter(([,c])=>c.validation);
+  const matches=entries.filter(([,c])=>{const r=c.validation;return r.kind==='integer'&&r.min===(year?1000:-999999)&&r.max===(year?9999:-1);});
+  return result([[matches.length>0,'نوع العدد وحدوده'],[matches.length>=2&&(!year||new Set(matches.map(([a])=>a[0])).size===1),'تطبيق القاعدة على خلايا متعددة']]);
+ }
  if(id==='world-statistics'||id==='survey-results'){
   const entries=Object.entries(cells),body=state.body||{};
   const rows=entries.filter(([k,c])=>/^B(?:[3-9]|[1-9]\d+)$/.test(k)&&c.raw?.trim());

@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'vision-bilingual',page:457,title:'عرض مشروع الرؤية بالعربية والإنجليزية',instructions:'حضّر عرضك الشفوي عن مشروع اخترته من رؤية السعودية ٢٠٣٠. اربط المشروع بالذكاء الاصطناعي والاستدامة والمدن الذكية، واستخدم العربية والإنجليزية في نص الشرائح أو ملاحظاتها.'},
  {id:'mobile-coverage',page:396,title:'تغطية شبكات الهاتف النقال',instructions:'اختر مع مجموعتك شبكة نقال في المملكة. أنشئ عرضًا يوضح تغطيتها في المدن، وأدرج متوسط سرعة التنزيل والتحميل ووقت تنزيل تطبيق مع مصادر البيانات. يراجع المعلم دقة المقارنة.'},
  {id:'family-ewaste',page:151,title:'النفايات الرقمية في المنزل',instructions:'قدّم لعائلتك عرضًا يشرح مشكلة نفايات الأجهزة الرقمية والحلول التي تستطيع الأسرة تطبيقها.'},
  {id:'iot-energy',page:154,title:'إنترنت الأشياء في قطاع الطاقة',instructions:'اعرض استخدام إنترنت الأشياء في إنتاج الطاقة وتوزيعها واستهلاكها. اشرح الشبكات الذكية ومصادر الطاقة المتجددة واستشهد بمشروع سعودي حسب ص١٥٤–١٥٥.'},
@@ -24,6 +25,10 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='vision-bilingual'){
+  const content=ss.flatMap(s=>[s.title,s.text,s.notes,...(s.items||[]).map(i=>i.text)]).filter(Boolean).join(' ');
+  return result([[/[ء-ي]{2,}/.test(content)&&/[A-Za-z]{3,}\s+[A-Za-z]{3,}/.test(content),'العرض باللغتين'],[/ذكاء|artificial intelligence|\bAI\b/i.test(content),'الذكاء الاصطناعي'],[/استدام|مستدام|sustainab/i.test(content),'الاستدامة'],[/مدن.{0,10}ذكي|مدينة.{0,10}ذكي|smart cit/i.test(content),'المدن الذكية']]);
+ }
  if(id==='mobile-coverage'){
   const lines=ss.flatMap(s=>[s.title,s.text,s.notes,...(s.items||[]).map(item=>item.text)]).filter(v=>typeof v==='string').flatMap(v=>normalize(v).split(/[\n؛;]/));
   const content=lines.join(' '),hasMetric=pattern=>lines.some(line=>pattern.test(line)&&/[0-9٠-٩]/.test(line));
