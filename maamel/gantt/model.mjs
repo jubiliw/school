@@ -1,0 +1,35 @@
+import {result,taskId} from '../office-common/model.mjs';
+export const tasks=[
+ {id:'robot-plan',page:35,title:'خطة مسابقة الروبوت',instructions:'سمّ المشروع، وجدول مهامه وحدد المهام الفرعية.'},
+ {id:'website-plan',page:36,title:'خطة تصميم موقع',instructions:'جدول إعداد المحتوى والتصميم والبرمجة والاختبار والإطلاق، وعيّن الموارد وحدّث التقدم.'},
+ {id:'recycling-plan',page:36,title:'خطة منصة إعادة التدوير',instructions:'أنشئ ثلاث مهام رئيسة لكل منها مهام فرعية. احفظ باسم مشروع منصة إعادة التدوير ثم أغلق الملف.'},
+ {id:'infrastructure',page:52,title:'خطة مشروع تنموي',instructions:'اختر محطات الشحن أو شبكة النقل أو المستشفى. اكتب المتطلبات وحدد المهام والأدوار والمعالم والتتابع والتزامن.'}
+];
+export const initial=()=>({name:'',requirements:'',rows:[],file:null,closed:false});
+export const day=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?Date.parse(date+'T00:00:00Z')/86400000:NaN;
+export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,rows:s.rows});
+export function schedule(rows){
+ const map=new Map(rows.map(r=>[r.id,r])),dates=new Map();
+ function visit(r,path){
+  if(dates.has(r.id))return dates.get(r.id);
+  if(path.has(r.id))throw Error('توجد حلقة بين المهام');
+  let start=day(r.start);
+  if(!Number.isFinite(start)||!Number.isInteger(r.days)||r.days<1||r.days>3650)throw Error('راجع تاريخ البداية والمدة');
+  if(r.after){if(!map.has(r.after))throw Error('المهمة السابقة غير موجودة');start=Math.max(start,visit(map.get(r.after),new Set([...path,r.id])).end);}
+  const span={start,end:start+(r.milestone?0:r.days)};dates.set(r.id,span);return span;
+ }
+ for(const r of rows)visit(r,new Set());return dates;
+}
+export function grade(s,task){
+ const rows=Array.isArray(s?.rows)?s.rows:[],id=taskId(task);
+ let spans;try{spans=schedule(rows)}catch{spans=new Map()}
+ const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
+ const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
+ if(id==='website-plan'){
+  for(const [re,label] of [[/محتوى/,'المحتوى'],[/تصميم|تخطيط/,'التصميم'],[/برمجة|ترميز|كود/,'البرمجة'],[/اختبار|فحص/,'الاختبار'],[/إطلاق|اطلاق|نشر/,'الإطلاق']])checks.push([named.some(r=>re.test(r.name)),label]);
+  checks.push([named.every(r=>r.owner?.trim())&&named.length>0,'تعيين الموارد'],[named.some(r=>r.progress>0),'متابعة التقدم']);
+ }else if(id==='recycling-plan')checks.push([parents.length===3&&sub.length===3,'ثلاث مهام رئيسة تتفرع منها مهام'],[title.trim()==='مشروع منصة إعادة التدوير'&&s.closed&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'الحفظ بالاسم المطلوب والإغلاق']);
+ else if(id==='infrastructure')checks.push([/شحن|نقل|مستشفى/.test(title)&&s.requirements?.trim(),'اختيار المشروع ومتطلباته'],[sub.length>0,'مهام رئيسة وفرعية'],[named.some(r=>r.after),'تتابع المهام'],[named.some(r=>r.milestone),'معلم رئيس'],[named.length&&named.every(r=>r.owner?.trim()),'تعيين الأدوار'],[named.some((r,i)=>named.slice(i+1).some(q=>!r.milestone&&!q.milestone&&r.parent!==q.id&&q.parent!==r.id&&spans.get(r.id).start<spans.get(q.id).end&&spans.get(q.id).start<spans.get(r.id).end)),'تزامن المهام']);
+ else checks.push([/روبوت/.test(title),'مسابقة الروبوت'],[sub.length>0,'تقسيم مهمة رئيسة']);
+ return result(checks);
+}

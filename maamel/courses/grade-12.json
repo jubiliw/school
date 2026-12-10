@@ -1,0 +1,41 @@
+{
+  "grade": 12,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "جدولة المهام",
+      "start": 35,
+      "end": 36
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "مشروع الوحدة",
+      "start": 52,
+      "end": 52
+    }
+  ],
+  "activities": [
+    {
+      "program": "gantt",
+      "task": "robot-plan",
+      "page": 35
+    },
+    {
+      "program": "gantt",
+      "task": "website-plan",
+      "page": 36
+    },
+    {
+      "program": "gantt",
+      "task": "recycling-plan",
+      "page": 36
+    },
+    {
+      "program": "gantt",
+      "task": "infrastructure",
+      "page": 52
+    }
+  ]
+}
