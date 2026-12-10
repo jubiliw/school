@@ -201,15 +201,17 @@ export function mount(host,input,onChange,task){
   const box=el('textarea');box.maxLength=1000;box.value=(state.body.cells[active]?.choices||[]).join('، ');
   const rule=state.body.cells[active]?.validation,low=el('input'),high=el('input'),message=el('input');
   low.type=high.type='number';low.step=high.step='any';low.value=rule?.min??'';high.value=rule?.max??'';message.maxLength=180;message.value=rule?.message||'';
+  const strictMin=el('input'),strictMax=el('input');strictMin.type=strictMax.type='checkbox';strictMin.checked=!!rule?.strictMin;strictMax.checked=!!rule?.strictMax;
+  const excludeMin=field('استبعاد الحد الأدنى',strictMin),excludeMax=field('استبعاد الحد الأعلى',strictMax);
   const listField=field('مصدر القائمة (قيم مفصولة بفاصلة)',box),lo=field('الحد الأدنى',low),hi=field('الحد الأعلى',high),alert=field('رسالة الخطأ الاختيارية',message);
   const kind=select('السماح',[['list','قائمة'],['decimal','عدد عشري'],['integer','عدد صحيح'],['any','أي قيمة']],refresh);kind.value=rule?.kind||'list';
-  function refresh(){listField.hidden=kind.value!=='list';lo.hidden=hi.hidden=alert.hidden=!['decimal','integer'].includes(kind.value);}
-  refresh();ui.dialog('التحقق من صحة البيانات',[field('السماح',kind),listField,lo,hi,alert],[['تطبيق',()=>{
+  function refresh(){listField.hidden=kind.value!=='list';excludeMin.hidden=excludeMax.hidden=lo.hidden=hi.hidden=alert.hidden=!['decimal','integer'].includes(kind.value);}
+  refresh();ui.dialog('التحقق من صحة البيانات',[field('السماح',kind),listField,lo,excludeMin,hi,excludeMax,alert],[['تطبيق',()=>{
    const min=low.value===''?null:low.valueAsNumber,max=high.value===''?null:high.valueAsNumber;
-   if(!lo.hidden&&(low.validity.badInput||high.validity.badInput||(min!=null&&max!=null&&min>max))){ui.notify('راجع حدود النطاق.');return false;}
+   if(!lo.hidden&&(low.validity.badInput||high.validity.badInput||(min!=null&&max!=null&&(min>max||min===max&&(strictMin.checked||strictMax.checked))))){ui.notify('راجع حدود النطاق.');return false;}
    const choices=kind.value==='list'?listOptions(box.value):[];
    for(const a of range()){const c=state.body.cells[a]||={raw:''};c.choices=choices;
-    if(['decimal','integer'].includes(kind.value))c.validation={kind:kind.value,min,max,message:message.value.trim()};else delete c.validation;}
+    if(['decimal','integer'].includes(kind.value))c.validation={kind:kind.value,min,max,strictMin:min!=null&&strictMin.checked,strictMax:max!=null&&strictMax.checked,message:message.value.trim()};else delete c.validation;}
    ui.touch();drawGrid();
   }]]);
  }
@@ -219,6 +221,7 @@ export function mount(host,input,onChange,task){
   const body=state.body;input.onchange=async()=>{try{if(!input.files.length)return;const pic=await pictureFromFile(input.files[0]);if(state.body!==body||!host.isConnected)return;body.background=pic.src;ui.touch();drawGrid();}catch(e){ui.notify(e.message);}};input.click();
  }
  function dataTab(){
+  ui.ribbon.append(group('التنبؤ',button('ورقة التنبؤ',async()=>{const {forecastDialog}=await import('./forecast-ui.mjs');if(host.isConnected)forecastDialog(ui,state.body);})));
   ui.ribbon.append(group('أدوات البيانات',button('التحقق من صحة البيانات',validation)));
   const input=el('input');input.type='file';input.accept='.csv,text/csv';input.hidden=true;
   input.onchange=async()=>{

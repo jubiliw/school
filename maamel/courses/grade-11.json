@@ -7,9 +7,28 @@
       "lesson": "جمع البيانات والتحقق من صحتها",
       "start": 25,
       "end": 44
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "التنبؤ باستخدام إكسل",
+      "start": 45,
+      "end": 60
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 61,
+      "end": 61
     }
   ],
   "activities": [
+    {
+      "program": "sheets",
+      "task": "weather-alerts",
+      "page": 43
+    },
     {
       "program": "sheets",
       "task": "range-five",
@@ -24,6 +43,16 @@
       "program": "sheets",
       "task": "year-column",
       "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "lodging-forecast",
+      "page": 60
+    },
+    {
+      "program": "sheets",
+      "task": "data-study",
+      "page": 61
     }
   ]
 }

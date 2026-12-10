@@ -1,3 +1,4 @@
+import {forecast} from './forecast.mjs';
 import {sparkValues} from './cell-charts.mjs';
 import {chartData} from './charts.mjs';
 import {copyFormula} from './structure.mjs';
@@ -20,7 +21,11 @@ const shares=[1,5,11,10,21,44,8];
 const voteCounts=[192,100,52,178,100];
 const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/04','24/03/03','28/05/04','01/01/03'];
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
+const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'data-study',title:'مشروع تحليل البيانات والتنبؤ',page:61,instructions:'اختر موضوعًا من الوحدة وادخل بياناتك المجمعة في ورقة عمل. حدّد السنوات بقائمة واضبط قياسات الدراسة على أعداد عشرية غير سالبة. استخدم فترات زمنية منتظمة ثم أنشئ تنبؤًا وارسمه. يراجع المعلم المصادر والاستنتاج.'},
+ {id:'lodging-forecast',title:'تنبؤ عائد وحدات الإقامة',page:60,instructions:'استخدم أرقام التعريف وعوائد 2018 من ص٤٦. قارن المخطط الخطي والعمودي، ثم احفظ المخطط العمودي بنهاية 48 ومستوى ثقة 75%. اشرح اختلاف النتائج. يستخدم المعمل تقدير الاتجاه الخطي.'},
+ {id:'weather-alerts',title:'تنبيهات ورقة الطقس والأحداث',page:43,instructions:'اضبط قواعد C3:C17 لحرارة أكبر من 20 وأقل من 45، وD3:D17 لهطول من 0 إلى 30 مم، وE3:E17 لعدد أحداث صحيح لا يقل عن 1. اكتب رسالة خطأ توضّح كل قاعدة ثم اختبر قيمة مرفوضة.'},
  {id:'range-five',title:'التحقق من نطاق القيم',page:44,instructions:'حدّد A3:B12 واقصر الإدخال على الأرقام من ‎−5 إلى 5، مع ترك رسالة الخطأ الافتراضية. جرّب إدخال ‎−20.'},
  {id:'negative-six',title:'أعداد سالبة حتى ست خانات',page:44,instructions:'ضع قاعدة واحدة لخلايا تختارها تسمح بالأعداد الصحيحة السالبة حتى ست خانات. اختبر الصفر وعددًا من سبع خانات.'},
  {id:'year-column',title:'التحقق من السنة',page:44,instructions:'اختر خلايا في عمود واحد واضبط التحقق لقبول سنة مؤلفة من أربعة أرقام. اختبر قيمة من ثلاثة أرقام وقيمة عشرية.'},
@@ -72,6 +77,14 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='lodging-forecast'){
+  ['الرقم','الشهر','متوسط العائد اليومي (ريال)'].forEach((raw,i)=>cells['ABC'[i]+'1']={raw});
+  const months='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
+  revenue2018.forEach((v,i)=>{cells['A'+(i+2)]={raw:String(i+1)};cells['B'+(i+2)]={raw:months[i]+' 2018'};cells['C'+(i+2)]={raw:String(v)};});
+ }
+ if(id==='weather-alerts'){
+  ['الشهر','المدينة','درجة الحرارة العظمى','متوسط هطول الأمطار','عدد الأحداث'].forEach((raw,i)=>cells['ABCDE'[i]+'2']={raw});
+ }
  if(id==='park-budget'){
   for(const [a,raw] of Object.entries({B1:'الكمية',C1:'المساحة (م²)',D1:'النسبة المئوية',E1:'القيمة',A7:'المجموع',A8:'نصف القطر (م)',B8:'50',A9:'الحد الأدنى النظري للتكلفة',G1:'العنصر',H1:'مساحة الوحدة',I1:'تكلفة الوحدة'}))cells[a]={raw};
   parkItems.forEach((item,i)=>item.forEach((v,j)=>cells['GHI'[j]+(i+2)]={raw:String(v)}));
@@ -251,13 +264,29 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='data-study'){
+  const entries=Object.values(cells),f=state?.body?.forecast;let points=[];
+  if(f)try{points=forecast(cells,f);}catch{}
+  return result([[entries.some(c=>/بطالة|حوادث|مبيعات|مصابين|عمرة|حج/.test(c.raw)),'موضوع الدراسة'],[entries.some(c=>c.choices?.length>=2&&c.choices.every(v=>/^\d{4}$/.test(v))&&c.choices.includes(c.raw)),'اختيار سنة من قائمة'],[entries.some(c=>c.validation?.kind==='decimal'&&c.validation.min===0&&c.raw!==''&&Number(c.raw)>=0),'التحقق من القياسات'],[points.length>0&&['line','column'].includes(f?.chart),'تنبؤ قابل لإعادة الحساب ومخطط']]);
+ }
+ if(id==='lodging-forecast'){
+  const f=state?.body?.forecast;
+  return result([[f?.timeline==='A2:A13'&&f?.values==='C2:C13'&&revenue2018.every((v,i)=>Number(cells['C'+(i+2)]?.raw)===v),'جدول المصدر'],[f?.chart==='column','المخطط العمودي'],[f?.end===48,'نهاية التنبؤ'],[f?.confidence===75,'مستوى الثقة']]);
+ }
+ if(id==='weather-alerts'){
+  const bands=[['C','decimal',20,45,true],['D','decimal',0,30,false],['E','integer',1,null,false]];
+  return result(bands.flatMap(([column,kind,min,max,strict])=>{
+   const rules=Array.from({length:15},(_,i)=>cells[column+(i+3)]?.validation);
+   return [[rules.every(r=>r?.kind===kind&&r.min===min&&r.max===max&&!!r.strictMin===strict&&!!r.strictMax===strict),'قاعدة العمود '+column],[rules.every(r=>typeof r?.message==='string'&&r.message.trim().length>0),'رسالة تنبيه العمود '+column]];
+  }));
+ }
  if(id==='range-five'){
   const rows=Array.from({length:10},(_,i)=>i+3);
-  return result(rows.map(row=>[['A','B'].every(col=>{const r=cells[col+row]?.validation;return r&&r.min===-5&&r.max===5&&!r.message;}),'نطاق الصف '+row]));
+  return result(rows.map(row=>[['A','B'].every(col=>{const r=cells[col+row]?.validation;return r&&r.min===-5&&r.max===5&&!r.strictMin&&!r.strictMax&&!r.message;}),'نطاق الصف '+row]));
  }
  if(id==='negative-six'||id==='year-column'){
   const year=id==='year-column',entries=Object.entries(cells).filter(([,c])=>c.validation);
-  const matches=entries.filter(([,c])=>{const r=c.validation;return r.kind==='integer'&&r.min===(year?1000:-999999)&&r.max===(year?9999:-1);});
+  const matches=entries.filter(([,c])=>{const r=c.validation;return r.kind==='integer'&&!r.strictMin&&!r.strictMax&&r.min===(year?1000:-999999)&&r.max===(year?9999:-1);});
   return result([[matches.length>0,'نوع العدد وحدوده'],[matches.length>=2&&(!year||new Set(matches.map(([a])=>a[0])).size===1),'تطبيق القاعدة على خلايا متعددة']]);
  }
  if(id==='world-statistics'||id==='survey-results'){

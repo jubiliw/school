@@ -10,7 +10,7 @@ export function accepts(body,address,value){
  const text=String(value).trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace('٫','.');
  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text))return false;
  const n=Number(text);
- return Number.isFinite(n)&&(rule.kind!=='integer'||Number.isInteger(n))&&(rule.min==null||n>=rule.min)&&(rule.max==null||n<=rule.max);
+ return Number.isFinite(n)&&(rule.kind!=='integer'||Number.isInteger(n))&&(rule.min==null||(rule.strictMin?n>rule.min:n>=rule.min))&&(rule.max==null||(rule.strictMax?n<rule.max:n<=rule.max));
 }
 export function keepRule(target,next){
  if(target?.validation){next.validation=target.validation;next.choices=[];}
