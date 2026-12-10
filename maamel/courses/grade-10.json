@@ -126,6 +126,41 @@
       "lesson": "إنشاء رسومات ثنائية الأبعاد",
       "start": 263,
       "end": 271
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "مبادئ تصميم مستندات الأعمال",
+      "start": 286,
+      "end": 298
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "نماذج الأعمال ١",
+      "start": 299,
+      "end": 317
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "نماذج الأعمال ٢",
+      "start": 318,
+      "end": 326
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "تقارير الأعمال",
+      "start": 327,
+      "end": 332
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "مشروع الوحدة",
+      "start": 333,
+      "end": 333
     }
   ],
   "activities": [
@@ -278,6 +313,31 @@
       "program": "pencil2d",
       "page": 270,
       "task": "forest-walk"
+    },
+    {
+      "program": "scribus",
+      "page": 297,
+      "task": "cv-layout"
+    },
+    {
+      "program": "scribus",
+      "page": 317,
+      "task": "attendance"
+    },
+    {
+      "program": "scribus",
+      "page": 326,
+      "task": "school-survey"
+    },
+    {
+      "program": "scribus",
+      "page": 332,
+      "task": "annual-report"
+    },
+    {
+      "program": "scribus",
+      "page": 333,
+      "task": "book-publisher"
     }
   ]
 }
