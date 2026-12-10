@@ -1,4 +1,6 @@
 export const tasks=[
+ {id:'national-gif',page:146,title:'شعار متحرك لليوم الوطني',instructions:'صمّم شعارًا لليوم الوطني، ورتّب إطارات الحركة كطبقات ثم عاينها وصدّر الشعار بصيغة GIF.'},
+ {id:'conference-gif',page:147,title:'تحريك شعار مؤتمر السلامة المرورية',instructions:'أدخل أربع نسخ مختلفة من الشعار في طبقات منفصلة. رتّبها حسب تسلسل الحركة واضبط زمن الإطار ثم صدّر GIF متحركًا.'},
  {id:'mail-print',page:234,title:'نسخة للبريد وأخرى للطباعة',instructions:'افتح صورة الجمل من جهازك. صدّر نسخة JPEG لا تتجاوز ١٥٠ كيلوبايت، ثم نسخة TIFF بأبعاد الصورة الأصلية للطباعة.'},
  {id:'desert-collage',page:243,title:'تركيب مشهد الصحراء',instructions:'افتح الصحراء كخلفية وأضف صور البالون والجمل والسيارة كطبقات. اعزل الأجزاء المطلوبة وحرّكها، ثم سمّ الطبقات وأضف عنوانًا.'},
  {id:'school-poster',page:272,title:'ملصق لحدث مدرسي',instructions:'صمّم ملصقًا بخلفية مصورة وصور مناسبة للحدث. نظّم العنوان والتفاصيل على طبقات ثم صدّر الملصق.'}
@@ -9,7 +11,11 @@ export function grade(s,id){
  const images=visible.filter(l=>l.kind==='image'&&/^data:image\/(png|jpeg|webp);base64,/.test(l.src)),texts=visible.filter(l=>l.kind==='text'&&l.name?.trim());
  const exported=fmt=>s?.exports?.[fmt]?.revision===s?.revision&&s.exports[fmt].bytes>0;
  let checks;
- if(id==='mail-print'){
+ if(id==='national-gif'||id==='conference-gif'){
+  const count=id==='conference-gif'?4:2;
+  const frames=new Set(visible.map(l=>JSON.stringify([l.kind,l.kind==='image'?l.src:l.name,l.crop,l.w,l.h,l.x,l.y,l.color,l.size,l.opacity])));
+  checks=[visible.length>=count,frames.size>=count,visible.length>=count&&exported('gif')&&s.exports.gif.frames===layers.length&&s.exports.gif.delay===(s.delay||200)];
+ }else if(id==='mail-print'){
   checks=[images.length>0,exported('jpeg')&&s.exports.jpeg.bytes<=150*1024,exported('tiff')&&images.some(l=>l.originalWidth===s.width&&l.originalHeight===s.height)];
  }else if(id==='desert-collage'){
   checks=[new Set(images.map(l=>l.src)).size>=4,images.filter(l=>l.crop).length>=3,new Set(images.map(l=>l.name)).size>=4,texts.length>0];

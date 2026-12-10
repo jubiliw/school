@@ -60,6 +60,13 @@
     {
       "term": 1,
       "unit": "التصميم الرسومي",
+      "lesson": "تصميم رسوم متحركة",
+      "start": 134,
+      "end": 146
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
       "lesson": "مشروع الوحدة",
       "start": 147,
       "end": 147
@@ -144,6 +151,16 @@
     {
       "program": "inkscape",
       "task": "conference",
+      "page": 147
+    },
+    {
+      "program": "gimp",
+      "task": "national-gif",
+      "page": 146
+    },
+    {
+      "program": "gimp",
+      "task": "conference-gif",
       "page": 147
     }
   ]

@@ -9,8 +9,8 @@ export function mount(host,input,change){
  const saved=()=>change(structuredClone(s));
  function touch(){s.revision++;saved();paint();}
  function picture(src){if(!cache.has(src)){const img=new Image();cache.set(src,new Promise((resolve,reject)=>{img.onload=()=>resolve(img);img.onerror=reject;img.src=src;}));}return cache.get(src);}
- async function render(target,overlay){
-  const gen=++epoch,list=structuredClone(s.layers),images=await Promise.all(list.map(l=>l.kind==='image'?picture(l.src):null));if(closing||overlay&&gen!==epoch)return;
+ async function render(target,overlay,source=s.layers){
+  const gen=++epoch,list=structuredClone(source),images=await Promise.all(list.map(l=>l.kind==='image'?picture(l.src):null));if(closing||overlay&&gen!==epoch)return;
   target.width=s.width;target.height=s.height;const ctx=target.getContext('2d');
   list.forEach((l,i)=>{ctx.save();ctx.globalAlpha=l.opacity;if(l.kind==='text'){ctx.font='bold '+l.size+'px sans-serif';ctx.fillStyle=l.color;ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(l.name,l.x,l.y);}else{const im=images[i],c=l.crop||[0,0,im.width,im.height];ctx.drawImage(im,...c,l.x,l.y,l.w,l.h);}ctx.restore();});
   if(overlay&&selection){ctx.strokeStyle='#087abb';ctx.setLineDash([6,4]);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);}
@@ -45,6 +45,18 @@ export function mount(host,input,change){
  async function download(format){try{if(!s.layers.length)return;const target=el('canvas'),revision=s.revision;await render(target,false);if(closing||revision!==s.revision)return;
  const blob=format==='tiff'?new Blob([encodeTiff(target.getContext('2d').getImageData(0,0,target.width,target.height))],{type:'image/tiff'}):await new Promise(resolve=>target.toBlob(resolve,'image/'+format,Number(quality.value)/100));if(!blob||closing||s.revision!==revision)return;
  const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='معامل.'+format;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);s.exports[format]={revision,bytes:blob.size};saved();status.textContent='حجم الملف '+blob.size+' بايت.';}catch{status.textContent='تعذّر تصدير الصورة.';}}
+ const delay=el('input');delay.type='number';delay.min=20;delay.max=5000;delay.step=10;delay.value=s.delay||200;
+ delay.onchange=()=>{s.delay=Math.min(5000,Math.max(20,Math.round(Number(delay.value)||200)));delay.value=s.delay;touch();};
+ const preview=el('img');preview.alt='معاينة الحركة';preview.hidden=true;preview.style.maxWidth='100%';root.append(preview);let previewURL='';
+ async function animation(downloadFile){try{
+  const rev=s.revision,ms=s.delay||200,list=structuredClone(s.layers);
+  if(list.length<2)throw Error('أضف طبقتين على الأقل');if(s.width*s.height*list.length>12000000)throw Error('صغّر الإطارات قبل التصدير');
+  const {gifEncoder}=await import('./gif.mjs'),encoder=gifEncoder(s.width,s.height,ms),target=el('canvas');
+  for(const layer of list){await render(target,false,[layer]);if(closing||rev!==s.revision)return;encoder.frame(target.getContext('2d').getImageData(0,0,target.width,target.height).data);}
+  const blob=encoder.finish();if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(blob);preview.src=previewURL;preview.hidden=false;
+  if(downloadFile){const a=el('a');a.href=previewURL;a.download='logo.gif';a.click();s.exports.gif={revision:rev,bytes:blob.size,frames:list.length,delay:ms};saved();}
+ }catch(e){status.textContent=e.message;}}
+ bar.append(field('زمن الإطار (مللي ثانية)',delay),button('معاينة الحركة',()=>animation(false)),button('تصدير GIF متحرك',()=>animation(true)),button('عكس ترتيب الطبقات',()=>{s.layers.reverse();touch();draw();}),button('تكرار الطبقة',()=>{const l=item();if(!l||s.layers.length>=16)return;if(JSON.stringify(s.layers).length+JSON.stringify(l).length>480000){status.textContent='تجاوزت مساحة الطبقات';return;}const copy={...structuredClone(l),id:crypto.randomUUID(),name:l.name+' ٢'};s.layers.splice(s.layers.indexOf(l)+1,0,copy);active=copy.id;touch();draw();}));
  bar.append(field('فتح صورة كطبقة',file),select('أداة',[['move','نقل الطبقة'],['select','تحديد مستطيل']],v=>{tool=v;selection=null;paint();}),button('قص الطبقة إلى التحديد',crop),button('إضافة نص',()=>{if(s.layers.length>=16)return;const l={id:crypto.randomUUID(),kind:'text',name:'عنوان',x:20,y:20,w:130,h:32,opacity:1,color:'#172e42',size:32};s.layers.push(l);active=l.id;touch();draw();}),field('جودة JPEG',quality));
- for(const f of ['jpeg','png','tiff'])bar.append(button('تصدير '+f.toUpperCase(),()=>download(f)));draw();paint();return ()=>{closing=true;cache.clear();};
+ for(const f of ['jpeg','png','tiff'])bar.append(button('تصدير '+f.toUpperCase(),()=>download(f)));draw();paint();return ()=>{closing=true;if(previewURL)URL.revokeObjectURL(previewURL);cache.clear();};
 }
