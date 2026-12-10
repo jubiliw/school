@@ -1,0 +1,31 @@
+export const tasks=[
+ {id:'mail-print',page:234,title:'نسخة للبريد وأخرى للطباعة',instructions:'افتح صورة الجمل من جهازك. صدّر نسخة JPEG لا تتجاوز ١٥٠ كيلوبايت، ثم نسخة TIFF بأبعاد الصورة الأصلية للطباعة.'},
+ {id:'desert-collage',page:243,title:'تركيب مشهد الصحراء',instructions:'افتح الصحراء كخلفية وأضف صور البالون والجمل والسيارة كطبقات. اعزل الأجزاء المطلوبة وحرّكها، ثم سمّ الطبقات وأضف عنوانًا.'},
+ {id:'school-poster',page:272,title:'ملصق لحدث مدرسي',instructions:'صمّم ملصقًا بخلفية مصورة وصور مناسبة للحدث. نظّم العنوان والتفاصيل على طبقات ثم صدّر الملصق.'}
+];
+export const initial=()=>({width:800,height:500,layers:[],revision:0,exports:{}});
+export function grade(s,id){
+ const layers=Array.isArray(s?.layers)?s.layers:[],visible=layers.filter(l=>l?.opacity>0&&l.x<s.width&&l.y<s.height&&l.x+l.w>0&&l.y+l.h>0);
+ const images=visible.filter(l=>l.kind==='image'&&/^data:image\/(png|jpeg|webp);base64,/.test(l.src)),texts=visible.filter(l=>l.kind==='text'&&l.name?.trim());
+ const exported=fmt=>s?.exports?.[fmt]?.revision===s?.revision&&s.exports[fmt].bytes>0;
+ let checks;
+ if(id==='mail-print'){
+  checks=[images.length>0,exported('jpeg')&&s.exports.jpeg.bytes<=150*1024,exported('tiff')&&images.some(l=>l.originalWidth===s.width&&l.originalHeight===s.height)];
+ }else if(id==='desert-collage'){
+  checks=[new Set(images.map(l=>l.src)).size>=4,images.filter(l=>l.crop).length>=3,new Set(images.map(l=>l.name)).size>=4,texts.length>0];
+ }else checks=[images.length>0&&layers[0]?.kind==='image',new Set(images.map(l=>l.src)).size>=2,texts.length>=2,exported('jpeg')||exported('png')||exported('tiff')];
+ return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'تُفحص الطبقات المرئية وأبعاد التصدير وحجمه. يراجع المعلم جودة القص ومحتوى التصميم.'};
+}
+// Baseline uncompressed little-endian RGB TIFF with one strip and 300 dpi.
+export function encodeTiff({width,height,data}){
+ if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||data.length!==width*height*4)throw Error('أبعاد غير صالحة');
+ const count=13,bits=8+2+12*count+4,res=bits+6,start=res+16,length=width*height*3;
+ const bytes=new Uint8Array(start+length),v=new DataView(bytes.buffer),u16=(p,n)=>v.setUint16(p,n,true),u32=(p,n)=>v.setUint32(p,n,true);
+ bytes.set([73,73,42,0]);u32(4,8);u16(8,count);
+ const tags=[[256,4,1,width],[257,4,1,height],[258,3,3,bits],[259,3,1,1],[262,3,1,2],[273,4,1,start],[277,3,1,3],[278,4,1,height],[279,4,1,length],[282,5,1,res],[283,5,1,res+8],[284,3,1,1],[296,3,1,2]];
+ tags.forEach(([tag,type,n,value],i)=>{const p=10+12*i;u16(p,tag);u16(p+2,type);u32(p+4,n);(type===3&&n===1?u16:u32)(p+8,value);});
+ for(let i=0;i<3;i++)u16(bits+i*2,8);
+ for(const p of [res,res+8]){u32(p,300);u32(p+4,1);}
+ for(let p=0,q=start;p<data.length;p+=4){const alpha=data[p+3]/255;for(let c=0;c<3;c++)bytes[q++]=Math.round(255+(data[p+c]-255)*alpha);}
+ return bytes;
+}

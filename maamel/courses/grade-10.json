@@ -98,6 +98,27 @@
       "lesson": "مشروع الوحدة",
       "start": 199,
       "end": 199
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "أساسيات تحرير الصور",
+      "start": 221,
+      "end": 234
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "الطبقات",
+      "start": 235,
+      "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "مشروع الوحدة",
+      "start": 272,
+      "end": 273
     }
   ],
   "activities": [
@@ -225,6 +246,21 @@
       "program": "html",
       "page": 199,
       "task": "profile-site"
+    },
+    {
+      "program": "gimp",
+      "page": 234,
+      "task": "mail-print"
+    },
+    {
+      "program": "gimp",
+      "page": 243,
+      "task": "desert-collage"
+    },
+    {
+      "program": "gimp",
+      "page": 272,
+      "task": "school-poster"
     }
   ]
 }
