@@ -21,6 +21,20 @@
       "lesson": "مشروع الوحدة",
       "start": 61,
       "end": 61
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "إنشاء نموذج تعلم الآلة",
+      "start": 86,
+      "end": 86
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "مشروع الوحدة",
+      "start": 93,
+      "end": 93
     }
   ],
   "activities": [
@@ -53,6 +67,16 @@
       "program": "sheets",
       "task": "data-study",
       "page": 61
+    },
+    {
+      "program": "ml",
+      "task": "transport",
+      "page": 86
+    },
+    {
+      "program": "ml",
+      "task": "wildlife",
+      "page": 93
     }
   ]
 }
