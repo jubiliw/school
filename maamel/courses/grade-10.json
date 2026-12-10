@@ -119,6 +119,13 @@
       "lesson": "مشروع الوحدة",
       "start": 272,
       "end": 273
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "إنشاء رسومات ثنائية الأبعاد",
+      "start": 263,
+      "end": 271
     }
   ],
   "activities": [
@@ -261,6 +268,16 @@
       "program": "gimp",
       "page": 272,
       "task": "school-poster"
+    },
+    {
+      "program": "pencil2d",
+      "page": 270,
+      "task": "short-story"
+    },
+    {
+      "program": "pencil2d",
+      "page": 270,
+      "task": "forest-walk"
     }
   ]
 }
