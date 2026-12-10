@@ -161,6 +161,13 @@
       "lesson": "مشروع الوحدة",
       "start": 333,
       "end": 333
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "بناء شبكة محلية",
+      "start": 380,
+      "end": 380
     }
   ],
   "activities": [
@@ -338,6 +345,11 @@
       "program": "scribus",
       "page": 333,
       "task": "book-publisher"
+    },
+    {
+      "program": "network",
+      "task": "wired-lan",
+      "page": 380
     }
   ]
 }

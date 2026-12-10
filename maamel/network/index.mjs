@@ -1,0 +1,33 @@
+import {button,el,field,select} from '../office-common/ui.mjs';
+import {initial,reachable} from './model.mjs';
+const labels={hub:'موزع',pc:'حاسب',printer:'طابعة'};
+export function mount(host,input,change){
+ const state=structuredClone(input||initial()),root=el('section'),bar=el('nav'),list=el('div'),test=el('fieldset');
+ root.dir='rtl';root.append(el('h2','مساحة الشبكة المحلية'),bar,list,test);host.replaceChildren(root);
+ function save(){state.probe=null;change(structuredClone(state));draw();}
+ function options(ds){return ds.map(d=>[d.id,d.name||labels[d.type]]);}
+ for(const type of Object.keys(labels))bar.append(button('إضافة '+labels[type],()=>{
+  if(state.devices.length>=64)return;
+  state.devices.push({id:crypto.randomUUID(),type,name:'',ip:'',mask:'',hub:''});save();
+ }));
+ function draw(){
+  list.replaceChildren();const hubs=state.devices.filter(d=>d.type==='hub');
+  for(const d of state.devices){
+   const box=el('fieldset');box.append(el('legend',labels[d.type]));
+   for(const [key,title] of (d.type==='hub'?[['name','اسم العرض']]:[['name','اسم العرض'],['ip','عنوان IPv4'],['mask','قناع الشبكة']])){
+    const n=el('input');n.value=d[key];n.dir=key==='name'?'auto':'ltr';n.maxLength=key==='name'?70:15;
+    n.oninput=()=>{d[key]=n.value;state.probe=null;change(structuredClone(state));drawTest();};n.onchange=()=>draw();box.append(field(title,n));
+   }
+   if(d.type!=='hub'){const target=select('كابل مباشر',[['','غير متصل'],...options(hubs)],v=>{d.hub=v;save();});target.value=d.hub;box.append(field('كابل مباشر إلى',target));}
+   box.append(button('حذف الجهاز',()=>{state.devices=state.devices.filter(n=>n!==d);for(const n of state.devices)if(n.hub===d.id)n.hub='';save();}));list.append(box);
+  }
+  drawTest();
+ }
+ function drawTest(){
+  test.replaceChildren(el('legend','اختبار الاتصال داخل النموذج'));const hosts=options(state.devices.filter(d=>d.type!=='hub'));if(hosts.length<2)return;
+  const from=select('المصدر',hosts,()=>{}),to=select('الوجهة',hosts,()=>{});from.value=state.probe?.from||hosts[0][0];to.value=state.probe?.to||hosts.at(-1)[0];
+  test.append(field('من',from),field('إلى',to),button('ping',()=>{state.probe={from:from.value,to:to.value};change(structuredClone(state));drawTest();}));
+  if(state.probe)test.append(el('output',reachable(state.devices,state.probe.from,state.probe.to)?'وصل الرد':'تعذّر الاتصال'));
+ }
+ draw();
+}
