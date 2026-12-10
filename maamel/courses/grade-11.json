@@ -70,6 +70,20 @@
       "lesson": "مشروع الوحدة",
       "start": 147,
       "end": 147
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "حملة التسويق عبر البريد الإلكتروني",
+      "start": 197,
+      "end": 198
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "مشروع الوحدة",
+      "start": 199,
+      "end": 199
     }
   ],
   "activities": [
@@ -162,6 +176,16 @@
       "program": "gimp",
       "task": "conference-gif",
       "page": 147
+    },
+    {
+      "program": "campaign",
+      "task": "computer-shop",
+      "page": 198
+    },
+    {
+      "program": "campaign",
+      "task": "conference",
+      "page": 199
     }
   ]
 }
