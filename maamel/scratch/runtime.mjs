@@ -1,3 +1,5 @@
+import {checkFile} from '../ml/exchange.mjs';
+import {predict} from '../ml/model.mjs';
 import {sensors,validObjects} from '../robot/scene.mjs';
 // Pure, bounded interpreter. All graded traces are replayed from source blocks.
 export const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
@@ -13,7 +15,8 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
   let {x,y,angle}=origin, down=robot, color=60, width=2, time=0, visits=0;
   let costume=state?.costume,answer='',answerIndex=0,pending=null;
   let motorSpeed=0;
-  let trace=[], frames=[], segments=[], stamps=[];
+  let predictions=[],buckets=new Map(),counts=new Map();
+ let trace=[], frames=[], segments=[], stamps=[];
   if(!Array.isArray(source) || source.length>160) return {valid:false,trace,frames,segments,stamps,origin};
   const hats=['flag','clicked','key','receive'];
   const matches=b=>b?.op==='key'?b.key===event:hats.includes(b?.op)&&b.op===event;
@@ -42,6 +45,12 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       const e={op:b.op,start:time,x,y,angle,n};
       trace.push(e);
       switch(b.op){
+      case 'classifyImages':{
+       if(!checkFile(state.imageModel))throw Error('model');
+       predictions=state.imageModel.examples.map(sample=>predict(state.imageModel.model,sample.vector));buckets.clear();counts.clear();break;
+      }
+      case 'classBucket':buckets.set(b.label,predictions.map((v,i)=>v===b.label?i:-1).filter(i=>i>=0));break;
+      case 'classCount':if(buckets.has(b.label)){counts.set(b.label,buckets.get(b.label).length);e.op='say';e.text=b.label+' = '+counts.get(b.label);time+=600;}break;
       case 'sayPosition':e.op='say';e.text=String(Math.round(b.axis==='y'?-y:x));time+=1000*number(b.seconds,2,.1,60);break;
       case 'gotoXY':case 'glideXY':case 'setX':case 'setY':case 'changeX':case 'changeY':case 'goRandom':{
        const from={x,y},start=time;
@@ -146,7 +155,7 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
   }
   let error=false;
   if(valid)try{execute(blocks);}catch(err){error=err!==pending;}
-  return {valid:valid&&!error,trace,frames,segments,stamps,origin,x,y,angle,time,error,pending};
+  return {buckets:Object.fromEntries(buckets),counts:Object.fromEntries(counts),valid:valid&&!error,trace,frames,segments,stamps,origin,x,y,angle,time,error,pending};
 }
 export const near=(a,b,tolerance=.001)=>Math.abs(a-b)<=tolerance;
 export function polygon(points,count) {

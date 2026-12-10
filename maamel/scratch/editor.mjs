@@ -7,7 +7,7 @@ import {chromeStyle} from './chrome-style.mjs';
 import {backdropLibrary,costumePane,menu,modal,soundPane} from './chrome.mjs';
 import {newBlock,poses,scenes,scratchTools,robotTools} from './tools.mjs';
 import {renderStage,playSound} from './stage.mjs';
-const colors={'المتغيرات':'#ac5007','العمليات':'#398442','الاستشعار':'#177a92','الأحداث':'#aa6414','الحركة':'#28689b','الهيئة':'#69488e','الصوت':'#964781','التحكم':'#9b5322','القلم':'#1c7065','الحدث':'#a15329'};
+const colors={'تعلم الآلة':'#24597a','المتغيرات':'#ac5007','العمليات':'#398442','الاستشعار':'#177a92','الأحداث':'#aa6414','الحركة':'#28689b','الهيئة':'#69488e','الصوت':'#964781','التحكم':'#9b5322','القلم':'#1c7065','الحدث':'#a15329'};
 const el=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const button=(text,fn)=>{const b=el('button',text);b.type='button';b.addEventListener('click',fn);return b;};
 const label=(text,field)=>{const l=el('label',text+' ');l.append(field);return l;};
@@ -47,6 +47,15 @@ export function mountEditor(host,previous,onChange,kind,initial){
   ['حفظ إلى الجهاز',()=>download.click()],['فتح من الجهاز',()=>file.click()]]);
  menu(bar,robot?'المقطع البرمجي':'تحرير',[['تراجع',()=>travel(history,future)],['إعادة',()=>travel(future,history)]]);
  bar.append(label('اسم المشروع',name),file);
+ if(!robot){
+  const modelFile=el('input');modelFile.type='file';modelFile.accept='.json';modelFile.hidden=true;
+  modelFile.onchange=async()=>{try{
+   const f=modelFile.files[0];if(!f)return;if(f.size>90000)throw Error();
+   const imported=JSON.parse(await f.text()),{checkFile}=await import('../ml/exchange.mjs');if(!checkFile(imported))throw Error();
+   state.imageModel=imported;group='تعلم الآلة';changed();refresh();status.textContent='فئات النموذج: '+imported.model.map(c=>c.label).join('، ')+' · صور الاختبار: '+imported.examples.length;
+  }catch{status.textContent='اختر النموذج المصدّر من معمل تعلم الآلة.';}finally{modelFile.value='';}};
+  bar.append(button('استيراد نموذج صور',()=>modelFile.click()),modelFile);
+ }
  const tabs=el('nav');tabs.className='toolbar-tabs';tabs.setAttribute('aria-label','أدوات المختبر');root.append(tabs);
  const grid=el('div');grid.className='grid';root.append(grid);const tools=panel('اللبنات'),workspace=panel(robot?'منطقة البرمجة · NEPO':'منطقة البرمجة'),view=panel(robot?'محاكاة EV3':'المنصة');tools.classList.add('tools-panel');workspace.classList.add('workspace');view.classList.add('view');
  function panel(title){const s=el('section');s.className='panel';s.append(el('h3',title));grid.append(s);return s;}
@@ -167,6 +176,11 @@ export function mountEditor(host,previous,onChange,kind,initial){
     const last=oldRuns[i],start=key&&last?{...actor,x:last.x??last.origin.x,y:last.y??last.origin.y}:actor;
     return run(start,kind,answers[i],key??(Number.isInteger(click)?(i===click?'clicked':'inactive'):'flag'));
    });result=runs[0];result.others=runs.slice(1);
+   view.querySelector('.ml-groups')?.remove();
+   if(result.buckets&&Object.keys(result.buckets).length){const groups=el('div');groups.className='ml-groups';
+    for(const [name,indices] of Object.entries(result.buckets))groups.append(el('p',name+' · '+indices.map(i=>'صورة '+(i+1)).join('، ')));
+    view.append(groups);
+   }
    duration=Math.max(0,...runs.filter(r=>r.valid).map(r=>r.time));
    if(robot){lcdReset();displayEvents=result.trace.filter(e=>e.op==='lcd'||e.op==='clearLCD'||e.op==='evLight');}
    sounds=runs.filter(r=>r.valid).flatMap(r=>r.trace.filter(e=>e.op==='sound'||e.op==='tone')).sort((a,b)=>a.start-b.start);

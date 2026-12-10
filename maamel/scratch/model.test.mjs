@@ -6,7 +6,17 @@ const flag={op:'flag'},down={op:'down'},up={op:'up'};
 const move=n=>({op:'move',n}),turn=(n,op='cw')=>({op,n}),say=(text,seconds=2)=>({op:'say',text,seconds}),sound=sound=>({op:'sound',sound}),repeat=(n,...body)=>({op:'repeat',n,body});
 const balloon=costume=>({costume,blocks:[{op:'clicked'},{op:'ask',text:'ما لوني؟'},{op:'reply',prefix:'لوني ',suffix:'',seconds:3}]});
 const ball=costume=>({costume,blocks:[flag,{op:'forever',body:[move(10),{op:'edge'}]},{op:'clicked'},{op:'stopOther'},say('لقد حصلت على الكرة')]});
+function classificationExample(labels,count=false){
+ const model=labels.map((label,i)=>({label,center:Array(48).fill(i*200)}));
+ const examples=model.map((c,i)=>({expected:c.label,vector:Array(48).fill(i*200+5)}));
+ const blocks=[flag,{op:'classifyImages'}];
+ for(const label of labels){blocks.push({op:'classBucket',label});if(count)blocks.push({op:'classCount',label});}
+ return {imageModel:{format:'maamel-image-model-1',model,examples},blocks};
+}
 const examples={
+ 'count-transport':classificationExample(['Cars','Planes'],true),
+ 'ship-train':classificationExample(['Ships','Trains']),
+ 'sort-wildlife':classificationExample(['صقر','ثعلب']),
  'until-space':[{op:'untilKey',key:' ',body:[move(10)]}],
  'until-s':[{op:'untilKey',key:'s',body:[move(10)]}],
  'turn-until-key':[{op:'untilKey',key:'any',body:[turn(30)]}],

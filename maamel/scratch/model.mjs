@@ -1,6 +1,9 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 export const tasks=[
+ ['count-transport','عدّ السيارات والطائرات',92,'اختبر صورًا من الفئتين في معمل تعلم الآلة ثم صدّر النموذج. استورده هنا وأضف لبنات التصنيف وتجميع الفئات وعرض عدد كل فئة عند تشغيل العلم.'],
+ ['ship-train','فرز السفن والقطارات',92,'درّب نموذجًا وأضف صور اختبار للسفن والقطارات ثم استورده. برمج فرز صور الاختبار إلى مجموعتين تطابقان فئتي النموذج.'],
+ ['sort-wildlife','فرز صور الحيوانات',93,'استورد النموذج الذي درّبته على الحيوانين مع مثال اختبار لكل حيوان. استخدم لبنات تعلم الآلة لفرز الصور في مجموعتين.'],
  ['dive-catch','الغوص وصيد الأسماك',191,'سمّ مشروع الغوص واختر خلفية البحر. حرّك الغواص بلوحة المفاتيح. اجعل المفتاح والسمكة وقنديل البحر تتحرك يسارًا وتتبدل مظاهرها. عند التقاط المفتاح اكسب نقطة وعند ملامسة السمكة أو القنديل افقد نقطة.'],
  ['rocket-points','نقاط المركبة الفضائية',187,'ابدأ بخمس نقاط. زِد points عند التقاط نجمة، وأنقصه عند ملامسة سحابة أو مبنى. اختبر اللعبة حتى نفاد النقاط.'],
  ['rocket-arrows','حركة المركبة الفضائية',181,'اختر المركبة. غيّر ص بمقدار ١٠ عند ضغط السهم العلوي وبمقدار −١٠ عند ضغط السهم السفلي. بدّل إلى مظهر المركبة الموافق للاتجاه.'],
@@ -54,6 +57,15 @@ export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain'
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(['count-transport','ship-train','sort-wildlife'].includes(id)){
+  const file=s?.imageModel,names=file?.model?.map?.(m=>m.label)||[],patterns=id==='count-transport'?[/سيار|cars?/i,/طائر|طيران|planes?/i]:id==='ship-train'?[/سف|ships?/i,/قطار|trains?/i]:[];
+  const matches=result.valid&&Array.isArray(file?.examples)&&file.examples.length>=2;
+  const targets=patterns.length?patterns.map(p=>names.find(n=>p.test(n))):names;
+  const buckets=result.buckets||{};
+  return assess([['فئات النموذج',targets.length===2&&targets.every(Boolean)],['تصنيف صور الاختبار',matches&&a.some(e=>e.op==='classifyImages')],
+   ...targets.map(n=>['مجموعة '+(n||'الفئة المطلوبة'),matches&&buckets[n]?.length>0&&buckets[n].every(i=>file.examples[i]?.expected===n)&&file.examples.every((e,i)=>e.expected!==n||buckets[n].includes(i))]),
+   ...(id==='count-transport'?[['عدادا الفئتين',targets.every(n=>buckets[n]?.length>0&&result.counts[n]===buckets[n].length)]]:[])]);
+ }
  if(id==='dive-catch'){
   const actors=[s,...(s.others??[])],diver=actors.find(a=>a.costume==='diver'),checks=[['خلفية بحرية واسم للمشروع',s.scene==='sea'&&s.title?.trim()&&s.title!=='مشروع جديد']];
   if(!diver)return assess([...checks,['وجود الغواص',false],['حركة الغواص',false],['حركة الكائنات',false],['النقاط',false]]);

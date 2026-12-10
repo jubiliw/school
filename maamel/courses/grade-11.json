@@ -32,6 +32,13 @@
     {
       "term": 1,
       "unit": "الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي باستخدام البرمجة",
+      "start": 87,
+      "end": 92
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
       "lesson": "مشروع الوحدة",
       "start": 93,
       "end": 93
@@ -76,6 +83,21 @@
     {
       "program": "ml",
       "task": "wildlife",
+      "page": 93
+    },
+    {
+      "program": "scratch",
+      "task": "count-transport",
+      "page": 92
+    },
+    {
+      "program": "scratch",
+      "task": "ship-train",
+      "page": 92
+    },
+    {
+      "program": "scratch",
+      "task": "sort-wildlife",
       "page": 93
     }
   ]
