@@ -42,6 +42,27 @@
       "lesson": "مشروع الوحدة",
       "start": 93,
       "end": 93
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "التصميم الرسومي",
+      "start": 97,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "تصميم ملصق إعلاني",
+      "start": 117,
+      "end": 133
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "مشروع الوحدة",
+      "start": 147,
+      "end": 147
     }
   ],
   "activities": [
@@ -99,6 +120,31 @@
       "program": "scratch",
       "task": "sort-wildlife",
       "page": 93
+    },
+    {
+      "program": "inkscape",
+      "task": "logo",
+      "page": 116
+    },
+    {
+      "program": "inkscape",
+      "task": "school-name",
+      "page": 132
+    },
+    {
+      "program": "inkscape",
+      "task": "letter",
+      "page": 133
+    },
+    {
+      "program": "inkscape",
+      "task": "poster",
+      "page": 133
+    },
+    {
+      "program": "inkscape",
+      "task": "conference",
+      "page": 147
     }
   ]
 }
