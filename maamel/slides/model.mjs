@@ -16,6 +16,7 @@ export const tasks=[
  {id:'cities-motion',title:'حركة عرض المدن وتوقيته',page:283,instructions:'افتح عرض المدن، وأضف انتقالات وحركات نص أو صورة. اضبط مدة الانتقال وتوقيت التقدم التلقائي، ثم أدرج فيديو ذا صلة وشغّل العرض.'},
  {id:'saudi-topic',title:'مشروع العرض الجماعي',page:299,instructions:'اختر الرياض الخضراء أو الإبل أو مكافحة التسول. وزّع موضوعك على ثلاثة أو أربعة أجزاء مستخدمًا نصوصًا موجزة ووسائط مناسبة واذكر مصادر المواد، ثم قدّم العرض.'},
  {id:'saudi-population',title:'التعداد السكاني في المملكة العربية السعودية',page:281,instructions:'ابحث مع فريقك عن تغير السكان خلال عشر سنوات ورتّب المدن الرئيسية حسب السكان. نسّق البحث في مجلد مشترك. اعرض بيانات السنوات والمدن مع المراجع ثم احفظ العرض وقدّمه. يراجع المعلم دقة البيانات وترتيب المدن ومصداقية المصادر والتقديم.'},
+ {id:'plate-wordart',page:184,title:'عنوان الطبق الصحي باستخدام WordArt',instructions:'من إدراج اختر نمط WordArt واكتب «الطبق الصحي». جرّب تنسيق لون التعبئة وحدود النص من أدوات تنسيق العنصر.'},
  {id:'healthy',title:'عرض الأطعمة الصحية',page:188,instructions:'اختر نسق «الأساس» وخط Arial. اكتب عنوان «الأطعمة الصحية» واسمًا مستعارًا في الشريحة الأولى. أضف شريحة «عنوان ومحتوى» بعنوان «الوصف» واكتب فيها فائدة للغذاء المتوازن ثم احفظ.'},
  {id:'sport',title:'رياضتي المفضلة',page:197,instructions:'اكتب «الرياضات» عنوانًا واسمًا مستعارًا في العنوان الفرعي. أدرج صورة رياضية في الشريحة الأولى، وطبّق عليها إطارًا ثم كبّرها وانقلها إلى أسفل اليمين. أضف شريحة تشرح فيها رياضتك.'},
  {id:'introduce',title:'قدّم نفسك',page:202,instructions:'أنشئ خمس شرائح معنونة عن شخصية خيالية واهتماماتها. أضف انتقالًا بين الشرائح وتأثير حركة على عنصر، ثم شغّل العرض.'},
@@ -98,6 +99,10 @@ export function grade(state,task){
   const content=ss.filter(sl=>sl&&typeof sl==='object').map(sl=>[sl.title,sl.text,sl.notes].filter(v=>typeof v==='string').join(' ')).join(' ').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
   const years=new Set(content.match(/(?:19|20|14)\d{2}(?!\d)/g)||[]);
   return result([[ss.some(sl=>/السكان|السكاني/.test(sl?.title)&&/المملكة|السعودية/.test(content)),'عنوان العرض وموضوعه'],[years.size>=2,'بيانات سنوات مختلفة'],[ss.some(sl=>/المدن|مدن|الرياض|جدة/.test(sl?.title+' '+sl?.text)),'عرض المدن'],[/https?:\/\/[^\s]+|الهيئة العامة للإحصاء/.test(content),'ذكر مصدر للبيانات'],[named(state),'حفظ العرض']]);
+ }
+ if(id==='plate-wordart'){
+  const art=media.filter(item=>item.kind==='art');
+  return result([[art.length>0,'إدراج WordArt'],[art.some(item=>normalize(item.text)==='الطبق الصحي'),'نص العنوان'],[art.some(item=>normalize(item.text)==='الطبق الصحي'&&/^#[0-9a-f]{6}$/i.test(item.fill)&&/^#[0-9a-f]{6}$/i.test(item.outline)),'تعبئة وحدود للنص']]);
  }
  if(id==='healthy')return result([[b.theme==='basis'&&b.font==='Arial','نسق الأساس وخط Arial'],[normalize(first.title)==='الاطعمة الصحية','عنوان الأطعمة الصحية'],[filled(first.text),'العنوان الفرعي'],[second.layout==='content'&&normalize(second.title)==='الوصف','شريحة الوصف وتخطيطها'],[second.text?.trim().length>=10,'وصف الفائدة'],[named(state),'حفظ العرض']]);
  if(id==='sport'){const pic=first.items?.find(x=>x.kind==='image'&&x.asset==='sport');return result([[first.title?.trim()==='الرياضات'&&filled(first.text),'عنوان واسم مستعار'],[!!pic,'صورة رياضية في الأولى'],[pic?.frame==='frame','نمط الصورة'],[pic?.w>28,'تكبير الصورة'],[pic?.x>=50&&pic?.y>=48,'نقل الصورة إلى أسفل اليمين'],[second.text?.trim().length>=8,'شريحة تصف الرياضة']]);}

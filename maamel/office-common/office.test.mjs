@@ -49,3 +49,10 @@ test('slide grading examines placement, size, style and actual slide order',()=>
 test('slide motion, transition and embedded media are distinct',()=>{
  const s=slides.initial();s.body.slides=Array.from({length:5},(_,i)=>({...slides.slide(),title:'اهتمام '+i,text:'معلومة '+i}));s.body.slides[1].transition='fade';s.body.slides[2].textAnimation='zoom';full(slides,s,'introduce');s.body.slides[1].items=[{kind:'image',asset:'landscape'},{kind:'video',asset:'sport-clip'}];s.body.slides[0].notes='التعريف بالمكان';save(s);full(slides,s,'holiday');
 });
+
+test('WordArt title retains its own text styling across serialization',()=>{
+ const deck=slides.initial(),item={kind:'text',text:'الطبق الصحي',fill:'#53a465',outline:'#285436'};
+ deck.body.slides[0].items.push(item);
+ assert.equal(slides.grade(deck,'plate-wordart').score,0);
+ item.kind='art';full(slides,deck,'plate-wordart');
+});

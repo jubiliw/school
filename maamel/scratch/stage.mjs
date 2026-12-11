@@ -138,6 +138,9 @@ export function renderStage(canvas,state,kind,result,t=0,onPose,layer=false){
   const k=t<=motionStart?0:(t-motionStart)/(f.time-motionStart||1);
   end={x:end.x+(f.x-end.x)*k,y:end.y+(f.y-end.y)*k,angle:end.angle+(f.angle-end.angle)*k};break;
  }
+ for(const dot of result?.dots||[])if(dot.time<=t){
+  c.fillStyle='hsl('+dot.color*3.6+' 78% 43%)';c.beginPath();c.arc(dot.x,dot.y,dot.width/2,0,2*Math.PI);c.fill();
+ }
  for(const l of ((kind==='robot'&&state.trail===false)?[]:(result?.segments||[]))){
   if((l.start??l.time)>t)continue;
   const k=l.time<=t?1:(t-l.start)/(l.time-l.start||1);

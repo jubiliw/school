@@ -14,6 +14,11 @@ function classificationExample(labels,count=false){
  return {imageModel:{format:'maamel-image-model-1',model,examples},blocks};
 }
 const examples={
+ 'blue-dots':[{op:'color',n:60},repeat(4,down,up,move(30))],
+ 'red-markers':[{op:'color',n:0},repeat(4,{op:'size',n:5},down,up,{op:'size',n:1},down,move(30),up)],
+ 'corner-prints':[{op:'color',n:60},down,repeat(4,{op:'stamp'},move(80),turn(90))],
+ 'rainbow-ring':[down,repeat(36,move(10),turn(10),{op:'colorBy',n:10})],
+ 'purple-curve':[{op:'color',n:76},down,repeat(36,move(10),turn(10),{op:'sizeBy',n:1})],
  'dashed-line':{x:-200,blocks:[flag,repeat(10,down,move(20),up,move(20))]},
  'color-line':[down,{op:'color',n:0},repeat(10,move(20),{op:'colorBy',n:10})],
  'width-line':{x:-200,blocks:[flag,down,{op:'size',n:1},repeat(5,move(80),{op:'sizeBy',n:10})]},

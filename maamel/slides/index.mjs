@@ -4,6 +4,12 @@ import {el,button,command,field,group,select,shell} from '../office-common/ui.mj
 import {initial,slide} from './model.mjs';
 import {images,video} from './assets.mjs';
 const layouts=[['title','شريحة عنوان'],['content','عنوان ومحتوى'],['caption','محتوى مع تسمية توضيحية'],['section','عنوان المقطع'],['only','عنوان فقط'],['blank','فارغ']];
+const artPresets=[
+ ['أخضر بحد داكن','#53a465','#285436','none'],
+ ['أزرق بظل','#28759f','#16445e','shadow'],
+ ['ذهبي بتوهج','#b06a16','#754316','glow']
+];
+const hexColor=value=>/^#[0-9a-f]{6}$/i.test(value);
 const effects=[['none','بلا تأثير'],['fade','تلاشٍ'],['slide','دفع'],['zoom','تكبير']];
 const themes={plain:['#ffffff','#243944','#d6e1e5'],basis:['#f9f8ee','#45583c','#9eaf52'],coast:['#eaf6fb','#215269','#67b7c6'],date:['#fff4e8','#633b29','#c68a62']};
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -62,7 +68,7 @@ export function mount(host,input,onChange,task){
  }
  function insert(){ui.ribbon.append(
   group('صور',button('صورة من هذا الجهاز',selectPicture),command('صور التدريب','▧',()=>ui.dialog('اختر صورة من معرض التدريب',[],[['كرة السلة',()=>addObject('image','sport')],['الجبال',()=>addObject('image','landscape')]]))),
-  group('أشكال',...Object.entries({rect:'مستطيل',oval:'شكل بيضاوي',triangle:'مثلث'}).map(([type,label])=>button(label,()=>addObject('shape',type,{fill:'#4c8fb8'})))),group('نص',command('مربع نص','▣',()=>addObject('text','')),command('WordArt','𝑨',()=>addObject('art',''))),
+  group('أشكال',...Object.entries({rect:'مستطيل',oval:'شكل بيضاوي',triangle:'مثلث'}).map(([type,label])=>button(label,()=>addObject('shape',type,{fill:'#4c8fb8'})))),group('نص',command('مربع نص','▣',()=>addObject('text','')),command('WordArt','𝑨',()=>ui.dialog('اختر نمط WordArt',[],artPresets.map(([label,fill,outline,effect])=>[label,()=>addObject('art','',{fill,outline,effect})])))),
   group('رسومات توضيحية',...Object.entries({diagram:'SmartArt',chart:'مخطط خطي'}).map(([kind,title])=>button(title,()=>graphicDialog(ui,kind,null,props=>addObject(kind,'',{...props,w:52,x:20,y:32}))))),
   group('تذييل',button('رأس وتذييل الصفحة',footerDialog)),group('وسائط',button('صوت من الجهاز',()=>chooseMedia('audio')),button('فيديو من الجهاز',()=>chooseMedia('video')),command('فيديو من مكتبة التدريب','▶',()=>addObject('video','sport-clip'))));}
  function design(){ui.ribbon.append(group('نُسق',pick([['plain','بسيط'],['basis','الأساس'],['coast','الساحل'],['date','الرمل']],'النسق',state.body.theme,v=>{state.body.theme=v;touch();paint();}),...Object.entries(themes).map(([id,colors])=>{const labels={plain:'بسيط',basis:'الأساس',coast:'الساحل',date:'الرمل'};const b=command(labels[id],'Aa',()=>{state.body.theme=id;touch();paint();ui.tabs.children[3].click();});b.style.backgroundColor=colors[0];b.style.borderBottom='3px solid '+colors[2];b.style.color=colors[1];b.setAttribute('aria-pressed',id===state.body.theme);return b;})),
@@ -73,6 +79,13 @@ export function mount(host,input,onChange,task){
  function handles(){const obj=item();if(!obj){ui.ribbon.append(group('تنسيق العنصر',el('span','حدد صورة أو مربع نص داخل الشريحة.')));return;}
   const range=(label,key,min,max)=>{const n=el('input');n.type='range';n.min=min;n.max=max;n.value=obj[key];n.oninput=()=>itemChange(key,+n.value);return field(label,n);};
   if(['diagram','chart'].includes(obj.kind))ui.ribbon.append(group('تصميم',button('تحرير بيانات الرسم',()=>graphicDialog(ui,obj.kind,obj,props=>{Object.assign(obj,props);touch();paint()}))));
+  if(obj.kind==='art'){
+   const colors=[['تعبئة النص','fill','#24546a'],['حدود النص','outline','#163b46']].map(([label,key,fallback])=>{
+    const input=el('input');input.type='color';input.value=hexColor(obj[key])?obj[key]:fallback;
+    input.onchange=()=>itemChange(key,input.value);return field(label,input);
+   });
+   ui.ribbon.append(group('أنماط WordArt',...colors,pick([['none','بلا تأثير'],['shadow','ظل'],['glow','توهج']],'تأثير النص',obj.effect||'none',v=>itemChange('effect',v))));
+  }
   if(obj.kind==='shape'){const fill=el('input');fill.type='color';fill.value=obj.fill||'#4c8fb8';fill.onchange=()=>itemChange('fill',fill.value);ui.ribbon.append(group('تعبئة الشكل',field('لون التعبئة',fill)));}
   ui.ribbon.append(group('ترتيب',button('إحضار إلى المقدمة',()=>layer(true)),button('إرسال إلى الخلف',()=>layer(false)),range('الموقع الأفقي','x',0,85),range('الموقع الرأسي','y',0,80)),group('الحجم',range('الحجم','w',12,65),range('التدوير','angle',-180,180)),group('النمط',pick([['none','بلا إطار'],['frame','إطار']],'النمط',obj.frame,v=>itemChange('frame',v)),button('حذف العنصر',()=>{active().items.splice(selected,1);selected=null;touch();paint();ui.tabs.children[6].click();}))); }
  function motion(n,eff,duration=.7,delay=0){if(!n.animate||!eff||eff==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
@@ -108,7 +121,11 @@ export function mount(host,input,onChange,task){
    else if(o.kind==='shape'){n=el('div');n.style.aspectRatio='1.6';n.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(o.fill)?o.fill:'#4c8fb8';if(o.asset==='oval')n.style.borderRadius='50%';if(o.asset==='triangle')n.style.clipPath='polygon(50% 0,100% 100%,0 100%)';}
    else if(o.kind==='video'||o.kind==='audio'){n=el(o.kind);n.src=typeof o.src==='string'&&/^data:(audio|video)\//.test(o.src)?o.src:o.kind==='video'?video:'';n.controls=show||o.kind==='audio';n.preload='metadata';n.playsInline=true;n.title=o.title||'وسائط التدريب';}
    else {n=el(show?'div':'textarea');if(show)n.textContent=o.text;else{n.value=o.text;n.placeholder=o.kind==='art'?'نص زخرفي':'أدخل النص';n.setAttribute('aria-label',n.placeholder);n.oninput=()=>{o.text=n.value;touch();};}
-    n.style.cssText='min-height:2em;font:inherit;background:transparent;border:0;color:inherit;resize:vertical';if(o.kind==='art')n.style.textShadow='1px 2px #c89253',n.style.fontWeight='800';}
+    n.style.cssText='min-height:2em;font:inherit;background:transparent;border:0;color:inherit;resize:vertical';if(o.kind==='art'){
+     n.style.fontWeight='800';if(hexColor(o.fill))n.style.color=o.fill;
+     if(hexColor(o.outline))n.style.webkitTextStroke='0.6px '+o.outline;
+     n.style.textShadow=o.effect==='glow'?'0 0 5px currentColor':o.effect==='shadow'||!o.effect?'1px 2px #c89253':'none';
+    }}
    n.style.width='100%';if(o.kind==='image'&&o.ratio)n.style.aspectRatio=String(o.ratio),n.style.objectFit='fill';frame.append(n);canvas.append(frame);
    if(show){motion(frame,o.animation,o.motionDuration,o.delay);return;}
    if(o.kind==='image'){

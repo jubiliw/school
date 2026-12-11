@@ -373,6 +373,11 @@
     },
     {
       "program": "slides",
+      "task": "plate-wordart",
+      "page": 184
+    },
+    {
+      "program": "slides",
       "task": "healthy",
       "page": 188
     },
@@ -525,6 +530,31 @@
       "program": "scratch",
       "task": "circle",
       "page": 153
+    },
+    {
+      "program": "scratch",
+      "task": "blue-dots",
+      "page": 155
+    },
+    {
+      "program": "scratch",
+      "task": "red-markers",
+      "page": 155
+    },
+    {
+      "program": "scratch",
+      "task": "corner-prints",
+      "page": 155
+    },
+    {
+      "program": "scratch",
+      "task": "rainbow-ring",
+      "page": 155
+    },
+    {
+      "program": "scratch",
+      "task": "purple-curve",
+      "page": 155
     },
     {
       "program": "scratch",

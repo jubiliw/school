@@ -16,8 +16,8 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
   let costume=state?.costume,answer='',answerIndex=0,pending=null;
   let motorSpeed=0;
   let predictions=[],buckets=new Map(),counts=new Map();
- let trace=[], frames=[], segments=[], stamps=[];
-  if(!Array.isArray(source) || source.length>160) return {valid:false,trace,frames,segments,stamps,origin};
+ let trace=[], frames=[], segments=[], dots=[], stamps=[];
+  if(!Array.isArray(source) || source.length>160) return {valid:false,trace,frames,segments,dots,stamps,origin};
   const hats=['flag','clicked','key','receive'];
   const matches=b=>b?.op==='key'?b.key===event:hats.includes(b?.op)&&b.op===event;
   let active=robot;const blocks=robot?source:source.filter(b=>{
@@ -92,9 +92,11 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       case 'sound':e.sound=String(b.sound??'').slice(0,50);time+=300;break;
       case 'wait':time+=1000*number(b.n,1,0,60);break;
       case 'repeat':for(let j=0;j<Math.floor(number(b.n,10,0,200));j++)execute(b.body,depth+1);break;
-      case 'down':down=true;break;
+      case 'down':
+        if(!down)dots.push({x,y,width,color,time});
+        down=true;break;
       case 'up':down=false;break;
-      case 'erase':segments=[];stamps=[];break;
+      case 'erase':segments=[];dots=[];stamps=[];break;
       case 'color':color=(n%100+100)%100;break;
       case 'colorBy':color=((color+n)%100+100)%100;break;
       case 'size':width=number(b.n,1,1,80);break;
@@ -155,7 +157,7 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
   }
   let error=false;
   if(valid)try{execute(blocks);}catch(err){error=err!==pending;}
-  return {buckets:Object.fromEntries(buckets),counts:Object.fromEntries(counts),valid:valid&&!error,trace,frames,segments,stamps,origin,x,y,angle,time,error,pending};
+  return {buckets:Object.fromEntries(buckets),counts:Object.fromEntries(counts),valid:valid&&!error,trace,frames,segments,dots,stamps,origin,x,y,angle,time,error,pending};
 }
 export const near=(a,b,tolerance=.001)=>Math.abs(a-b)<=tolerance;
 export function polygon(points,count) {
