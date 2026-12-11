@@ -713,6 +713,21 @@
     },
     {
       "program": "media",
+      "task": "makkah-archive",
+      "page": 268
+    },
+    {
+      "program": "word",
+      "task": "makkah-magazine",
+      "page": 268
+    },
+    {
+      "program": "media",
+      "task": "team-photos",
+      "page": 270
+    },
+    {
+      "program": "media",
       "task": "album",
       "page": 267
     },
@@ -720,6 +735,16 @@
       "program": "media",
       "task": "collection",
       "page": 253
+    },
+    {
+      "program": "av",
+      "task": "sound-folder",
+      "page": 247
+    },
+    {
+      "program": "av",
+      "task": "listening-table",
+      "page": 249
     },
     {
       "program": "av",

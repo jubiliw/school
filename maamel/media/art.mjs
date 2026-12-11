@@ -13,7 +13,31 @@ export function artwork(id,edit){
  else{poly([[214,166],[218,84],[270,130]],'#995639');poly([[333,130],[385,84],[389,168]],'#995639');oval(301,193,96,80,'#bf8562');[265,337].forEach(x=>oval(x,179,9,13,'#405348'));oval(301,209,9,6,'#705240');}
  return c;
 }
-export function render(canvas,id,e,raw=false){const g=canvas.getContext('2d'),a=artwork(id,e);let [x,y,w,h]=raw?[0,0,1,1]:e.crop;
- let sw=Math.max(1,w*600),sh=Math.max(1,h*360),rot=raw?0:e.rotation;canvas.width=Math.round(rot%2?sh:sw);canvas.height=Math.round(rot%2?sw:sh);g.save();g.translate(canvas.width/2,canvas.height/2);g.rotate(rot*Math.PI/2);g.drawImage(a,x*600,y*360,sw,sh,-sw/2,-sh/2,sw,sh);g.restore();
+function repair(image,repairs){
+ if(!repairs?.length)return image;
+ const layer=document.createElement('canvas');layer.width=image.width;layer.height=image.height;
+ const ctx=layer.getContext('2d');ctx.drawImage(image,0,0);
+ const radius=Math.max(2,Math.round(Math.min(layer.width,layer.height)*.018));
+ for(const point of repairs){
+  const x=Math.max(0,Math.round(point.x*layer.width)-radius),y=Math.max(0,Math.round(point.y*layer.height)-radius);
+  const w=Math.min(2*radius,layer.width-x),h=Math.min(2*radius,layer.height-y);
+  if(w<=0||h<=0)continue;
+  const area=ctx.getImageData(x,y,w,h),pixels=area.data;
+  const neighbor=ctx.getImageData(Math.min(layer.width-w,Math.max(0,x+(x<w?w:-w))),y,w,h).data;
+  for(let i=0;i<pixels.length;i+=4){
+   const distance=Math.hypot((i/4%w)-radius,Math.floor(i/4/w)-radius)/radius;
+   if(distance>=1)continue;
+   const weight=Math.min(1,3*(1-distance));
+   if(point.kind==='eyes'){
+    const red=pixels[i],other=(pixels[i+1]+pixels[i+2])/2;
+    if(red>other*1.4)pixels[i]=red*(1-weight)+other*weight;
+   }else for(let j=0;j<3;j++)pixels[i+j]=pixels[i+j]*(1-weight)+neighbor[i+j]*weight;
+  }
+  ctx.putImageData(area,x,y);
+ }
+ return layer;
+}
+export function render(canvas,id,e,raw=false,image=null){const g=canvas.getContext('2d'),a=image?repair(image,e.repairs):artwork(id,e);let [x,y,w,h]=raw?[0,0,1,1]:e.crop;
+ let sw=Math.max(1,w*a.width),sh=Math.max(1,h*a.height),rot=raw?0:e.rotation;canvas.width=Math.round(rot%2?sh:sw);canvas.height=Math.round(rot%2?sw:sh);g.save();g.translate(canvas.width/2,canvas.height/2);g.rotate(rot*Math.PI/2);g.drawImage(a,x*a.width,y*a.height,sw,sh,-sw/2,-sh/2,sw,sh);g.restore();
  if(raw)return;const image=g.getImageData(0,0,canvas.width,canvas.height),v=image.data;
  for(let i=0;i<v.length;i+=4){const lum=.299*v[i]+.587*v[i+1]+.114*v[i+2];for(let j=0;j<3;j++){let k=e.filter==='vanilla'?0:e.color/100, t=lum+(v[i+j]-lum)*k;if(e.filter==='desert')t*=[1.12,1.02,.79][j];else if(e.filter==='arctic')t*=[.85,1.02,1.16][j];v[i+j]=t*e.light/100;}}g.putImageData(image,0,0);}

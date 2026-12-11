@@ -17,3 +17,8 @@ test('tabs restore independent history and keep the research document',()=>{
  s=b.navigate(s,b.pages[3].url);s=b.tabAction(s,'select',0);assert.equal(s.history[s.cursor],b.pages[2].url);
  s=b.tabAction(s,'close');assert.equal(s.history[s.cursor],b.pages[3].url);assert.equal(s.note,'بحثي');
 });
+test('نشاط المقال يفحص تعديل الصورة المستوردة المحفوظ',()=>{
+ let s={...p.initial(),imports:[{id:'user-1',src:'data:image/jpeg;base64,YQ=='}]};
+ s=p.edit(s,'user-1',{color:0});assert.ok(p.grade(s,'makkah-archive').score<100);
+ s=p.save(s,'user-1');assert.equal(p.grade(JSON.parse(JSON.stringify(s)),'makkah-archive').score,100);
+});

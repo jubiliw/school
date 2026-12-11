@@ -8,6 +8,8 @@ export const assets=[
  {id:'bird',name:'طائر',kind:'animal'}, {id:'cat',name:'قطة',kind:'animal'}
 ];
 export const tasks=[...storyTasks,
+ {id:'makkah-archive',title:'صورة لمقال عن مكة قديمًا',page:268,instructions:'افتح صورة لمكة من جهازك، وحوّلها إلى الأبيض والأسود. احفظ الصورة ونزّلها لإدراجها في المقال في معمل معالجة النصوص. يراجع المعلم ملاءمة الصورة.'},
+ {id:'team-photos',title:'اختيار خمس صور للمنتخب',page:270,instructions:'افتح صور المنتخب التي جمعها فريقك. أصلح العيوب حيث يلزم وطبّق التأثيرات المناسبة. احفظ خمس صور مختلفة في ألبوم «المنتخب» واطبع الألبوم. يراجع المعلم جودة الصور ومشاركة الفريق.'},
  {id:'bitmap-size',title:'مقارنة حجم الصورة ودقتها',page:24,instructions:'احفظ الصورة نفسها بالاسم نفسه بصيغتي BMP وJPEG. قارن حجمي الملفين واحسب عدد الميغابكسل ونسبة انخفاض الحجم في النسخة المضغوطة.'},
  {id:'coast',title:'تأثيرات شاطئ جدة',instructions:'افتح صورة جدة. اجعلها بالأبيض والأسود، وزد السطوع، وطبّق تأثير الصحراء. احفظ الصورة المعدلة.',page:269},
  {id:'spot',title:'تنظيف السماء',instructions:'افتح صورة جدة واختر التعديلات ثم إصلاح الأخطاء. حدّد البقعتين في السماء واحفظ الصورة.',page:264},
@@ -25,7 +27,16 @@ export function mark(s,mode,x,y){const item=assets.find(a=>a.id===s.selected),po
  const i=points?.findIndex(([u,v])=>Math.hypot(x-u,(y-v)*.6)<.046);if(i==null||i<0)return s;const fixes=s.edits[item.id]?.fixes||[];return edit(s,item.id,{fixes:[...new Set([...fixes,i])]});}
 export const leaves=[[.23,.32],[.53,.6],[.80,.32]];
 function isolated(c){const [x,y,w,h]=c||[];return w>=.16&&h>=.20&&w*h<=.45&&leaves.filter(([u,v])=>u-.078>=x&&u+.078<=x+w&&v-.09>=y&&v+.09<=y+h).length===1&&leaves.filter(([u,v])=>u>x&&u<x+w&&v>y&&v<y+h).length===1;}
-export function grade(s,id){if(id==='bitmap-size')return comparisonScore(s);if(storyTasks.some(t=>t.id===id))return gradeStory(s?.story,id);let checks=[];const src=s?.saved||{};if(id==='spot'||id==='eyes'){const e=src[id==='spot'?'coast':'portrait'];checks=[0,1].map(i=>Array.isArray(e?.fixes)&&e.fixes.includes(i));}
+export function grade(s,id){
+ if(id==='makkah-archive'||id==='team-photos'){
+  const ids=new Set((s?.imports||[]).filter(p=>p.src?.startsWith('data:image/jpeg;base64,')).map(p=>p.id));
+  const edited=e=>e&&(e.color!==100||e.light!==100||e.filter!=='none'||e.repairs?.length||e.rotation||e.crop?.some((v,i)=>v!==[0,0,1,1][i]));
+  const archive=[...ids].some(key=>s.saved?.[key]?.color===0||s.saved?.[key]?.filter==='vanilla');
+  const chosen=(s?.copies||[]).filter(p=>p.album==='المنتخب'&&ids.has(p.id));
+  const checks=id==='makkah-archive'?[[ids.size>0,'فتح الصورة'],[archive,'حفظ نسخة بالأبيض والأسود']]:[[ids.size>=5,'خمس صور محلية مختلفة'],[new Set(chosen.map(p=>p.id)).size===5,'خمس صور في ألبوم المنتخب'],[chosen.some(p=>edited(p.edit)),'حفظ التعديلات في الألبوم']];
+  return {score:Math.round(100*checks.filter(([ok])=>ok).length/checks.length),feedback:checks.filter(([ok])=>!ok).map(([,label])=>label).join('، ')||'تحققت معايير العمل المحفوظ.'};
+ }
+ if(id==='bitmap-size')return comparisonScore(s);if(storyTasks.some(t=>t.id===id))return gradeStory(s?.story,id);let checks=[];const src=s?.saved||{};if(id==='spot'||id==='eyes'){const e=src[id==='spot'?'coast':'portrait'];checks=[0,1].map(i=>Array.isArray(e?.fixes)&&e.fixes.includes(i));}
  else if(id==='turn')checks=[src.pyramid?.rotation===2];else if(id==='crop')checks=[isolated(src.leaves?.crop)];else if(id==='album')checks=[s?.copies?.some(c=>c.album==='صور قديمة'&&(c.edit?.filter==='vanilla'||c.edit?.color===0))];else if(id==='collection')checks=['bird','cat'].map(id=>Array.isArray(s?.deleted)&&s.deleted.includes(id)&&!assets.some(a=>a.kind!=='animal'&&s.deleted.includes(a.id)));
  else {const e=src.coast;checks=[e?.color===0,e?.light>100,e?.filter==='desert'];}
  const score=Math.round(100*checks.filter(Boolean).length/checks.length);return {score,feedback:score===100?'الصورة أو المجموعة المحفوظة تحقق معايير النشاط.':'تحقق من التعليمات ومن حفظ الصورة بعد تعديلها.'};}
