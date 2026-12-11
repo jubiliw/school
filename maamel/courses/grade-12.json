@@ -21,6 +21,20 @@
       "lesson": "مشروع الوحدة",
       "start": 52,
       "end": 52
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "إنشاء المخططات",
+      "start": 75,
+      "end": 88
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "مشروع الوحدة",
+      "start": 109,
+      "end": 109
     }
   ],
   "activities": [
@@ -53,6 +67,21 @@
       "program": "gantt",
       "task": "recycling-team",
       "page": 51
+    },
+    {
+      "program": "diagram",
+      "task": "farm-flow",
+      "page": 88
+    },
+    {
+      "program": "diagram",
+      "task": "nutrition-analysis",
+      "page": 109
+    },
+    {
+      "program": "diagram",
+      "task": "format-shape",
+      "page": 80
     }
   ]
 }
