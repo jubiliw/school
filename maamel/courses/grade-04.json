@@ -438,6 +438,16 @@
     },
     {
       "program": "sheets",
+      "task": "fruit-prices",
+      "page": 230
+    },
+    {
+      "program": "sheets",
+      "task": "continent-capitals",
+      "page": 239
+    },
+    {
+      "program": "sheets",
       "task": "secret",
       "page": 224
     },

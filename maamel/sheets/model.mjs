@@ -73,6 +73,8 @@ export const tasks=[
  {id:'school-sums',page:228,title:'أعداد طلبة المدرستين',instructions:'أدخل ١٠ في B2 وC2، و١٢ في B3 وC3. اجمع عدد طلبة الفصلين لكل مدرسة بصيغة في العمود D.'},
  {id:'school-styles',page:231,title:'تنسيق جدول المدارس',instructions:'أنشئ جدول المدرسة والفصلين أ وب في A1:C4. للمدارس ١، ٢، ٣ أدخل الأعداد ١٠ و١٠، ١٢ و١٢، ١١ و٩. اجعل العناوين غامقة وميّز كل عمود بلون تعبئة.'},
  {id:'field-trip-budget',page:235,title:'حساب تكلفة الرحلتين الميدانيتين',instructions:'أكمل بيانات الفصلين: ١٠ و١٠ للمدرسة الأولى، و١٢ و١٢ للثانية. أدخل تكلفة الفرد ٣٠ و٤٠ ريالًا في E2 وE3. احسب عدد الطلبة لكل مدرسة وتكلفتها ثم إجماليات المدرستين في B4 وC4 وD4 وF4 باستخدام صيغ مرتبطة بالخلايا.'},
+ {id:'fruit-prices',page:230,title:'ماذا يحدث لسعر الفواكه الإجمالي؟',instructions:'افتح جدول الفواكه التدريبي المبني على صورة الكتاب. غيّر سعر التفاح في B2 وسجّل الإجمالي الجديد في D2 بعد أن يتغير المجموع والمخطط.'},
+ {id:'continent-capitals',page:239,title:'سكان القارات وعواصم الدول',instructions:'سمِّ الورقة باسم القارة. في الأعمدة A إلى D أدخل البلد وعاصمته وعدد سكان العاصمة وإجمالي سكان البلد، بدءًا من الصف الثاني. اجمع سكان البلدان بصيغة في F2 واكتب اسم العاصمة الأكثر سكانًا في G2. قارن النتائج مع المجموعات؛ يراجع المعلم صحة بيانات البحث واكتمالها.'},
  {id:'secret',title:'الرسالة السرية',page:224,instructions:'اكتب الحرف المناسب في كل خلية: A2 ا، B3 ل، C4 ح، D5 ا، E6 س، F7 ب. اقرأ الكلمة من أعلى لأسفل.'},
  {id:'travel',title:'وجهات السفر المفضلة',page:234,instructions:'في جدول الوجهات، كبّر خط رؤوس الأعمدة واجعلها غامقة وملونة. وسّط أسماء الوجهات واختر لون تعبئة لكل منها، ثم احفظ المصنف باسم مناسب.'},
  {id:'votes',title:'احسب أصوات الرحلة',page:237,instructions:'اكتب في D2:D6 صيغ جمع تصويت الفصلين لكل وجهة. احسب مجموع كل فصل في B7 وC7. أضف صوتين لحصن نجران في الفصل أ، وراقب تغير الإجماليات. احفظ المصنف.'},
@@ -81,6 +83,14 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='fruit-prices'){
+  [['المواد','السعر'],['التفاح','2.5'],['البرتقال','3.5'],['الكمثرى','1.5'],['الليمون','4'],['الموز','3.5'],['المجموع','=SUM(B2:B6)']].forEach((row,i)=>row.forEach((raw,j)=>cells['AB'[j]+(i+1)]={raw}));
+  cells.D1={raw:'الإجمالي بعد تعديل سعر التفاح'};
+ }
+ if(id==='continent-capitals'){
+  ['البلد','العاصمة','سكان العاصمة','سكان البلد'].forEach((raw,i)=>cells['ABCD'[i]+'1']={raw});
+  cells.F1={raw:'إجمالي السكان'};cells.G1={raw:'أكبر عاصمة'};
+ }
  if(id==='treasure-route')cells.A1={raw:'بداية'};
  if(['school-sums','field-trip-budget'].includes(id)){
   const headers=['المدرسة','عدد الطلبة في الفصل أ','عدد الطلبة في الفصل ب','عدد الطلبة'];
@@ -148,7 +158,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:{}}};
 }
 const error={cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -276,6 +286,17 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='fruit-prices'){
+  const apple=evaluate(cells,'B2'),total=evaluate(cells,'B7');
+  const changed=Number.isFinite(apple)&&apple>0&&apple!==2.5;
+  return result([[changed,'تغيير سعر التفاح'],[changed&&formulaWorks(cells,'B7',['B2','B3','B4','B5','B6'],sum)&&evaluate(cells,'D2')===total,'تسجيل الإجمالي بعد إعادة الحساب']]);
+ }
+ if(id==='continent-capitals'){
+  const rows=Object.keys(cells).filter(a=>/^A[1-9]\d*$/.test(a)&&a!=='A1'&&cells[a]?.raw?.trim()).map(a=>a.slice(1));
+  const valid=rows.length>=2&&rows.length<=250&&new Set(rows.map(r=>cells['A'+r].raw.trim())).size===rows.length&&rows.every(r=>cells['B'+r]?.raw?.trim()&&Number.isSafeInteger(evaluate(cells,'C'+r))&&evaluate(cells,'C'+r)>0&&Number.isSafeInteger(evaluate(cells,'D'+r))&&evaluate(cells,'D'+r)>=evaluate(cells,'C'+r));
+  const largest=valid?Math.max(...rows.map(r=>evaluate(cells,'C'+r))):0;
+  return result([[/آسيا|اسيا|أفريقيا|إفريقيا|افريقيا|أوروبا|اوروبا|أمريكا|امريكا|أستراليا|استراليا|أوقيانوسيا/.test(state?.body?.sheetName||''),'اسم القارة'],[valid,'بلدان وعواصم وأعداد سكان صالحة'],[valid&&formulaWorks(cells,'F2',rows.map(r=>'D'+r),sum),'مجموع مرتبط ببيانات البلدان'],[valid&&rows.some(r=>evaluate(cells,'C'+r)===largest&&cells['B'+r].raw.trim()===cells.G2?.raw?.trim()),'العاصمة الأكثر سكانًا في الجدول']]);
+ }
  if(id==='treasure-route')return result([[cells.A4?.raw?.trim()==='الكنز'&&Object.values(cells).filter(c=>c.raw?.trim()==='الكنز').length===1,'تحديد خلية الوصول ووضع علامة الكنز فيها']]);
  if(id==='school-styles'){
   const labels=['A2','A3','A4'].every(a=>cells[a]?.raw?.trim());
