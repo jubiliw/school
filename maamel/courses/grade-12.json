@@ -11,6 +11,13 @@
     {
       "term": 1,
       "unit": "تخطيط المشروعات",
+      "lesson": "إدارة المهام والموارد",
+      "start": 50,
+      "end": 51
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
       "lesson": "مشروع الوحدة",
       "start": 52,
       "end": 52
@@ -36,6 +43,16 @@
       "program": "gantt",
       "task": "infrastructure",
       "page": 52
+    },
+    {
+      "program": "gantt",
+      "task": "robot-finish",
+      "page": 50
+    },
+    {
+      "program": "gantt",
+      "task": "recycling-team",
+      "page": 51
     }
   ]
 }

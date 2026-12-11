@@ -3,11 +3,13 @@ export const tasks=[
  {id:'robot-plan',page:35,title:'خطة مسابقة الروبوت',instructions:'سمّ المشروع، وجدول مهامه وحدد المهام الفرعية.'},
  {id:'website-plan',page:36,title:'خطة تصميم موقع',instructions:'جدول إعداد المحتوى والتصميم والبرمجة والاختبار والإطلاق، وعيّن الموارد وحدّث التقدم.'},
  {id:'recycling-plan',page:36,title:'خطة منصة إعادة التدوير',instructions:'أنشئ ثلاث مهام رئيسة لكل منها مهام فرعية. احفظ باسم مشروع منصة إعادة التدوير ثم أغلق الملف.'},
+ {id:'robot-finish',page:50,title:'إتمام خطة مسابقة الروبوت',instructions:'افتح خطة المسابقة وحدد مواعيدها النهائية ومعالمها والأدوار. صف التحديات وصدّر المخطط كصورة.'},
+ {id:'recycling-team',page:51,title:'فريق منصة إعادة التدوير',instructions:'افتح خطة المنصة، وأضف أعضاء الفريق وأدوارهم وعيّن المهام والتبعيات. أجّل المشروع عامًا واحفظه.'},
  {id:'infrastructure',page:52,title:'خطة مشروع تنموي',instructions:'اختر محطات الشحن أو شبكة النقل أو المستشفى. اكتب المتطلبات وحدد المهام والأدوار والمعالم والتتابع والتزامن.'}
 ];
-export const initial=()=>({name:'',requirements:'',rows:[],file:null,closed:false});
+export const initial=()=>({name:'',requirements:'',rows:[],members:[],shift:null,image:null,file:null,closed:false});
 export const day=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?Date.parse(date+'T00:00:00Z')/86400000:NaN;
-export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,rows:s.rows});
+export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,rows:s.rows,members:s.members||[],shift:s.shift||null});
 export function schedule(rows){
  const map=new Map(rows.map(r=>[r.id,r])),dates=new Map();
  function visit(r,path){
@@ -29,7 +31,18 @@ export function grade(s,task){
   for(const [re,label] of [[/محتوى/,'المحتوى'],[/تصميم|تخطيط/,'التصميم'],[/برمجة|ترميز|كود/,'البرمجة'],[/اختبار|فحص/,'الاختبار'],[/إطلاق|اطلاق|نشر/,'الإطلاق']])checks.push([named.some(r=>re.test(r.name)),label]);
   checks.push([named.every(r=>r.owner?.trim())&&named.length>0,'تعيين الموارد'],[named.some(r=>r.progress>0),'متابعة التقدم']);
  }else if(id==='recycling-plan')checks.push([parents.length===3&&sub.length===3,'ثلاث مهام رئيسة تتفرع منها مهام'],[title.trim()==='مشروع منصة إعادة التدوير'&&s.closed&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'الحفظ بالاسم المطلوب والإغلاق']);
+ else if(id==='robot-finish')checks.push([/روبوت/.test(title),'خطة مسابقة الروبوت'],[named.some(r=>Number.isFinite(day(r.deadline))),'موعد نهائي'],[named.some(r=>r.milestone),'معلم رئيس'],[named.some(r=>r.owner?.trim()),'تعيين الأدوار'],[s.requirements?.trim(),'تحديات المشروع'],[s.image===JSON.stringify(snapshot(s)),'تصدير المخطط الحالي']);
+ else if(id==='recycling-team'){
+  const team=s.members||[];
+  checks.push([title.trim()==='مشروع منصة إعادة التدوير','ملف المنصة'],[team.length>=2&&team.every(m=>m.name.trim()&&m.role.trim()&&named.some(r=>r.owner===m.name)),'الأعضاء والأدوار وتعيين المهام'],[named.some(r=>r.after),'التبعيات'],[named.length&&named.every(r=>s.shift?.[r.id]&&nextYear(s.shift[r.id])===r.start),'تأجيل الجدول عامًا'],[JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'حفظ الخطة المحدثة']);
+ }
  else if(id==='infrastructure')checks.push([/شحن|نقل|مستشفى/.test(title)&&s.requirements?.trim(),'اختيار المشروع ومتطلباته'],[sub.length>0,'مهام رئيسة وفرعية'],[named.some(r=>r.after),'تتابع المهام'],[named.some(r=>r.milestone),'معلم رئيس'],[named.length&&named.every(r=>r.owner?.trim()),'تعيين الأدوار'],[named.some((r,i)=>named.slice(i+1).some(q=>!r.milestone&&!q.milestone&&r.parent!==q.id&&q.parent!==r.id&&spans.get(r.id).start<spans.get(q.id).end&&spans.get(q.id).start<spans.get(r.id).end)),'تزامن المهام']);
  else checks.push([/روبوت/.test(title),'مسابقة الروبوت'],[sub.length>0,'تقسيم مهمة رئيسة']);
  return result(checks);
+}
+
+export function nextYear(date){
+ const d=new Date(day(date)*86400000),month=d.getUTCMonth();
+ d.setUTCFullYear(d.getUTCFullYear()+1);if(month!==d.getUTCMonth())d.setUTCDate(0);
+ return d.toISOString().slice(0,10);
 }
