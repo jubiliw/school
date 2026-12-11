@@ -4,6 +4,20 @@
     {
       "term": 1,
       "unit": "تعلم الأساسيات",
+      "lesson": "أجهزة الحاسب",
+      "start": 15,
+      "end": 24
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "أجزاء الحاسب",
+      "start": 25,
+      "end": 38
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
       "lesson": "الملفات والمجلدات",
       "start": 39,
       "end": 54
@@ -241,6 +255,26 @@
     }
   ],
   "activities": [
+    {
+      "program": "review",
+      "task": "g5-computer-types",
+      "page": 20
+    },
+    {
+      "program": "review",
+      "task": "g5-interactive-controls",
+      "page": 22
+    },
+    {
+      "program": "review",
+      "task": "g5-printer-types",
+      "page": 37
+    },
+    {
+      "program": "review",
+      "task": "g5-system-components",
+      "page": 38
+    },
     {
       "program": "windows",
       "task": "picture-shortcuts",
