@@ -753,6 +753,11 @@
     },
     {
       "program": "media",
+      "task": "camel-details",
+      "page": 254
+    },
+    {
+      "program": "media",
       "task": "album",
       "page": 267
     },

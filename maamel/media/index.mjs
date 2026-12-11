@@ -89,13 +89,14 @@ export function mount(host,previous,onChange,task){
  const modes=document.createElement('nav'),work=document.createElement('div')
  host.replaceChildren(modes,work)
  function changed(next){state=next;onChange(next)}
- async function show(story){
+ async function show(mode){
   const ticket=++epoch;cleanup?.();cleanup=null
-  for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===(story?'story':'photos')))
-  if(story){const {mountStory}=await import('./story-editor.mjs');if(disposed||ticket!==epoch)return;cleanup=mountStory(work,state.story,value=>changed({...state,story:value}))}
+  for(const b of modes.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+  if(mode==='comparison'){const {mountComparison}=await import('./desert-details.mjs');if(disposed||ticket!==epoch)return;work.replaceChildren();mountComparison(work,state.comparisonMarks,value=>changed({...state,comparisonMarks:value}));}
+  else if(mode==='story'){const {mountStory}=await import('./story-editor.mjs');if(disposed||ticket!==epoch)return;cleanup=mountStory(work,state.story,value=>changed({...state,story:value}))}
   else cleanup=mountPhotos(work,state,changed)
  }
- for(const [key,label] of [['photos','مجموعة الصور'],['story','محرر الفيديو']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.mode=key;b.onclick=()=>show(key==='story');modes.append(b)}
- show(['forest-media','forest-story','gardens-film'].includes(task))
+ for(const [key,label] of [['photos','مجموعة الصور'],['story','محرر الفيديو'],['comparison','مقارنة الصور']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.mode=key;b.onclick=()=>show(key);modes.append(b)}
+ show(task==='camel-details'?'comparison':['forest-media','forest-story','gardens-film'].includes(task)?'story':'photos')
  return ()=>{disposed=true;epoch++;cleanup?.()}
 }
