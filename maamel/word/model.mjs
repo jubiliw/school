@@ -1,7 +1,8 @@
+import {activities as fourthTasks,starter,assess} from './grade-four.mjs';
 import {mergedPages} from './mail-merge.mjs';
 import {spellingIssues} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
-export const tasks=[
+export const tasks=[...fourthTasks,
  {id:'rgb-rectangle',title:'تعبئة شكل بقيم RGB',page:24,instructions:'حوّل AC و5E و2F من الستة عشري إلى العشري، ثم أدرج مستطيلًا واضبط تعبئته بقنوات اللون الناتجة.'},
  {id:'sustainability',title:'وثيقة التنمية المستدامة',page:331,instructions:'اكتب عن الطاقة المتجددة، والبيئة والمحافظة عليها وحمايتها، والمدن الخضراء الصالحة للعيش. طبّق أنماط العنوان وأدرج جدول المحتويات. أنشئ قائمة متعددة المستويات للاقتصاد الدائري للكربون، واستورد محتوى بحثك من ملف نصي. حدّد مصطلح الطاقة المتجددة وترجمه من تبويب مراجعة.'},
  {id:'group-survey',title:'استبانة البحث الجماعي',page:368,instructions:'اختر موضوعًا مع مجموعتك، وصمّم استبانة لجمع البيانات حوله. احفظ أسئلة الاستبانة في مستند لعرضها على زملائك.'},
@@ -29,12 +30,13 @@ export const tasks=[
  {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
 ];
 const paragraph=text=>({runs:[{text}]});
-export function initial(task){const id=taskId(task);const lines=id==='security-proof'?['نصائح الأمان عبر الإنترنت','المستخدمون يحمي البيانت على الحاسوبب بكلمة المرورر.']:id==='mosque-proof'?['المسجد العائم','المصلون يزور المسجدد قرب الشاطىء.']:id==='oil-print'?['النفط والغاز','تستخدم المصانع مشتقات النفط في صناعة منتجات متعددة.','يساعد الغاز على تشغيل محطات توليد الطاقة.']:id==='edit'?['التفاح لذيذ','إنه مفيد لصحتك أيضًا']:id==='headline'?['التغير المناخي','يبحث الطلاب أثر الاحتباس الحراري في مدينتهم.','يستعرض المقال طرق ترشيد الطاقة.']:[''];return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};}
+export function initial(task){const id=taskId(task);const seeded=starter(id);if(seeded)return seeded;const lines=id==='security-proof'?['نصائح الأمان عبر الإنترنت','المستخدمون يحمي البيانت على الحاسوبب بكلمة المرورر.']:id==='mosque-proof'?['المسجد العائم','المصلون يزور المسجدد قرب الشاطىء.']:id==='oil-print'?['النفط والغاز','تستخدم المصانع مشتقات النفط في صناعة منتجات متعددة.','يساعد الغاز على تشغيل محطات توليد الطاقة.']:id==='edit'?['التفاح لذيذ','إنه مفيد لصحتك أيضًا']:id==='headline'?['التغير المناخي','يبحث الطلاب أثر الاحتباس الحراري في مدينتهم.','يستعرض المقال طرق ترشيد الطاقة.']:[''];return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};}
 export function plain(p){if(p?.type==='diagram')return p.items.join(' ');if(p?.type==='table')return p.rows.flatMap(row=>row.map(cell=>cell.blocks.map(plain).join(' '))).join(' ');return (p?.runs||[]).map(r=>typeof r?.text==='string'?r.text:'').join('');}
 function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').toLowerCase();}
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ const fourth=assess(state,id);if(fourth)return fourth;
  if(id==='rgb-rectangle'){const shapes=ps.filter(p=>p.type==='rectangle');return result([[shapes.length>0,'رسم المستطيل'],[shapes.some(p=>p.color?.toLowerCase()==='#ac5e2f'),'تعبئة الشكل بقيم RGB المطلوبة']]);}
  if(id==='group-survey')return result([[lines.filter(Boolean).length>=3,'عنوان وفقرات للأسئلة'],[lines.filter(l=>/[؟?]|^(هل|كيف|ما|كم)/.test(l)).length>=2,'أسئلة لجمع المعلومات'],[named(state),'حفظ الاستبانة']]);
  if(id==='sustainability'){

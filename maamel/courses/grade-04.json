@@ -660,6 +660,41 @@
       "program": "windows",
       "task": "restore-display",
       "page": 38
+    },
+    {
+      "program": "word",
+      "task": "english-capitals",
+      "page": 64
+    },
+    {
+      "program": "word",
+      "task": "arabic-punctuation",
+      "page": 65
+    },
+    {
+      "program": "word",
+      "task": "climate-article",
+      "page": 73
+    },
+    {
+      "program": "word",
+      "task": "letter-format",
+      "page": 82
+    },
+    {
+      "program": "word",
+      "task": "english-direction",
+      "page": 50
+    },
+    {
+      "program": "word",
+      "task": "keyboard-lines",
+      "page": 52
+    },
+    {
+      "program": "word",
+      "task": "kindness",
+      "page": 79
     }
   ]
 }

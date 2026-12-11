@@ -7,7 +7,7 @@ import {el,button,command,field,group,select,shell} from '../office-common/ui.mj
 import {initial,plain} from './model.mjs';
 const fontPx=[0,10,13,16,18,24,32,48];
 const safeColor=v=>/^(#[a-f0-9]{3,8}|rgb\([\d., %]+\)|yellow)$/i.test(v||'')?v:'';
-function paraStyle(n,p){if(p.heading){n.dataset.heading=p.heading;n.style.fontSize=p.heading===1?'22pt':'18pt';n.style.fontWeight='600';}if(p.imported)n.dataset.imported=p.imported;if(p.indent)n.style.textIndent='1.25cm';if(p.newPage){n.style.breakBefore='page';n.dataset.pageBreak='true';}n.style.textAlign=['left','right','center','justify'].includes(p.align)?p.align:'';n.style.backgroundColor=safeColor(p.fill);if(p.border){const edge=['Top','Bottom','Left','Right'].includes(p.edge)?p.edge:'';n.style['border'+edge]='1px solid #47616a';}if(p.dir==='ltr'||p.dir==='rtl')n.dir=p.dir;}
+function paraStyle(n,p){if(p.heading){n.dataset.heading=p.heading;n.style.fontSize=p.heading===1?'22pt':'18pt';n.style.fontWeight='600';}if(p.imported)n.dataset.imported=p.imported;if(p.indent)n.style.textIndent='1.25cm';if(p.newPage){n.style.breakBefore='page';n.dataset.pageBreak='true';}n.style.textAlign=['left','right','center','justify'].includes(p.align)?p.align:'';n.style.backgroundColor=safeColor(p.fill);if(p.border){const edges=Array.isArray(p.edges)?p.edges:p.edge?[p.edge]:['Top','Bottom','Left','Right'];for(const edge of edges)if(['Top','Bottom','Left','Right'].includes(edge))n.style['border'+edge]='1px solid #47616a';}if(p.dir==='ltr'||p.dir==='rtl')n.dir=p.dir;}
 function rectangle(color){
  const shape=el('figure');shape.dataset.rectangle=/^#[a-f0-9]{6}$/i.test(color)?color:'#4472c4';shape.contentEditable='false';shape.setAttribute('aria-label','مستطيل '+shape.dataset.rectangle);shape.style.cssText='width:9rem;height:5rem;border:1px solid #526276;background:'+shape.dataset.rectangle;return shape;
 }
@@ -25,7 +25,7 @@ function writeDoc(doc,ps){
   if(numbered&&!list){list=el(p.list);sublist=null;doc.append(list);}
   if(!numbered||p.level!==2)sublist=null;
   if(numbered&&p.level===2&&!sublist&&list.lastElementChild){sublist=el(p.list);list.lastElementChild.append(sublist);}
-  const n=el(numbered?'li':'p');paraStyle(n,p);
+  const n=el(numbered?'li':'p');paraStyle(n,p);if(p.list==='ul'&&['disc','circle','square'].includes(p.marker))n.style.listStyleType=p.marker;
   for(const run of p.runs||[]){
    if(run.kind==='picture'){const image=pictureElement(run);if(image)n.append(image);continue;}
    const s=el('span',run.text);s.style.fontWeight=run.bold?'bold':'';s.style.fontStyle=run.italic?'italic':'';s.style.textDecoration=run.underline?'underline':'';
@@ -43,7 +43,7 @@ function readTable(table){
 }
 function readDoc(doc){
  const ps=[];let p;
- function begin(n,list){p={runs:[]};if(n?.dataset.heading)p.heading=Number(n.dataset.heading);if(n?.dataset.imported)p.imported=n.dataset.imported;if(list&&n?.parentElement?.closest('li'))p.level=2;if(n?.style.textIndent)p.indent=true;if(n?.dataset.pageBreak==='true')p.newPage=true;if(list)p.list=list;if(n?.style.textAlign)p.align=n.style.textAlign;if(n?.style.border)p.border=true;else if(n){const edge=['Top','Bottom','Left','Right'].find(k=>n.style['border'+k+'Style']==='solid');if(edge){p.border=true;p.edge=edge;}}if(n?.dir)p.dir=n.dir;if(n?.style.backgroundColor)p.fill=n.style.backgroundColor;ps.push(p);}
+ function begin(n,list){p={runs:[]};if(n?.dataset.heading)p.heading=Number(n.dataset.heading);if(n?.dataset.imported)p.imported=n.dataset.imported;if(list&&n?.parentElement?.closest('li'))p.level=2;if(n?.style.textIndent)p.indent=true;if(n?.dataset.pageBreak==='true')p.newPage=true;if(list)p.list=list;if(list==='ul'&&['disc','circle','square'].includes(n?.style.listStyleType))p.marker=n.style.listStyleType;if(n?.style.textAlign)p.align=n.style.textAlign;if(n){const edges=['Top','Bottom','Left','Right'].filter(k=>n.style['border'+k+'Style']==='solid');if(edges.length){p.border=true;if(edges.length===1)p.edge=edges[0];else if(edges.length!==4)p.edges=edges;}}if(n?.dir)p.dir=n.dir;if(n?.style.backgroundColor)p.fill=n.style.backgroundColor;ps.push(p);}
  function walk(n,style={},list=null){
   if(n.nodeType===3){if(!p)begin(null,list);if(n.nodeValue)p.runs.push({text:n.nodeValue,...style});return;}
   if(n.nodeType!==1)return;const tag=n.tagName.toLowerCase(),css=n.style;
@@ -77,7 +77,7 @@ export function mount(host,input,onChange,task,drive){
  let clipboard='';
  function copy(cut=false){restore();const selection=window.getSelection();if(!selection?.toString())return ui.notify('حدّد نصًا أولًا.');clipboard=selection.toString();if(cut)exec('delete');ui.notify(cut?'قُص النص المحدد':'نُسخ النص المحدد');}
  function selectedParas(){restore();const sel=window.getSelection();if(!sel.rangeCount)return [];const rg=sel.getRangeAt(0);return [...doc.querySelectorAll('p,li,div')].filter(n=>rg.intersectsNode(n));}
- function border(which){for(const p of selectedParas()){p.style.border='';for(const k of ['Top','Bottom','Left','Right'])p.style['border'+k]='';if(which!=='none')p.style['border'+(which==='all'?'':which)]='1px solid #425563';}sync();}
+ function border(which){for(const p of selectedParas()){if(which==='none'){p.style.border='';for(const k of ['Top','Bottom','Left','Right'])p.style['border'+k]='';}else p.style['border'+(which==='all'?'':which)]='1px solid #425563';}sync();}
  function direction(dir){for(const p of selectedParas())p.dir=dir;sync();}
  function styleHeading(level){
   for(const p of selectedParas().filter(p=>!p.closest('[data-toc]'))){p.dataset.heading=level||'';p.style.fontSize=level===1?'22pt':level===2?'18pt':'';p.style.fontWeight=level?'600':'';}sync();
@@ -174,6 +174,7 @@ export function mount(host,input,onChange,task,drive){
    group('الحافظة',command('لصق','▤',()=>{if(clipboard)exec('insertText',clipboard);else ui.notify('انسخ نصًا أولًا.');}),cmd('قص','✂',()=>copy(true)),cmd('نسخ','▥',()=>copy())),
    group('خط',fonts,sizes,cmd('غامق','B',()=>exec('bold')),cmd('مائل','𝑰',()=>exec('italic')),cmd('تسطير','U̲',()=>exec('underline')),color('لون الخط',v=>exec('foreColor',v),'#10365e'),command('تمييز أصفر','▰',()=>exec('hiliteColor','#ffff00'))),
    group('فقرة',cmd('يمين','⇥',()=>exec('justifyRight')),cmd('توسيط','≡',()=>exec('justifyCenter')),cmd('يسار','⇤',()=>exec('justifyLeft')),cmd('ضبط','☰',()=>exec('justifyFull')),cmd('تعداد نقطي','•☰',()=>exec('insertUnorderedList')),cmd('تعداد رقمي','¹☰',()=>exec('insertOrderedList')),
+    select('رمز التعداد النقطي',[['','رمز التعداد'],['disc','●'],['circle','○'],['square','■']],v=>{for(const li of selectedParas().filter(n=>n.matches('ul > li')))li.style.listStyleType=v;sync();}),
     select('الحدود',[['','الحدود ▾'],['Top','حد علوي'],['Bottom','حد سفلي'],['Right','حد أيمن'],['Left','حد أيسر'],['all','حدود خارجية'],['none','بلا حدود']],border),color('تظليل الفقرة',v=>blockStyle('backgroundColor',v),'#d7eee1'),select('اتجاه النص',[['rtl','من اليمين إلى اليسار'],['ltr','من اليسار إلى اليمين']],direction)),
    group('أنماط',button('عنوان ١',()=>styleHeading(1)),button('عنوان ٢',()=>styleHeading(2)),button('عادي',()=>styleHeading(0))),
    group('قائمة متعددة المستويات',button('زيادة مستوى القائمة',()=>exec('indent')),button('إنقاص مستوى القائمة',()=>exec('outdent'))),
