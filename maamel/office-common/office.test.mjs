@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as word from '../word/model.mjs';
+import {motionStarts,reorderEffect} from '../slides/animation-order.mjs';
 import * as slides from '../slides/model.mjs';
 import * as sheets from '../sheets/model.mjs';
 const save=s=>{s.name='مشروعي';s.files=[{name:s.name,body:structuredClone(s.body)}];};
@@ -55,4 +56,18 @@ test('WordArt title retains its own text styling across serialization',()=>{
  deck.body.slides[0].items.push(item);
  assert.equal(slides.grade(deck,'plate-wordart').score,0);
  item.kind='art';full(slides,deck,'plate-wordart');
+});
+
+test('رحلتا الرابع تعيدان حساب التكلفة بعد تعديل العدد',()=>{
+ const state=sheets.initial('field-trip-budget'),cells=state.body.cells;
+ for(const [address,raw] of Object.entries({B2:10,C2:10,B3:12,C3:12,E2:30,E3:40,D2:'=B2+C2',D3:'=B3+C3',F2:'=D2*E2',F3:'=D3*E3',B4:'=B2+B3',C4:'=C2+C3',D4:'=B4+C4',F4:'=F2+F3'}))cells[address]={raw:String(raw)};
+ full(sheets,state,'field-trip-budget');cells.F4.raw='1560';assert.ok(sheets.grade(state,'field-trip-budget').score<100);
+});
+
+test('ترتيب الحركة يغير التوقيت دون تغيير ترتيب الصور في الشريحة',()=>{
+ const slide=slides.slide();Object.assign(slide,{text:'مثال',textAnimation:'zoom',motionDuration:2,delay:3});
+ const image={kind:'image',animation:'fade',motionDuration:1,delay:0};slide.items.push(image);
+ assert.equal(motionStarts(slide).get(image),5);
+ assert.ok(reorderEffect(slide,image,-1));assert.equal(motionStarts(slide).get(slide),4);
+ assert.deepEqual(slide.items,[image]);const deck=slides.initial();deck.body.slides=[slide];full(slides,deck,'motion-timing');
 });

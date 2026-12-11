@@ -393,8 +393,48 @@
     },
     {
       "program": "slides",
+      "task": "motion-timing",
+      "page": 201
+    },
+    {
+      "program": "slides",
+      "task": "title-video",
+      "page": 203
+    },
+    {
+      "program": "slides",
+      "task": "family-deck",
+      "page": 210
+    },
+    {
+      "program": "slides",
+      "task": "team-sports",
+      "page": 211
+    },
+    {
+      "program": "slides",
       "task": "holiday",
       "page": 213
+    },
+    {
+      "program": "sheets",
+      "task": "treasure-route",
+      "page": 222
+    },
+    {
+      "program": "sheets",
+      "task": "school-sums",
+      "page": 228
+    },
+    {
+      "program": "sheets",
+      "task": "school-styles",
+      "page": 231
+    },
+    {
+      "program": "sheets",
+      "task": "field-trip-budget",
+      "page": 235
     },
     {
       "program": "sheets",

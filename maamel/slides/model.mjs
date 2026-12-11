@@ -17,6 +17,10 @@ export const tasks=[
  {id:'saudi-topic',title:'مشروع العرض الجماعي',page:299,instructions:'اختر الرياض الخضراء أو الإبل أو مكافحة التسول. وزّع موضوعك على ثلاثة أو أربعة أجزاء مستخدمًا نصوصًا موجزة ووسائط مناسبة واذكر مصادر المواد، ثم قدّم العرض.'},
  {id:'saudi-population',title:'التعداد السكاني في المملكة العربية السعودية',page:281,instructions:'ابحث مع فريقك عن تغير السكان خلال عشر سنوات ورتّب المدن الرئيسية حسب السكان. نسّق البحث في مجلد مشترك. اعرض بيانات السنوات والمدن مع المراجع ثم احفظ العرض وقدّمه. يراجع المعلم دقة البيانات وترتيب المدن ومصداقية المصادر والتقديم.'},
  {id:'plate-wordart',page:184,title:'عنوان الطبق الصحي باستخدام WordArt',instructions:'من إدراج اختر نمط WordArt واكتب «الطبق الصحي». جرّب تنسيق لون التعبئة وحدود النص من أدوات تنسيق العنصر.'},
+ {id:'motion-timing',page:201,title:'توقيت حركة النص',instructions:'أدخل نصًا وطبّق حركة تكبير عليه. اختر مدة ثانيتين وتأخير ثلاث ثوانٍ ثم شغّل العرض.'},
+ {id:'title-video',page:203,title:'فيديو في شريحة عنوان فقط',instructions:'أضف شريحة بتخطيط «عنوان فقط» وأدرج فيها مقطع فيديو من جهازك أو مكتبة التدريب.'},
+ {id:'family-deck',page:210,title:'عائلتي',instructions:'أنشئ عرضًا عن عائلة خيالية. خصص شريحة لكل فرد، واكتب جملة عنه، ثم احفظ العرض باسم «عائلتي» وقدّمه.'},
+ {id:'team-sports',page:211,title:'هيا قدّم الرياضات',instructions:'اكتب اسم المجموعة في الأولى وثلاث رياضات من قائمة ص211 في الثانية. خصص لكل رياضة شريحة تصف اللاعبين والهدف وأجزاء الجسم التي تدربها. نسّق العرض وأضف صورًا وفيديو وانتقالات وحركات للنص والصور ثم احفظه. يراجع المعلم دقة الوصف والتقديم.'},
  {id:'healthy',title:'عرض الأطعمة الصحية',page:188,instructions:'اختر نسق «الأساس» وخط Arial. اكتب عنوان «الأطعمة الصحية» واسمًا مستعارًا في الشريحة الأولى. أضف شريحة «عنوان ومحتوى» بعنوان «الوصف» واكتب فيها فائدة للغذاء المتوازن ثم احفظ.'},
  {id:'sport',title:'رياضتي المفضلة',page:197,instructions:'اكتب «الرياضات» عنوانًا واسمًا مستعارًا في العنوان الفرعي. أدرج صورة رياضية في الشريحة الأولى، وطبّق عليها إطارًا ثم كبّرها وانقلها إلى أسفل اليمين. أضف شريحة تشرح فيها رياضتك.'},
  {id:'introduce',title:'قدّم نفسك',page:202,instructions:'أنشئ خمس شرائح معنونة عن شخصية خيالية واهتماماتها. أضف انتقالًا بين الشرائح وتأثير حركة على عنصر، ثم شغّل العرض.'},
@@ -99,6 +103,24 @@ export function grade(state,task){
   const content=ss.filter(sl=>sl&&typeof sl==='object').map(sl=>[sl.title,sl.text,sl.notes].filter(v=>typeof v==='string').join(' ')).join(' ').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
   const years=new Set(content.match(/(?:19|20|14)\d{2}(?!\d)/g)||[]);
   return result([[ss.some(sl=>/السكان|السكاني/.test(sl?.title)&&/المملكة|السعودية/.test(content)),'عنوان العرض وموضوعه'],[years.size>=2,'بيانات سنوات مختلفة'],[ss.some(sl=>/المدن|مدن|الرياض|جدة/.test(sl?.title+' '+sl?.text)),'عرض المدن'],[/https?:\/\/[^\s]+|الهيئة العامة للإحصاء/.test(content),'ذكر مصدر للبيانات'],[named(state),'حفظ العرض']]);
+ }
+ if(id==='motion-timing'){
+  const texts=ss.flatMap(s=>[...(filled(s.text)||filled(s.title)?[{...s,animation:s.textAnimation}]:[]),...(s.items||[]).filter(o=>['text','art'].includes(o.kind)&&filled(o.text))]);
+  const zoom=texts.filter(o=>o.animation==='zoom');
+  return result([[zoom.length>0,'نص بتأثير تكبير'],[zoom.some(o=>o.motionDuration===2),'مدة ثانيتين'],[zoom.some(o=>o.motionDuration===2&&o.delay===3),'تأخير ثلاث ثوانٍ للتأثير نفسه']]);
+ }
+ if(id==='title-video')return result([[ss.some(s=>s.layout==='only'),'تخطيط عنوان فقط'],[ss.some(s=>s.layout==='only'&&s.items?.some(o=>o.kind==='video'&&(o.src||o.asset==='sport-clip'))),'مقطع فيديو في الشريحة']]);
+ if(id==='family-deck'){
+  const people=ss.filter(s=>filled(s.title)&&filled(s.text)&&s.text.trim().split(/\s+/).length>=2);
+  return result([[new Set(people.map(s=>normalize(s.title))).size>=2,'شريحة مستقلة لكل فرد وجملة عنه'],[named(state)&&state.name.trim()==='عائلتي','حفظ باسم عائلتي']]);
+ }
+ if(id==='team-sports'){
+  const names=[/كرة اليد/,/سباحة|سباحه/,/كرة السلة/,/الخيل|الفروسية/,/الدراج/,/كرة القدم/,/كاراتيه/,/تنس/];
+  const text=s=>normalize([s?.title,s?.text,...(s?.items||[]).map(o=>o.text)].join(' '));
+  const choices=names.filter(re=>re.test(text(second)));
+  const sections=choices.map(re=>ss.slice(2).find(s=>re.test(normalize(s.title))));
+  const described=sections.length===3&&new Set(sections).size===3&&sections.every(s=>s&&String(s.text||'').trim().split(/\s+/).length>=6);
+  return result([[filled(first.title)||filled(first.text),'اسم المجموعة في الشريحة الأولى'],[choices.length===3,'ثلاث رياضات في الثانية'],[described,'ثلاث شرائح معنونة مع وصف لكل رياضة'],[b.theme!=='plain'&&ss.some(s=>s.bold||s.italic||s.font||s.bullets||s.align)||b.theme!=='plain'&&b.font!=='system-ui','سمة وتنسيق نص'],[media.some(o=>o.kind==='image')&&media.some(o=>o.kind==='video'),'صور ومقطع فيديو'],[ss.some(s=>s.transition&&s.transition!=='none'),'انتقال'],[ss.some(s=>s.textAnimation&&s.textAnimation!=='none')&&media.some(o=>o.kind==='image'&&o.animation&&o.animation!=='none'),'حركة النص والصورة'],[named(state),'حفظ العرض']]);
  }
  if(id==='plate-wordart'){
   const art=media.filter(item=>item.kind==='art');

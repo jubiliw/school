@@ -1,3 +1,4 @@
+import {sequence,reorderEffect,motionStarts} from './animation-order.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
 import {graphicDialog,slideGraphic} from './graphics.mjs';
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
@@ -74,8 +75,14 @@ export function mount(host,input,onChange,task){
  function design(){ui.ribbon.append(group('نُسق',pick([['plain','بسيط'],['basis','الأساس'],['coast','الساحل'],['date','الرمل']],'النسق',state.body.theme,v=>{state.body.theme=v;touch();paint();}),...Object.entries(themes).map(([id,colors])=>{const labels={plain:'بسيط',basis:'الأساس',coast:'الساحل',date:'الرمل'};const b=command(labels[id],'Aa',()=>{state.body.theme=id;touch();paint();ui.tabs.children[3].click();});b.style.backgroundColor=colors[0];b.style.borderBottom='3px solid '+colors[2];b.style.color=colors[1];b.setAttribute('aria-pressed',id===state.body.theme);return b;})),
   group('أشكال مختلفة',pick([['system-ui','الافتراضي'],['Arial','Arial'],['Georgia','Georgia'],['Tahoma','Tahoma']],'الخط',state.body.font,v=>{state.body.font=v;touch();paint();})));}
  function transitions(){ui.ribbon.append(group('نقل إلى هذه الشريحة',pick(effects,'انتقال الشريحة',active().transition,v=>set('transition',v)),command('معاينة','▷',()=>motion(stage,active().transition,active().duration))),group('التوقيت',pick([0,1,2,3,5,10,15,20,30].map(v=>[v,v?v+' ث':'بالنقر']),'تقدم الشريحة بعد',active().advance||0,v=>set('advance',+v)),pick([.3,.6,1,2].map(v=>[v,v+' ث']),'مدة الانتقال',active().duration,v=>set('duration',+v)),button('تطبيق على الكل',()=>{const a=active();state.body.slides.forEach(s=>{s.transition=a.transition;s.duration=a.duration;s.advance=a.advance||0;});touch();ui.notify('طُبّق الانتقال على الشرائح');})));}
- function animateTab(){const node=item()||active(),key=item()?'animation':'textAnimation';ui.ribbon.append(group('حركة',el('span',item()?'العنصر المحدد':'نص الشريحة'),pick(effects,'الحركة',node[key],v=>{node[key]=v;touch();paint();})),group('التوقيت',
-   pick([.3,.8,1,2,3].map(v=>[v,v+' ث']),'مدة الحركة',node.motionDuration||.8,v=>{node.motionDuration=+v;touch();}),pick([0,.5,1,2,3].map(v=>[v,v+' ث']),'تأخير الحركة',node.delay||0,v=>{node.delay=+v;touch();}))); }
+ function animateTab(){const node=item()||active(),key=item()?'animation':'textAnimation';ui.ribbon.append(group('حركة',el('span',item()?'العنصر المحدد':'نص الشريحة'),pick(effects,'الحركة',node[key],v=>{node[key]=v;if(v!=='none'&&!Number.isInteger(node.motionOrder))node.motionOrder=Math.max(-1,...sequence(active()).map(n=>n.motionOrder??-1))+1;touch();paint();ui.tabs.children[5].click();})),group('التوقيت',
+   pick([.3,.8,1,2,3].map(v=>[v,v+' ث']),'مدة الحركة',node.motionDuration||.8,v=>{node.motionDuration=+v;touch();}),pick([0,.5,1,2,3].map(v=>[v,v+' ث']),'تأخير الحركة',node.delay||0,v=>{node.delay=+v;touch();})));
+  const order=sequence(active()),position=order.indexOf(node);
+  if(position>=0){
+   const move=offset=>{if(reorderEffect(active(),node,offset)){touch();ui.tabs.children[5].click();}};
+   ui.ribbon.append(group('ترتيب الحركة',el('span','الحركة '+(position+1)+' من '+order.length),button('نقل سابقًا',()=>move(-1)),button('نقل لاحقًا',()=>move(1))));
+  }
+ }
  function handles(){const obj=item();if(!obj){ui.ribbon.append(group('تنسيق العنصر',el('span','حدد صورة أو مربع نص داخل الشريحة.')));return;}
   const range=(label,key,min,max)=>{const n=el('input');n.type='range';n.min=min;n.max=max;n.value=obj[key];n.oninput=()=>itemChange(key,+n.value);return field(label,n);};
   if(['diagram','chart'].includes(obj.kind))ui.ribbon.append(group('تصميم',button('تحرير بيانات الرسم',()=>graphicDialog(ui,obj.kind,obj,props=>{Object.assign(obj,props);touch();paint()}))));
@@ -89,8 +96,9 @@ export function mount(host,input,onChange,task){
   if(obj.kind==='shape'){const fill=el('input');fill.type='color';fill.value=obj.fill||'#4c8fb8';fill.onchange=()=>itemChange('fill',fill.value);ui.ribbon.append(group('تعبئة الشكل',field('لون التعبئة',fill)));}
   ui.ribbon.append(group('ترتيب',button('إحضار إلى المقدمة',()=>layer(true)),button('إرسال إلى الخلف',()=>layer(false)),range('الموقع الأفقي','x',0,85),range('الموقع الرأسي','y',0,80)),group('الحجم',range('الحجم','w',12,65),range('التدوير','angle',-180,180)),group('النمط',pick([['none','بلا إطار'],['frame','إطار']],'النمط',obj.frame,v=>itemChange('frame',v)),button('حذف العنصر',()=>{active().items.splice(selected,1);selected=null;touch();paint();ui.tabs.children[6].click();}))); }
  function motion(n,eff,duration=.7,delay=0){if(!n.animate||!eff||eff==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const frames=eff==='slide'?[{translate:'-18% 0',opacity:0},{translate:'0 0',opacity:1}]:eff==='zoom'?[{scale:.6,opacity:0},{scale:1,opacity:1}]:[{opacity:0},{opacity:1}];n.animate(frames,{duration:clamp(duration,0,4)*1000,delay:clamp(delay,0,4)*1000,fill:'backwards'});}
+  const frames=eff==='slide'?[{translate:'-18% 0',opacity:0},{translate:'0 0',opacity:1}]:eff==='zoom'?[{scale:.6,opacity:0},{scale:1,opacity:1}]:[{opacity:0},{opacity:1}];n.animate(frames,{duration:clamp(duration,0,4)*1000,delay:Math.max(0,delay)*1000,fill:'backwards'});}
  function content(canvas,s,show=false){
+  const starts=show?motionStarts(s):null;
   canvas.replaceChildren();const palette=themes[state.body.theme]||themes.plain;
   canvas.style.cssText='position:relative;overflow:hidden;aspect-ratio:16/9;width:100%;direction:rtl;container-type:inline-size;box-shadow:0 1px 8px #173a401b;border:1px solid #afc0c4;border-bottom:7px solid '+palette[2];
   const master=state.body.master||{},background=s.background||master.background;
@@ -104,7 +112,7 @@ export function mount(host,input,onChange,task){
    const n=el(show?'div':'textarea');n.style.cssText='position:absolute;inset-inline:5%;width:90%;top:'+top+'%;height:'+height+'%;font:inherit;text-align:inherit;white-space:pre-line;overflow:auto;resize:none;border:1px '+(show?'solid transparent':'dashed #a9b8bb')+';color:inherit;background:transparent;padding:1%;font-size:'+(big?'clamp(15px,4.8cqw,42px)':'clamp(12px,3cqw,32px)')+';font-weight:'+(big?'700':'400');
    if(s.layout==='caption'){n.style.width='37%';n.style.insetInlineEnd='auto';}
    if(s.align)n.style.textAlign=s.align;else if(s.layout==='title'||s.layout==='section')n.style.textAlign='center';if(s.bold)n.style.fontWeight='bold';if(s.italic)n.style.fontStyle='italic';
-   if(show){n.textContent=prop==='text'&&s.bullets?s[prop].split('\n').filter(Boolean).map(v=>'• '+v).join('\n'):s[prop];motion(n,s.textAnimation,s.motionDuration,s.delay);}
+   if(show){n.textContent=prop==='text'&&s.bullets?s[prop].split('\n').filter(Boolean).map(v=>'• '+v).join('\n'):s[prop];motion(n,s.textAnimation,s.motionDuration,starts.get(s));}
    else{n.placeholder=label;n.setAttribute('aria-label',label);n.value=s[prop];n.maxLength=3000;n.onfocus=()=>{selected=null;};n.oninput=()=>{s[prop]=n.value;touch();if(prop==='title')drawThumbs();};if(prop==='text'&&s.bullets)n.style.borderInlineStart='5px dotted '+palette[2];}
    canvas.append(n);
   }
@@ -127,7 +135,7 @@ export function mount(host,input,onChange,task){
      n.style.textShadow=o.effect==='glow'?'0 0 5px currentColor':o.effect==='shadow'||!o.effect?'1px 2px #c89253':'none';
     }}
    n.style.width='100%';if(o.kind==='image'&&o.ratio)n.style.aspectRatio=String(o.ratio),n.style.objectFit='fill';frame.append(n);canvas.append(frame);
-   if(show){motion(frame,o.animation,o.motionDuration,o.delay);return;}
+   if(show){motion(frame,o.animation,o.motionDuration,starts.get(o));return;}
    if(o.kind==='image'){
     frame.classList.add('slide-picture');frame.classList.toggle('chosen',selected===k);
     for(const [mode,label] of [['corner','تغيير الحجم من الزاوية'],['side','تغيير عرض الصورة'],['rotate','تدوير الصورة']]){

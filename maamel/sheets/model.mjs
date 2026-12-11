@@ -69,6 +69,10 @@ export const tasks=[
  {id:'marks-sum',title:'مجموع درجات المادة',page:304,instructions:'في F3 استخدم دالة SUM لجمع درجات المادة من B3 إلى E3. غيّر إحدى الدرجات ولاحظ تحديث المجموع.'},
  {id:'marks-table',title:'إنشاء جدول درجات سعد',page:287,instructions:'أعد إنشاء جدول الدرجات المعروض في الصفحة ٢٨٧، ابتداءً من A1. لوّن صف رؤوس الأعمدة واترك خلايا مجموع الدرجات فارغة.'},
  {id:'marks-width',title:'ضبط عرض أعمدة الدرجات',page:289,instructions:'وسّع عمود المواد الدراسية A حتى تظهر الأسماء، ثم حدد B2 واستخدم الاحتواء التلقائي لعرض العمود من أدوات الخلايا.'},
+ {id:'treasure-route',page:222,title:'اعثر على الكنز',instructions:'ابدأ من A1 في ورقة من اليمين لليسار. استخدم الأسهم بالترتيب: يسار، أسفل مرتين، يسار، أعلى مرتين، يسار، أسفل ثلاثًا، أسفل، يمين مرتين، أعلى، يمين. اكتب «الكنز» في خلية الوصول. هذه ورقة تدريب بديلة لملف الكتاب.'},
+ {id:'school-sums',page:228,title:'أعداد طلبة المدرستين',instructions:'أدخل ١٠ في B2 وC2، و١٢ في B3 وC3. اجمع عدد طلبة الفصلين لكل مدرسة بصيغة في العمود D.'},
+ {id:'school-styles',page:231,title:'تنسيق جدول المدارس',instructions:'أنشئ جدول المدرسة والفصلين أ وب في A1:C4. للمدارس ١، ٢، ٣ أدخل الأعداد ١٠ و١٠، ١٢ و١٢، ١١ و٩. اجعل العناوين غامقة وميّز كل عمود بلون تعبئة.'},
+ {id:'field-trip-budget',page:235,title:'حساب تكلفة الرحلتين الميدانيتين',instructions:'أكمل بيانات الفصلين: ١٠ و١٠ للمدرسة الأولى، و١٢ و١٢ للثانية. أدخل تكلفة الفرد ٣٠ و٤٠ ريالًا في E2 وE3. احسب عدد الطلبة لكل مدرسة وتكلفتها ثم إجماليات المدرستين في B4 وC4 وD4 وF4 باستخدام صيغ مرتبطة بالخلايا.'},
  {id:'secret',title:'الرسالة السرية',page:224,instructions:'اكتب الحرف المناسب في كل خلية: A2 ا، B3 ل، C4 ح، D5 ا، E6 س، F7 ب. اقرأ الكلمة من أعلى لأسفل.'},
  {id:'travel',title:'وجهات السفر المفضلة',page:234,instructions:'في جدول الوجهات، كبّر خط رؤوس الأعمدة واجعلها غامقة وملونة. وسّط أسماء الوجهات واختر لون تعبئة لكل منها، ثم احفظ المصنف باسم مناسب.'},
  {id:'votes',title:'احسب أصوات الرحلة',page:237,instructions:'اكتب في D2:D6 صيغ جمع تصويت الفصلين لكل وجهة. احسب مجموع كل فصل في B7 وC7. أضف صوتين لحصن نجران في الفصل أ، وراقب تغير الإجماليات. احفظ المصنف.'},
@@ -77,6 +81,14 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='treasure-route')cells.A1={raw:'بداية'};
+ if(['school-sums','field-trip-budget'].includes(id)){
+  const headers=['المدرسة','عدد الطلبة في الفصل أ','عدد الطلبة في الفصل ب','عدد الطلبة'];
+  if(id==='field-trip-budget')headers.push('التكلفة','التكلفة الإجمالية');
+  headers.forEach((raw,i)=>cells['ABCDEF'[i]+'1']={raw});
+  cells.A2={raw:'المدرسة 1'};cells.A3={raw:'المدرسة 2'};
+  if(id==='field-trip-budget')cells.A4={raw:'المجموع'};
+ }
  if(id==='lodging-forecast'){
   ['الرقم','الشهر','متوسط العائد اليومي (ريال)'].forEach((raw,i)=>cells['ABC'[i]+'1']={raw});
   const months='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
@@ -264,6 +276,23 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='treasure-route')return result([[cells.A4?.raw?.trim()==='الكنز'&&Object.values(cells).filter(c=>c.raw?.trim()==='الكنز').length===1,'تحديد خلية الوصول ووضع علامة الكنز فيها']]);
+ if(id==='school-styles'){
+  const labels=['A2','A3','A4'].every(a=>cells[a]?.raw?.trim());
+  const totals=[['B2',10],['C2',10],['B3',12],['C3',12],['B4',11],['C4',9]];
+  const columns=[...'ABC'];
+  return result([[labels&&totals.every(([a,n])=>evaluate(cells,a)===n),'بيانات المدارس الثلاث'],[columns.every(c=>cells[c+'1']?.bold&&cells[c+'1'].raw?.trim()),'رؤوس الأعمدة الغامقة'],[new Set(columns.map(c=>cells[c+'1']?.fill)).size===3&&columns.every(c=>cells[c+'1']?.fill&&[2,3,4].every(n=>cells[c+n]?.fill===cells[c+'1'].fill)),'تعبئة الأعمدة بثلاثة ألوان']]);
+ }
+ if(id==='school-sums'||id==='field-trip-budget'){
+  checks.push([['B2','C2','B3','C3'].every((a,i)=>evaluate(cells,a)===(i<2?10:12)),'أعداد الطلبة في الفصلين']);
+  for(const r of [2,3])checks.push([formulaWorks(cells,'D'+r,['B'+r,'C'+r],sum),'مجموع طلبة المدرسة في D'+r]);
+  if(id==='field-trip-budget'){
+   checks.push([evaluate(cells,'E2')===30&&evaluate(cells,'E3')===40,'تكلفة الفرد لكل رحلة']);
+   for(const r of [2,3])checks.push([formulaWorks(cells,'F'+r,['D'+r,'E'+r],([a,b])=>a*b),'تكلفة الرحلة في F'+r]);
+   for(const c of ['B','C','D','F'])checks.push([formulaWorks(cells,c+'4',[c+'2',c+'3'],sum)||(c==='D'&&formulaWorks(cells,'D4',['B4','C4'],sum)),'إجمالي '+c+'4']);
+  }
+  return result(checks);
+ }
  if(id==='data-study'){
   const entries=Object.values(cells),f=state?.body?.forecast;let points=[];
   if(f)try{points=forecast(cells,f);}catch{}
