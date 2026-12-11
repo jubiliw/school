@@ -11,7 +11,10 @@ export const pages=[
  {url:'https://مدونة.test/معالم',title:'معالم أعجبتني',publisher:'تدوينة بلا اسم أو مراجع',text:'أعجبني لون المباني القديمة. هذه ملاحظة شخصية من رحلة.'},
  {url:'https://www.vision2030.gov.sa/ar',title:'رؤية المملكة العربية السعودية 2030',publisher:'صفحة تدريب على التنقل',text:'تعرّف إلى محاور الرؤية، ثم اتبع الرابط لقراءة البطاقة التالية.',links:[8]},
  {url:'https://رؤية.test/المحاور',title:'محاور الرؤية',publisher:'صفحة تدريب على التنقل',text:'مجتمع حيوي، اقتصاد مزدهر، وطن طموح.'},
- {url:'https://www.neom.com/ar-sa',title:'نيوم',publisher:'صفحة تدريب على التنقل',text:'تعرّف إلى موقع نيوم شمال غرب المملكة العربية السعودية.'}
+ {url:'https://www.neom.com/ar-sa',title:'نيوم',publisher:'صفحة تدريب على التنقل',text:'تعرّف إلى موقع نيوم شمال غرب المملكة العربية السعودية.'},
+ {url:'https://معرفة.test/السلامة',title:'السلامة في المختبر',publisher:'مكتبة معامل التعليمية',text:'نستخدم أدوات المختبر وفق إرشادات المعلم.'},
+ {url:'https://معرفة.test/عبور',title:'السلامة المرورية عند العبور',publisher:'مكتبة معامل التعليمية',text:'ننتظر عند ممر المشاة ونتأكد من توقف المركبات.'},
+ {url:'https://معرفة.test/المرور',title:'السلامة المرورية في المملكة العربية السعودية',publisher:'مكتبة معامل التعليمية',text:'تجمع هذه البطاقة التدريبية أمثلة على سلامة المشاة والركاب وقراءة الإشارات.'}
 ];
 export const safety=[
  {question:'أي اسم تختار لحسابك التدريبي؟',options:['رقمي الشخصي','اسم شخصية خيالية','عنوان منزلي'],correct:1},
@@ -27,7 +30,10 @@ export function toggleFavorite(state,url){
  if(!pages.some(page=>page.url===url))return state;
  return {...state,favorites:saved.includes(url)?saved.filter(item=>item!==url):[...saved,url]};
 }
+export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const tasks=[
+ {id:'keyword-counts',title:'تضييق البحث بالكلمات الأساسية',page:98,instructions:'سجّل توقعك لعدد النتائج لكل عبارة، ثم ابحث عنها في مكتبة التدريب المحلية وسجّل العدد الظاهر. ناقش أثر الكلمات الإضافية.'},
+ {id:'neom-visit',title:'استكشاف موقع نيوم',page:93,instructions:'انتقل إلى https://www.neom.com/ar-sa في المتصفح التدريبي. سجّل عنوان الصفحة ووصفًا لها ورأيك مع السبب، ثم احفظ مستندك.'},
  {id:'shop-cart',title:'اختيار منتج وإضافته إلى السلة',page:106,instructions:'افتح المتجر التدريبي ثم اذهب للتسوق. اختر منتجًا وأضفه إلى السلة. اعرض السلة واضبط الكمية وراجع الإجمالي.'},
  {id:'shop-order',title:'إتمام طلب تدريبي',page:122,instructions:'أضف منتجًا ثم حدّث عنوان الشحن التجريبي في السلة. تقدم لإتمام الطلب واختر اسمًا تدريبيًا والدفع نقدًا عند الاستلام ثم أكّد الطلب.'},
  {id:'search-math',title:'الحساب في محرك البحث',page:254,instructions:'اكتب كل معادلة في البحث، ثم سجّل ناتجها في الجدول.'},
@@ -47,6 +53,16 @@ export function search(q){const words=norm(q).split(/\s+/).filter(Boolean);retur
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(id==='keyword-counts'){
+  const number=v=>String(v??'').trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+  const marks=trafficQueries.flatMap((q,i)=>{const row=s.traffic?.[i]||{},observed=number(row.observed);return [/^\d+$/.test(number(row.predicted)),/^\d+$/.test(observed)&&Number(observed)===search(q).length];});
+  return {score:Math.round(100*marks.filter(Boolean).length/marks.length),feedback:'يُقارن العدد المسجّل بنتائج العبارة في مكتبة التدريب. يُقبل أي توقع عددي.'};
+ }
+ if(id==='neom-visit'){
+  const saved=s.saved||{},url=pages.find(p=>p.title==='نيوم').url;
+  const marks=[saved.source===url,!!saved.filename?.trim(),saved.note?.trim().length>=15&&/نيوم/.test(saved.note)];
+  return {score:Math.round(100*marks.filter(Boolean).length/3),feedback:'يراجع المعلم وصف الموقع والرأي وسببه في المستند المحفوظ.'};
+ }
  if(id==='shop-cart'){const basket=totals(s?.shop?.cart);return {score:basket.lines.length&&basket.total>0?100:0,feedback:basket.lines.length?'السلة تحتوي على منتجات وكميات.':'أضف منتجًا إلى السلة.'};}
  if(id==='shop-order'){
   const r=s?.shop?.receipt,lines=Array.isArray(r?.lines)?r.lines:[],calculated=totals(Object.fromEntries(lines.map(l=>[l.id,l.qty])));

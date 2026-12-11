@@ -1,7 +1,7 @@
 import {drawShop,shopURL} from './shop.mjs';
 import {calculate,translate,exercises,vocabulary} from './search-tools.mjs';
 import {windowView} from './window.mjs';
-import {HOME,pages,search,navigate,save,initial,safety,tabAction,favorites,toggleFavorite} from './model.mjs';
+import {HOME,pages,search,navigate,save,initial,safety,trafficQueries,tabAction,favorites,toggleFavorite} from './model.mjs';
 export function mount(host,state,onChange,task){
  let s={...initial(),...state};host.replaceChildren();const box=document.createElement('section');box.dir='rtl';box.className='wb-lab';host.append(box);
  box.innerHTML=windowView;
@@ -41,6 +41,14 @@ export function mount(host,state,onChange,task){
  const results=search(q);txt('p',results.length+' نتائج');results.forEach(p=>{btn(article,p.title+' · '+p.publisher,()=>go(p.url)).className='result';txt('small',p.url).className='site-source';});}return;}
  const page=pages.find(p=>p.url===url);if(!page){txt('p','هذا العنوان خارج مكتبة التدريب. استخدم البحث للعثور على صفحة متاحة.');return;}
  txt('h3',page.title);txt('small',page.publisher);txt('p',page.text);btn(article,'نسخ مقتطف',()=>{clip=window.getSelection()?.toString().trim()||page.text;status('نُسخ المقتطف.');});btn(article,'إدراج عنوان المصدر',()=>{$('[data-source]').value=page.url;change({...s,source:page.url});});for(const i of page.links||[])btn(article,pages[i].title,()=>go(pages[i].url));}
+ if(task==='keyword-counts'){
+  const table=document.createElement('table'),head=table.createTHead().insertRow();
+  for(const title of ['كلمات البحث','توقعي','عدد النتائج المحلية']){const th=document.createElement('th');th.textContent=title;head.append(th);}
+  const body=table.createTBody();trafficQueries.forEach((q,i)=>{const row=body.insertRow();row.insertCell().textContent=q;
+   for(const [key,title] of [['predicted','توقعي'],['observed','عدد النتائج']]){const input=document.createElement('input');input.inputMode='numeric';input.maxLength=9;input.size=6;input.value=s.traffic?.[i]?.[key]??'';input.setAttribute('aria-label',title+' · '+q);
+    input.oninput=()=>change({...s,traffic:{...s.traffic,[i]:{...s.traffic?.[i],[key]:input.value}}});row.insertCell().append(input);}
+  });article.after(table);
+ }
  if(['search-math','search-translation'].includes(task)){
   const questions=task==='search-math'?exercises:vocabulary.map(pair=>pair[0]);
   const panel=document.createElement('fieldset'),legend=document.createElement('legend');
@@ -56,5 +64,8 @@ export function mount(host,state,onChange,task){
  $('form').onsubmit=e=>{e.preventDefault();visit(address.value);};$('[data-back]').onclick=()=>{change({...s,cursor:s.cursor-1});draw();};$('[data-next]').onclick=()=>{change({...s,cursor:s.cursor+1});draw();};$('[data-home]').onclick=()=>go(HOME);
  for(const [key,sel]of [['filename','[data-file]'],['source','[data-source]'],['note','textarea']]){const el=$(sel);el.value=s[key];el.oninput=()=>change({...s,[key]:el.value});}
  $('[data-paste]').onclick=()=>{if(!clip)return status('انسخ مقتطفًا من الصفحة أولًا.');const a=$('textarea');a.setRangeText(clip,a.selectionStart,a.selectionEnd,'end');change({...s,note:a.value});status('أُلصق النص.');};
+ btn($('footer'),'تنزيل المستند المحفوظ',()=>{const doc=s.saved;if(!doc?.filename)return status('احفظ المستند أولًا.');
+  const blob=new Blob(['\uFEFF',doc.note,'\n\n',doc.source],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=doc.filename.replace(/[\/\\]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+ });
  $('[data-save]').onclick=()=>{if(!s.filename.trim())return status('اكتب اسم الملف أولًا.');change(save(s));status('حُفظ المستند باسم '+s.filename);};draw();
 }
