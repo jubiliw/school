@@ -49,6 +49,20 @@
       "lesson": "برمجة التطبيق",
       "start": 139,
       "end": 159
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "مشروع الوحدة",
+      "start": 160,
+      "end": 160
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "إنشاء مساعد صوتي",
+      "start": 161,
+      "end": 171
     }
   ],
   "activities": [
@@ -116,6 +130,21 @@
       "program": "inventor",
       "task": "sports",
       "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "food-groups",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "quiz",
+      "page": 160
+    },
+    {
+      "program": "inventor",
+      "task": "voice-assistant",
+      "page": 171
     }
   ]
 }

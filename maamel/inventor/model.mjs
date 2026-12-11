@@ -1,7 +1,11 @@
+import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
  {id:'visit-design',page:138,title:'تصميم تطبيق زيارة بلد',instructions:'سمّ الشاشة الرئيسة Home. أضف خلفية وزرين للمعالم والمعلومات وشاشة تعرض المعلومات.'},
  {id:'visit-picker',page:159,title:'التنقل بين المعالم',instructions:'أضف منتقي المعالم. اربط كل اختيار بفتح شاشة المعلم وجرّبه في الهاتف الافتراضي.'},
+ {id:'food-groups',page:159,title:'مجموعات الأغذية',instructions:'أضف قوائم الحبوب والفواكه ومنتجات الحليب والمكسرات بعناصرها. اجعل الاختيارات تفتح الشاشات المطابقة.'},
+ {id:'voice-assistant',page:171,title:'برمجة المساعد الصوتي',instructions:'أضف مربعًا للاسم وزرًا للتحية وزرًا للسؤال. برمج التحية باستخدام الاسم والرد على سؤال مألوف وعرض البحث لباقي الأسئلة.'},
+ {id:'quiz',page:160,title:'تطبيق اختبار التقنية الرقمية',instructions:'أنشئ شاشة بدء وثلاث شاشات أسئلة. اربط إجابة صحيحة واثنتين خاطئتين لكل سؤال بشاشتي النتيجة، وأعد المحاولة من شاشة البداية.'},
  {id:'sports',page:159,title:'قائمة ممارسة الرياضة',instructions:'أضف Sports practice واربطه بشاشة تعرض قائمة تمارين يمكن اختيارها.'}
 ];
 export const screen=(name)=>({id:crypto.randomUUID(),name,background:'',components:[]});
@@ -16,6 +20,30 @@ export function grade(p,task){
  const screens=p?.screens||[],home=screens[0],controls=home?.components||[],labels=controls.filter(c=>c.type==='button').map(c=>c.text);
  const id=taskId(task);
  if(id==='visit-design')return result([[home?.name==='Home','اسم الشاشة Home'],[/^data:image\/jpeg;base64,/.test(home?.background),'صورة خلفية'],[labels.some(t=>/sightseeing|معالم/i.test(t)),'زر المعالم'],[labels.some(t=>/useful information|معلومات/i.test(t)),'زر المعلومات'],[screens.slice(1).some(q=>q.components.some(c=>c.type==='label'&&c.text.trim().length>=8)),'شاشة معلومات بنص']]);
+ if(id==='food-groups'){
+  const clean=t=>String(t||'').replace(/[أإآ]/g,'ا').replace(/^(ال)/,'').trim();
+  const groups=[['الحبوب','الشوفان','الأرز','الخبز'],['الفواكه','التفاح','الموز','البرتقال'],['منتجات الحليب','الجبن','الحليب','اللبن','الزبادي'],['المكسرات','اللوز','الكاجو','الفستق']];
+  return result(groups.map(([label,...items])=>[screens.some(q=>q.components.some(c=>c.type==='picker'&&items.every(item=>{
+   const choice=c.items.find(v=>clean(v)===clean(item));if(!choice)return false;
+   const dest=destination(p,q.id,c.id,choice);return dest&&dest.id!==q.id&&[dest.name,...dest.components.map(w=>w.text)].some(t=>clean(t).includes(clean(item)));
+  }))),label]));
+ }
+ if(id==='voice-assistant'){
+  const actions=controls.filter(w=>w.type==='button').map(w=>p.rules.find(r=>r.source===w.id&&r.choice==='')).filter(Boolean),greet=actions.find(r=>r.action==='greet'),listen=actions.find(r=>r.action==='listen');
+  const sample=assistantEvent(greet,'منى').message;
+  return result([[greet&&controls.some(c=>c.id===greet.input&&c.type==='textbox'),'قراءة الاسم من إدخال المستخدم'],[sample?.includes('منى')&&assistantEvent(greet,'نورة').message?.includes('نورة')&&sample.trim()!=='منى','تحية شخصية'],[listen?.question?.trim()&&listen.answer?.trim()&&assistantEvent(listen,listen.question).message===listen.answer,'استجابة السؤال المألوف'],[assistantEvent(listen,'عبارة أخرى للاختبار').query==='عبارة أخرى للاختبار','بحث للعبارات الأخرى']]);
+ }
+ if(id==='quiz'){
+  const correct=screens.find(q=>/^(correct answer|الإجابة صحيحة)$/i.test(q.name.trim())),retry=screens.find(q=>/^(try again|حاول مرة أخرى)$/i.test(q.name.trim()));
+  const start=controls.find(c=>c.type==='button'&&/^start the quiz$/i.test(c.text.trim()));
+  const reachable=new Set(),queue=home?[home]:[];
+  while(queue.length){const q=queue.pop();if(reachable.has(q.id))continue;reachable.add(q.id);
+   for(const c of q.components){for(const choice of c.type==='picker'?c.items:['']){const dest=destination(p,q.id,c.id,choice);if(dest&&!reachable.has(dest.id))queue.push(dest);}}
+  }
+  const questions=screens.filter(q=>q!==home&&q!==correct&&q!==retry&&q.components.some(c=>c.type==='label'&&c.text.trim())&&q.components.filter(c=>c.type==='button').length===3);
+  const correctRoutes=q=>{const dest=q.components.filter(c=>c.type==='button').map(c=>destination(p,q.id,c.id));return correct&&retry&&dest.filter(t=>t===correct).length===1&&dest.filter(t=>t===retry).length===2;};
+  return result([[!!(start&&questions.includes(destination(p,home.id,start.id))),'زر البدء يفتح أول سؤال'],[questions.length===3,'ثلاث شاشات بثلاث إجابات'],[!!correct&&!!retry,'شاشتا النتيجة'],[questions.length===3&&questions.every(correctRoutes),'إجابة صحيحة واثنتان خاطئتان لكل سؤال'],[questions.length===3&&questions.every(q=>reachable.has(q.id)),'إمكانية الوصول لجميع الأسئلة'],[retry?.components.some(c=>c.type==='button'&&destination(p,retry.id,c.id)===home),'إعادة المحاولة']]);
+ }
  if(id==='sports'){
   const b=controls.find(c=>c.type==='button'&&/sports practice|ممارسة الرياضة/i.test(c.text)),target=b&&destination(p,home.id,b.id);
   return result([[!!b,'زر الرياضة'],[target&&target.id!==home.id,'حدث النقر يفتح شاشة أخرى'],[target?.components.some(c=>c.type==='picker'&&new Set(c.items.filter(x=>x.trim())).size>=2),'قائمة تضم تمارين متعددة']]);
