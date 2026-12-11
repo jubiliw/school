@@ -35,6 +35,8 @@ export const tasks=[
  ['aquarium','رسوم متحركة تحت الماء',181,'اختر قاع البحر وأضف سمكة المهرج وقنديل البحر والسمكة المنتفخة. أنشئ لكل منها مقطع حركة مختلفًا يبدأ بالعلم.'],
  ['feeding-hen','الدجاجة تأكل',180,'اختر خلفية المزرعة. عند نقر العلم كرر عشر مرات التبديل بين مظهري الدجاجة hen-c وhen-d وانتظر ٠٫٣ ثانية بعد كل مظهر.'],
  ['red-triangle-center','القطة داخل المثلث الأحمر',169,'ارسم بالقلم مثلثًا أحمر كبيرًا. ارفع القلم وحرك القطة داخل المثلث وشغّل صوتًا وهي بداخله.'],
+ ['farm-scene','مزرعتي',129,'أنشئ مشروعًا بخلفية المزرعة واحفظه باسم «مزرعتي».'],
+ ['fix-square','خطأ في التكرار',146,'شغّل المقطع ثم صحّح موضع الاستدارة حتى تسير القطة على أضلاع مربع طول ضلعه ١٠٠ خطوة.'],
  ['space','مشهد الفضاء',128,'اختر خلفية الفضاء، وضع القطة في المنتصف وسم المشروع «الفضاء».'],
  ['football','كرة القدم',128,'اختر ملعب كرة القدم، واسحب القطة إلى اليسار وسمّ المشروع «كرة القدم».'],
  ['speak','فقاعة الترحيب',132,'عند نقر العلم، اجعل القطة تقول «مرحبا بكم في سكراتش» لخمس ثوانٍ.'],
@@ -53,7 +55,14 @@ export const tasks=[
  ['review-dashes','أكمل رسم الشرطات البنفسجية',169,'ضع القطة قرب اليسار. استخدم العلم وامسح الرسم السابق، ثم اختر قلمًا بنفسجيًا بحجم ٢. كرّر خمس مرات: أنزل القلم، تحرك ٣٠ خطوة، ارفع القلم، وتحرك ٣٠ خطوة.'],
  ['basketball','مشروع ملعب السلة',157,'اختر ملعب السلة وضع القطة في المنتصف. كرّر الحركة ٢٠ مرة بمقدار ١٠ خطوات، واترك مسارًا متقطعًا وشغّل صوت ارتداد الكرة أثناء الحركة.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=()=>({v:1,title:'مشروع جديد',x:0,y:0,scene:'plain',blocks:[]});
+export function initial(task){
+ const blocks=task==='fix-square' ? [
+  {op:'flag'},
+  {op:'repeat',n:4,body:[{op:'move',n:100},{op:'wait',n:1}]},
+  {op:'cw',n:90},{op:'wait',n:1}
+ ] : [];
+ return {v:1,title:'مشروع جديد',x:0,y:0,scene:'plain',blocks};
+}
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
@@ -330,7 +339,7 @@ export function grade(s,id){
   }
   return assess([...checks,['حركة مختلفة لكل كائن',paths.size===3]]);
  }
- if(!result.valid&&!['space','football'].includes(id))return {score:0,feedback:result.error?'تجاوز المقطع حدود التشغيل أو يحتوي لبنة غير صالحة.':'ضع لبنة العلم في بداية المقطع.'};
+ if(!result.valid&&!['space','football','farm-scene'].includes(id))return {score:0,feedback:result.error?'تجاوز المقطع حدود التشغيل أو يحتوي لبنة غير صالحة.':'ضع لبنة العلم في بداية المقطع.'};
  const moves=a.filter(e=>e.op==='move'),loops=a.filter(e=>e.op==='repeat'), lines=result.segments, speech=a.filter(e=>e.op==='say');
  const move=d=>moves.find(e=>e.n===d), say=t=>speech.find(e=>norm(e.text)===norm(t)), named=t=>norm(s?.title)===norm(t);
  const before=(x,y)=>x&&y&&a.indexOf(x)<a.indexOf(y);
@@ -351,6 +360,12 @@ export function grade(s,id){
   const area=closed?Math.abs(cross(vertices[0],vertices[1],vertices[2]))/2:0;
   function inside(p){if(!area)return false;const sides=vertices.map((v,i)=>cross(v,vertices[(i+1)%3],p));return sides.every(v=>v>1)||sides.every(v=>v< -1);}
   checks=[['مثلث مغلق يتسع للقطة',area>=900],['رسم الأضلاع بالأحمر',closed&&lines.every(l=>l.color<4||l.color>96)],['وقوف القطة داخل المثلث',inside({x:result.x,y:result.y})],['تشغيل صوت داخل المثلث',a.some(e=>e.op==='sound'&&inside(e))]];break;
+ }
+ case 'farm-scene':checks=[['خلفية المزرعة',s?.scene==='farm'],['اسم المشروع',named('مزرعتي')]];break;
+ case 'fix-square':{
+  const path=moves.map(e=>({from:{x:e.x,y:e.y},to:{x:e.toX,y:e.toY}}));
+  checks=[['تكرار الحركة أربع مرات',loops.some(e=>e.n===4)&&moves.length===4],['طول كل ضلع ١٠٠ خطوة',moves.length===4&&moves.every(e=>e.n===100)],['مسار مربع مغلق',polygon(path,4)]];
+  break;
  }
  case 'space':case 'football':{const space=id==='space';checks=[['الخلفية',s?.scene===id],['موضع القطة',space?centered:s?.x<-100],['اسم المشروع',named(space?'الفضاء':'كرة القدم')]];break;}
  case 'speak':{const e=say('مرحبا بكم في سكراتش');checks=[['نص الترحيب',!!e],['المدة خمس ثوانٍ',e&&near(e.end-e.start,5000)]];break;}

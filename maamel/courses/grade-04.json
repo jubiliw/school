@@ -423,6 +423,11 @@
     },
     {
       "program": "scratch",
+      "task": "farm-scene",
+      "page": 129
+    },
+    {
+      "program": "scratch",
       "task": "speak",
       "page": 132
     },
@@ -455,6 +460,11 @@
       "program": "scratch",
       "task": "walk",
       "page": 145
+    },
+    {
+      "program": "scratch",
+      "task": "fix-square",
+      "page": 146
     },
     {
       "program": "scratch",
