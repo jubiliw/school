@@ -628,6 +628,31 @@
     },
     {
       "program": "robot",
+      "task": "backward-30",
+      "page": 291
+    },
+    {
+      "program": "robot",
+      "task": "draw-first-path",
+      "page": 296
+    },
+    {
+      "program": "robot",
+      "task": "draw-angle-path",
+      "page": 296
+    },
+    {
+      "program": "robot",
+      "task": "draw-loop-path",
+      "page": 296
+    },
+    {
+      "program": "robot",
+      "task": "compare-motors",
+      "page": 297
+    },
+    {
+      "program": "robot",
       "task": "speed",
       "page": 291
     },

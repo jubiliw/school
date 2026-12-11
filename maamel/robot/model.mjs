@@ -23,6 +23,11 @@ export const tasks=[
  ['loop-rectangle','مستطيل باستخدام التكرار',378,'كرّر مرتين: تقدم ١٠٠ سم، استدر يمينًا ٩٠ درجة، تقدم ٥٠ سم، ثم استدر يمينًا ٩٠ درجة.'],
  ['loop-hexagon','رسم الشكل السداسي',389,'كرّر التقدم ٤٠ سم والاستدارة يمينًا ٦٠ درجة ثم إصدار نغمة، حتى ترسم ستة أضلاع متساوية.'],
  ['return','الذهاب والعودة',287,'تحرك للأمام ١٠٠ سم بسرعة ٣٠، ثم عُد إلى موضع البداية بالسرعة والمسافة نفسيهما.'],
+ ['backward-30','تحرّك للخلف',291,'ركّب لبنة القيادة للخلف بسرعة ٦٠٪ ولمسافة ٣٠ سم. شغّل المحاكاة وتحقق من موضع التوقف.'],
+ ['draw-first-path','مسار التوجيه بعد خط طويل',296,'تقدم ١٠٠ سم بسرعة ٥٠، ثم وجّه للأمام مسافة ٦٠ سم بسرعة ١٠ للمحرك الأيسر و٥٠ للأيمن. قارن الأثر بصورة الكتاب.'],
+ ['draw-angle-path','الاستدارة ثم الرجوع',296,'تقدم ٣٠ سم بسرعة ٥٠، واستدر يمينًا ٤٥ درجة بسرعة ٥٠، ثم ارجع ٣٠ سم بسرعة ٣٠. قارن الأثر بصورة الكتاب.'],
+ ['draw-loop-path','التوجيه بين خطين',296,'تقدم ٣٠ سم بسرعة ٥٠، ثم وجّه للأمام مسافة ١٢٥ سم بسرعتي ٢٥ و٥٠ للمحركين الأيسر والأيمن. تقدم ٣٠ سم أخرى بسرعة ٥٠.'],
+ ['compare-motors','قارن القيادة بالتوجيه',297,'اختبر الحركة المستقيمة ٢٠ سم بسرعة ٣٠، ثم التوجيه للأمام ٢٠ سم بسرعة ١٠ للمحرك الأيسر و٣٠ للأيمن. لاحظ كيف تتغير زاوية الروبوت.'],
  ['speed','غيّر سرعة الروبوت',291,'تقدّم ٥٠ سم بسرعة ٥٠، ثم تابع ٥٠ سم أخرى بسرعة ١٠٠.'],
  ['steering','منعطفا المسار',295,'تقدم ٨٠ سم بسرعة ٥٠. وجّه لمسافة ٦٨ سم بالسرعتين ١٠٠ و٤٠ للمحركين الأيسر والأيمن. تابع ٨٠ سم بسرعتين متساويتين ٥٠، ثم وجّه لمسافة ٥٠ سم بسرعتي ٦٥ و٢٠.'],
  ['circle','دائرة كاملة',298,'استخدم لبنة التوجيه بمحركين غير متساويين. عدّل المسافة حتى تغلق مسارًا دائريًا واحدًا.'],
@@ -84,6 +89,14 @@ export function grade(s,id){
   if(hex)c.push(['نغمة عند كل رأس',r.trace.filter(e=>e.op==='tone').length===6&&s.blocks.some(b=>b.op==='repeat'&&b.body?.at(-1)?.op==='tone')]);break;
  }
  case 'return':c=[['قيادة للأمام',drive(tr[0],100,30,'forward')],['قيادة للخلف',drive(tr[1],100,30,'back')],['العودة بنهاية حركتين',tr.length===2&&back]];break;
+ case 'backward-30':c=[['قيادة للخلف بسرعة ٦٠',tr[0]?.direction==='back'&&tr[0].left===60&&tr[0].right===60],['التوقف بعد ٣٠ سم للخلف',tr.length===1&&near(r.x-r.origin.x,-30)&&near(r.y,r.origin.y)]];break;
+ case 'draw-angle-path':c=[['تقدم ٣٠ سم',drive(tr[0],30,50,'forward')],['استدارة ٤٥ درجة يمينًا',tr[1]?.op==='turn'&&tr[1].speed===50&&near(tr[1].toAngle-tr[1].angle,45)],['رجوع ٣٠ سم',tr.length===3&&drive(tr[2],30,30,'back')]];break;
+ case 'draw-first-path':case 'draw-loop-path':case 'compare-motors':{
+  const first=id==='draw-first-path',loop=id==='draw-loop-path',steer=tr[1];
+  const [distance,speed,left,right,arc]=first?[100,50,10,50,60]:loop?[30,50,25,50,125]:[20,30,10,30,20];
+  c=[['حركة مستقيمة بالسرعة والمسافة المحددتين',drive(tr[0],distance,speed,'forward')],['توجيه بالمحركين مع تغير اتجاه الروبوت',steer?.op==='steer'&&steer.direction==='forward'&&steer.left===left&&steer.right===right&&steer.distance===arc&&!near(steer.toAngle,steer.angle)],['نهاية المسار',loop?tr.length===3&&drive(tr[2],30,50,'forward'):tr.length===2]];
+  break;
+ }
  case 'speed':c=[['الجزء الأول',drive(tr[0],50,50,'forward')],['الجزء الثاني',drive(tr[1],50,100,'forward')],['المسافة الإجمالية ١٠٠ سم',tr.length===2&&near(r.x-r.origin.x,100)]];break;
  case 'steering':c=[['تقدم ٨٠ سم',drive(tr[0],80,50,'forward')],['الانعطاف الأول',tr[1]?.op==='steer'&&tr[1].left===100&&tr[1].right===40&&tr[1].distance===68&&tr[1].direction==='forward'],['تقدم بعد المنعطف',drive(tr[2],80,50,'forward')],['الانعطاف الثاني',tr.length===4&&tr[3]?.left===65&&tr[3]?.right===20&&tr[3]?.distance===50&&tr[3]?.direction==='forward']];break;
  case 'circle':c=[['التوجيه بسرعتين مختلفتين',tr.some(e=>e.op==='steer'&&e.left!==e.right)],['دورة واحدة مغلقة',tr.length===1&&circle(tr[0])]];break;
