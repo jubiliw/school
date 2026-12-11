@@ -145,6 +145,26 @@
       "program": "inventor",
       "task": "voice-assistant",
       "page": 171
+    },
+    {
+      "program": "inventor",
+      "task": "name-row",
+      "page": 167
+    },
+    {
+      "program": "inventor",
+      "task": "food-variable",
+      "page": 145
+    },
+    {
+      "program": "inventor",
+      "task": "tips-screen",
+      "page": 132
+    },
+    {
+      "program": "inventor",
+      "task": "food-image",
+      "page": 148
     }
   ]
 }
