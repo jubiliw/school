@@ -1,3 +1,4 @@
+import {verifyAttachment} from '../diagram/pdf.mjs';
 import {accounts,draft,deliver,initial} from './model.mjs';
 export function mount(host,input,onChange){
  const s=structuredClone(input||initial()),root=document.createElement('section');root.dir='rtl';root.className='training-mail';host.replaceChildren(root);
@@ -32,6 +33,11 @@ export function mount(host,input,onChange){
    const d=s.drafts[who]??=draft();
    const possibles=el(main,'details');el(possibles,'summary','عناوين التدريب');el(possibles,'p',accounts.join(' ، '));
    for(const [k,label] of [['to','إلى'],['cc','نسخة'],['bcc','نسخة مخفية'],['subject','الموضوع'],['body','نص الرسالة']])field(main,label,d[k],v=>d[k]=v,k==='body'?'textarea':'input');
+   const pdf=el(el(main,'label','إرفاق مخطط PDF من معامل'),'input');pdf.type='file';pdf.accept='.pdf';
+   pdf.onchange=async()=>{try{const f=pdf.files[0];if(!f)return;if(f.size>150000)throw Error('حجم المرفق يتجاوز 150 كيلوبايت');const data=new Uint8Array(await f.arrayBuffer());verifyAttachment(data);
+    const attachment={name:f.name.slice(0,160),data:btoa(Array.from(data,b=>String.fromCharCode(b)).join(''))};d.attachment=attachment;save();draw();
+   }catch(e){status.textContent=e.message;pdf.value='';}};
+   if(d.attachment)btn(main,'إزالة '+d.attachment.name,()=>redraw(()=>delete d.attachment));
    const images=el(el(main,'label','إرفاق صور من الجهاز'),'input');images.type='file';images.accept='image/png,image/jpeg,image/webp';images.multiple=true;
    images.onchange=async()=>{try{for(const f of images.files){if(!images.accept.split(',').includes(f.type)||f.size>8000000||d.photos.length>=6)throw Error('اختر حتى ست صور بصيغة مدعومة.');const img=new Image(),url=URL.createObjectURL(f);try{img.src=url;await img.decode();const cv=document.createElement('canvas'),scale=Math.min(1,240/Math.max(img.width,img.height));cv.width=Math.max(1,Math.round(img.width*scale));cv.height=Math.max(1,Math.round(img.height*scale));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);d.photos.push({name:f.name,data:cv.toDataURL('image/jpeg',.6)});}finally{URL.revokeObjectURL(url);}}save();draw();}catch(e){save();status.textContent=e.message;}};
    for(const p of d.photos)btn(main,'إزالة '+p.name,()=>redraw(()=>d.photos=d.photos.filter(x=>x!==p)));
@@ -41,6 +47,7 @@ export function mount(host,input,onChange){
   filter.oninput=()=>{query=filter.value;messages();};messages();
   const m=s.mail.find(m=>m.owner===who&&m.folder===folder&&m.id===active);if(!m)return;
   el(main,'h3',m.subject);el(main,'small','إلى '+m.to.join('، ')+' · نسخة '+m.cc.join('، ')+(m.bcc?.length?' · مخفية '+m.bcc.join('، '):''));el(main,'p',m.body);
+  if(m.attachment)btn(main,'تنزيل '+m.attachment.name,()=>{try{const data=Uint8Array.from(atob(m.attachment.data),c=>c.charCodeAt(0));verifyAttachment(data);const url=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=document.createElement('a');a.href=url;a.download=m.attachment.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}catch{status.textContent='تعذر فتح المرفق';}});
   for(const p of m.photos||[]){const figure=el(main,'figure'),img=el(figure,'img');img.src=p.data;img.alt=p.name;const a=el(figure,'a','تنزيل '+p.name);a.href=p.data;a.download=p.name.replace(/\.[^.]+$/,'')+'.jpg';}
   btn(main,'رد',()=>compose({...draft(),parent:m.id,to:m.from,subject:'رد: '+m.subject}));
   btn(main,'رد على الكل',()=>compose({...draft(),parent:m.id,to:[...new Set([m.from,...m.to,...m.cc])].filter(a=>a!==who).join(', '),subject:'رد: '+m.subject}));

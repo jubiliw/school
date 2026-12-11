@@ -1,3 +1,4 @@
+import {renderPDF,readProjectPDF} from './pdf.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {initial,shapes} from './model.mjs';
 const ns='http://www.w3.org/2000/svg';
@@ -37,5 +38,13 @@ export function mount(host,input,change){
   const target=select('وجهة السهم',[['','اختر الشكل التالي'],...s.nodes.filter(q=>q!==n).map(q=>[q.id,q.label||shapes[q.type]])],()=>{});panel.append(target,button('إضافة سهم',()=>{if(target.value&&!s.edges.some(e=>e.from===n.id&&e.to===target.value)){s.edges.push({from:n.id,to:target.value});save();draw();}}),button('حذف السهم المحدد',()=>{s.edges=s.edges.filter(e=>!(e.from===n.id&&e.to===target.value));save();draw();}),button('حذف الشكل',()=>{s.edges=s.edges.filter(e=>e.from!==n.id&&e.to!==n.id);s.nodes=s.nodes.filter(q=>q!==n);active=null;save();draw();}));
  }
  bar.append(button('تكبير',()=>{zoom=Math.min(3,zoom+.25);canvas();}),button('تصغير',()=>{zoom=Math.max(.5,zoom-.25);canvas();}));
- bar.append(button('طباعة أو حفظ PDF',()=>{const w=window.open('','_blank');if(!w){status.textContent='اسمح بفتح نافذة الطباعة';return;}w.opener=null;w.document.title=s.name||'مخطط';const copy=board.cloneNode(true);copy.style.cssText='width:100%;height:auto';w.document.body.append(copy);w.focus();w.print();}));draw();
+ const open=el('input');open.type='file';open.accept='.pdf';open.onchange=async()=>{
+  try{const f=open.files[0];if(!f)return;if(f.size>500000)throw Error('ملف أكبر من الحد');const project=readProjectPDF(new Uint8Array(await f.arrayBuffer()));
+   if(s.nodes.length&&!window.confirm('استبدال المخطط المفتوح بالملف المختار؟'))return;Object.assign(s,project);active=null;title.value=s.name;save();draw();status.textContent='فُتح المخطط ويمكن تحريره';}
+  catch(e){status.textContent=e.message;}finally{open.value='';}
+ };
+ bar.append(field('فتح مخطط PDF',open),button('تصدير PDF قابل للتحرير',async()=>{
+  try{active=null;draw();const data=await renderPDF(board,structuredClone(s)),url=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=el('a');a.href=url;a.download=(s.name||'مخطط')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='صُدّر المخطط مع نسخة قابلة للتحرير';}
+  catch{status.textContent='تعذّر تصدير المخطط';}
+ }));draw();
 }

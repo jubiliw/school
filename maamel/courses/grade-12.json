@@ -35,6 +35,20 @@
       "lesson": "مشروع الوحدة",
       "start": 109,
       "end": 109
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "تصميم واجهة المستخدم",
+      "start": 120,
+      "end": 138
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "برمجة التطبيق",
+      "start": 139,
+      "end": 159
     }
   ],
   "activities": [
@@ -82,6 +96,26 @@
       "program": "diagram",
       "task": "format-shape",
       "page": 80
+    },
+    {
+      "program": "mail",
+      "task": "send-analysis",
+      "page": 109
+    },
+    {
+      "program": "inventor",
+      "task": "visit-design",
+      "page": 138
+    },
+    {
+      "program": "inventor",
+      "task": "visit-picker",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "sports",
+      "page": 159
     }
   ]
 }

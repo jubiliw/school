@@ -1,5 +1,5 @@
 import {taskId,result} from '../office-common/model.mjs';
-export const tasks=[{id:'format-shape',page:80,title:'تنسيق نص الشكل',instructions:'أدخل نصًا في شكل مستدير. اختر خط Tahoma بحجم 24 وطبّق الغامق.'},{id:'farm-flow',page:88,title:'سير عمل الإنتاج الزراعي',instructions:'مثّل خطوات الإنتاج الزراعي بأشكال مناسبة واربطها بأسهم تبين ترتيبها.'},{id:'nutrition-analysis',page:109,title:'تحليل تطبيق غذائي',instructions:'ارسم سير تحليل متطلبات التطبيق لحساب السعرات واقتراح الخطط والنصائح. صدّر المخطط إلى PDF من نافذة الطباعة.'}];
+export const tasks=[{id:'format-shape',page:80,title:'تنسيق نص الشكل',instructions:'أدخل نصًا في شكل مستدير. اختر خط Tahoma بحجم 24 وطبّق الغامق.'},{id:'farm-flow',page:88,title:'سير عمل الإنتاج الزراعي',instructions:'مثّل خطوات الإنتاج الزراعي بأشكال مناسبة واربطها بأسهم تبين ترتيبها.'},{id:'nutrition-analysis',page:109,title:'تحليل تطبيق غذائي',instructions:'ارسم سير تحليل متطلبات التطبيق لحساب السعرات واقتراح الخطط والنصائح. صدّر المخطط إلى PDF مع تضمين نسخة قابلة للتحرير.'}];
 export const shapes={terminal:'بداية أو نهاية',process:'عملية',decision:'قرار',document:'مستند',text:'مربع نص'};
 export const initial=()=>({name:'',nodes:[],edges:[]});
 export function grade(s,task){
