@@ -1,6 +1,8 @@
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
+import {penExercises,gradePenExercise} from './pen-exercises.mjs';
 export const tasks=[
+ ...penExercises,
  ['count-transport','عدّ السيارات والطائرات',92,'اختبر صورًا من الفئتين في معمل تعلم الآلة ثم صدّر النموذج. استورده هنا وأضف لبنات التصنيف وتجميع الفئات وعرض عدد كل فئة عند تشغيل العلم.'],
  ['ship-train','فرز السفن والقطارات',92,'درّب نموذجًا وأضف صور اختبار للسفن والقطارات ثم استورده. برمج فرز صور الاختبار إلى مجموعتين تطابقان فئتي النموذج.'],
  ['sort-wildlife','فرز صور الحيوانات',93,'استورد النموذج الذي درّبته على الحيوانين مع مثال اختبار لكل حيوان. استخدم لبنات تعلم الآلة لفرز الصور في مجموعتين.'],
@@ -62,11 +64,13 @@ export function initial(task){
   {op:'repeat',n:4,body:[{op:'move',n:100},{op:'wait',n:1}]},
   {op:'cw',n:90},{op:'wait',n:1}
  ] : task==='edge-count' ? [{op:'flag'},{op:'repeat',n:1,body:[{op:'move',n:5}]}] : [];
- return {v:1,title:'مشروع جديد',x:0,y:0,scene:'plain',blocks};
+ const left=['dashed-line','width-line','pen-stairs'].includes(task);
+ return {v:1,title:'مشروع جديد',x:left?-200:0,y:task==='pen-stairs'?-140:0,scene:'plain',blocks};
 }
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
  const result=run(s,'scratch'), a=result.trace;
+ if(penExercises.some(([key])=>key===id))return gradePenExercise(id,result);
  if(['count-transport','ship-train','sort-wildlife'].includes(id)){
   const file=s?.imageModel,names=file?.model?.map?.(m=>m.label)||[],patterns=id==='count-transport'?[/سيار|cars?/i,/طائر|طيران|planes?/i]:id==='ship-train'?[/سف|ships?/i,/قطار|trains?/i]:[];
   const matches=result.valid&&Array.isArray(file?.examples)&&file.examples.length>=2;

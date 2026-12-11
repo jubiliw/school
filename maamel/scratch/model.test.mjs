@@ -14,6 +14,12 @@ function classificationExample(labels,count=false){
  return {imageModel:{format:'maamel-image-model-1',model,examples},blocks};
 }
 const examples={
+ 'dashed-line':{x:-200,blocks:[flag,repeat(10,down,move(20),up,move(20))]},
+ 'color-line':[down,{op:'color',n:0},repeat(10,move(20),{op:'colorBy',n:10})],
+ 'width-line':{x:-200,blocks:[flag,down,{op:'size',n:1},repeat(5,move(80),{op:'sizeBy',n:10})]},
+ 'stamp-row':[{op:'erase'},repeat(20,move(10),{op:'stamp'})],
+ 'stamp-triangle':[down,repeat(3,{op:'stamp'},move(200),turn(120))],
+ 'pen-stairs':{x:-200,y:-140,blocks:[flag,down,{op:'color',n:50},repeat(5,move(40),turn(90),move(40),turn(90,'ccw'))]},
  'count-transport':classificationExample(['Cars','Planes'],true),
  'ship-train':classificationExample(['Ships','Trains']),
  'sort-wildlife':classificationExample(['صقر','ثعلب']),

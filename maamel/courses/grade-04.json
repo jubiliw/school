@@ -483,6 +483,36 @@
     },
     {
       "program": "scratch",
+      "task": "dashed-line",
+      "page": 149
+    },
+    {
+      "program": "scratch",
+      "task": "color-line",
+      "page": 150
+    },
+    {
+      "program": "scratch",
+      "task": "width-line",
+      "page": 151
+    },
+    {
+      "program": "scratch",
+      "task": "stamp-row",
+      "page": 154
+    },
+    {
+      "program": "scratch",
+      "task": "stamp-triangle",
+      "page": 154
+    },
+    {
+      "program": "scratch",
+      "task": "pen-stairs",
+      "page": 156
+    },
+    {
+      "program": "scratch",
       "task": "square",
       "page": 152
     },
