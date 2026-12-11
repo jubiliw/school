@@ -50,6 +50,7 @@ const examples={
  aquarium:{scene:'sea',costume:'fish',blocks:[flag,move(12)],others:[{costume:'jelly',blocks:[flag,turn(90),move(25)]},{costume:'puffer',blocks:[flag,repeat(3,move(10))]}]},
  'feeding-hen':{scene:'farm',blocks:[flag,repeat(10,{op:'costume',costume:'hen-c'},{op:'wait',n:.3},{op:'costume',costume:'hen-d'},{op:'wait',n:.3})]},
  'red-triangle-center':[{op:'color',n:0},down,repeat(3,move(100),turn(120)),up,turn(30),move(55),sound('cat')],
+ 'edge-count':[repeat(47,move(5))],
  'farm-scene':{title:'مزرعتي',scene:'farm'},
  'fix-square':[repeat(4,move(100),{op:'wait',n:1},turn(90),{op:'wait',n:1})],
  space:{title:'الفضاء',scene:'space'},football:{title:'كرة القدم',scene:'football',x:-140},
@@ -101,3 +102,5 @@ test('مشروع المطاردة يفقد درجاته دون إيقاف أو �
 });
 
 test('the supplied square debugging exercise starts with the turn outside the loop',()=>{assert.ok(grade(initial('fix-square'),'fix-square').score<100);});
+
+test('extra steps at the right edge are distinguishable from first arrival',()=>{assert.ok(grade({...initial(),blocks:[flag,repeat(48,move(5))]},'edge-count').score<100);});

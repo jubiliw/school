@@ -458,6 +458,11 @@
     },
     {
       "program": "scratch",
+      "task": "edge-count",
+      "page": 145
+    },
+    {
+      "program": "scratch",
       "task": "walk",
       "page": 145
     },

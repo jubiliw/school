@@ -45,6 +45,7 @@ export const tasks=[
  ['turn','استدارة القطة',140,'استدر مع عقارب الساعة ٤٠ درجة ثم قل «أنا أستدير».'],
  ['picnic','نزهتي',140,'قل «لنقم بنزهة»، وشغّل صوتًا ثم تحرّك ٢٠٠ خطوة.'],
  ['loop','التكرار الثابت',142,'داخل لبنة كرّر، حرّك القطة ٥ خطوات في كل دورة، عشر مرات.'],
+ ['edge-count','عدد التكرارات للوصول إلى الحافة',145,'شغّل المقطع ثم غيّر عدد التكرارات حتى تصل القطة إلى الحافة اليمنى بخطوات طول كل منها ٥. أوقف الحركة عند أول وصول.'],
  ['walk','قطة تمشي',145,'سمّ المشروع «قطة تمشي»، واختر خلفية العشب. ضع القطة يسار المنصة ثم كرّر حركتها وكلامها خمس مرات.'],
  ['turns','كيفية الاستدارة',146,'سمّ المشروع «كيفية الاستدارة». كرّر ست مرات بالترتيب: قل «سأستدير إلى اليمين»، استدر يمينًا، قل «سأستدير إلى اليسار»، ثم استدر يسارًا.'],
  ['line','أول خط بالقلم',148,'أنزل القلم وارسم خطًا مستقيمًا طوله ١٥٠ خطوة.'],
@@ -60,7 +61,7 @@ export function initial(task){
   {op:'flag'},
   {op:'repeat',n:4,body:[{op:'move',n:100},{op:'wait',n:1}]},
   {op:'cw',n:90},{op:'wait',n:1}
- ] : [];
+ ] : task==='edge-count' ? [{op:'flag'},{op:'repeat',n:1,body:[{op:'move',n:5}]}] : [];
  return {v:1,title:'مشروع جديد',x:0,y:0,scene:'plain',blocks};
 }
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
@@ -374,6 +375,12 @@ export function grade(s,id){
  case 'turn':{const turn=a.find(e=>e.op==='cw'&&e.n===40);checks=[['٤٠ درجة مع عقارب الساعة',!!turn],['نص الفقاعة',!!say('أنا أستدير')],['الكلام بعد الدوران',before(turn,say('أنا أستدير'))]];break;}
  case 'picnic':checks=[['الدعوة للنزهة',!!say('لنقم بنزهة')],['صوت ثم حركة ٢٠٠ خطوة',before(sound,move(200))],['تسلسل القصة',before(say('لنقم بنزهة'),sound)]];break;
  case 'loop':checks=[['تكرار عشر مرات',loops.some(e=>e.n===10)],['عشر حركات من خمس خطوات',moves.length===10&&moves.every(e=>e.n===5)]];break;
+ case 'edge-count':{
+  const expected=Math.ceil((235-result.origin.x)/5);
+  const steps=moves.length>0&&moves.every(e=>e.n===5);
+  checks=[['تكرار حركة من خمس خطوات',steps&&loops.length===1&&loops[0].n===moves.length],['الوصول إلى الحافة',steps&&moves.at(-1).toX===235],['التوقف عند أول وصول',steps&&moves.length===expected&&moves.at(-1).toX===235&&moves.every(e=>e.x<235)]];
+  break;
+ }
  case 'walk':checks=[['اسم المشروع',named('قطة تمشي')],['الخلفية والموضع',s.scene==='grass'&&s.x<-100],['تكرار خمس مرات',loops.some(e=>e.n===5)],['حركة وكلام في كل دورة',alternates(a,['move','say'],5)]];break;
  case 'turns':checks=[['اسم المشروع',named('كيفية الاستدارة')],['تكرار ست مرات',loops.some(e=>e.n===6)],['ترتيب الكلام والاستدارات',alternates(a,['say','cw','say','ccw'],6)&&speech.every((e,i)=>norm(e.text)===norm(i%2?'سأستدير إلى اليسار':'سأستدير إلى اليمين'))]];break;
  case 'line':checks=[['رسم بالقلم',lines.length>0],['خط واحد طوله ١٥٠',lines.length===1&&near(Math.hypot(lines[0].to.x-lines[0].from.x,lines[0].to.y-lines[0].from.y),150)]];break;
