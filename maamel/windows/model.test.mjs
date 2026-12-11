@@ -129,3 +129,22 @@ test('project archive preserves an independent extractable image after deleting 
  run({type:'trash',id:zip});run({type:'purge',id:zip})
  assert.equal(grade(state,task).score,100)
 })
+
+test('printer guide restores saved diagnosis and tests the simulated connection',()=>{
+ let s=initial('printer-help')
+ const step=(kind,query)=>{s=apply(s,{type:'printer-help',event:{kind,query}})}
+ step('print');assert.equal(grade(s,'printer-help').score,0)
+ step('describe','لا أستطيع الطباعة');step('confirm');step('guide');step('print')
+ assert.equal(s.printerHelp.testPage,'queued');assert.ok(grade(s,'printer-help').score<100)
+ s=JSON.parse(JSON.stringify(s));step('online');step('print')
+ assert.equal(grade(s,'printer-help').score,100);step('reset');assert.equal(grade(s,'printer-help').score,0)
+})
+
+test('display activity restores the resolution that was actually selected at the start',()=>{
+ let s=initial('restore-display');
+ for(const resolution of ['1024×768','800×600','1600×1200'])s=apply(s,{type:'settings',settings:{resolution}});
+ assert.equal(s.originalResolution,'1024×768');assert.equal(grade(s,'restore-display').score,25);
+ s=apply(s,{type:'calendar-select',year:new Date().getFullYear()});
+ s=apply(s,{type:'settings',settings:{resolution:'1024×768',background:'blue'}});
+ assert.equal(grade(s,'restore-display').score,100);assert.equal(valid(s),true);
+})

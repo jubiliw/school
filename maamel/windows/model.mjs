@@ -1,3 +1,4 @@
+import {printerStep} from './help.mjs'
 import {exercises} from './exercises.mjs'
 const core = new Set(['desktop','docs','bin'])
 const animalFolder = 'G4.S1.1.2_animals_photos'
@@ -12,8 +13,11 @@ const prompts = {
   continents:'أنشئ «قارات العالم» على سطح المكتب، وأضف آسيا وأستراليا وأفريقيا وأمريكا وأوروبا بداخله. أضف بلدك داخل آسيا، ثم جرّب نسخ مجلد بلد آخر ونقله وحذفه.',
   project:'أنشئ على سطح المكتب المستندات والصور ومقاطع الفيديو. داخل كل منها أنشئ مجلدين باسم المعلمين والطلبة. ارسم أجزاء الحاسب واحفظ الرسم واستخدمه خلفية.'
 }
+export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
 export const tasks = [
+  {id:'restore-display',title:'تغيير الإعدادات واستعادتها',page:38,instructions:'لاحظ الدقة الأصلية ثم احتفظ بدقة 800×600. استكشف حجم الرموز، واختر يومًا تدريبيًا من تقويم هذا العام وخلفية أخرى، ثم استعد الدقة الأصلية.'},
+  {id:'printer-help',title:'البحث عن مساعدة للطباعة',page:28,instructions:'من بدء افتح الحصول على التعليمات. صف مشكلة الطباعة وأكدها ثم اختر موضوع الطابعة واتبع خطواته. تحقق من النتيجة بصفحة اختبار داخل المعمل.'},
   {id:'desktop-order',title:'استعادة ترتيب سطح المكتب',page:50,instructions:'أعد شريط المهام إلى أسفل الشاشة. أظهر أيقونات سطح المكتب، واختر حجمًا متوسطًا ورتبها بالاسم.'},
   {id:'school-folders',title:'تنظيم مجلدات الدراسة',page:36,instructions:'أنشئ في المستندات مجلدًا باسم تختاره. أضف فيه برامج واختبارات وتمارين. اجعل وورد وإكسل داخل برامج. قسّم الاختبارات والتمارين إلى نظرية وعملية كما في مخطط الكتاب.'},
   {id:'world-folders',title:'قارات العالم ودول آسيا',page:39,instructions:'أنشئ قارات العالم داخل المستندات، ثم المجلدات السبعة للقارات كما في الكتاب. داخل آسيا أضف المملكة العربية السعودية والإمارات العربية المتحدة وأوزبكستان ونيبال.'},
@@ -120,19 +124,23 @@ export function valid(s){
         if(!Object.values(exercises).flat().some(q=>q.id===id&&q.options.includes(answer)))return false
       }
     }
-    return ['800×600','1280×800','1920×1200'].includes(s.settings.resolution)&&Number.isFinite(s.settings.clockOffset)&&Math.abs(s.settings.clockOffset)<3.2e12&&Number.isFinite(s.settings.volume)&&s.settings.volume>=0&&s.settings.volume<=100&&(['jade','blue','dune'].includes(s.settings.background)||node(s,s.settings.background)?.kind==='drawing')
+    return resolutions.includes(s.settings.resolution)&&Number.isFinite(s.settings.clockOffset)&&Math.abs(s.settings.clockOffset)<3.2e12&&Number.isFinite(s.settings.volume)&&s.settings.volume>=0&&s.settings.volume<=100&&(['jade','blue','dune'].includes(s.settings.background)||node(s,s.settings.background)?.kind==='drawing')
   }catch{return false}
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='race-open'){
+  if(type==='printer-help'){s.printerHelp=printerStep(s.printerHelp,op.event)}else if(type==='race-open'){
     const route=raceRoute(s,n)
     if(!route||s.task!=='shortcut-race')err('أعد تجهيز ملف التوقيت والاختصارات.')
     s.timings={...s.timings,[route]:op.elapsed}
   }else if(type==='answer'){
     const q=Object.values(exercises).flat().find(q=>q.id===op.question&&q.options.includes(op.value));if(!q)err('اختيار غير متاح.')
     s.answers={...s.answers,[op.question]:op.value}
-  }else if(type==='settings'){s.settings={...s.settings,...op.settings}}
+  }else if(type==='calendar-select'){s.calendarViewed=op.year===new Date(Date.now()+s.settings.clockOffset).getFullYear()}
+  else if(type==='settings'){
+    if(s.task==='restore-display'&&op.settings.resolution==='800×600'&&!s.originalResolution)s.originalResolution=s.settings.resolution;
+    s.settings={...s.settings,...op.settings}
+  }
   else if(type==='create'){
     dest(s,op.parent);unique(s,op.parent,op.name)
     if(!['folder','text','drawing'].includes(op.kind))err('نوع غير متاح.')
@@ -203,7 +211,13 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(exercises[task]&&Array.isArray(exercises[task])){
+  if(task==='restore-display'){
+    add('الاحتفاظ بدقة 800×600',!!s.originalResolution);add('استعادة دقة البداية',s.originalResolution&&s.settings.resolution===s.originalResolution);
+    add('استعراض يوم من هذا العام',s.calendarViewed);add('تغيير الخلفية',s.settings.background!=='jade');
+  }else if(task==='printer-help'){
+    const p=s.printerHelp||{};
+    add('تشخيص وصف مشكلة الطباعة',['confirm','topics','guide'].includes(p.stage));add('تأكيد نوع المشكلة',['topics','guide'].includes(p.stage));add('اختيار دليل الطابعة',p.stage==='guide');add('صفحة اختبار مطبوعة في المعمل',p.testPage==='printed'&&p.online);
+  }else if(exercises[task]&&Array.isArray(exercises[task])){
     for(const q of exercises[task])add(q.label,s.answers?.[q.id]===q.answer)
   }else if(task==='storage-project'){
     const old=sub('desktop','أجهزة التخزين السابقة'),future=sub('desktop','أجهزة التخزين المستقبلية')

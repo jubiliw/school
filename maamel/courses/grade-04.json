@@ -650,6 +650,16 @@
       "program": "review",
       "task": "G4-Q08",
       "page": 316
+    },
+    {
+      "program": "windows",
+      "task": "printer-help",
+      "page": 28
+    },
+    {
+      "program": "windows",
+      "task": "restore-display",
+      "page": 38
     }
   ]
 }

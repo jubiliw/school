@@ -1,12 +1,12 @@
 import {packEntry,unpackEntry} from './archive.mjs'
-import {raceRoutes,projectImages} from './model.mjs'
+import {raceRoutes,projectImages,resolutions} from './model.mjs'
 import {exercises} from './exercises.mjs'
 import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'تعليمات سطح المكتب',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -29,7 +29,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   let drawing=[],drawId='',color='#197060',calcValue='0',operand=null,operator=null,fresh=true
   if(['hardware','filetypes'].includes(taskId))app='practice'
   if(taskId==='alarm')app='alarm'
-  if(taskId==='display')app='settings'
+  if(['display','restore-display'].includes(taskId))app='settings'
   let questionSet=taskId==='filetypes'?'filetypes':'hardware',timer=0,unmounted=false,audioContext=null,lastAlarm=''
   let view='icons',settingsPane='display',brush='pen',paintFile=false,backStack=[],forwardStack=[]
   const gridNumbers=new Intl.NumberFormat('ar-SA')
@@ -225,7 +225,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       choice('حجم الأيقونات',[['small','صغير'],['medium','متوسط'],['large','كبير']],state.settings.iconSize||'medium',v=>set({iconSize:v}))
       choice('ترتيب الأيقونات',[['manual','ترتيب يدوي'],['name','بالاسم']],state.settings.sortIcons?'name':'manual',v=>set({sortIcons:v==='name'}))
     }
-    if(settingsPane==='display')choice('دقة الشاشة',['800×600','1280×800','1920×1200'].map(x=>[x,x]),state.settings.resolution,v=>{
+    if(settingsPane==='display')choice('دقة الشاشة',resolutions.map(x=>[x,x]),state.settings.resolution,v=>{
       desk.dataset.res=v
       dialog('هل تريد الاحتفاظ بإعدادات العرض؟',(form,dismiss)=>{dismiss.textContent='إرجاع';form.append(btn('الاحتفاظ بالتغييرات',()=>{closeModal();set({resolution:v})}),dismiss)})
       modal.addEventListener('close',()=>{desk.dataset.res=state.settings.resolution;render()},{once:true})
@@ -237,6 +237,14 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     const dl=h('label','التاريخ والوقت داخل المحاكي');dl.append(date)
     if(settingsPane==='sound')form.append(vl)
     if(settingsPane==='time')form.append(dl,btn('ضبط الوقت',()=>{if(date.value)set({clockOffset:new Date(date.value).getTime()-Date.now()})}))
+    if(settingsPane==='time'){
+      const calendar=h('input');calendar.type='date';const label=h('label','استعرض يومًا في التقويم');label.append(calendar);
+      const weekday=h('output');weekday.setAttribute('aria-live','polite');calendar.onchange=()=>{
+        const day=new Date(calendar.value+'T12:00:00');if(!Number.isFinite(day.getTime()))return;
+        weekday.textContent=new Intl.DateTimeFormat('ar-SA',{weekday:'long',calendar:'gregory'}).format(day);
+        if(taskId==='restore-display')commit({type:'calendar-select',year:day.getFullYear()});
+      };form.append(label,weekday);
+    }
     if(settingsPane==='display')form.append(h('div',state.settings.resolution,'wm-monitor'))
     if(settingsPane==='background'){
       const samples=h('div',undefined,'wm-backgrounds')
@@ -321,6 +329,27 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       if(app==='alarm')alarm(body)
       if(app==='practice')practice(body)
       if(app==='help'){
+        const support=h('section'),p=state.printerHelp||{},stage=p.stage;
+        function update(event){if(commit({type:'printer-help',event}))render()}
+        support.append(h('h3','مساعد الطابعة التدريبي'));
+        if(!stage||stage==='clarify'){
+          if(stage==='clarify')support.append(h('p','صِف ما يحدث عند محاولة طباعة مستند.'));
+          const description=h('input');description.setAttribute('aria-label','صف المشكلة');description.maxLength=160;description.value=p.query||'';
+          const send=()=>{if(description.value.trim())update({kind:'describe',query:description.value})};
+          description.onkeydown=e=>{if(e.key==='Enter')send()};support.append(description,btn('إرسال الرسالة',send));
+        }else{
+          support.append(h('p',p.query));
+          if(stage==='confirm')support.append(h('p','هل تحتاج إلى مساعدة لأن الطابعة لا تطبع؟'),btn('نعم',()=>update({kind:'confirm'})),btn('لا',()=>update({kind:'reset'})));
+          if(stage==='topics')support.append(h('p','اختر المشكلة التي تواجهها.'),btn('الطابعة لا تطبع',()=>update({kind:'guide'})));
+          if(stage==='guide'){
+            support.append(h('p','تحقق من اتصال الطابعة التدريبية ثم اطبع صفحة اختبار.'),h('p',p.online?'الطابعة متصلة':'الطابعة غير متصلة'));
+            if(!p.online)support.append(btn('توصيل الطابعة التدريبية',()=>update({kind:'online'})));
+            support.append(btn('طباعة صفحة اختبار',()=>update({kind:'print'})));
+            if(p.testPage)support.append(h('output',p.testPage==='printed'?'طُبعت صفحة الاختبار في المعمل.':'صفحة الاختبار بانتظار اتصال الطابعة.'));
+          }
+          support.append(btn('مشكلة جديدة',()=>update({kind:'reset'})));
+        }
+        body.append(support);
         const tips=[['إنشاء مجلد','افتح مكان الحفظ. اضغط مجلد جديد، ثم اكتب الاسم وأكده.'],['نقل ملف','حدد الملف، ثم قص. افتح وجهته واضغط لصق.'],['نسخ مجلد','حدد المجلد ثم انسخه والصقه في الوجهة.'],['استعادة ملف','افتح سلة المحذوفات، حدد الملف واضغط استعادة.'],['التخصيص','افتح الإعدادات واختر دقة الشاشة والخلفية.']]
         const query=h('input');query.placeholder='ابحث عن تعليمات';query.setAttribute('aria-label',query.placeholder);const results=h('div')
         function find(){results.replaceChildren();for(const [t,msg] of tips.filter(row=>row.join(' ').includes(query.value.trim()))){results.append(h('strong',t),h('p',msg))}if(!results.childElementCount)results.append(h('p','لا توجد تعليمات مطابقة.'))}
@@ -335,7 +364,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       if(state.settings.alarm?.enabled&&state.settings.alarm.time===hhmm&&key!==lastAlarm){lastAlarm=key;playTone(state.settings.alarm.tone);report('حان موعد المنبه.')}
       clock.textContent=now.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})}
     tick();clearInterval(timer);timer=setInterval(()=>{if(!desk.isConnected){clearInterval(timer);return}tick()},30000)
-    clock.oncontextmenu=e=>popup(e,[['ضبط التاريخ والوقت',()=>settingsAt('time')]]);bar.append(btn('الصوت',()=>settingsAt('sound')),clock)
+    clock.oncontextmenu=e=>popup(e,[['ضبط التاريخ والوقت',()=>settingsAt('time')]]);const speaker=btn('الصوت',()=>settingsAt('sound'));speaker.oncontextmenu=e=>popup(e,[['فتح خالط مستوى الصوت',()=>settingsAt('sound')]]);bar.append(speaker,clock)
     if(start){
       const list=h('nav',undefined,'wm-start');list.setAttribute('aria-label','قائمة بدء')
       const search=h('input');search.type='search';search.placeholder='البحث في التطبيقات';search.ariaLabel=search.placeholder
