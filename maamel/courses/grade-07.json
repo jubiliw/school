@@ -1,0 +1,340 @@
+{
+  "grade": 7,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "نظام التشغيل",
+      "start": 24,
+      "end": 40
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "إعدادات نظام التشغيل الأساسية",
+      "start": 41,
+      "end": 53
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "دمج المراسلات",
+      "start": 68,
+      "end": 77
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "إتمام عملية الدمج",
+      "start": 78,
+      "end": 87
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
+      "lesson": "الدوال المتقدمة",
+      "start": 104,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
+      "lesson": "مشروع الوحدة",
+      "start": 117,
+      "end": 117
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المتغيرات والثوابت",
+      "start": 130,
+      "end": 139
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "إدخال البيانات",
+      "start": 140,
+      "end": 145
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المعاملات في بايثون",
+      "start": 146,
+      "end": 151
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 161,
+      "end": 161
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الرسم باستخدام البرمجة",
+      "start": 152,
+      "end": 160
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "إرسال واستقبال رسائل البريد الإلكتروني",
+      "start": 194,
+      "end": 207
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "تنظيم البريد الإلكتروني",
+      "start": 208,
+      "end": 217
+    },
+    {
+      "term": 2,
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "الدوال المنطقية",
+      "start": 235,
+      "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "مشروع الوحدة",
+      "start": 252,
+      "end": 253
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "الشرائح والنصوص والصور",
+      "start": 259,
+      "end": 270
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "تأثيرات الوسائط المتعددة المتقدمة",
+      "start": 271,
+      "end": 283
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "المخططات البيانية ونصائح لعرض متميز",
+      "start": 284,
+      "end": 298
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "مشروع الوحدة",
+      "start": 299,
+      "end": 299
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الروبوتات الافتراضية",
+      "start": 303,
+      "end": 318
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الإحداثيات في البرمجة",
+      "start": 319,
+      "end": 331
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الحركة التلقائية",
+      "start": 332,
+      "end": 342
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "مشروع الوحدة",
+      "start": 343,
+      "end": 344
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "إنشاء عرض تقديمي حول تغير المناخ",
+      "start": 348,
+      "end": 349
+    }
+  ],
+  "activities": [
+    {
+      "program": "windows",
+      "task": "school-folders",
+      "page": 36
+    },
+    {
+      "program": "windows",
+      "task": "world-folders",
+      "page": 39
+    },
+    {
+      "program": "word",
+      "task": "party-list",
+      "page": 77
+    },
+    {
+      "program": "word",
+      "task": "merged-invitations",
+      "page": 86
+    },
+    {
+      "program": "windows",
+      "task": "desktop-order",
+      "page": 50
+    },
+    {
+      "program": "sheets",
+      "task": "clock-cells",
+      "page": 115
+    },
+    {
+      "program": "sheets",
+      "task": "name-length",
+      "page": 112
+    },
+    {
+      "program": "sheets",
+      "task": "career-research",
+      "page": 117
+    },
+    {
+      "program": "python",
+      "task": "math-mark",
+      "page": 139
+    },
+    {
+      "program": "python",
+      "task": "day-weather",
+      "page": 145
+    },
+    {
+      "program": "python",
+      "task": "sum-inputs",
+      "page": 145
+    },
+    {
+      "program": "python",
+      "task": "sales-average",
+      "page": 151
+    },
+    {
+      "program": "python",
+      "task": "marks-average",
+      "page": 151
+    },
+    {
+      "program": "python",
+      "task": "device-payments",
+      "page": 161
+    },
+    {
+      "program": "python",
+      "task": "turtle-rectangle",
+      "page": 155
+    },
+    {
+      "program": "python",
+      "task": "turtle-free",
+      "page": 160
+    },
+    {
+      "program": "mail",
+      "task": "places-album",
+      "page": 206
+    },
+    {
+      "program": "mail",
+      "task": "security-team",
+      "page": 207
+    },
+    {
+      "program": "mail",
+      "task": "robot-dates",
+      "page": 217
+    },
+    {
+      "program": "sheets",
+      "task": "grocery-if",
+      "page": 238
+    },
+    {
+      "program": "sheets",
+      "task": "crop-production",
+      "page": 252
+    },
+    {
+      "program": "slides",
+      "task": "five-cities",
+      "page": 270
+    },
+    {
+      "program": "slides",
+      "task": "cities-motion",
+      "page": 283
+    },
+    {
+      "program": "slides",
+      "task": "saudi-topic",
+      "page": 299
+    },
+    {
+      "program": "slides",
+      "task": "hardware-sales",
+      "page": 296
+    },
+    {
+      "program": "vex",
+      "task": "accelerate",
+      "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "reverse",
+      "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "rectangle",
+      "page": 342
+    },
+    {
+      "program": "vex",
+      "task": "octagon",
+      "page": 331
+    },
+    {
+      "program": "vex",
+      "task": "center",
+      "page": 342
+    },
+    {
+      "program": "vex",
+      "task": "circles",
+      "page": 331
+    },
+    {
+      "program": "vex",
+      "task": "square-diagonal",
+      "page": 343
+    },
+    {
+      "program": "slides",
+      "task": "climate-presentation",
+      "page": 348
+    }
+  ]
+}

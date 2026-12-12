@@ -1,0 +1,220 @@
+import {traceTurtle,rectangle} from './turtle-check.mjs';
+import {replay} from './check-program.mjs';
+export const tasks=[
+ ['fruit-order','ترتيب قائمة الفواكه',224,'ابدأ بـ apple وorange وbanana واطبع القائمة. احذف apple وأضف cherry واطبعها، ثم اطبعها بعد الفرز ومرة أخرى بعد عكس الترتيب.'],
+ ['number-keys','مفاتيح قاموس الأعداد',226,'اربط الأعداد 1 و2 و3 بالكلمات One وTwo وThree. اطبع القاموس ومفاتيحه وقيمه، ثم أفرغه واطبعه.'],
+ ['name-dict','قاموس الاسم',193,'خزّن الاسم الأول واسم العائلة في قاموس واطبعه. استخدم اسمًا تدريبيًا.'],
+ ['contact-dict','قاموس الهاتف والاسم',193,'اقرأ رقم هاتف تجريبي ثم اسمًا افتراضيًا، وخزّنهما في قاموس واطبعهما.'],
+ ['friends-dict','تعديل قاموس الأصدقاء',194,'أنشئ قاموسًا بأسماء أولى وأسماء عائلات لثلاث شخصيات افتراضية، ثم أضف رابعة، ثم أفرغ القاموس. اطبع القاموس بعد كل خطوة.'],
+ ['marks-dict','مفاتيح قاموس المعدلات وقيمه',194,'أنشئ قاموسًا لخمسة أسماء افتراضية ومعدلاتها. اطبع المفاتيح والقيم، أضف اسمًا ومعدله ثم اطبع القيم الجديدة وأفرغ القاموس.'],
+ ['families-list','إحصاء بيانات العوائل',200,'أنشئ القائمة المتداخلة Families بصفوف Hamad وJassem وIbrahem. أعداد الذكور والإناث بالترتيب (2،3) و(2،4) و(4،0). اعرض البيانات ثم اطبع مجموع الذكور ومجموع الإناث.'],
+ ['riyadh-file','قراءة ملف الرياض',213,'أنشئ file.txt واكتب Riyadh ثم سطرًا جديدًا يحمل 2023. أعد فتح الملف للقراءة واطبع محتواه.'],
+ ['profile-file','قراءة ملف وإلحاق عنوان',213,'أنشئ name.txt باسم تدريبي ثلاثي. اقرأ الاسم ثم ألحق عنوانًا افتراضيًا في سطر مستقل. استخدم بيانات مصطنعة.'],
+ ['weekly-temperature','متوسط حرارة يناير',214,'اكتب متوسطات الحرارة الأسبوعية لمدينة الرياض في temperature.txt، كل قيمة في سطر، ثم اقرأها واحسب المتوسط وألحقه في سطر أخير.'],
+ ['grade-files','مشروع حساب الدرجات',215,'أنشئ ملفات math.txt وscience.txt وsocial.txt. اكتب ثلاث درجات تدريبية في كل ملف واقرأها في قوائم ثم اجمعها في قائمة متداخلة. اطبع المتوسط وعدد تكرارات الدرجة 19 واسم المادة ذات أعلى درجة.'],
+ ['subject-list','تعديل قائمة المواد',147,'أنشئ Subject بالقيم Arabic وMath وSocial وBiology. اطبع العنصر الثالث ثم غيّره إلى English. عيّن العنصر الرابع إلى قيمة يكتبها المستخدم ثم اطبع القائمة.'],
+ ['student-tuple','صف البيانات Info',147,'أنشئ صف بيانات Info من أربعة عناصر تمثل اسمًا تجريبيًا وصفًا وعمرًا ودرجة. اطبع الصف كاملًا ثم اطبع عناصره بالتتابع باستخدام for.'],
+ ['nutrition-cell','تعديل قيمة خلية التغذية',179,'استورد مصنف التغذية المرافق للدرس. حمّله في بايثون واختر ورقة arabic ثم غيّر قيمة B1 إلى 30 جرام واحفظ المصنف داخل مساحة المعمل.'],
+ ['nutrition-low','قراءة القيم المنخفضة',182,'استورد nutrition.xlsx، ثم اطبع جميع القيم الغذائية العددية الأصغر من ٢٥ في الجدول. استخدم نطاق بيانات الأغذية في الورقة arabic.'],
+ ['nutrition-column','تصفية الأغذية حسب العمود الخامس',182,'استورد nutrition.xlsx واختر الورقة arabic. مرّ على الصفوف ٣ إلى ١٢ واطبع اسم الغذاء في العمود الأول عندما تقل قيمة العمود الخامس عن ٢.'],
+ ['welcome-function','الترحيب باسم الطالب',171,'اكتب دالة ترحيب تستخدم الاسم الممرر إليها. اختبرها باسم خالد ثم عدّل البرنامج الرئيس ليقرأ اسم المستخدم ويعرض الترحيب بهذا الاسم.'],
+ ['pass-function','نتيجة الطالب في أربع مواد',171,'اقرأ أربع درجات صحيحة من ١ إلى ٢٠ ومررها إلى دالة. اطبع «ناجح» إذا كان المتوسط أكبر من ١٢، و«غير ناجح» فيما عدا ذلك.'],
+ ['hourglass','مشروع الساعة الرملية',183,'اقرأ حجم الساعة الرملية واستدع دالة ترسم هرمًا مقلوبًا يليه هرم صاعد. استخدم حلقات for ووسّط صفوف النجوم لتلتقي عند نجمة واحدة.'],
+ ['basketball','اختيار فريق كرة السلة',143,'اقرأ الطول بالمتر والوزن بالكيلوغرام. اقبل الانضمام عندما يزيد الطول عن ١٫٨٠ ويقع الوزن بين ٨٥ و١٢٥. اطبع «مقبول» أو «غير مقبول». يرسم الطالب المخطط الانسيابي للمراجعة.'],
+ ['times-table','جدول الضرب',161,'استخدم الحلقات لطباعة نواتج الضرب من ١ إلى ١٠ في عشرة صفوف، أو اطبع معادلة لكل ناتج.'],
+ ['number-pattern','النمط العددي',162,'اطبع خمسة صفوف تبدأ بالأعداد ٥ ثم ٤ ثم ٣ ثم ٢ ثم ١، وينتهي كل صف بالعدد ١.'],
+ ['average-function','دالة المتوسط',170,'أكمل find_average بحيث تستقبل ثلاثة أعداد وتعِيد متوسطها، ثم اطبع متوسط القيم الثلاث المدخلة.'],
+ ['max-function','دالة العدد الأكبر',171,'عرّف دالة بثلاثة معاملات تعيد أكبر قيمة. يختبر المصحح الدالة بمدخلات مختلفة.'],
+ ['weather-branch','تصنيف حرارة اليوم',137,'بعد رسم المخطط الانسيابي اكتب برنامجًا يقرأ درجة الحرارة ويطبع طقس بارد لما دون ١٥، وطقس حار لما فوق ٣٠، وطقس معتدل فيما بينهما شاملًا الطرفين. يراجع المعلم الرسم.'],
+ ['largest-three','أكبر ثلاثة أعداد',128,'اختبر المقطع الشرطي في الكتاب بالمدخلات ٥، ١٢، ٩، ثم غيّر موضع العدد الأكبر وتحقق من الناتج. اشرح وظيفة المقطع للمعلم.'],
+ ['three-operations','الجمع والطرح والضرب',121,'اقرأ عددين واطبع مجموعهما ثم فرق الأول عن الثاني ثم حاصل ضربهما.'],
+ ['negative-for','عرض الأعداد السالبة',152,'اعرض الأعداد الصحيحة من −١٠ إلى −١ باستخدام حلقة for.'],
+ ['descending-five','العد التنازلي بالخمسات',152,'اطبع الأعداد من ١٠٠ إلى صفر بفاصل خمسة.'],
+ ['seven-while','مضاعفات السبعة',152,'استخدم while لعرض أول ثلاثة عشر مضاعفًا موجبًا للعدد سبعة.'],
+ ['sum-through','مجموع الأعداد حتى حد معين',152,'اقرأ عددًا صحيحًا موجبًا واحسب مجموع الأعداد من واحد إلى ذلك العدد ثم اطبع الناتج.'],
+ ['turtle-rectangle','رسم مستطيل بالسلحفاة',155,'أنشئ سلحفاة وارسم مستطيلًا مغلقًا له طول وعرض مختلفان. استخدم أوامر الحركة والدوران ثم شغّل الرسم.'],
+ ['turtle-free','رسم هندسي من اختيارك',160,'أنشئ شكلًا خاصًا بك يجمع الحركة والدوران. اجعل الرسم يتضمن خطين على الأقل في اتجاهين مختلفين.'],
+ ['math-mark','متغير درجة الرياضيات',139,'ضع درجة تدريبية في myGrade ثم اطبع قيمتها.'],
+ ['day-weather','اليوم ودرجة الحرارة',145,'اقرأ اليوم ودرجة الحرارة باستخدام input ثم اطبعهما في رسالة توضح اليوم ودرجة الحرارة.'],
+ ['sum-inputs','مجموع عددين',145,'اقرأ عددين صحيحين باستخدام input ثم اطبع مجموعهما.'],
+ ['sales-average','متوسط مبيعات أربعة أيام',151,'اقرأ أربع كميات ثم احسب متوسطها واطبعه.'],
+ ['marks-average','متوسط درجات ثلاث مواد',151,'اقرأ ثلاث درجات ثم اطبع المتوسط الحسابي.'],
+ ['device-payments','مشروع أقساط الجهاز',161,'اقرأ سعري الجهاز والملحقات، ثم اطبع المجموع والدفعة المقدمة (٣٠٪) وقيمة كل قسط من الأقساط الستة.']
+].map(([id,title,page,instructions])=>({id,title,page,instructions}));
+export const initial=()=>({name:'main.py',source:'',stdin:''});
+const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
+export function grade(s,id){
+ if(id==='fruit-order'||id==='number-keys'){
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  try{
+   const printed=replay(s.source,[]).lines.map(args=>args[0]);
+   const keys=[1,2,3],words=['One','Two','Three'];
+   const checks=id==='fruit-order'?
+    [['apple','orange','banana'],['orange','banana','cherry'],['banana','cherry','orange'],['orange','cherry','banana']].map((v,i)=>same(v,printed[i])):
+    [printed[0] instanceof Map&&keys.every((k,i)=>printed[0].get(k)===words[i])&&printed[0].size===3,same(printed[1],keys),same(printed[2],words),printed[3] instanceof Map&&printed[3].size===0];
+   return {score:25*checks.filter(Boolean).length,feedback:'تُفحص المخرجات بعد كل عملية بالترتيب.'};
+  }catch{return {score:0,feedback:'راجع عمليات تعديل البيانات وطباعتها.'};}
+ }
+ if(['name-dict','contact-dict','friends-dict','marks-dict','families-list'].includes(id)){
+  const inputs=id==='contact-dict'?['5550102','ريم']:[];
+  const checks=[];
+  try{
+   const r=replay(s.source,inputs),printed=r.lines.flat(),dicts=printed.filter(v=>v instanceof Map);
+   const final=[...r.vars.values()].filter(v=>v instanceof Map);
+   const words=v=>typeof v==='string'&&v.trim().length>0;
+   if(id==='name-dict'){
+    checks.push(dicts.some(d=>d.size===1&&[...d].every(([k,v])=>words(k)&&words(v))||d.size===2&&[...d.values()].every(words)));
+   }else if(id==='contact-dict'){
+    const hasContact=d=>inputs.every(x=>[...d.keys(),...d.values()].some(v=>String(v)===x));
+    checks.push(r.consumed===2,final.some(hasContact),dicts.some(hasContact)||inputs.every(x=>printed.some(v=>String(v)===x)));
+   }else if(id==='friends-dict'){
+    const [first,next,end]=dicts;
+    checks.push(first?.size===3&&[...first].every(([k,v])=>words(k)&&words(v)),next?.size===4&&first?.size===3&&[...first].every(([k,v])=>next.get(k)===v),end?.size===0&&final.some(d=>!d.size));
+   }else if(id==='marks-dict'){
+    const lists=printed.filter(Array.isArray),[keys,before,after]=lists;
+    checks.push(keys?.length===5&&keys.every(words)&&new Set(keys).size===5,before?.length===5&&before.every(Number.isFinite),after?.length===6&&after.every(Number.isFinite)&&before?.every((v,i)=>after[i]===v),final.some(d=>!d.size));
+   }else{
+    const expected=[['Hamad',2,3],['Jassem',2,4],['Ibrahem',4,0]];
+    const shown=printed.flat(2).map(String);
+    checks.push(JSON.stringify(r.vars.get('Families'))===JSON.stringify(expected),expected.flat().every((v,i)=>shown[i]===String(v)),shown.slice(9).join(' ').match(/\b8\b/)!=null&&shown.slice(9).join(' ').match(/\b7\b/)!=null);
+   }
+  }catch{return {score:0,feedback:'تحقق من تشغيل البرنامج. يستطيع المعلم مراجعة الحلول البديلة.'};}
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'راجع البيانات المطبوعة وترتيب الخطوات في النشاط.'};
+ }
+ if(['riyadh-file','profile-file','weekly-temperature','grade-files'].includes(id)){
+  const files=s?.textFiles||{},run=s?.fileRun,read=Array.isArray(run?.read)&&run.source===s.source?run.read:[];
+  const values=v=>String(v??'').trim().split(/\s+/).map(Number);
+  const checks=[];
+  if(id==='riyadh-file'){
+   const text=String(files['file.txt']??'').trim();checks.push(/^Riyadh\n\s*2023$/.test(text),read.includes('file.txt')&&run.output.includes(text)&&text.length>0);
+  }else if(id==='profile-file'){
+   const lines=String(files['name.txt']||'').trim().split(/\r?\n/);
+   checks.push(lines[0].trim().split(/\s+/).length>=3,read.includes('name.txt'),lines.slice(1).some(l=>l.trim().length>=3)&&/["']a[t]?["']/.test(s.source));
+  }else if(id==='weekly-temperature'){
+   const numbers=values(files['temperature.txt']),weeks=numbers.slice(0,-1),avg=weeks.reduce((a,b)=>a+b,0)/weeks.length;
+   checks.push(weeks.length>=4&&weeks.length<=5&&weeks.every(Number.isFinite),read.includes('temperature.txt'),weeks.length>=4&&Math.abs(avg-numbers.at(-1))<0.011);
+  }else{
+   const subjects=[['math.txt','الرياضيات'],['science.txt','العلوم'],['social.txt','الاجتماعيات']],rows=subjects.map(([name])=>values(files[name])),valid=rows.every(r=>r.length===3&&r.every(Number.isFinite)),numbers=rows.flat(),out=String(run?.output||''),observed=(out.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+   const allRead=subjects.every(([name])=>read.includes(name));checks.push(valid,allRead);
+   checks.push(valid&&allRead&&observed.some(n=>Math.abs(n-numbers.reduce((a,b)=>a+b,0)/9)<.011),valid&&allRead&&observed.includes(numbers.filter(n=>n===19).length),valid&&allRead&&subjects.some(([key,label],i)=>Math.max(...rows[i])===Math.max(...numbers)&&(out.includes(label)||out.toLowerCase().includes(key.split('.')[0]))));
+  }
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:checks.every(Boolean)?'تطابقت الملفات والنتائج مع معايير النشاط.':'راجع أسماء الملفات ومحتواها ثم شغّل أحدث نسخة.'};
+ }
+ if(id==='subject-list'||id==='student-tuple'){
+  const checks=[];
+  try{
+   if(id==='subject-list'){
+    for(const input of ['Physics','History']){
+     const r=replay(s.source,[input]),wanted=['Arabic','Math','English',input],same=v=>JSON.stringify(v)===JSON.stringify(wanted);
+     checks.push(r.lines[0]?.[0]==='Social',r.consumed===1&&same(r.vars.get('Subject'))&&same(r.lines.at(-1)?.[0]));
+    }
+   }else{
+    const r=replay(s.source,[]),info=r.vars.get('Info');
+    checks.push(Array.isArray(info)&&Object.isFrozen(info)&&info.length===4,Array.isArray(info)&&JSON.stringify(r.lines[0]?.[0])===JSON.stringify(info),r.trace.has('for')&&Array.isArray(info)&&JSON.stringify(r.lines.slice(1).map(a=>a[0]))===JSON.stringify(info));
+   }
+  }catch{return {score:0,feedback:'تحقق من الفهارس والإدخال وصيغة القائمة أو صف البيانات.'};}
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:checks.every(Boolean)?'طابقت البيانات والمخرجات المطلوب.':'راجع نوع البيانات وترتيب المخرجات.'};
+ }
+ if(['nutrition-cell','nutrition-low','nutrition-column'].includes(id)){
+  const rows=s?.books?.['nutrition.xlsx'],cells=Array.isArray(rows)?rows.find(row=>row?.[0]==='arabic')?.[1]:null;
+  if(!cells)return {score:0,feedback:'استورد ملف التغذية الأصلي nutrition.xlsx وراجع وجود ورقة arabic.'};
+  const ran=s?.bookRun?.source===s?.source&&/\bimport\s+openpyxl\b|\bfrom\s+openpyxl\b/.test(s?.source);
+  const normal=v=>String(v??'').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/\s+/g,' ');
+  let ok=false;
+  if(id==='nutrition-cell')ok=/^30\s*جرام$/.test(normal(cells.B1))&&/\.save\s*\(/.test(s.source);
+  else{
+   const want=[];for(let r=3;r<=12;r++){
+    if(id==='nutrition-column'){const v=cells['E'+r];if(v!=null&&Number(v)<2&&cells['A'+r]!=null)want.push(normal(cells['A'+r]))}
+    else for(const col of 'BCDEFGHIJK'){const v=cells[col+r];if(v!==''&&v!=null&&Number.isFinite(Number(v))&&Number(v)<25)want.push(Number(v))}
+   }
+   const out=String(s.bookRun?.output||'').trim();
+   if(id==='nutrition-column')ok=want.length>0&&normal(want.join(' '))===normal(out);
+   else{const actual=(out.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);ok=want.length>0&&JSON.stringify(actual.sort((a,b)=>a-b))===JSON.stringify(want.sort((a,b)=>a-b))}
+  }
+  return {score:ran&&ok?100:0,feedback:ran&&ok?'طابقت النتيجة بيانات المصنف المستورد.':'راجع نتيجة التشغيل ونطاق الخلايا في المصنف.'};
+ }
+ if(['welcome-function','pass-function','hourglass'].includes(id)){
+  const tests=id==='welcome-function'?[['خالد'],['سارة']]:id==='pass-function'?[[12,12,12,12],[14,13,15,12],[1,2,3,4],[20,20,20,20]]:[[3],[5]];
+  let passed=0;
+  for(const input of tests)try{
+   const r=replay(s?.source,input),called=[...r.trace].some(t=>t.startsWith('call:'));if(!called||r.consumed!==input.length)continue;
+   let ok=false;
+   if(id==='welcome-function')ok=r.output.includes(input[0])&&/مرحبا|مرحبًا|أهلا|أهلًا/.test(r.output);
+   if(id==='pass-function')ok=r.lines.at(-1)?.join(' ').trim()===(input.reduce((a,b)=>a+b,0)>48?'ناجح':'غير ناجح');
+   if(id==='hourglass'){
+    const rows=r.output.trimEnd().split('\n').filter(row=>row.includes('*')),mid=(rows.length-1)/2;
+    const center=rows[0]?.indexOf('*')+rows[0]?.lastIndexOf('*');
+    ok=r.trace.has('for')&&Number.isInteger(mid)&&mid>=1&&(mid+1===input[0]||rows.length===input[0])&&rows.every((row,i)=>/^ *\*(?: *\*)* *$/.test(row)&&row.replace(/ /g,'').length===2*Math.abs(i-mid)+1&&row.indexOf('*')+row.lastIndexOf('*')===center);
+   }
+   if(ok)passed++;
+  }catch{}
+  return {score:Math.round(100*passed/tests.length),feedback:passed===tests.length?'تغيرت نتيجة الدالة كما يتطلب النشاط.':'تحقق من استدعاء الدالة والنتائج عند تغيير المدخلات.'};
+ }
+ if(['basketball','times-table','number-pattern','average-function','max-function'].includes(id)){
+  const source=s?.source||'';
+  let n=0;
+  const cases=id==='basketball'?[[1.81,85],[1.8,90],[1.99,125],[1.9,130]]:id.endsWith('function')?[[4,12,8],[9,-2,-5],[-9,-7,-4]]:[[]];
+  for(const inputs of cases)try{
+   let program=source;
+   if(id==='max-function'){
+    const name=/^def\s+([A-Za-z_]\w*)\s*\([^)]*\)/m.exec(source)?.[1];if(!name)continue;
+    program+='\nprint('+name+'('+inputs.join(',')+'))';
+   }
+   const r=replay(program,inputs),rows=r.output.trim().split('\n').map(v=>(v.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number)),last=r.lines.at(-1)?.join(' ').trim()||'';
+   let ok=false;
+   if(id==='basketball')ok=r.consumed===2&&last===(inputs[0]>1.8&&inputs[1]>=85&&inputs[1]<=125?'مقبول':'غير مقبول');
+   if(id==='number-pattern')ok=rows.length===5&&rows.every((row,i)=>row.length===5-i&&row.every((v,j)=>v===5-i-j));
+   if(id==='times-table'){
+    const flat=rows.length===100?rows.map(row=>row.at(-1)):rows.flat();
+    ok=flat.length===100&&flat.every((v,i)=>v===(Math.floor(i/10)+1)*(i%10+1));
+   }
+   if(id==='average-function')ok=/^def\s+find_average\s*\(/m.test(source)&&r.consumed===3&&Math.abs(rows.at(-1)?.at(-1)-inputs.reduce((a,b)=>a+b,0)/3)<.01&&Math.abs(replay(source+'\nprint(find_average(2,5,14))',inputs).lines.at(-1)[0]-7)<.001;
+   if(id==='max-function')ok=r.lines.at(-1)?.[0]===Math.max(...inputs);
+   if(ok)n++;
+  }catch{}
+  return {score:Math.round(100*n/cases.length),feedback:n===cases.length?'طابقت نتائج التشغيل معايير النشاط.':'تحقق من القيم والنتائج. يمكن للمعلم مراجعة الحلول البديلة.'};
+ }
+ if(id==='weather-branch'||id==='largest-three'){
+  const tests=id==='weather-branch'?[[[14],'بارد'],[[15],'معتدل'],[[30],'معتدل'],[[31],'حار']]:[[[5,12,9],'12'],[[16,1,13],'16'],[[4,0,21],'21']];
+  let passed=0;
+  for(const [input,want] of tests)try{
+   const r=replay(s?.source,input),last=r.lines.at(-1)?.join(' ')||'';
+   const match=id==='weather-branch'?last.includes(want):last.match(/-?\d+/g)?.at(-1)===want;
+   if(r.trace.has('if')&&r.consumed===input.length&&match)passed++;
+  }catch{}
+  return {score:Math.round(100*passed/tests.length),feedback:'اختُبرت فروع القرار بمدخلات مختلفة. يراجع المعلم المخطط والشرح.'};
+ }
+ if(['three-operations','negative-for','descending-five','seven-while','sum-through'].includes(id)){
+  const examples=id==='three-operations'?[[4,7],[12,-3]]:id==='sum-through'?[[8],[13]]:[[]];
+  let passed=0;
+  for(const input of examples)try{
+   const {lines,trace,consumed}=replay(s?.source,input);
+   const nums=(lines.flat().join(' ').match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),[a,b]=input;
+   const want=id==='three-operations'?[a+b,a-b,a*b]:id==='sum-through'?[a*(a+1)/2]:id==='negative-for'?Array.from({length:10},(_,i)=>i-10):id==='descending-five'?Array.from({length:21},(_,i)=>100-5*i):Array.from({length:13},(_,i)=>7*(i+1));
+   if(consumed===input.length&&JSON.stringify(nums)===JSON.stringify(want)&&(id!=='seven-while'||trace.has('while'))&&(id!=='negative-for'||trace.has('for')))passed++;
+  }catch{return {score:Math.round(100*passed/examples.length),feedback:'راجع تشغيل البرنامج. يمكن للمعلم مراجعة حلول تستخدم تراكيب إضافية.'}}
+  return {score:Math.round(100*passed/examples.length),feedback:passed===examples.length?'طابقت النتائج تسلسل النشاط.':'راجع قيم الإدخال والحدود وترتيب النتائج.'};
+ }
+ if(id==='turtle-free'||id==='turtle-rectangle'){
+  const trace=traceTurtle(s?.source);
+  if(!trace)return {score:0,feedback:'شغّل الرسم وراجعه مع المعلم إذا استخدمت أوامر إضافية.'};
+  const seg=trace.segments,angles=new Set(seg.map(([a,b])=>Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+180)%180));
+  const lengths=seg.map(([a,b])=>Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])*100)/100);
+  const checks=id==='turtle-free'?[seg.length>=2,angles.size>=2]:[seg.length===4,rectangle(seg),rectangle(seg)&&lengths[0]!==lengths[1]];
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:id==='turtle-free'?'تُفحص الخطوط واتجاهاتها.':'تُفحص الأضلاع والزوايا والإغلاق واختلاف الطول والعرض.'};
+ }
+ let passed=0,unsupported=false;
+ for(const inputs of cases[id]||[])try{
+  const {vars,lines,consumed}=replay(s?.source,inputs);
+  const out=lines.flat().join(' '),nums=(out.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),sum=inputs.reduce((a,b)=>a+b,0);
+  let ok=false;
+  if(id==='math-mark')ok=typeof vars.get('myGrade')==='number'&&nums.includes(vars.get('myGrade'))&&/\bprint\s*\([^\n#]*\bmyGrade\b/.test(s.source);
+  else if(id==='day-weather')ok=out.includes(inputs[0])&&nums.includes(inputs[1]);
+  else{
+   const want=id==='device-payments'?[sum,sum*.3,sum*.7/6]:[id==='sum-inputs'?sum:sum/inputs.length];
+   let index=-1;ok=want.every(n=>{index=nums.findIndex((v,j)=>j>index&&Math.abs(n-v)<.011);return index>=0;});
+  }
+  if(consumed===inputs.length&&ok)passed++;
+ }catch{unsupported=true;}
+ return {score:passed*50,feedback:unsupported?'لم يستطع المصحح تقييم البرنامج ضمن أوامر هذا الدرس. شغّله في المحرر وراجع النتيجة مع المعلم.':passed===2?'طابقت المخرجات معايير المهمة.':'راجع قراءة القيم وترتيب النتائج ثم جرّب البرنامج.'};
+}

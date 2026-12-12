@@ -1,0 +1,278 @@
+{
+  "grade": 11,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "جمع البيانات والتحقق من صحتها",
+      "start": 25,
+      "end": 44
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "التنبؤ باستخدام إكسل",
+      "start": 45,
+      "end": 60
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 61,
+      "end": 61
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "إنشاء نموذج تعلم الآلة",
+      "start": 86,
+      "end": 86
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي باستخدام البرمجة",
+      "start": 87,
+      "end": 92
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "مشروع الوحدة",
+      "start": 93,
+      "end": 93
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "التصميم الرسومي",
+      "start": 97,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "تصميم ملصق إعلاني",
+      "start": 117,
+      "end": 133
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "تصميم رسوم متحركة",
+      "start": 134,
+      "end": 146
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "مشروع الوحدة",
+      "start": 147,
+      "end": 147
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "حملة التسويق عبر البريد الإلكتروني",
+      "start": 197,
+      "end": 198
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "مشروع الوحدة",
+      "start": 199,
+      "end": 199
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "التنسيق باستخدام وسوم HTML",
+      "start": 205,
+      "end": 212
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "تصميم صفحات التنسيق النمطية",
+      "start": 213,
+      "end": 231
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "التصميم المستجيب للمواقع الإلكترونية",
+      "start": 252,
+      "end": 274
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "الموقع الإلكتروني التفاعلي",
+      "start": 275,
+      "end": 300
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "تصميم الموقع الإلكتروني",
+      "start": 232,
+      "end": 251
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "مشروع الوحدة",
+      "start": 315,
+      "end": 315
+    }
+  ],
+  "activities": [
+    {
+      "program": "sheets",
+      "task": "weather-alerts",
+      "page": 43
+    },
+    {
+      "program": "sheets",
+      "task": "range-five",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "negative-six",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "year-column",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "lodging-forecast",
+      "page": 60
+    },
+    {
+      "program": "sheets",
+      "task": "data-study",
+      "page": 61
+    },
+    {
+      "program": "ml",
+      "task": "transport",
+      "page": 86
+    },
+    {
+      "program": "ml",
+      "task": "wildlife",
+      "page": 93
+    },
+    {
+      "program": "scratch",
+      "task": "count-transport",
+      "page": 92
+    },
+    {
+      "program": "scratch",
+      "task": "ship-train",
+      "page": 92
+    },
+    {
+      "program": "scratch",
+      "task": "sort-wildlife",
+      "page": 93
+    },
+    {
+      "program": "inkscape",
+      "task": "logo",
+      "page": 116
+    },
+    {
+      "program": "inkscape",
+      "task": "school-name",
+      "page": 132
+    },
+    {
+      "program": "inkscape",
+      "task": "letter",
+      "page": 133
+    },
+    {
+      "program": "inkscape",
+      "task": "poster",
+      "page": 133
+    },
+    {
+      "program": "inkscape",
+      "task": "conference",
+      "page": 147
+    },
+    {
+      "program": "gimp",
+      "task": "national-gif",
+      "page": 146
+    },
+    {
+      "program": "gimp",
+      "task": "conference-gif",
+      "page": 147
+    },
+    {
+      "program": "campaign",
+      "task": "computer-shop",
+      "page": 198
+    },
+    {
+      "program": "campaign",
+      "task": "conference",
+      "page": 199
+    },
+    {
+      "program": "html",
+      "task": "civic-page",
+      "page": 212
+    },
+    {
+      "program": "html",
+      "task": "internal-css",
+      "page": 230
+    },
+    {
+      "program": "html",
+      "task": "external-css",
+      "page": 231
+    },
+    {
+      "program": "html",
+      "task": "responsive-image",
+      "page": 269
+    },
+    {
+      "program": "html",
+      "task": "old-info-alert",
+      "page": 298
+    },
+    {
+      "program": "html",
+      "task": "page-date",
+      "page": 299
+    },
+    {
+      "program": "html",
+      "task": "button-date",
+      "page": 300
+    },
+    {
+      "program": "html",
+      "task": "recipe",
+      "page": 250
+    },
+    {
+      "program": "html",
+      "task": "school-newsletter",
+      "page": 315
+    }
+  ]
+}

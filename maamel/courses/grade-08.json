@@ -1,0 +1,487 @@
+{
+  "grade": 8,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "إنتاج مقطع فيديو",
+      "lesson": "إنشاء فيلم",
+      "start": 25,
+      "end": 47
+    },
+    {
+      "term": 1,
+      "unit": "إنتاج مقطع فيديو",
+      "lesson": "التأثيرات البصرية",
+      "start": 48,
+      "end": 63
+    },
+    {
+      "term": 1,
+      "unit": "إنتاج مقطع فيديو",
+      "lesson": "مشروع الوحدة",
+      "start": 64,
+      "end": 64
+    },
+    {
+      "term": 1,
+      "unit": "مخطط المعلومات البياني",
+      "lesson": "مقدمة إلى مخطط المعلومات البياني",
+      "start": 69,
+      "end": 89
+    },
+    {
+      "term": 1,
+      "unit": "مخطط المعلومات البياني",
+      "lesson": "تخصيص التصميم",
+      "start": 90,
+      "end": 103
+    },
+    {
+      "term": 1,
+      "unit": "مخطط المعلومات البياني",
+      "lesson": "مشروع الوحدة",
+      "start": 104,
+      "end": 105
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المعاملات الشرطية والمعاملات المنطقية في بايثون",
+      "start": 112,
+      "end": 121
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الجمل الشرطية في البايثون",
+      "start": 122,
+      "end": 128
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "اتخاذ القرارات",
+      "start": 129,
+      "end": 137
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الشروط المتداخلة",
+      "start": 138,
+      "end": 143
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الحلقات",
+      "start": 144,
+      "end": 152
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الحلقات المتداخلة",
+      "start": 153,
+      "end": 162
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الدوال",
+      "start": 163,
+      "end": 171
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "جداول بيانات إكسل في بايثون",
+      "start": 172,
+      "end": 182
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 183,
+      "end": 183
+    },
+    {
+      "term": 2,
+      "unit": "جمع المعلومات",
+      "lesson": "قواعد البيانات والنماذج",
+      "start": 203,
+      "end": 217
+    },
+    {
+      "term": 2,
+      "unit": "جمع المعلومات",
+      "lesson": "التعامل مع قاعدة البيانات",
+      "start": 218,
+      "end": 225
+    },
+    {
+      "term": 2,
+      "unit": "جمع المعلومات",
+      "lesson": "مشروع الوحدة",
+      "start": 226,
+      "end": 227
+    },
+    {
+      "term": 2,
+      "unit": "تحليل البيانات",
+      "lesson": "العمليات الحسابية المركبة",
+      "start": 232,
+      "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "تحليل البيانات",
+      "lesson": "الدوال والمراجع",
+      "start": 245,
+      "end": 267
+    },
+    {
+      "term": 2,
+      "unit": "تحليل البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 268,
+      "end": 268
+    },
+    {
+      "term": 2,
+      "unit": "التواصل عبر الإنترنت",
+      "lesson": "أساسيات الشبكات",
+      "start": 273,
+      "end": 283
+    },
+    {
+      "term": 2,
+      "unit": "التواصل عبر الإنترنت",
+      "lesson": "أدوات التواصل والمواطنة الرقمية",
+      "start": 284,
+      "end": 295
+    },
+    {
+      "term": 2,
+      "unit": "التواصل عبر الإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 296,
+      "end": 296
+    },
+    {
+      "term": 2,
+      "unit": "المخططات البيانية",
+      "lesson": "المخططات البيانية المتقدمة",
+      "start": 300,
+      "end": 319
+    },
+    {
+      "term": 2,
+      "unit": "المخططات البيانية",
+      "lesson": "التعامل مع المخططات البيانية",
+      "start": 320,
+      "end": 331
+    },
+    {
+      "term": 2,
+      "unit": "المخططات البيانية",
+      "lesson": "مشروع الوحدة",
+      "start": 332,
+      "end": 332
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "التحكم في الروبوت",
+      "start": 339,
+      "end": 363
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "البرمجة التركيبية",
+      "start": 364,
+      "end": 390
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "مشروع الوحدة",
+      "start": 391,
+      "end": 391
+    }
+  ],
+  "activities": [
+    {
+      "program": "video",
+      "task": "hobby-film",
+      "page": 47
+    },
+    {
+      "program": "video",
+      "task": "wildlife-colors",
+      "page": 47
+    },
+    {
+      "program": "video",
+      "task": "wildlife-effects",
+      "page": 63
+    },
+    {
+      "program": "video",
+      "task": "hobby-effects",
+      "page": 63
+    },
+    {
+      "program": "video",
+      "task": "school-film",
+      "page": 64
+    },
+    {
+      "program": "canva",
+      "task": "zakat",
+      "page": 89
+    },
+    {
+      "program": "canva",
+      "task": "kingdom",
+      "page": 89
+    },
+    {
+      "program": "canva",
+      "task": "alzheimers",
+      "page": 89
+    },
+    {
+      "program": "canva",
+      "task": "education",
+      "page": 103
+    },
+    {
+      "program": "canva",
+      "task": "conduct",
+      "page": 103
+    },
+    {
+      "program": "canva",
+      "task": "trip",
+      "page": 103
+    },
+    {
+      "program": "canva",
+      "task": "team",
+      "page": 104
+    },
+    {
+      "program": "python",
+      "task": "three-operations",
+      "page": 121
+    },
+    {
+      "program": "python",
+      "task": "negative-for",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "descending-five",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "seven-while",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "sum-through",
+      "page": 152
+    },
+    {
+      "program": "python",
+      "task": "weather-branch",
+      "page": 137
+    },
+    {
+      "program": "python",
+      "task": "largest-three",
+      "page": 128
+    },
+    {
+      "program": "python",
+      "task": "basketball",
+      "page": 143
+    },
+    {
+      "program": "python",
+      "task": "times-table",
+      "page": 161
+    },
+    {
+      "program": "python",
+      "task": "number-pattern",
+      "page": 162
+    },
+    {
+      "program": "python",
+      "task": "average-function",
+      "page": 170
+    },
+    {
+      "program": "python",
+      "task": "max-function",
+      "page": 171
+    },
+    {
+      "program": "python",
+      "task": "welcome-function",
+      "page": 171
+    },
+    {
+      "program": "python",
+      "task": "pass-function",
+      "page": 171
+    },
+    {
+      "program": "python",
+      "task": "hourglass",
+      "page": 183
+    },
+    {
+      "program": "python",
+      "task": "nutrition-cell",
+      "page": 179
+    },
+    {
+      "program": "python",
+      "task": "nutrition-column",
+      "page": 182
+    },
+    {
+      "program": "python",
+      "task": "nutrition-low",
+      "page": 182
+    },
+    {
+      "program": "forms",
+      "task": "awareness",
+      "page": 217
+    },
+    {
+      "program": "forms",
+      "task": "library-needs",
+      "page": 226
+    },
+    {
+      "program": "sheets",
+      "task": "nutrition-filter",
+      "page": 225
+    },
+    {
+      "program": "sheets",
+      "task": "library-records",
+      "page": 227
+    },
+    {
+      "program": "sheets",
+      "task": "subject-votes",
+      "page": 240
+    },
+    {
+      "program": "sheets",
+      "task": "date-parts",
+      "page": 263
+    },
+    {
+      "program": "sheets",
+      "task": "mixed-copy",
+      "page": 264
+    },
+    {
+      "program": "sheets",
+      "task": "equipment-order",
+      "page": 268
+    },
+    {
+      "program": "sheets",
+      "task": "park-budget",
+      "page": 241
+    },
+    {
+      "program": "word",
+      "task": "networks-article",
+      "page": 296
+    },
+    {
+      "program": "sheets",
+      "task": "store-sales",
+      "page": 266
+    },
+    {
+      "program": "sheets",
+      "task": "utility-bills",
+      "page": 319
+    },
+    {
+      "program": "sheets",
+      "task": "invoice-diagram",
+      "page": 331
+    },
+    {
+      "program": "sheets",
+      "task": "research-graphs",
+      "page": 332
+    },
+    {
+      "program": "sheets",
+      "task": "after-school-chart",
+      "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "decelerate",
+      "page": 363
+    },
+    {
+      "program": "vex",
+      "task": "triangle-spiral",
+      "page": 363
+    },
+    {
+      "program": "vex",
+      "task": "difference-parity",
+      "page": 363
+    },
+    {
+      "program": "vex",
+      "task": "nine-squares",
+      "page": 389
+    },
+    {
+      "program": "vex",
+      "task": "four-squares",
+      "page": 389
+    },
+    {
+      "program": "vex",
+      "task": "maze-c",
+      "page": 390
+    },
+    {
+      "program": "vex",
+      "task": "petal-refactor",
+      "page": 388
+    },
+    {
+      "program": "vex",
+      "task": "flower-leaves",
+      "page": 389
+    },
+    {
+      "program": "vex",
+      "task": "flower-garden",
+      "page": 391
+    }
+  ]
+}

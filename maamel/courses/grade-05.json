@@ -1,0 +1,1006 @@
+{
+  "grade": 5,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "أجهزة الحاسب",
+      "start": 15,
+      "end": 24
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "أجزاء الحاسب",
+      "start": 25,
+      "end": 38
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "الملفات والمجلدات",
+      "start": 39,
+      "end": 54
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "مشروع الوحدة",
+      "start": 55,
+      "end": 55
+    },
+    {
+      "term": 1,
+      "unit": "التعامل مع المستندات",
+      "lesson": "الصور والرسومات",
+      "start": 62,
+      "end": 68
+    },
+    {
+      "term": 1,
+      "unit": "التعامل مع المستندات",
+      "lesson": "التنسيق المتقدم",
+      "start": 69,
+      "end": 80
+    },
+    {
+      "term": 1,
+      "unit": "التعامل مع المستندات",
+      "lesson": "إدراج الرسومات التوضيحية",
+      "start": 81,
+      "end": 89
+    },
+    {
+      "term": 1,
+      "unit": "التعامل مع المستندات",
+      "lesson": "التدقيق والطباعة",
+      "start": 90,
+      "end": 96
+    },
+    {
+      "term": 1,
+      "unit": "التعامل مع المستندات",
+      "lesson": "مشروع الوحدة",
+      "start": 97,
+      "end": 97
+    },
+    {
+      "term": 1,
+      "unit": "الوسائط المتعددة",
+      "lesson": "استخدام أجهزة الالتقاط وتحرير مقاطع الصوت",
+      "start": 103,
+      "end": 131
+    },
+    {
+      "term": 1,
+      "unit": "الوسائط المتعددة",
+      "lesson": "البحث عن الوسائط المتعددة وإنشاء وتحرير مقاطع الفيديو",
+      "start": 132,
+      "end": 154
+    },
+    {
+      "term": 1,
+      "unit": "الوسائط المتعددة",
+      "lesson": "مشروع الوحدة",
+      "start": 155,
+      "end": 155
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "كيفية تصميم برنامج",
+      "start": 162,
+      "end": 169
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "الكائنات في سكراتش",
+      "start": 170,
+      "end": 181
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "المعاملات الشرطية",
+      "start": 182,
+      "end": 192
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "الحركة في سكراتش",
+      "start": 193,
+      "end": 206
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "رسائل البث",
+      "start": 207,
+      "end": 216
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "الاستشعار",
+      "start": 217,
+      "end": 224
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "مشروع القطة والفأر",
+      "start": 225,
+      "end": 225
+    },
+    {
+      "term": 1,
+      "unit": "مراجعة الفصل الدراسي الأول",
+      "lesson": "اختبر نفسك",
+      "start": 228,
+      "end": 234
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "اختبر نفسك: تفسير برنامج البالون",
+      "start": 235,
+      "end": 235
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة والتفاعل في سكراتش",
+      "lesson": "اختبر نفسك: الحركة والبث والملامسة",
+      "start": 236,
+      "end": 237
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "الإنترنت والشبكة العنكبوتية",
+      "start": 245,
+      "end": 254
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "الإنترنت وأدوات التواصل",
+      "start": 255,
+      "end": 268
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "مشاركة الملفات",
+      "start": 269,
+      "end": 280
+    },
+    {
+      "term": 2,
+      "unit": "أدوات البحث والاتصال ومشاركة الملفات",
+      "lesson": "مشروع الوحدة",
+      "start": 281,
+      "end": 281
+    },
+    {
+      "term": 2,
+      "unit": "جداول البيانات",
+      "lesson": "الصفوف والأعمدة",
+      "start": 287,
+      "end": 302
+    },
+    {
+      "term": 2,
+      "unit": "جداول البيانات",
+      "lesson": "العمليات الحسابية",
+      "start": 303,
+      "end": 314
+    },
+    {
+      "term": 2,
+      "unit": "جداول البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 315,
+      "end": 315
+    },
+    {
+      "term": 2,
+      "unit": "وسائل التواصل الاجتماعي",
+      "lesson": "التدوين",
+      "start": 326,
+      "end": 346
+    },
+    {
+      "term": 2,
+      "unit": "وسائل التواصل الاجتماعي",
+      "lesson": "مشروع الوحدة",
+      "start": 352,
+      "end": 352
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "الروبوتات في حياتنا اليومية",
+      "start": 359,
+      "end": 367
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "استخدام التكرارات",
+      "start": 368,
+      "end": 382
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "رسم مكعب",
+      "start": 383,
+      "end": 408
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي في الواقع العملي",
+      "start": 411,
+      "end": 417
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت",
+      "lesson": "مشروع الوحدة",
+      "start": 409,
+      "end": 409
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "تقويم الفصل الدراسي الثاني",
+      "start": 419,
+      "end": 426
+    }
+  ],
+  "activities": [
+    {
+      "program": "review",
+      "task": "g5-computer-types",
+      "page": 20
+    },
+    {
+      "program": "review",
+      "task": "g5-controls-check",
+      "page": 21
+    },
+    {
+      "program": "review",
+      "task": "g5-interactive-controls",
+      "page": 22
+    },
+    {
+      "program": "review",
+      "task": "g5-choose-controller",
+      "page": 23
+    },
+    {
+      "program": "review",
+      "task": "g5-device-uses",
+      "page": 24
+    },
+    {
+      "program": "review",
+      "task": "g5-inside-case",
+      "page": 34
+    },
+    {
+      "program": "review",
+      "task": "g5-storage-names",
+      "page": 35
+    },
+    {
+      "program": "review",
+      "task": "g5-storage-sort",
+      "page": 36
+    },
+    {
+      "program": "review",
+      "task": "g5-printer-types",
+      "page": 37
+    },
+    {
+      "program": "review",
+      "task": "g5-system-components",
+      "page": 38
+    },
+    {
+      "program": "review",
+      "task": "g5-shortcut-symbol",
+      "page": 47
+    },
+    {
+      "program": "windows",
+      "task": "picture-shortcuts",
+      "page": 48
+    },
+    {
+      "program": "windows",
+      "task": "shortcut-race",
+      "page": 49
+    },
+    {
+      "program": "review",
+      "task": "g5-space-saving",
+      "page": 51
+    },
+    {
+      "program": "windows",
+      "task": "green-project",
+      "page": 52
+    },
+    {
+      "program": "windows",
+      "task": "file-compression",
+      "page": 54
+    },
+    {
+      "program": "windows",
+      "task": "storage-project",
+      "page": 55
+    },
+    {
+      "program": "word",
+      "task": "illustrated-facts",
+      "page": 66
+    },
+    {
+      "program": "word",
+      "task": "sports-inspection",
+      "page": 67
+    },
+    {
+      "program": "word",
+      "task": "popular-sports",
+      "page": 68
+    },
+    {
+      "program": "word",
+      "task": "weekend-paragraphs",
+      "page": 76
+    },
+    {
+      "program": "review",
+      "task": "g5-format-marks",
+      "page": 77
+    },
+    {
+      "program": "word",
+      "task": "vision-spacing",
+      "page": 78
+    },
+    {
+      "program": "word",
+      "task": "falcon-festival",
+      "page": 79
+    },
+    {
+      "program": "review",
+      "task": "g5-line-break",
+      "page": 80
+    },
+    {
+      "program": "review",
+      "task": "g5-diagram-purposes",
+      "page": 87
+    },
+    {
+      "program": "review",
+      "task": "g5-diagram-choice",
+      "page": 88
+    },
+    {
+      "program": "word",
+      "task": "design-process",
+      "page": 89
+    },
+    {
+      "program": "word",
+      "task": "family-hierarchy",
+      "page": 89
+    },
+    {
+      "program": "word",
+      "task": "nutrition-pyramid",
+      "page": 89
+    },
+    {
+      "program": "word",
+      "task": "security-proof",
+      "page": 94
+    },
+    {
+      "program": "word",
+      "task": "mosque-proof",
+      "page": 95
+    },
+    {
+      "program": "word",
+      "task": "coastal-vocabulary",
+      "page": 95
+    },
+    {
+      "program": "word",
+      "task": "oil-print",
+      "page": 96
+    },
+    {
+      "program": "word",
+      "task": "research-project",
+      "page": 97
+    },
+    {
+      "program": "windows",
+      "task": "photo-scan",
+      "page": 106
+    },
+    {
+      "program": "windows",
+      "task": "camera-transfer",
+      "page": 108
+    },
+    {
+      "program": "review",
+      "task": "g5-capture-basics",
+      "page": 126
+    },
+    {
+      "program": "review",
+      "task": "g5-capture-devices",
+      "page": 127
+    },
+    {
+      "program": "review",
+      "task": "g5-media-extensions",
+      "page": 128
+    },
+    {
+      "program": "review",
+      "task": "g5-audio-commands",
+      "page": 129
+    },
+    {
+      "program": "review",
+      "task": "g5-audio-purpose",
+      "page": 130
+    },
+    {
+      "program": "audacity",
+      "task": "forest",
+      "page": 131
+    },
+    {
+      "program": "audacity",
+      "task": "school-podcast",
+      "page": 131
+    },
+    {
+      "program": "media",
+      "task": "video-quality",
+      "page": 146
+    },
+    {
+      "program": "review",
+      "task": "g5-media-search",
+      "page": 148
+    },
+    {
+      "program": "media",
+      "task": "licensed-gallery",
+      "page": 149
+    },
+    {
+      "program": "media",
+      "task": "forest-resources",
+      "page": 150
+    },
+    {
+      "program": "media",
+      "task": "forest-media",
+      "page": 152
+    },
+    {
+      "program": "review",
+      "task": "g5-storyboard-tools",
+      "page": 153
+    },
+    {
+      "program": "media",
+      "task": "forest-story",
+      "page": 154
+    },
+    {
+      "program": "media",
+      "task": "gardens-film",
+      "page": 155
+    },
+    {
+      "program": "review",
+      "task": "algorithm-steps",
+      "page": 167
+    },
+    {
+      "program": "review",
+      "task": "flowchart-shapes",
+      "page": 168
+    },
+    {
+      "program": "scratch",
+      "task": "class-presentation-plan",
+      "page": 168
+    },
+    {
+      "program": "scratch",
+      "task": "red-triangle-center",
+      "page": 169
+    },
+    {
+      "program": "scratch",
+      "task": "feeding-hen",
+      "page": 180
+    },
+    {
+      "program": "review",
+      "task": "g5-sprite-costumes",
+      "page": 180
+    },
+    {
+      "program": "scratch",
+      "task": "aquarium",
+      "page": 181
+    },
+    {
+      "program": "scratch",
+      "task": "age-dialog",
+      "page": 189
+    },
+    {
+      "program": "scratch",
+      "task": "balloon-colors",
+      "page": 190
+    },
+    {
+      "program": "review",
+      "task": "weather-decisions",
+      "page": 191
+    },
+    {
+      "program": "scratch",
+      "task": "exam-result",
+      "page": 192
+    },
+    {
+      "program": "review",
+      "task": "scratch-stop-scope",
+      "page": 203
+    },
+    {
+      "program": "review",
+      "task": "scratch-headings",
+      "page": 203
+    },
+    {
+      "program": "scratch",
+      "task": "catch-balls",
+      "page": 204
+    },
+    {
+      "program": "scratch",
+      "task": "arrow-cat",
+      "page": 205
+    },
+    {
+      "program": "scratch",
+      "task": "city-dialog",
+      "page": 209
+    },
+    {
+      "program": "scratch",
+      "task": "space-dialog",
+      "page": 216
+    },
+    {
+      "program": "review",
+      "task": "broadcast-messages",
+      "page": 214
+    },
+    {
+      "program": "review",
+      "task": "broadcast-events",
+      "page": 215
+    },
+    {
+      "program": "scratch",
+      "task": "touch-balloon",
+      "page": 218
+    },
+    {
+      "program": "scratch",
+      "task": "touch-balloon-color",
+      "page": 219
+    },
+    {
+      "program": "scratch",
+      "task": "touch-balloon-pair",
+      "page": 219
+    },
+    {
+      "program": "scratch",
+      "task": "gobo-talk",
+      "page": 222
+    },
+    {
+      "program": "scratch",
+      "task": "gobo-follow",
+      "page": 222
+    },
+    {
+      "program": "scratch",
+      "task": "pointer-dodge",
+      "page": 222
+    },
+    {
+      "program": "review",
+      "task": "sensing-blocks",
+      "page": 223
+    },
+    {
+      "program": "scratch",
+      "task": "color-bottles-pair",
+      "page": 223
+    },
+    {
+      "program": "scratch",
+      "task": "color-bottles",
+      "page": 223
+    },
+    {
+      "program": "scratch",
+      "task": "giga-talk",
+      "page": 224
+    },
+    {
+      "program": "scratch",
+      "task": "soccer-kick",
+      "page": 224
+    },
+    {
+      "program": "scratch",
+      "task": "cat-mouse",
+      "page": 225
+    },
+    {
+      "program": "review",
+      "task": "g5-check-228",
+      "page": 228
+    },
+    {
+      "program": "review",
+      "task": "g5-check-229",
+      "page": 229
+    },
+    {
+      "program": "review",
+      "task": "g5-check-230",
+      "page": 230
+    },
+    {
+      "program": "review",
+      "task": "g5-check-231",
+      "page": 231
+    },
+    {
+      "program": "review",
+      "task": "g5-check-232",
+      "page": 232
+    },
+    {
+      "program": "review",
+      "task": "g5-check-233",
+      "page": 233
+    },
+    {
+      "program": "review",
+      "task": "g5-check-234",
+      "page": 234
+    },
+    {
+      "program": "scratch",
+      "task": "favorite-balloon",
+      "page": 235
+    },
+    {
+      "program": "scratch",
+      "task": "basketball-loop",
+      "page": 236
+    },
+    {
+      "program": "review",
+      "task": "baseball-blanks",
+      "page": 237
+    },
+    {
+      "program": "review",
+      "task": "broadcast-match",
+      "page": 237
+    },
+    {
+      "program": "scratch",
+      "task": "baseball-catch",
+      "page": 237
+    },
+    {
+      "program": "web",
+      "task": "park-search",
+      "page": 246
+    },
+    {
+      "program": "web",
+      "task": "ien-favorite",
+      "page": 249
+    },
+    {
+      "program": "web",
+      "task": "translator-phrase",
+      "page": 250
+    },
+    {
+      "program": "web",
+      "task": "three-favorites",
+      "page": 254
+    },
+    {
+      "program": "review",
+      "task": "network-scope",
+      "page": 252
+    },
+    {
+      "program": "web",
+      "task": "search-math",
+      "page": 254
+    },
+    {
+      "program": "web",
+      "task": "search-translation",
+      "page": 254
+    },
+    {
+      "program": "word",
+      "task": "traditional-food",
+      "page": 253
+    },
+    {
+      "program": "review",
+      "task": "teams-basics",
+      "page": 266
+    },
+    {
+      "program": "review",
+      "task": "teams-controls",
+      "page": 267
+    },
+    {
+      "program": "teams",
+      "task": "request-block",
+      "page": 259
+    },
+    {
+      "program": "teams",
+      "task": "presence",
+      "page": 263
+    },
+    {
+      "program": "teams",
+      "task": "video-call",
+      "page": 264
+    },
+    {
+      "program": "teams",
+      "task": "class-chat",
+      "page": 268
+    },
+    {
+      "program": "teams",
+      "task": "group-chat",
+      "page": 263
+    },
+    {
+      "program": "cloud",
+      "task": "shared-meals",
+      "page": 277
+    },
+    {
+      "program": "review",
+      "task": "drive-basics",
+      "page": 276
+    },
+    {
+      "program": "review",
+      "task": "drive-access",
+      "page": 277
+    },
+    {
+      "program": "review",
+      "task": "account-terms",
+      "page": 278
+    },
+    {
+      "program": "slides",
+      "task": "saudi-population",
+      "page": 281
+    },
+    {
+      "program": "sheets",
+      "task": "marks-table",
+      "page": 287
+    },
+    {
+      "program": "sheets",
+      "task": "marks-width",
+      "page": 289
+    },
+    {
+      "program": "sheets",
+      "task": "marks-format",
+      "page": 298
+    },
+    {
+      "program": "sheets",
+      "task": "marks-sum",
+      "page": 304
+    },
+    {
+      "program": "sheets",
+      "task": "marks-merge",
+      "page": 291
+    },
+    {
+      "program": "sheets",
+      "task": "marks-summary",
+      "page": 311
+    },
+    {
+      "program": "review",
+      "task": "sheet-editing",
+      "page": 299
+    },
+    {
+      "program": "review",
+      "task": "sheet-fit",
+      "page": 300
+    },
+    {
+      "program": "review",
+      "task": "sheet-structure",
+      "page": 301
+    },
+    {
+      "program": "review",
+      "task": "sheet-functions",
+      "page": 312
+    },
+    {
+      "program": "sheets",
+      "task": "population-workbook",
+      "page": 315
+    },
+    {
+      "program": "blog",
+      "task": "create-blog",
+      "page": 330
+    },
+    {
+      "program": "blog",
+      "task": "publish-post",
+      "page": 341
+    },
+    {
+      "program": "blog",
+      "task": "blog-replies",
+      "page": 343
+    },
+    {
+      "program": "blog",
+      "task": "museum-blog",
+      "page": 352
+    },
+    {
+      "program": "robot",
+      "task": "circle",
+      "page": 362
+    },
+    {
+      "program": "robot",
+      "task": "wheel-circle",
+      "page": 367
+    },
+    {
+      "program": "robot",
+      "task": "loop-triangle",
+      "page": 372
+    },
+    {
+      "program": "robot",
+      "task": "loop-rectangle",
+      "page": 378
+    },
+    {
+      "program": "robot",
+      "task": "loop-hexagon",
+      "page": 389
+    },
+    {
+      "program": "robot",
+      "task": "cube",
+      "page": 400
+    },
+    {
+      "program": "robot",
+      "task": "pentagon",
+      "page": 405
+    },
+    {
+      "program": "robot",
+      "task": "octagon",
+      "page": 405
+    },
+    {
+      "program": "clipchamp",
+      "task": "compose-film",
+      "page": 417
+    },
+    {
+      "program": "robot",
+      "task": "house-tree",
+      "page": 409
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-419",
+      "page": 419
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-420",
+      "page": 420
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-421",
+      "page": 421
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-422",
+      "page": 422
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-423",
+      "page": 423
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-424",
+      "page": 424
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-425",
+      "page": 425
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-426",
+      "page": 426
+    }
+  ]
+}

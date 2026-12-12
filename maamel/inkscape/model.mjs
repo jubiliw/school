@@ -1,0 +1,20 @@
+import {result,taskId} from '../office-common/model.mjs';
+export const tasks=[
+ ['logo',116,'تصميم شعار المدرسة','صمّم شعارًا باستخدام أشكال أو مسارات ونص، ثم صدّره بخلفية شفافة لاستخدامه في الملصق.'],
+ ['school-name',132,'تنسيق اسم المدرسة','اكتب اسم المدرسة، وحدّد نوع الخط وحجمه ولونه ثم أضف ظلًا للحروف.'],
+ ['letter',133,'خطاب إلى ولي الأمر','حدّد أبعاد الخطاب، واستورد شعارك ثم ضع اسم المدرسة أسفله واكتب الخطاب الموجه إلى ولي الأمر.'],
+ ['poster',133,'ملصق السلامة المرورية','أنشئ ملصقًا مدرسيًا عن السلامة المرورية، واجمع رسالتك البصرية والنصية في صفحة واحدة.'],
+ ['conference',147,'ملصق مؤتمر السلامة المرورية','أنشئ ملصق المؤتمر بعنوان وصورة مناسبة وتفاصيل المؤتمر، وأدرج شعارك.']
+].map(([id,page,title,instructions])=>({id,page,title,instructions}));
+export const initial=()=>({width:640,height:480,objects:[],revision:0,exported:null});
+export function grade(s,task){
+ const shapes=(s?.objects||[]).filter(o=>o&&o.w>0&&o.h>0&&o.x<s.width&&o.y<s.height&&o.x+o.w>0&&o.y+o.h>0);
+ const texts=shapes.filter(o=>o.kind==='text'&&o.text?.trim()),graphic=shapes.filter(o=>['rect','ellipse','path'].includes(o.kind)),pics=shapes.filter(o=>o.kind==='image'&&/^data:image\/png;base64,/.test(o.src));
+ const words=texts.map(t=>t.text).join(' '),subject=/مرور|طريق|طرق|قيادة|حزام/.test(words);
+ switch(taskId(task)){
+ case 'logo':return result([[graphic.length>0,'رسم متجهي'],[graphic.length>1||texts.length>0,'تكوين الشعار'],[shapes.length>0&&s.exported===s.revision,'تصدير النسخة الحالية بخلفية شفافة']]);
+ case 'school-name':return result([[texts.length>0,'اسم المدرسة'],[texts.some(t=>t.font&&t.size>0&&/^#[0-9a-f]{6}$/i.test(t.fill)),'خصائص الخط'],[texts.some(t=>t.shadow),'ظل النص']]);
+ case 'letter':return result([[s.width>0&&s.height>s.width,'صفحة خطاب عمودية'],[pics.length>0,'إدراج الشعار'],[pics.some(p=>texts.some(t=>t.y>=p.y+p.h)),'النص أسفل الشعار'],[/ولي|الأمر|الأسرة/.test(words),'نص موجّه لولي الأمر']]);
+ default:return result([[subject,'موضوع السلامة المرورية'],[texts.length>=2,'العنوان والتفاصيل'],[pics.length>0||graphic.length>0,'رسم أو صورة مناسبة'],...(taskId(task)==='conference'?[[/مؤتمر/.test(words)&&pics.length>0,'صورة وعنوان المؤتمر']]:[])]);
+ }
+}

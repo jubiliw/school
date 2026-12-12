@@ -1,0 +1,111 @@
+import {houseChecks} from './house.mjs';
+import {sensors,defaultObjects} from './scene.mjs';
+import {run,assess,near} from '../scratch/runtime.mjs';
+export const tasks=[
+ ['obstacle-turn','الانعطاف عند العوائق',376,'ضع العوائق المثلثة والمستطيلة كما في خريطة الكتاب واعرض مسار الروبوت. اجعله يستدير يمينًا ٩٠ درجة عند اكتشاف عائق على مسافة ١٠ سم أو أقل.'],
+ ['guard','مشروع الروبوت الحارس',378,'ارسم طريقًا حول المنزل واختر نقطة الانطلاق. تحرك بسرعة ٣٠٪ مع إضاءة خضراء، واستشعر الشخص في الطريق. أوقف المحركات وأضئ الأحمر عندما تصل المسافة إلى ١٠ سم أو أقل.'],
+ ['stop-25','أكمل برنامج مستشعر المسافة',393,'تقدم بالروبوت ثم أوقفه عندما تقل المسافة عن ٢٥ سم.'],
+ ['stop-green','أكمل برنامج مستشعر اللون',393,'أكمل البرنامج حتى يتوقف الروبوت على المنطقة الخضراء.'],
+ ['stop-red','ترتيب لبنات التوقف على الأحمر',394,'رتب لبنات الحركة والانتظار والتوقف لكي يتوقف الروبوت على الأحمر.'],
+ ['avoid-wall','انعطاف الروبوت عند العائق',362,'تحرك نحو العائق. عند مسافة ٢٥ سم أو أقل أوقف المحرك وانتظر ١٠٠٠ مللي ثانية ثم استدر ١٨٠ درجة.'],
+ ['signal-brown','التوقف على الأسود',375,'أضف مساحتين بنية وسوداء إلى الخريطة. برمج الحركة وإضاءة الضوء الأحمر على البني، ثم التوقف على الأسود.'],
+ ['green-signal','إشارة مستشعر اللون',362,'برمج الروبوت للتحرك من النقطة A. اجعله يومض بالأخضر عند قراءة سطح أخضر وبالبرتقالي عند قراءة أي لون آخر.'],
+
+ ['stop-before-rock','توقّف قبل العائق',347,'برمج الروبوت ليتقدم وينتظر حتى تصبح المسافة أمامه أقل من ٢٠ سم ثم أوقف المحركات. حرّك العائق وأعد اختبار البرنامج.'],
+ ['stop-on-yellow','توقّف عند اللون الأصفر',347,'حرّك الروبوت للأمام حتى يكتشف المستشعر المساحة الصفراء ثم أوقفه.'],
+
+ ['house-tree','مشروع المنزل والشجرة',409,'ارسم سقفًا مثلثًا وجدران المنزل، ثم الأرض وجذع الشجرة وتاجها الدائري بسرعة منخفضة. فعّل المسار واعرض قبل رسم كل جزء رسالته: السطح، المبنى، الأرض، جذع الشجرة، أوراق الشجرة. يعتمد فحص السرعة في المعمل حدًا تدريبيًا قدره ٤٠٪.'],
+ ['cube','رسم مكعب ورسائل شاشة EV3',400,'استدر ٣٠ درجة وارسم سداسيًا طول ضلعه ٤٠ سم. اعرض «اكتمل المضلع السداسي» لمدة ٢٠٠٠ مللي ثانية وامسح الشاشة. ارسم المعين بزاويتي ١٢٠ و٦٠، وأصدر النغمات وفق الشكل ثم اعرض «اكتمل المكعب».'],
+ ['pentagon','الرسم الخماسي',405,'اعرض اسم المضلع الخماسي لمدة ٣٠٠٠ مللي ثانية. ارسم خمسة أضلاع طول كل منها ٣٠ سم، واستدر ٧٢ درجة وأصدر نغمة بعد كل انعطاف.'],
+ ['octagon','الرسم الثماني',405,'اعرض اسم المضلع الثماني لمدة ٣٠٠٠ مللي ثانية. ارسم ثمانية أضلاع طول كل منها ٣٠ سم، واستدر ٤٥ درجة وأصدر نغمة بعد كل انعطاف.'],
+ ['wheel-circle','دائرة بسرعتين محددتين',367,'وجّه الروبوت للأمام بسرعة ٦٠ للمحرك الأيسر و٢٨ للأيمن. عدّل المسافة حتى يعود إلى البداية بعد دورة واحدة.'],
+ ['loop-triangle','مثلث باستخدام التكرار',372,'كرّر التقدم ٨٠ سم والاستدارة يمينًا ١٢٠ درجة ثلاث مرات لرسم مثلث مغلق.'],
+ ['loop-rectangle','مستطيل باستخدام التكرار',378,'كرّر مرتين: تقدم ١٠٠ سم، استدر يمينًا ٩٠ درجة، تقدم ٥٠ سم، ثم استدر يمينًا ٩٠ درجة.'],
+ ['loop-hexagon','رسم الشكل السداسي',389,'كرّر التقدم ٤٠ سم والاستدارة يمينًا ٦٠ درجة ثم إصدار نغمة، حتى ترسم ستة أضلاع متساوية.'],
+ ['return','الذهاب والعودة',287,'تحرك للأمام ١٠٠ سم بسرعة ٣٠، ثم عُد إلى موضع البداية بالسرعة والمسافة نفسيهما.'],
+ ['backward-30','تحرّك للخلف',291,'ركّب لبنة القيادة للخلف بسرعة ٦٠٪ ولمسافة ٣٠ سم. شغّل المحاكاة وتحقق من موضع التوقف.'],
+ ['draw-first-path','مسار التوجيه بعد خط طويل',296,'تقدم ١٠٠ سم بسرعة ٥٠، ثم وجّه للأمام مسافة ٦٠ سم بسرعة ١٠ للمحرك الأيسر و٥٠ للأيمن. قارن الأثر بصورة الكتاب.'],
+ ['draw-angle-path','الاستدارة ثم الرجوع',296,'تقدم ٣٠ سم بسرعة ٥٠، واستدر يمينًا ٤٥ درجة بسرعة ٥٠، ثم ارجع ٣٠ سم بسرعة ٣٠. قارن الأثر بصورة الكتاب.'],
+ ['draw-loop-path','التوجيه بين خطين',296,'تقدم ٣٠ سم بسرعة ٥٠، ثم وجّه للأمام مسافة ١٢٥ سم بسرعتي ٢٥ و٥٠ للمحركين الأيسر والأيمن. تقدم ٣٠ سم أخرى بسرعة ٥٠.'],
+ ['compare-motors','قارن القيادة بالتوجيه',297,'اختبر الحركة المستقيمة ٢٠ سم بسرعة ٣٠، ثم التوجيه للأمام ٢٠ سم بسرعة ١٠ للمحرك الأيسر و٣٠ للأيمن. لاحظ كيف تتغير زاوية الروبوت.'],
+ ['speed','غيّر سرعة الروبوت',291,'تقدّم ٥٠ سم بسرعة ٥٠، ثم تابع ٥٠ سم أخرى بسرعة ١٠٠.'],
+ ['steering','منعطفا المسار',295,'تقدم ٨٠ سم بسرعة ٥٠. وجّه لمسافة ٦٨ سم بالسرعتين ١٠٠ و٤٠ للمحركين الأيسر والأيمن. تابع ٨٠ سم بسرعتين متساويتين ٥٠، ثم وجّه لمسافة ٥٠ سم بسرعتي ٦٥ و٢٠.'],
+ ['circle','دائرة كاملة',298,'استخدم لبنة التوجيه بمحركين غير متساويين. عدّل المسافة حتى تغلق مسارًا دائريًا واحدًا.'],
+ ['two-circles','دائرتان على خط',299,'تقدم على خط وارسم دائرتين مختلفتي الحجم بلبنتي توجيه، مع تقدم مستقيم بينهما ثم بعدهما.'],
+ ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
+].map(([id,title,page,instructions])=>({id,title,page,instructions}));
+export const initial=(task)=>({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:['stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
+export function grade(s,id){
+ const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
+ if(id==='guard'||id==='obstacle-turn'){
+  const guard=id==='guard',checks=r.trace.filter(e=>e.op==='ifRange'&&e.condition&&e.limit===10);
+  const after=(op,predicate)=>checks.some(c=>r.trace.some(e=>e.op===op&&e.start>=c.start&&e.end<=c.end&&predicate(e)));
+  if(!guard)return assess([['تحديد العوائق المطلوبة',s.objects?.some(o=>o.shape==='triangle')&&s.objects?.filter(o=>o.shape==='box').length>=2],['إظهار المسار',s.trail===true],['حركة باتجاه العائق',r.frames.some(f=>Math.hypot(f.x-r.origin.x,f.y-r.origin.y)>1)],['استدارة عند الاكتشاف',r.valid&&after('turn',e=>near(e.toAngle-e.angle,90))]]);
+  return assess([['وجود طريق وعائق',s.objects?.some(o=>o.shape==='area')&&s.objects?.some(o=>!o.shape.startsWith('area'))],['الحركة بسرعة ٣٠',r.trace.some(e=>e.op==='motorsOn'&&e.speed===30)&&r.frames.length>0],['الضوء الأخضر أثناء الجولة',r.trace.some(e=>e.op==='evLight'&&e.lamp==='green'&&e.start<(checks[0]?.start??0))],['التوقف عند الشخص',r.valid&&after('motorsOff',e=>e.x===r.x&&e.y===r.y)],['ضوء الإنذار',after('evLight',e=>e.lamp==='red')]]);
+ }
+ if(id==='avoid-wall'){
+  const passes=r.trace.filter(e=>e.op==='ifRange'&&e.condition);
+  const reaction=passes.find(e=>{const events=r.trace.filter(t=>t.start>=e.start&&t.end<=e.end);const stop=events.find(t=>t.op==='motorsOff'),wait=events.find(t=>t.op==='pauseMs'&&t.end-t.start===1000);return stop&&wait&&stop.start<=wait.start&&events.some(t=>t.op==='turn'&&near(Math.abs(t.toAngle-t.angle),180)&&t.start>=wait.end);});
+  return assess([['تقدم نحو العائق',r.frames.some(f=>f.x>r.origin.x)],['قرار عند ٢٥ سم',passes.some(e=>e.limit===25)],['توقف وانتظار ثم انعطاف عند الاكتشاف',!!reaction],['تنفيذ سليم',r.valid&&!!reaction&&passes.some(e=>e.limit===25)]]);
+ }
+ if(id==='signal-brown'){
+  const here=e=>sensors(s.objects,e).color.toLowerCase(),lit=r.trace.find(e=>e.op==='evLight'&&e.lamp==='red'&&here(e)==='#a52a2a');
+  const stop=r.trace.find(e=>e.op==='motorsOff'&&here(e)==='#000000'&&lit&&e.start>=lit.start);
+  return assess([['مساحة بنية وأخرى سوداء', ['#a52a2a','#000000'].every(c=>s.objects?.some(o=>o.shape?.startsWith('area')&&o.color.toLowerCase()===c))],['إضاءة حمراء على البني',!!lit],['توقف على الأسود بعد المرور بالبني',r.valid&&!!stop&&near(stop.x,r.x)&&near(stop.y,r.y)]]);
+ }
+ if(id==='green-signal'){
+  const lights=r.trace.filter(e=>e.op==='evLight'),onGreen=e=>sensors(s.objects,e).color.toLowerCase()==='#00ff00';
+  return assess([['تحرك الروبوت',r.valid&&r.frames.length>0],['وميض أخضر على الأخضر',lights.some(e=>onGreen(e)&&e.lamp==='green'&&e.mode==='flash')],['وميض برتقالي في غير ذلك',lights.some(e=>!onGreen(e)&&e.lamp==='orange'&&e.mode==='flash')],['متابعة اللون أثناء الحركة',r.valid&&lights.some(onGreen)&&lights.some(e=>!onGreen(e))&&lights.every(e=>e.mode==='flash'&&e.lamp===(onGreen(e)?'green':'orange'))]]);
+ }
+ if(['stop-25','stop-red','stop-green','stop-before-rock','stop-on-yellow'].includes(id)){
+  const range=['stop-25','stop-before-rock'].includes(id),op=range?'waitRange':'waitColor',idx=r.trace.findIndex(e=>e.op===op),e=r.trace[idx];
+  return assess([['قيادة مستمرة قبل الانتظار',idx>0&&r.trace.slice(0,idx).some(b=>b.op==='motorsOn')],['ضبط شرط المستشعر',!!e&&(range?e.limit===(id==='stop-25'?25:20):e.target===({'stop-red':'#ff0000','stop-green':'#00ff00','stop-on-yellow':'#ffff00'}[id]))],['اكتشاف الهدف بعد الحركة',r.valid&&e?.reached&&!e.startedAtTarget&&Math.hypot(e.toX-e.x,e.toY-e.y)>0],['إيقاف الروبوت عند الهدف',r.valid&&e?.reached&&r.trace[idx+1]?.op==='motorsOff'&&r.x===e.toX&&r.y===e.toY]]);
+ }
+ if(!r.valid||!tr.length)return {score:0,feedback:'أضف لبنات حركة صحيحة ثم اختبر المسار.'};
+ const back=Math.hypot(r.x-r.origin.x,r.y-r.origin.y)<2;
+ const drive=(e,n,v,d)=>e&&e.direction===d&&e.distance===n&&e.left===v&&e.right===v;
+ const forward=e=>e&&(e.op==='drive'||e.op==='steer')&&e.left===e.right&&e.left>0&&e.direction==='forward'&&e.distance>0;
+ const circle=e=>e?.op==='steer'&&Math.abs(Math.abs(e.toAngle-e.angle)-360)<6 && Math.hypot(e.toX-e.x,e.toY-e.y)<3;
+ let c;
+ switch(id){
+ case 'house-tree':c=houseChecks(r,s.trail);break;
+ case 'cube':{
+  const motion=tr.slice(1),edges=motion.filter((_,i)=>i%2===0),turns=motion.filter((_,i)=>i%2);
+  const angles=[60,60,60,60,60,60,120,60,120,60];
+  const firstText=r.trace.find(e=>e.op==='lcd'&&e.text==='اكتمل المضلع السداسي'),last=r.trace.at(-1),clear=r.trace.find(e=>e.op==='clearLCD');
+  c=[['الاتجاه الأولي للسداسي',tr[0]?.op==='turn'&&near(tr[0].toAngle-tr[0].angle,30)],['عشرة أضلاع بطول ٤٠',edges.length===10&&edges.every(e=>forward(e)&&e.distance===40)],['زوايا السداسي والمعين',turns.length===10&&turns.every((e,i)=>e.op==='turn'&&near(e.toAngle-e.angle,angles[i]))&&back],['رسالة السداسي ثم انتظار ومسح',firstText&&turns.length===10&&firstText.start>=turns[5].end&&clear&&clear.start-firstText.start===2000&&clear.start<=edges[6].start],['النغمات أثناء الرسم',r.trace.filter(e=>e.op==='tone').length===8],['رسالة النهاية',last?.op==='lcd'&&last.text==='اكتمل المكعب']];break;
+ }
+ case 'pentagon':case 'octagon':{
+  const count=id==='pentagon'?5:8,edges=tr.filter((_,i)=>i%2===0),turns=tr.filter((_,i)=>i%2),events=r.trace.filter(e=>e.op!=='repeat'),name=count===5?'خماسي':'ثماني';
+  c=[['اسم الشكل على الشاشة قبل الحركة',events[0]?.op==='lcd'&&events[0].text.includes(name)&&tr[0].start-events[0].start===3000],['عدد الأضلاع وأطوالها',edges.length===count&&edges.every(e=>forward(e)&&e.distance===30)],['زوايا المضلع وإغلاقه',back&&turns.length===count&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,360/count))],['نغمة بعد كل انعطاف',turns.length===count&&turns.every(e=>events[events.indexOf(e)+1]?.op==='tone')]];break;
+ }
+ case 'wheel-circle':c=[['سرعتا المحركين ٦٠ و٢٨',tr.length===1&&tr[0].op==='steer'&&tr[0].direction==='forward'&&tr[0].left===60&&tr[0].right===28],['دائرة مغلقة واحدة',tr.length===1&&circle(tr[0])]];break;
+ case 'loop-triangle':case 'loop-rectangle':case 'loop-hexagon':{
+  const rectangle=id==='loop-rectangle',hex=id==='loop-hexagon',sides=rectangle?4:hex?6:3,count=rectangle?2:sides;
+  const lengths=rectangle?[100,50]:hex?[40]:[80];
+  const moves=hex&&tr[0]?.op==='turn'&&near(tr[0].toAngle-tr[0].angle,30)?tr.slice(1):tr;
+  const turns=moves.filter((_,i)=>i%2),edges=moves.filter((_,i)=>i%2===0);
+  c=[['لبنة تكرار تحيط بالحركات',s.blocks.some(b=>b.op==='repeat'&&b.n===count&&b.body?.some(a=>a.op==='drive')&&b.body?.some(a=>a.op==='turn'))],['أطوال الأضلاع',edges.length===sides&&edges.every((e,i)=>forward(e)&&near(e.distance,lengths[i%lengths.length]))],['زوايا الاستدارة وإغلاق المسار',back&&turns.length===sides&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,360/sides))]];
+  if(hex)c.push(['نغمة عند كل رأس',r.trace.filter(e=>e.op==='tone').length===6&&s.blocks.some(b=>b.op==='repeat'&&b.body?.at(-1)?.op==='tone')]);break;
+ }
+ case 'return':c=[['قيادة للأمام',drive(tr[0],100,30,'forward')],['قيادة للخلف',drive(tr[1],100,30,'back')],['العودة بنهاية حركتين',tr.length===2&&back]];break;
+ case 'backward-30':c=[['قيادة للخلف بسرعة ٦٠',tr[0]?.direction==='back'&&tr[0].left===60&&tr[0].right===60],['التوقف بعد ٣٠ سم للخلف',tr.length===1&&near(r.x-r.origin.x,-30)&&near(r.y,r.origin.y)]];break;
+ case 'draw-angle-path':c=[['تقدم ٣٠ سم',drive(tr[0],30,50,'forward')],['استدارة ٤٥ درجة يمينًا',tr[1]?.op==='turn'&&tr[1].speed===50&&near(tr[1].toAngle-tr[1].angle,45)],['رجوع ٣٠ سم',tr.length===3&&drive(tr[2],30,30,'back')]];break;
+ case 'draw-first-path':case 'draw-loop-path':case 'compare-motors':{
+  const first=id==='draw-first-path',loop=id==='draw-loop-path',steer=tr[1];
+  const [distance,speed,left,right,arc]=first?[100,50,10,50,60]:loop?[30,50,25,50,125]:[20,30,10,30,20];
+  c=[['حركة مستقيمة بالسرعة والمسافة المحددتين',drive(tr[0],distance,speed,'forward')],['توجيه بالمحركين مع تغير اتجاه الروبوت',steer?.op==='steer'&&steer.direction==='forward'&&steer.left===left&&steer.right===right&&steer.distance===arc&&!near(steer.toAngle,steer.angle)],['نهاية المسار',loop?tr.length===3&&drive(tr[2],30,50,'forward'):tr.length===2]];
+  break;
+ }
+ case 'speed':c=[['الجزء الأول',drive(tr[0],50,50,'forward')],['الجزء الثاني',drive(tr[1],50,100,'forward')],['المسافة الإجمالية ١٠٠ سم',tr.length===2&&near(r.x-r.origin.x,100)]];break;
+ case 'steering':c=[['تقدم ٨٠ سم',drive(tr[0],80,50,'forward')],['الانعطاف الأول',tr[1]?.op==='steer'&&tr[1].left===100&&tr[1].right===40&&tr[1].distance===68&&tr[1].direction==='forward'],['تقدم بعد المنعطف',drive(tr[2],80,50,'forward')],['الانعطاف الثاني',tr.length===4&&tr[3]?.left===65&&tr[3]?.right===20&&tr[3]?.distance===50&&tr[3]?.direction==='forward']];break;
+ case 'circle':c=[['التوجيه بسرعتين مختلفتين',tr.some(e=>e.op==='steer'&&e.left!==e.right)],['دورة واحدة مغلقة',tr.length===1&&circle(tr[0])]];break;
+ case 'two-circles':c=[['ثلاث مراحل مستقيمة',tr.length===5&&[0,2,4].every(i=>forward(tr[i]))],['الدائرة الأولى',circle(tr[1])],['الدائرة الثانية بحجم مختلف',circle(tr[3])&&Math.abs(tr[3].distance-(tr[1]?.distance??0))>5]];break;
+ case 'square':{
+ const straights=tr.filter(forward), corners=tr.filter(e=>['turn','steer'].includes(e.op)&&near(e.toAngle-e.angle,90,4));
+ c=[['أربعة أضلاع متساوية',straights.length===4&&straights.every(e=>near(e.distance,straights[0].distance,.5))],['أربع زوايا قائمة يمينًا',corners.length===4],['تعاقب الأضلاع والزوايا وإغلاق المسار',tr.length===8&&tr.every((e,i)=>i%2?corners.includes(e):forward(e))&&back]];break;
+ }
+ default:return {score:0,feedback:'نشاط غير معروف.'};
+ }
+ return assess(c);
+}

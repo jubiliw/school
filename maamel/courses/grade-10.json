@@ -1,0 +1,449 @@
+{
+  "grade": 10,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "تمثيل البيانات",
+      "start": 13,
+      "end": 25
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "مشروع الوحدة",
+      "start": 68,
+      "end": 68
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 115,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "العمل مع المستندات عبر الإنترنت",
+      "start": 71,
+      "end": 78
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الخرائط الذهنية",
+      "start": 106,
+      "end": 114
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الاجتماعات عبر الإنترنت",
+      "start": 79,
+      "end": 91
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "بث العرض التقديمي",
+      "start": 92,
+      "end": 98
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "إدارة الملاحظات",
+      "start": 99,
+      "end": 105
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "الصحة والبيئة",
+      "start": 145,
+      "end": 153
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "مشروع الوحدة",
+      "start": 154,
+      "end": 155
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "إنشاء موقع إلكتروني بلغة HTML",
+      "start": 159,
+      "end": 172
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "بنية المحتوى",
+      "start": 173,
+      "end": 187
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "إنشاء نموذج بلغة HTML",
+      "start": 188,
+      "end": 198
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "مشروع الوحدة",
+      "start": 199,
+      "end": 199
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "أساسيات تحرير الصور",
+      "start": 221,
+      "end": 234
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "الطبقات",
+      "start": 235,
+      "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "مشروع الوحدة",
+      "start": 272,
+      "end": 273
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "إنشاء رسومات ثنائية الأبعاد",
+      "start": 263,
+      "end": 271
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "مبادئ تصميم مستندات الأعمال",
+      "start": 286,
+      "end": 298
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "نماذج الأعمال ١",
+      "start": 299,
+      "end": 317
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "نماذج الأعمال ٢",
+      "start": 318,
+      "end": 326
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "تقارير الأعمال",
+      "start": 327,
+      "end": 332
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "مشروع الوحدة",
+      "start": 333,
+      "end": 333
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "بناء شبكة محلية",
+      "start": 380,
+      "end": 380
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "إنشاء اتصال إنترنت عبر الكابل",
+      "start": 381,
+      "end": 395
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "مشروع الوحدة",
+      "start": 396,
+      "end": 396
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "مقدمة إلى المايكروبت",
+      "start": 401,
+      "end": 424
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "المتغيرات والتكرارات",
+      "start": 425,
+      "end": 439
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "اتخاذ القرارات",
+      "start": 440,
+      "end": 453
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "مشروع الوحدة",
+      "start": 454,
+      "end": 454
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي رفيقًا دراسيًا",
+      "start": 455,
+      "end": 457
+    }
+  ],
+  "activities": [
+    {
+      "program": "media",
+      "task": "bitmap-size",
+      "page": 24
+    },
+    {
+      "program": "slides",
+      "task": "computing-history",
+      "page": 68
+    },
+    {
+      "program": "slides",
+      "task": "solar-projects",
+      "page": 115
+    },
+    {
+      "program": "word",
+      "task": "rgb-rectangle",
+      "page": 24
+    },
+    {
+      "program": "logic",
+      "task": "half-adder",
+      "page": 25
+    },
+    {
+      "program": "gdrive",
+      "task": "national-day-planning",
+      "page": 78
+    },
+    {
+      "program": "freeplane",
+      "task": "computer-map",
+      "page": 114
+    },
+    {
+      "program": "freeplane",
+      "task": "renewable-map",
+      "page": 113
+    },
+    {
+      "program": "teams",
+      "task": "online-meeting",
+      "page": 90
+    },
+    {
+      "program": "teams",
+      "task": "national-day-meeting",
+      "page": 91
+    },
+    {
+      "program": "slides",
+      "task": "broadcast-deck",
+      "page": 97
+    },
+    {
+      "program": "notebook",
+      "task": "school-project",
+      "page": 103
+    },
+    {
+      "program": "notebook",
+      "task": "devices-book",
+      "page": 104
+    },
+    {
+      "program": "notebook",
+      "task": "holiday-book",
+      "page": 105
+    },
+    {
+      "program": "html",
+      "task": "first-sports-page",
+      "page": 172
+    },
+    {
+      "program": "html",
+      "task": "my-page",
+      "page": 172
+    },
+    {
+      "program": "html",
+      "task": "friends-email",
+      "page": 187
+    },
+    {
+      "program": "html",
+      "task": "favorite-sport-form",
+      "page": 198
+    },
+    {
+      "program": "html",
+      "task": "education-form",
+      "page": 198
+    },
+    {
+      "program": "slides",
+      "task": "family-ewaste",
+      "page": 151
+    },
+    {
+      "program": "canva",
+      "task": "ewaste-poster",
+      "page": 153
+    },
+    {
+      "program": "slides",
+      "task": "iot-energy",
+      "page": 154
+    },
+    {
+      "program": "html",
+      "page": 187,
+      "task": "tourism-media"
+    },
+    {
+      "program": "html",
+      "page": 198,
+      "task": "tourism-contact"
+    },
+    {
+      "program": "html",
+      "page": 199,
+      "task": "profile-site"
+    },
+    {
+      "program": "gimp",
+      "page": 234,
+      "task": "mail-print"
+    },
+    {
+      "program": "gimp",
+      "page": 243,
+      "task": "desert-collage"
+    },
+    {
+      "program": "gimp",
+      "page": 272,
+      "task": "school-poster"
+    },
+    {
+      "program": "pencil2d",
+      "page": 270,
+      "task": "short-story"
+    },
+    {
+      "program": "pencil2d",
+      "page": 270,
+      "task": "forest-walk"
+    },
+    {
+      "program": "scribus",
+      "page": 297,
+      "task": "cv-layout"
+    },
+    {
+      "program": "scribus",
+      "page": 317,
+      "task": "attendance"
+    },
+    {
+      "program": "scribus",
+      "page": 326,
+      "task": "school-survey"
+    },
+    {
+      "program": "scribus",
+      "page": 332,
+      "task": "annual-report"
+    },
+    {
+      "program": "scribus",
+      "page": 333,
+      "task": "book-publisher"
+    },
+    {
+      "program": "network",
+      "task": "wired-lan",
+      "page": 380
+    },
+    {
+      "program": "slides",
+      "task": "mobile-coverage",
+      "page": 396
+    },
+    {
+      "program": "network",
+      "task": "dsl-lan",
+      "page": 395
+    },
+    {
+      "program": "microbit",
+      "task": "welcome",
+      "page": 422
+    },
+    {
+      "program": "microbit",
+      "task": "duck",
+      "page": 439
+    },
+    {
+      "program": "microbit",
+      "task": "button-face",
+      "page": 451
+    },
+    {
+      "program": "microbit",
+      "task": "temperature",
+      "page": 452
+    },
+    {
+      "program": "microbit",
+      "task": "squares",
+      "page": 454
+    },
+    {
+      "program": "canva",
+      "task": "vision-brief",
+      "page": 457
+    },
+    {
+      "program": "slides",
+      "task": "vision-bilingual",
+      "page": 457
+    }
+  ]
+}
