@@ -136,6 +136,13 @@
     },
     {
       "term": 1,
+      "unit": "مراجعة الفصل الدراسي الأول",
+      "lesson": "اختبر نفسك",
+      "start": 228,
+      "end": 234
+    },
+    {
+      "term": 1,
       "unit": "البرمجة والتفاعل في سكراتش",
       "lesson": "اختبر نفسك: تفسير برنامج البالون",
       "start": 235,
@@ -669,6 +676,41 @@
       "program": "scratch",
       "task": "cat-mouse",
       "page": 225
+    },
+    {
+      "program": "review",
+      "task": "g5-check-228",
+      "page": 228
+    },
+    {
+      "program": "review",
+      "task": "g5-check-229",
+      "page": 229
+    },
+    {
+      "program": "review",
+      "task": "g5-check-230",
+      "page": 230
+    },
+    {
+      "program": "review",
+      "task": "g5-check-231",
+      "page": 231
+    },
+    {
+      "program": "review",
+      "task": "g5-check-232",
+      "page": 232
+    },
+    {
+      "program": "review",
+      "task": "g5-check-233",
+      "page": 233
+    },
+    {
+      "program": "review",
+      "task": "g5-check-234",
+      "page": 234
     },
     {
       "program": "scratch",
