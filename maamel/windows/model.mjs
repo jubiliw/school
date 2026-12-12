@@ -23,7 +23,7 @@ export const tasks = [
   {id:'world-folders',title:'قارات العالم ودول آسيا',page:39,instructions:'أنشئ قارات العالم داخل المستندات، ثم المجلدات السبعة للقارات كما في الكتاب. داخل آسيا أضف المملكة العربية السعودية والإمارات العربية المتحدة وأوزبكستان ونيبال.'},
   {id:'storage-project',title:'مشروع أجهزة التخزين',page:'٥٥',instructions:'ابحث عن صور أجهزة التخزين. تتوفر رموز تدريبية أصلية في المستندات. أنشئ مجلدين على سطح المكتب باسم «أجهزة التخزين السابقة» و«أجهزة التخزين المستقبلية». ضع الصور المناسبة في كل مجلد، واضغط الأول. أنشئ اختصارًا للثاني ثم احذفه وافتح السلة وأفرغها.'},
   {id:'green-project',title:'ضغط مجلد المشروع واستخراج صورة',page:'٥٢–٥٣',instructions:'أنشئ «مشروع» في المستندات وانقل إليه ملفّي الرياض الخضراء وصورتي المشروع. اضغط المجلد وسمّ النسخة «مشروع_مضغوط». قارن الأحجام ثم احذف المجلدين. استعد المضغوط واحذف الأصل نهائيًا. استخرج صورة الأشجار إلى المستندات وسمّها «أشجاري»، ثم احذف المضغوط نهائيًا.'},
-  {id:'file-compression',title:'مقارنة حجم النص والرسم',page:'٥٤',instructions:'اضغط ملف النص واقرأ حجمه قبل الضغط وبعده. افتح الرسام وارسم جملًا واحفظه في المستندات، ثم اضغط الرسم وقارن الأحجام من داخل المجلد المضغوط.'},
+  {id:'file-compression',title:'مقارنة حجم النص والرسم',page:'٥٤',instructions:'اضغط ملف النص واقرأ حجمه قبل الضغط وبعده. افتح الرسام وارسم جملًا واحفظه في المستندات، ثم اضغط الرسم وافتح كل مجلد مضغوط وسجّل الحجمين ونسبة التوفير في بطاقة المقارنة.'},
   {id:'shortcut-race',title:'لعبة الاختصارات والتوقيت',page:'٤٩–٥٠',instructions:'أنشئ «الوقت» في المستندات و«تسجيلات» بداخله. انقل ملف الوقت إلى تسجيلات، ثم أنشئ له اختصارين في الوقت وعلى سطح المكتب. من سطح المكتب ابدأ توقيتًا لكل طريقة وافتح الملف بها. دوّن اسم الفريق والأزمنة في الملف ثم احذف الاختصارين.'},
   {id:'picture-shortcuts',title:'إنشاء اختصارات للصور',page:'٤٨',instructions:'افتح مجلد الصور في المستندات. اختر صورتين وأنشئ لكل منهما اختصارًا بجوارها وآخر على سطح المكتب. افتح أحد الاختصارات ثم احذف الاختصارات الأربعة وتحقق من بقاء الصورتين.'},
   {id:'hardware',title:'مكونات الحاسب واستخداماتها',page:'١٨–١٩',instructions:'افتح نشاط التصنيف. صنّف الأجهزة ثم اختر الأداة المناسبة لكل استخدام.'},
@@ -148,7 +148,13 @@ export function apply(state,op){
   }else{
     if(!n||core.has(n.id))err('اختر ملفًا أو مجلدًا.')
     if(ancestors(s,n.id).includes('bin')&&!['restore','purge'].includes(type))err('استعد العنصر أولًا.')
-    if(type==='compress'){
+    if(type==='measure'){
+      const entry=n.kind==='archive'&&n.entries.find(e=>e.id===op.entryId)
+      if(!entry||!['text','drawing'].includes(entry.kind))err('اختر ملف نص أو رسم مضغوطًا.')
+      const {raw,packed,saving}=op.values||{}
+      if(![raw,packed,saving].every(Number.isSafeInteger)||raw<0||packed<0)err('تحقق من قيم المقارنة.')
+      s.measurements={...s.measurements,[n.id]:{...s.measurements?.[n.id],[entry.id]:{raw,packed,saving}}}
+    }else if(type==='compress'){
       const name=copyName(s,n.parent,n.name+' - مضغوط')
       s.nodes.push({id:generate(),name,parent:n.parent,kind:'archive',entries:op.entries})
     }else if(type==='extract'&&n.kind==='archive'){
@@ -236,6 +242,12 @@ export function grade(state,task='animals'){
     const entries=s.nodes.filter(n=>n.kind==='archive'&&!ancestors(s,n.id).includes('bin')).flatMap(n=>n.entries)
     add('ضغط ملف النص',entries.some(e=>e.kind==='text'&&e.id==='camel-text'))
     add('ضغط رسم محفوظ',entries.some(e=>e.kind==='drawing'&&node(s,e.id)?.strokes.some(st=>st.points.length>1)))
+    const archives=s.nodes.filter(n=>n.kind==='archive'&&!ancestors(s,n.id).includes('bin'))
+    for(const [kind,label] of [['text','النص'],['drawing','الرسم']]){
+      const candidates=archives.flatMap(a=>a.entries.filter(e=>kind==='text'?e.id==='camel-text'&&e.kind===kind:e.kind===kind&&node(s,e.id)?.strokes?.some(st=>st.points.length>1)).map(e=>({e,values:s.measurements?.[a.id]?.[e.id]})))
+      add('تسجيل الحجمين لملف '+label,candidates.some(({e,values})=>values?.raw===e.raw&&values?.packed===e.packed))
+      add('حساب نسبة التوفير لملف '+label,candidates.some(({e,values})=>values?.saving===Math.round(100*(e.raw-e.packed)/e.raw)))
+    }
   }else if(task==='shortcut-race'){
     const file=node(s,'timing-file')
     add('الملف الأصلي محفوظ في الوقت / تسجيلات',raceRoute(s,file)==='direct')

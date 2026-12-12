@@ -129,6 +129,20 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         const row=h('p',entry.name+' · '+entry.raw+' بايت ← '+entry.packed+' بايت')
         if(entry.kind!=='folder')row.append(btn('استخراج هذا الملف',()=>extract([entry])))
         form.append(row)
+        if(['text','drawing'].includes(entry.kind)){
+          const box=h('fieldset'),fields={};box.append(h('legend','سجل مقارنة الحجم · '+entry.name));
+          for(const [key,title] of [['raw','الحجم الأصلي بالبايت'],['packed','الحجم المضغوط بالبايت'],['saving','نسبة التوفير % (لأقرب عدد صحيح)']]){
+            const label=h('label',title),input=h('input');input.type='number';input.step='1';
+            input.value=state.measurements?.[n.id]?.[entry.id]?.[key]??'';label.append(input);box.append(label);fields[key]=input;
+          }
+          box.append(h('small','نسبة التوفير = (الحجم الأصلي − الحجم المضغوط) ÷ الحجم الأصلي × ١٠٠'));
+          const note=h('output');
+          box.append(btn('حفظ المقارنة',()=>{
+            if(Object.values(fields).some(input=>input.value===''||!Number.isSafeInteger(input.valueAsNumber))){note.textContent='أكمل الحقول بأعداد صحيحة.';return;}
+            const values=Object.fromEntries(Object.entries(fields).map(([key,input])=>[key,input.valueAsNumber]));
+            if(commit({type:'measure',id:n.id,entryId:entry.id,values}))note.textContent='حُفظت المقارنة.';
+          }),note);form.append(box);
+        }
       }
       form.append(btn('استخراج الكل',()=>extract(n.entries)),dismiss)
     })

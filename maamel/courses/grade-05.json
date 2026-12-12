@@ -306,6 +306,11 @@
       "page": 38
     },
     {
+      "program": "review",
+      "task": "g5-shortcut-symbol",
+      "page": 47
+    },
+    {
       "program": "windows",
       "task": "picture-shortcuts",
       "page": 48
@@ -314,6 +319,11 @@
       "program": "windows",
       "task": "shortcut-race",
       "page": 49
+    },
+    {
+      "program": "review",
+      "task": "g5-space-saving",
+      "page": 51
     },
     {
       "program": "windows",
