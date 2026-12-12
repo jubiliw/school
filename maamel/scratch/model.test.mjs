@@ -54,10 +54,10 @@ const examples={
  'pointer-dodge':{blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goRandom'}]}]}]},
  'space-dialog':{costume:'pico',scene:'spaceship',blocks:[flag,say('مرحبًا'),{op:'broadcastWait',message:'ابدأ'}],others:[{costume:'nano',blocks:[{op:'receive',message:'ابدأ'},say('أهلًا')]}]},
  'catch-balls':{...ball('beachBall'),others:[ball('baseball'),ball('basketBall')]},
- 'arrow-cat':{blocks:[['ArrowUp',0,'أعلى'],['ArrowDown',180,'أسفل'],['ArrowRight',90,'يمين'],['ArrowLeft',-90,'يسار']].flatMap(([key,direction,text])=>[{op:'key',key},{op:'point',direction},move(10),say(text)])},
+ 'arrow-cat':{plan:{steps:'اضغط السهم الأعلى\nحرك القطة للأعلى\nاضغط السهم الأسفل\nحرك القطة للأسفل',nodes:[{id:1,kind:'terminal',text:'السهم الأعلى'},{id:2,kind:'process',text:'تحرك للأعلى'},{id:3,kind:'terminal',text:'السهم الأسفل'},{id:4,kind:'process',text:'تحرك للأسفل'}],edges:[{from:1,to:2,label:''},{from:3,to:4,label:''}]},blocks:[['ArrowUp',0,'أعلى'],['ArrowDown',180,'أسفل'],['ArrowRight',90,'يمين'],['ArrowLeft',-90,'يسار']].flatMap(([key,direction,text])=>[{op:'key',key},{op:'point',direction},move(10),say(text)])},
  'balloon-colors':{scene:'light',...balloon('blueBalloon'),others:[balloon('yellowBalloon'),balloon('purpleBalloon')]},
- 'age-dialog':{blocks:[{op:'clicked'},{op:'ask',text:'كم عمرك؟'},{op:'reply',prefix:'عمرك ',suffix:' سنة'}]},
- 'exam-result':[{op:'ask',text:'كم درجتك؟'},...['lt','eq','gt'].map(comparison=>({op:'ifAnswer',comparison,value:50,body:[say(comparison==='lt'?'راسب':'ناجح')]}))],
+ 'age-dialog':{plan:{steps:'اسأل عن العمر\nاعرض إجابة المستخدم',nodes:[],edges:[]},blocks:[{op:'clicked'},{op:'ask',text:'كم عمرك؟'},{op:'reply',prefix:'عمرك ',suffix:' سنة'}]},
+ 'exam-result':{plan:{steps:'اقرأ الدرجة\nقارن مع خمسين\nاعرض نتيجة الاختبار',nodes:[],edges:[]},blocks:[flag,{op:'ask',text:'كم درجتك؟'},...['lt','eq','gt'].map(comparison=>({op:'ifAnswer',comparison,value:50,body:[say(comparison==='lt'?'راسب':'ناجح')]}))]},
  aquarium:{scene:'sea',costume:'fish',blocks:[flag,move(12)],others:[{costume:'jelly',blocks:[flag,turn(90),move(25)]},{costume:'puffer',blocks:[flag,repeat(3,move(10))]}]},
  'class-presentation-plan':{plan:{steps:'اختر الموضوع\nجهز الشرائح\nراجع العرض',nodes:[],edges:[]}},
  'feeding-hen':{scene:'farm',blocks:[flag,repeat(10,{op:'costume',costume:'hen-c'},{op:'wait',n:.3},{op:'costume',costume:'hen-d'},{op:'wait',n:.3})]},
@@ -116,3 +116,14 @@ test('مشروع المطاردة يفقد درجاته دون إيقاف أو �
 test('the supplied square debugging exercise starts with the turn outside the loop',()=>{assert.ok(grade(initial('fix-square'),'fix-square').score<100);});
 
 test('extra steps at the right edge are distinguishable from first arrival',()=>{assert.ok(grade({...initial(),blocks:[flag,repeat(48,move(5))]},'edge-count').score<100);});
+
+test('program alone earns partial credit for exercises with a written algorithm',()=>{
+ for(const id of ['age-dialog','exam-result','arrow-cat']){
+  const {plan,...program}=examples[id];
+  const partial=grade(program,id).score;
+  assert.ok(partial>0 && partial<100);
+ }
+ const arrows=structuredClone(examples['arrow-cat']);
+ arrows.plan.edges=[];
+ assert.ok(grade(arrows,'arrow-cat').score<100);
+});

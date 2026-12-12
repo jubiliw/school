@@ -1,3 +1,4 @@
+import {validPlan} from './planner.mjs';
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
 import {penExercises,gradePenExercise} from './pen-exercises.mjs';
@@ -31,10 +32,10 @@ export const tasks=[
  ['pointer-dodge','تجنب مؤشر الفأرة',222,'استخدم التكرار المستمر وشرط ملامسة مؤشر الفأرة لينتقل الكائن إلى موضع عشوائي عند ملامسته.'],
  ['space-dialog','حوار في سفينة الفضاء',216,'اختر سفينة الفضاء وأضف Pico وNano. اكتب حوارًا من اختيارك، واستخدم رسالة لانتقال الكلام من أحدهما إلى الآخر.'],
  ['catch-balls','اضغط على الكرة',204,'ابدأ بثلاث كرات متحركة ترتد عن الحافة. عند نقر أي كرة أوقف حركتها واجعلها تقول «لقد حصلت على الكرة».'],
- ['arrow-cat','تحريك القطة بالأسهم',205,'برمج القطة لتتحرك في الاتجاه الذي تضغط سهمه وتعلن اتجاهها. اختبر المفاتيح الأربعة على المنصة.'],
+ ['arrow-cat','تحريك القطة بالأسهم',205,'ارسم مسارين في تبويب المخطط، واحدًا للسهم الأعلى وآخر للأسفل. اكتب خطوات كل مسار ثم برمج القطة لتتحرك وتعلن اتجاهها عند ضغط السهم الموافق.'],
  ['balloon-colors','ألوان البالونات',190,'اختر خلفية الضوء وأضف ثلاثة بالونات مختلفة الألوان. عند نقر كل بالون يسأل عن لونه ثم يعلن إجابتك ثلاث ثوان.'],
- ['age-dialog','حوار عن العمر',189,'عند نقر الكائن اسأل المستخدم عن عمره، ثم اعرض إجابته ضمن جملة.'],
- ['exam-result','نتيجة الاختبار',192,'اسأل عن الدرجة. اعرض راسب للدرجة الأقل من ٥٠ وناجح عند ٥٠ أو أعلى.'],
+ ['age-dialog','حوار عن العمر',189,'دوّن خطوات السؤال وعرض الإجابة في تبويب الخوارزمية، كل خطوة في سطر. ثم برمج الكائن ليسأل عن العمر عند نقره ويعرض الإجابة ضمن جملة.'],
+ ['exam-result','نتيجة الاختبار',192,'دوّن خطوات إدخال الدرجة واتخاذ القرار وعرض النتيجة في تبويب الخوارزمية. برمج الكائن ليسأل عن الدرجة. اعرض راسب للدرجة الأقل من ٥٠ وناجح عند ٥٠ أو أعلى.'],
  ['aquarium','رسوم متحركة تحت الماء',181,'اختر قاع البحر وأضف سمكة المهرج وقنديل البحر والسمكة المنتفخة. أنشئ لكل منها مقطع حركة مختلفًا يبدأ بالعلم.'],
  ['feeding-hen','الدجاجة تأكل',180,'اختر خلفية المزرعة. عند نقر العلم كرر عشر مرات التبديل بين مظهري الدجاجة hen-c وhen-d وانتظر ٠٫٣ ثانية بعد كل مظهر.'],
  ['red-triangle-center','القطة داخل المثلث الأحمر',169,'ارسم بالقلم مثلثًا أحمر كبيرًا. ارفع القلم وحرك القطة داخل المثلث وشغّل صوتًا وهي بداخله.'],
@@ -69,6 +70,10 @@ export function initial(task){
  return {v:1,title:'مشروع جديد',x:left?-200:0,y:task==='pen-stairs'?-140:0,scene:'plain',blocks};
 }
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
+function planSteps(plan,min){
+ const steps=new Set(String(plan?.steps??'').split(/\r?\n/).map(norm).filter(t=>t.split(/\s+/).length>=2));
+ return ['تدوين خطوات مستقلة (يراجع المعلم مضمونها)',steps.size>=min];
+}
 export function grade(s,id){
  if(id==='class-presentation-plan'){
   const steps=String(s?.plan?.steps||'').split(/\r?\n/).map(norm).filter(Boolean);
@@ -314,8 +319,17 @@ export function grade(s,id){
   return assess(checks);
  }
  if(id==='arrow-cat'){
-  const directions=[['ArrowUp',0,-1,'اعلى'],['ArrowDown',0,1,'اسفل'],['ArrowRight',1,0,'يمين'],['ArrowLeft',-1,0,'يسار']];
-  const checks=[];
+  const directions=[['ArrowUp',0,-1,'اعلى'],['ArrowDown',0,1,'اسفل']];
+  const plan=s?.plan,checks=[planSteps(plan,2)];
+  const drawn=plan && validPlan(plan);
+  for(const name of ['اعلى','اسفل']){
+   const describes=t=>norm(t).includes(name);
+   const path=drawn&&plan.edges.some(e=>{
+    const from=plan.nodes.find(n=>n.id===e.from),to=plan.nodes.find(n=>n.id===e.to);
+    return from!==to && from.text.trim() && to.text.trim() && (describes(from.text)||describes(to.text));
+   });
+   checks.push(['مسار مرسوم للسهم '+name,Boolean(path)]);
+  }
   for(const [key,dx,dy,name] of directions){
    const r=run({...s,x:0,y:0},'scratch',[],key);
    checks.push(['حركة '+name,r.valid&&(dx?r.x*dx>0&&near(r.y,0):r.y*dy>0&&near(r.x,0))],['قول الاتجاه '+name,r.valid&&r.trace.some(e=>e.op==='say'&&norm(e.text).includes(name))]);
@@ -332,7 +346,7 @@ export function grade(s,id){
  }
  if(id==='age-dialog'||id==='exam-result'){
   const event=id==='age-dialog'?'clicked':'flag',start=run(s,'scratch',[],event);
-  const checks=[['سؤال ينتظر إدخال المستخدم',start.valid&&Boolean(start.pending?.text.trim())]];
+  const checks=[planSteps(s?.plan,id==='age-dialog'?2:3),['سؤال ينتظر إدخال المستخدم',start.valid&&Boolean(start.pending?.text.trim())]];
   const samples=id==='age-dialog'?[[11,'11'],[14,'14']]:[[49,'راسب'],[50,'ناجح'],[82,'ناجح']];
   for(const [input,expected] of samples){
    const replay=run(s,'scratch',[input],event),words=replay.trace.filter(e=>e.op==='say').map(e=>norm(e.text));
