@@ -7,6 +7,12 @@ export function paintBackdrop(c,kind,scene) {
  c.fillStyle=colors[scene]||'#fff';c.fillRect(-240,-180,480,360);
  c.lineWidth=2;c.strokeStyle='#fffa';
  if(scene==='rays'){c.fillStyle='#fff5b4';c.fillRect(-240,-180,480,360);c.fillStyle='#ffe988';for(let i=0;i<12;i++){const a=i*TAU/12;path(c,[[0,0],[400*Math.cos(a),400*Math.sin(a)],[400*Math.cos(a+.22),400*Math.sin(a+.22)]],true);}}
+ if(scene==='tunnel'){
+  c.fillStyle='#19486b';c.fillRect(-240,-180,480,360);c.strokeStyle='#8ccdd1';
+  for(const zoom of [1,.73,.5,.32])c.strokeRect(-235*zoom,-175*zoom,470*zoom,350*zoom);
+  for(const [x,y] of [[-235,-175],[235,-175],[-235,175],[235,175]])path(c,[[x,y],[x*.32,y*.32]]);
+  c.fillStyle='#172943';c.fillRect(-74,-54,148,108);
+ }
  if(scene==='night-city'){
   c.fillStyle='#253357';c.fillRect(-240,-180,480,360);
   for(let i=0;i<35;i++){c.fillStyle='#ffefc9';circle(c,(i*67)%480-240,(i*41)%110-172,1.3,true);}
@@ -54,6 +60,12 @@ export function paintSprite(c,kind,x,y,angle,scale=1,costume){
   c.fillStyle='#293a45';c.fillRect(-14,-13,25,5);c.fillRect(-14,8,25,5);
   c.fillStyle='#ffbc53';c.fillRect(-15,-8,30,16);c.fillStyle='#344950';c.fillRect(-7,-6,12,12);
   c.fillStyle='#f1fffa';circle(c,12,-4,2,true);circle(c,12,4,2,true);
+ }else if(['gobo-a','gobo-b','gobo-c'].includes(costume)){
+  c.fillStyle='#f5b743';c.beginPath();c.ellipse(0,0,16,14,0,0,TAU);c.fill();
+  path(c,[[-12,-7],[-12,-22],[-3,-13],[3,-20],[8,-11]],true);
+  c.fillStyle='#4e3731';circle(c,6,-4,2,true);circle(c,-4,-4,2,true);
+  if(costume==='gobo-b')circle(c,2,5,4,true);
+  else{c.strokeStyle='#4e3731';path(c,[[-3,5],[2,costume==='gobo-c'?7:5],[7,4]]);}
  }else if(costume==='diver'){
   c.fillStyle='#304863';c.fillRect(-14,-5,24,11);c.fillStyle='#ecc296';circle(c,13,-3,8,true);c.fillStyle='#88d6da';c.fillRect(9,-7,12,5);
   c.fillStyle='#e5b245';c.fillRect(-10,-12,17,6);c.strokeStyle='#327783';c.lineWidth=4;path(c,[[-12,1],[-22,-5],[-29,-3]]);path(c,[[-12,4],[-21,10],[-29,9]]);

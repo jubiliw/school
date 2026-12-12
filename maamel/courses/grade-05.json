@@ -612,6 +612,31 @@
     },
     {
       "program": "scratch",
+      "task": "touch-balloon",
+      "page": 218
+    },
+    {
+      "program": "scratch",
+      "task": "touch-balloon-color",
+      "page": 219
+    },
+    {
+      "program": "scratch",
+      "task": "touch-balloon-pair",
+      "page": 219
+    },
+    {
+      "program": "scratch",
+      "task": "gobo-talk",
+      "page": 222
+    },
+    {
+      "program": "scratch",
+      "task": "gobo-follow",
+      "page": 222
+    },
+    {
+      "program": "scratch",
       "task": "pointer-dodge",
       "page": 222
     },

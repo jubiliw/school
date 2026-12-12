@@ -50,8 +50,15 @@ const examples={
  ...[-60,60].map(y=>({costume:'greenButton',y,blocks:[{op:'receive',message:'لعب'},{op:'forever',body:[turn(15),{op:'wait',n:.1}]}]}))]},
  'soccer-kick':{title:'لعبة كرة القدم',scene:'football',costume:'ben-a',x:-120,blocks:[flag,{op:'repeat',n:10,body:[move(10),{op:'ifTouch',target:'soccer',body:[{op:'costume',costume:'ben-b'},say('سجلت هدفًا')]}]}],others:[{costume:'soccer',x:0,blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'sprite',body:[move(10)]}]}]}]},
  'giga-talk':{costume:'giga-a',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[say('مرحبًا، اسمي Giga')]}]},flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'costume',costume:'giga-b'},{op:'wait',n:.3},{op:'costume',costume:'giga-a'},{op:'wait',n:.3}]}]}]},
+ ...Object.fromEntries([
+  ['touch-balloon',{op:'ifTouch',target:'blueBalloon'}],
+  ['touch-balloon-color',{op:'ifColor',color:'#279bd2'}],
+  ['touch-balloon-pair',{op:'ifColorPair',source:'#e69256',color:'#279bd2'}]
+ ].map(([id,condition])=>[id,{blocks:[flag,{op:'forever',body:[move(5),{...condition,body:[say('لقد لمسته')]}]}],others:[{costume:'blueBalloon',x:90,blocks:[]}]}])),
  'color-bottles':{title:'لعبة الألوان',scene:'light',blocks:[flag,{op:'forever',body:[['#70c657','أخضر'],['#459bc9','أزرق'],['#7653aa','بنفسجي']].map(([color,text])=>({op:'ifColor',color,body:[say(text)]}))}],others:['greenBottle','blueBottle','purpleBottle'].map(costume=>({costume,blocks:[]}))},
- 'pointer-dodge':{blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goRandom'}]}]}]},
+ 'gobo-talk':{costume:'gobo-a',blocks:[flag,say('حاول الإمساك بي'),repeat(2,{op:'costume',costume:'gobo-b'},{op:'wait',n:.3},{op:'costume',costume:'gobo-c'},{op:'wait',n:.3}),{op:'costume',costume:'gobo-a'}]},
+ 'gobo-follow':{costume:'gobo-a',blocks:[flag,say('المسني بالمؤشر واسحبني'),{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goPointer'}]}]}]},
+ 'pointer-dodge':{costume:'gobo-a',scene:'tunnel',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goRandom'}]}]}]},
  'city-dialog':{costume:'pico',scene:'night-city',blocks:[flag,move(10),say('مرحبا'),{op:'broadcast',message:'سؤال'},{op:'receive',message:'جواب'},say('شكرا')],others:[{costume:'nano',blocks:[{op:'receive',message:'سؤال'},say('أهلا'),{op:'broadcast',message:'جواب'}]}]},
  'space-dialog':{costume:'pico',scene:'spaceship',blocks:[flag,say('مرحبًا'),{op:'broadcastWait',message:'ابدأ'}],others:[{costume:'nano',blocks:[{op:'receive',message:'ابدأ'},say('أهلًا')]}]},
  'catch-balls':{...ball('beachBall'),others:[ball('baseball'),ball('basketBall')]},
@@ -127,4 +134,12 @@ test('program alone earns partial credit for exercises with a written algorithm'
  const arrows=structuredClone(examples['arrow-cat']);
  arrows.plan.edges=[];
  assert.ok(grade(arrows,'arrow-cat').score<100);
+});
+
+test('تمييز ملامسة الكائن عن ملامسة اللونين وترتيب اللونين',()=>{
+ const pair=structuredClone(examples['touch-balloon-pair']);
+ assert.ok(grade(examples['touch-balloon'],'touch-balloon-pair').score<100);
+ const sensor=pair.blocks[1].body[1];
+ [sensor.source,sensor.color]=[sensor.color,sensor.source];
+ assert.ok(grade(pair,'touch-balloon-pair').score<100);
 });

@@ -28,8 +28,13 @@ export const tasks=[
  ['cat-mouse','مشروع القطة والفأر',225,'أضف Cat2 وMouse1 وزرين أخضرين وخلفية الأشعة الصفراء. برمج حوارًا بالبث ثم حركة القطة وارتدادها، ودوران الزرين، والتحكم بالفأر بالأسهم. أوقف الكل عندما يلامس الفأر القطة أو أحد الزرين.'],
  ['soccer-kick','ركلة نحو الهدف',224,'سمّ المشروع لعبة كرة القدم وأضف Ben والكرة وملعب كرة القدم. اجعل اللاعب يجري ثم يركل عند ملامسة الكرة، وتتحرك الكرة عند ملامسة اللاعب.'],
  ['giga-talk','الكائن Giga يتكلم',224,'أضف Giga واجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
+ ['touch-balloon','تحسس ملامسة البالون',218,'ضع القطة والبالون الأزرق على المنصة. عند العلم اجعل القطة تكرّر الحركة خمس خطوات وتقول «لقد لمسته» ثانيتين عند ملامسة كائن البالون.'],
+ ['touch-balloon-color','تحسس لون البالون',219,'حرّك القطة خمس خطوات باستمرار. التقط اللون الأزرق من البالون واستخدم شرط ملامسة اللون لإظهار «لقد لمسته» مدة ثانيتين.'],
+ ['touch-balloon-pair','ملامسة لون القطة للون البالون',219,'اختر لون جسم القطة ولون البالون الأزرق في لبنة ملامسة لون للون. حرّك القطة خمس خطوات باستمرار وأظهر «لقد لمسته» ثانيتين عند تحقق الشرط.'],
  ['color-bottles','لعبة الألوان',223,'سمّ المشروع لعبة الألوان. أضف الزجاجات الخضراء والزرقاء والبنفسجية وخلفية الضوء. اجعل القطة تمشي وتعلن لون السائل عند ملامسته، وجرّب ملامسة اللون ثم ملامسة لون للون.'],
- ['pointer-dodge','تجنب مؤشر الفأرة',222,'استخدم التكرار المستمر وشرط ملامسة مؤشر الفأرة لينتقل الكائن إلى موضع عشوائي عند ملامسته.'],
+ ['gobo-talk','تبديل مظاهر Gobo',222,'عند العلم اطلب من اللاعب الإمساك بالكائن. بدّل بين مظهري الكلام مرتين مع انتظار ٠٫٣ ثانية بينهما ثم أعد المظهر الأول.'],
+ ['gobo-follow','تتبّع مؤشر الفأرة',222,'عند العلم اطلب من اللاعب لمس Gobo بالمؤشر وسحبه، ثم استخدم شرط الملامسة داخل التكرار ليذهب إلى موضع المؤشر كلما لامسه.'],
+ ['pointer-dodge','تجنب مؤشر الفأرة',222,'اختر خلفية النفق وأضف Gobo بدل القطة. استخدم التكرار المستمر وشرط ملامسة مؤشر الفأرة لينتقل الكائن إلى موضع عشوائي عند ملامسته.'],
  ['city-dialog','حوار برسالتين في المدينة الليلية',209,'ضع Pico وNano في المدينة الليلية. حرّك Pico وابدأ الحوار، ثم نسّق رد Nano واستئناف كلام Pico برسالتين مختلفتين. شغّل المشهد بالعلم.'],
  ['space-dialog','حوار في سفينة الفضاء',216,'اختر سفينة الفضاء وأضف Pico وNano. اكتب حوارًا من اختيارك، واستخدم رسالة لانتقال الكلام من أحدهما إلى الآخر.'],
  ['catch-balls','اضغط على الكرة',204,'ابدأ بثلاث كرات متحركة ترتد عن الحافة. عند نقر أي كرة أوقف حركتها واجعلها تقول «لقد حصلت على الكرة».'],
@@ -275,6 +280,32 @@ export function grade(s,id){
   for(let t=20;t<2100;t+=20){scene.tick(t);const sprite=scene.sprites[0];if(sprite.speech.includes('Giga')){spoke=true;poses.add(sprite.costume??s.costume);}}
   return assess([['الكائن Giga',s?.costume==='giga-a'||s?.costume==='giga-b'],['يتحدث عند ملامسة المؤشر',silent&&spoke],['يفتح فمه ويغلقه أثناء كلامه',poses.has('giga-a')&&poses.has('giga-b')]]);
  }
+ if(['touch-balloon','touch-balloon-color','touch-balloon-pair'].includes(id)){
+  const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])];
+  const catColors={orange:'#e69256',slate:'#82939b',sand:'#dabe87'};
+  const cat=actors.find(a=>Object.hasOwn(catColors,a?.costume??'orange'));
+  const balloon=actors.find(a=>a?.costume==='blueBalloon');
+  let touching=false;
+  const scene=createMotionScene(cat?[{...cat,x:0,y:0}]:[],{sensing:(_sprite,_all,b)=>{
+   if(!touching||!balloon)return false;
+   if(id==='touch-balloon')return b.op==='ifTouch'&&b.target==='blueBalloon';
+   if(b.color?.toLowerCase()!=='#279bd2')return false;
+   return id==='touch-balloon-color'?b.op==='ifColor':b.op==='ifColorPair'&&b.source?.toLowerCase()===catColors[cat.costume??'orange'];
+  }});
+  const sprite=scene.sprites[0];scene.tick(0);
+  const positions=new Set([sprite?.x]);
+  let quiet=true;
+  for(let t=16;t<=320;t+=16){scene.tick(t);positions.add(sprite?.x);quiet&&=!sprite?.speech;}
+  const walking=positions.has(5)&&positions.has(10);
+  touching=true;
+  let said=false;
+  for(let t=336;t<=1000;t+=16){
+   scene.tick(t);
+   if(sprite?.speech){said=norm(sprite.speech).includes('لمسته')&&sprite.until-t===2000;break;}
+  }
+  touching=false;if(said)scene.tick(sprite.until);
+  return assess([['القطة والبالون الأزرق',Boolean(cat&&balloon)],['تكرار الحركة خمس خطوات',walking],['يظهر الكلام ثانيتين عند الملامسة المطلوبة',quiet&&said&&!sprite.speech]]);
+ }
  if(id==='color-bottles'){
   const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])];
   const cat=actors.find(a=>['orange','slate','sand'].includes(a?.costume??'orange'));
@@ -290,12 +321,35 @@ export function grade(s,id){
   }
   return assess(checks);
  }
+ if(id==='gobo-talk'||id==='gobo-follow'){
+  const scene=createMotionScene([{...s,x:0,y:0}]),actor=scene.sprites[0];
+  scene.tick(0);
+  const checks=[['اختيار Gobo',s?.costume==='gobo-a'],['تعليمات اللاعب لثانيتين',Boolean(actor.speech.trim())&&actor.until===2000]];
+  if(id==='gobo-talk'){
+   let switches=0,last='';const timings=[];
+   for(let t=0;t<=4000;t+=20){
+    scene.tick(t);
+    const pose=actor.costume??s?.costume;
+    if(pose!==last){
+     if(['gobo-b','gobo-c'].includes(pose)){switches++;timings.push(t);}
+     last=pose;
+    }
+   }
+   checks.push(['تبديل مظهري الكلام مرتين',switches===4&&timings.slice(1).every((t,i)=>Math.abs(t-timings[i]-300)<=20)],['العودة إلى المظهر الأول',switches>0&&last==='gobo-a']);
+  }else{
+   scene.setPointer({x:100,y:100});scene.tick(2100);const far=actor.x===0&&actor.y===0;
+   let follows=true;
+   for(const x of [8,16,24]){scene.setPointer({x,y:3});scene.tick(2100+x*8);follows&&=actor.x===x&&actor.y===3;}
+   checks.push(['يتوقف بعيدًا عن المؤشر',far],['يتبع موضع المؤشر عند ملامسته',follows]);
+  }
+  return assess(checks);
+ }
  if(id==='pointer-dodge'){
   const scene=createMotionScene([{...s,x:0,y:0}],{random:()=>.9});scene.tick(0);
   const actor=scene.sprites[0],idle=actor.x===0&&actor.y===0;
   scene.setPointer({x:200,y:150});scene.tick(20);const away=actor.x===0&&actor.y===0;
   scene.setPointer({x:0,y:0});scene.tick(40);const moved=actor.x!==0||actor.y!==0;
-  return assess([['يبقى في مكانه دون ملامسة',idle&&away],['يتحرك عند ملامسة المؤشر',moved],['يكرر فحص الملامسة',s.blocks.some(b=>b.op==='forever'&&b.body?.some(c=>c.op==='ifTouch'&&c.target==='pointer'&&c.body?.some(d=>d.op==='goRandom')))]]);
+  return assess([['النفق وكائن Gobo',s?.scene==='tunnel'&&s?.costume==='gobo-a'],['يبقى في مكانه دون ملامسة',idle&&away],['يتحرك عند ملامسة المؤشر',moved],['يكرر فحص الملامسة',s.blocks.some(b=>b.op==='forever'&&b.body?.some(c=>c.op==='ifTouch'&&c.target==='pointer'&&c.body?.some(d=>d.op==='goRandom')))]]);
  }
  if(id==='space-dialog'||id==='city-dialog'){
   const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])].filter(Boolean);
