@@ -23,6 +23,14 @@ const server=http.createServer(async(req,res)=>{
  async function open(kind,reload=false){await page.evaluate(async({kind,reload})=>{const m=await import('/'+kind+'/index.mjs');window.kind=kind;window.project=reload?window.saved:null;window.cleanup?.();window.cleanup=m.mount(document.querySelector('main'),window.project,s=>window.project=s);},{kind,reload});}
  async function click(name){await page.getByRole('button',{name,exact:true}).click();}
  async function getScore(task){return page.evaluate(async task=>(await import('/'+window.kind+'/model.mjs')).grade(window.project,task).score,task);}
+ await open('scratch');await click('الاستشعار');await click('إذا كان ملامسًا للون');await click('التقط اللون من المنصة');
+ const snapshot=page.getByRole('dialog').locator('canvas');
+ const expectedColor=await snapshot.evaluate(canvas=>{
+  const pixel=canvas.getContext('2d').getImageData(canvas.width/2,canvas.height/2,1,1).data;
+  return '#'+Array.from(pixel.slice(0,3),n=>n.toString(16).padStart(2,'0')).join('');
+ });
+ await snapshot.click();
+ assert.equal(await page.evaluate(()=>window.project.blocks[0].color),expectedColor);
  await open('scratch');await click('عند نقر العلم');await click('التحكم');await click('كرّر');await click('أضف لبنات داخل التكرار');await click('الحركة');await click('تحرّك');
  await page.getByLabel('خطوة',{exact:true}).fill('5');
  assert.equal(await getScore('loop'),100);
