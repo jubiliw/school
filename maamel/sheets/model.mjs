@@ -64,6 +64,8 @@ export const tasks=[
  {id:'preorder-tax',title:'حان وقت الحساب',page:74,instructions:'في E4:E9 احسب تكلفة كل صنف بعد طرح القطع المجانية من الكمية وإضافة ضريبة ١٥٪. احسب الإجمالي في E10.'},
  {id:'population-workbook',title:'تحليل سكان الرياض وجدة ومكة',page:315,instructions:'ابحث في مصادر موثوقة عن سكان المدن الثلاث للأعوام ٢٠١٨–٢٠٢٢. أدخل الأعداد في B2:F4 واحسب المجموع والمتوسط لكل مدينة في G وH، ثم أعلى وأقل تعداد لكل سنة في الصفين ٥ و٦. دوّن المصدر والاستنتاج وقدّم الجدول. يراجع المعلم صحة الأعداد والاستنتاج.'},
  {id:'marks-summary',title:'ملخص درجات المواد',page:311,instructions:'استخدم SUM وAVERAGE في F3 وG3 وعبّئ الصيغ حتى الصف ١٠. اعرض المتوسطات بمنزلة عشرية واحدة، ثم احسب أصغر متوسط في B12 وأكبر متوسط في B13 باستخدام MIN وMAX.'},
+ {id:'marks-insert',title:'إدراج عمود المتوسط وصف المهارات الرقمية',page:293,instructions:'أدرج عمودًا قبل F واكتب متوسط الدرجات في F2. أدرج صفًا قبل الصف 9 واكتب المهارات الرقمية ودرجاتها بالترتيب 100، 99، 98، 100. احتفظ بالمواد السابقة.'},
+ {id:'marks-delete',title:'حذف صف من جدول الدرجات',page:296,instructions:'احذف صف التربية الفنية رقم 10 كاملًا واحتفظ بصف المهارات الرقمية ودرجات المواد الأخرى.'},
  {id:'marks-merge',title:'توسيط عنوان الدرجات',page:291,instructions:'حدّد A1:F1 ثم اختر دمج وتوسيط ليظهر عنوان درجات سعد في وسط الجدول.'},
  {id:'marks-format',title:'تنسيق خلايا جدول الدرجات',page:298,instructions:'ارفع ارتفاع الصفوف ٣–٩، وفعّل التفاف النص في E2. وسّط الدرجات في B3:E9. اكتب Max في A11 وMin في A12 واضبط زاوية النص للخليتين على ٤٥ درجة.'},
  {id:'marks-sum',title:'مجموع درجات المادة',page:304,instructions:'في F3 استخدم دالة SUM لجمع درجات المادة من B3 إلى E3. غيّر إحدى الدرجات ولاحظ تحديث المجموع.'},
@@ -145,6 +147,15 @@ export function initial(task){
  if(id==='power-percent'){cells.A1={raw:'الحساب من خلال قوى'};cells.A4={raw:'الحساب بالنسبة المئوية'};}
  if(id==='order-operations'){cells.A1={raw:'العملية الحسابية دون أقواس'};cells.A3={raw:'العملية الحسابية بأقواس'};}
  if(['marks-width','marks-format','marks-sum','marks-merge','marks-summary'].includes(id)){marks.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEF'[j]+(i+1)]={raw:String(v)}));}
+ if(id==='marks-insert'||id==='marks-delete'){
+  const rows=marks.map(row=>[...row]);
+  rows[8]=['التربية الفنية',98,99,99,100];
+  if(id==='marks-delete'){
+   rows[1].splice(5,0,'متوسط الدرجات');
+   rows.splice(8,0,['المهارات الرقمية',100,99,98,100]);
+  }
+  rows.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEFG'[j]+(i+1)]={raw:String(v)}));
+ }
  if(['travel','votes','cost'].includes(id)){trip.forEach((row,i)=>row.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:String(v)}));}
  if(id==='population-workbook'){
   const labels={A1:'المدينة',A2:'الرياض',A3:'جدة',A4:'مكة',A5:'أعلى تعداد',A6:'أقل تعداد',A8:'المصدر',A9:'الاستنتاج',G1:'المجموع',H1:'المتوسط'};
@@ -158,7 +169,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -525,6 +536,12 @@ export function grade(state,task){
  }else if(id==='marks-table'){
   marks.forEach((row,i)=>row.forEach((v,j)=>{const a='ABCDEF'[j]+(i+1);checks.push([String(evaluate(cells,a)).trim()===String(v),a]);}));
   checks.push([[...'ABCDEF'].every(c=>cells[c+'2']?.fill&&cells[c+'2'].fill!=='#ffffff'),'تعبئة صف الرؤوس'],[Array.from({length:7},(_,i)=>cells['F'+(i+3)]?.raw??'').every(v=>v===''),'ترك عمود المجموع فارغًا']);
+ }else if(id==='marks-insert'||id==='marks-delete'){
+  const matches=(row,values)=>values.every((v,i)=>cells['ABCDEFG'[i]+row]?.raw?.trim()===String(v));
+  const preserved=marks.slice(0,8).every((values,i)=>matches(i+1,i===1?values.slice(0,5):values));
+  checks.push([preserved,'بقاء بيانات المواد السابقة'],[matches(2,[...marks[1].slice(0,5),'متوسط الدرجات','مجموع الدرجات']),'موضع عمودي المتوسط والمجموع'],[matches(9,['المهارات الرقمية',100,99,98,100]),'اسم المادة ودرجاتها في الصف التاسع']);
+  if(id==='marks-insert')checks.push([matches(10,['التربية الفنية',98,99,99,100]),'نقل التربية الفنية ودرجاتها إلى الصف العاشر']);
+  else if(state.body.heights?.[10]===35||Object.values(cells).some(cell=>cell.raw==='التربية الفنية')||[...'ABCDE'].some(c=>cells[c+'10']?.raw))return result([[false,'احذف الصف العاشر']]);
  }else if(id==='marks-merge'){
   checks.push([state?.body?.merges?.includes('A1:F1')&&cells.A1?.align==='center','دمج A1:F1 وتوسيط العنوان'],[cells.A1?.raw==='درجات سعد','عنوان جدول الدرجات']);
  }else if(id==='marks-summary'){

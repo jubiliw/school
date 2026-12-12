@@ -859,6 +859,16 @@
     },
     {
       "program": "sheets",
+      "task": "marks-insert",
+      "page": 293
+    },
+    {
+      "program": "sheets",
+      "task": "marks-delete",
+      "page": 296
+    },
+    {
+      "program": "sheets",
       "task": "marks-format",
       "page": 298
     },
