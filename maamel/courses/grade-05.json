@@ -262,8 +262,38 @@
     },
     {
       "program": "review",
+      "task": "g5-controls-check",
+      "page": 21
+    },
+    {
+      "program": "review",
       "task": "g5-interactive-controls",
       "page": 22
+    },
+    {
+      "program": "review",
+      "task": "g5-choose-controller",
+      "page": 23
+    },
+    {
+      "program": "review",
+      "task": "g5-device-uses",
+      "page": 24
+    },
+    {
+      "program": "review",
+      "task": "g5-inside-case",
+      "page": 34
+    },
+    {
+      "program": "review",
+      "task": "g5-storage-names",
+      "page": 35
+    },
+    {
+      "program": "review",
+      "task": "g5-storage-sort",
+      "page": 36
     },
     {
       "program": "review",
