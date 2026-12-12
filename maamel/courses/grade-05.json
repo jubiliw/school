@@ -814,6 +814,16 @@
     },
     {
       "program": "cloud",
+      "task": "photo-gallery",
+      "page": 273
+    },
+    {
+      "program": "cloud",
+      "task": "population-team",
+      "page": 281
+    },
+    {
+      "program": "cloud",
       "task": "shared-meals",
       "page": 277
     },
