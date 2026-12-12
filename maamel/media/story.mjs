@@ -1,5 +1,8 @@
+import {sourceLink} from './story-files.mjs'
 import {unpack,rate} from '../av/model.mjs'
 export const storyTasks=[
+ {id:'licensed-gallery',title:'مجموعة صور مرخّصة',page:149,instructions:'اجمع صورًا من اختيارك برخصة مشاع إبداعي. أضف كل صورة وسجّل المصدر والترخيص في بياناتها. قارن مجموعتك مع زملائك. يراجع المعلم صحة الترخيص.'},
+ {id:'forest-resources',title:'مجلد ملفات حيوانات الغابة',page:150,instructions:'أنشئ مجلد G5.S2.2.2_Forest_Files في محرر الفيديو. أضف صوت الغابة وخمس صور مختلفة. اكتب اسم كل حيوان ووصفه ورابط فيديو تزيد مدته عن خمس دقائق. نزّل المجلد واحفظه في المستندات. يراجع المعلم صلاحية الروابط ومدة المقاطع.'},
  {id:'gardens-film',title:'فيلم حدائق الملك عبدالله العالمية',page:155,instructions:'اجمع صورًا مرخّصة للمشروع. سجّل تعليقك في معمل تحرير الصوت وصدّره. أضف الصور والتسجيل إلى لوحة العمل ثم صدّر الفيديو لعرضه في الفصل.'},
  {id:'forest-media',title:'دمج صور الغابة وصوتها',page:152,instructions:'أضف صورتين من مجلد الغابة إلى لوحة العمل، وأرفق ملف الصوت الذي صدّرته من معمل الصوت ثم عاين القصة.'},
  {id:'forest-story',title:'أنشئ قصة متحركة',page:154,instructions:'رتّب صور الحيوانات وأضف صوت الغابة. طبّق بريق العدسة على الأولى والتحريك والتكبير على الثانية. ضع عنوان «الحيوانات في الغابة» بنمط المغامرة ثم صدّر الفيلم.'}
@@ -7,6 +10,12 @@ export const storyTasks=[
 export function gradeStory(story,id){
  const scenes=Array.isArray(story?.scenes)?story.scenes:[]
  const picture=s=>typeof s?.src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s.src)&&s.src.length>100
+ if(id==='licensed-gallery'||id==='forest-resources'){
+  const photos=scenes.filter(picture),different=new Set(photos.map(s=>s.src)).size;
+  const checks=id==='licensed-gallery'?[[different>=2,'صورتان مختلفتان'],[photos.length>=2&&photos.every(s=>sourceLink(s.sourceUrl)&&s.license?.trim()),'توثيق المصدر والترخيص']]:[
+   [story?.folder==='G5.S2.2.2_Forest_Files','اسم المجلد'],[different>=5,'خمس صور مختلفة'],[new Set(photos.filter(s=>s.description?.trim()).map(s=>s.subject?.trim()).filter(Boolean)).size>=5,'تسمية ووصف الحيوانات الخمسة'],[new Set(photos.filter(s=>sourceLink(s.videoUrl)&&Number(s.minutes)>5).map(s=>s.videoUrl)).size>=5,'خمسة روابط فيديو موثقة'],[unpack(story?.audio?.pcm)?.some(n=>Math.abs(n-128)>4),'إضافة مقطع صوتي مسموع']];
+  return {score:Math.round(100*checks.filter(([ok])=>ok).length/checks.length),feedback:checks.filter(([ok])=>!ok).map(([,v])=>v).join('، ')||'اكتملت البيانات. يراجع المعلم المحتوى والمصادر.'}
+ }
  const first=scenes[0],second=scenes[1]
  const checks=[[new Set(scenes.filter(picture).map(s=>s.src)).size>=2,'صورتان مختلفتان'],[unpack(story?.audio?.pcm)?.some(n=>Math.abs(n-128)>4),'صوت مسموع']]
  if(id==='gardens-film')checks.push([Number.isSafeInteger(story?.revision)&&story.exportRevision===story.revision,'تصدير الفيلم بعد إضافة الصور والتعليق']);

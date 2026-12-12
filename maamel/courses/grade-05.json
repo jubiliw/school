@@ -477,6 +477,16 @@
     },
     {
       "program": "media",
+      "task": "licensed-gallery",
+      "page": 149
+    },
+    {
+      "program": "media",
+      "task": "forest-resources",
+      "page": 150
+    },
+    {
+      "program": "media",
       "task": "forest-media",
       "page": 152
     },

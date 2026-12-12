@@ -1,3 +1,4 @@
+import {sheetGroups,pageNumbers} from './print-pages.mjs';
 import {pictureEffects,examine} from './inspection.mjs';
 import {spaceSelection,visionSpacing} from './advanced-text.mjs';
 import {editBackground} from './background.mjs';
@@ -308,25 +309,39 @@ export function mount(host,input,onChange,task,drive){
   list();ui.dialog('تدقيق المستند',[panel],[]);
  }
  function printPreview(){
-  const preview=doc.cloneNode(true);preview.contentEditable='false';preview.removeAttribute('role');preview.style.cssText='background:white;color:#172332;padding:1rem;max-height:45vh;overflow:auto';
+  const preview=el('article'),pages=sheetGroups(doc,state.body.page?.cover);preview.dir='rtl';
+  preview.style.cssText='background:white;color:#172332;padding:1rem;max-height:45vh;overflow:auto';
+  const options=[['all','كل الصفحات'],['current','الصفحة الحالية'],['range','صفحات محددة']];
+  const mode=select('نطاق الطباعة',options,()=>update()),range=el('input'),current=el('select'),zoom=el('input');
+  const previous=state.body.print||{};mode.value=options.some(([v])=>v===previous.mode)?previous.mode:'all';
+  pages.forEach((_,i)=>current.add(new Option(String(i+1),String(i+1))));current.value=String(Math.min(pages.length,previous.current||1));
+  range.value=previous.range||'';range.placeholder='1-3,5';range.dir='ltr';zoom.type='range';zoom.min=50;zoom.max=150;zoom.value=100;
+  current.onchange=zoom.oninput=()=>update();range.oninput=()=>range.setCustomValidity('');
   const orientation=select('اتجاه الصفحة',[['portrait','عمودي'],['landscape','أفقي']],()=>update());
   orientation.value=state.body.page?.orientation||'portrait';
   const copies=el('input');copies.type='number';copies.min=1;copies.max=99;copies.value=state.body.print?.copies||1;
-  function update(){preview.style.columnCount=state.body.page?.columns==='2'?'2':'1';preview.style.aspectRatio=orientation.value==='portrait'?'210 / 297':'297 / 210';}
+  function update(){range.disabled=mode.value!=='range';preview.replaceChildren(...pages[Number(current.value)-1].map(n=>n.cloneNode(true)));preview.style.zoom=Number(zoom.value)/100;preview.style.columnCount=state.body.page?.columns==='2'?'2':'1';preview.style.aspectRatio=orientation.value==='portrait'?'210 / 297':'297 / 210';}
   function settings(){
    if(!copies.reportValidity()||!Number.isInteger(copies.valueAsNumber))return false;
-   (state.body.page||={}).orientation=orientation.value;state.body.print={copies:copies.valueAsNumber};applyPage();ui.touch();return true;
+   const selected=pageNumbers(mode.value,range.value,Number(current.value),pages.length);
+   if(!selected.length){range.setCustomValidity('اختر صفحات موجودة في المستند.');range.reportValidity();return false}
+   (state.body.page||={}).orientation=orientation.value;state.body.print={copies:copies.valueAsNumber,mode:mode.value,current:Number(current.value),range:range.value,selected};applyPage();ui.touch();return true;
   }
   update();
-  ui.dialog('معاينة الطباعة',[field('الاتجاه',orientation),field('عدد النسخ',copies),preview],[['حفظ إعدادات الطباعة',settings],['طباعة على الجهاز',()=>{
+  ui.dialog('معاينة الطباعة',[field('الاتجاه',orientation),field('عدد النسخ',copies),field('طباعة',mode),field('أرقام الصفحات',range),field('صفحة المعاينة',current),field('تكبير المعاينة',zoom),preview],[['حفظ إعدادات الطباعة',settings],['طباعة على الجهاز',()=>{
    if(!settings())return false;
    const page=window.open('','_blank');if(!page){ui.notify('اسمح بفتح نافذة الطباعة.');return false;}
    page.opener=null;page.document.title=state.name||'مستند معامل';page.document.documentElement.dir='rtl';
    const style=page.document.createElement('style');style.textContent='@page{size:A4 '+orientation.value+'}body{font:14pt/1.65 Arial}table{border-collapse:collapse}td{border:1px solid;padding:.3rem}img{max-width:100%}';
-   page.document.head.append(style);const copy=preview.cloneNode(true);copy.style.cssText='';const p=state.body.page||{};copy.style.columnCount=p.columns==='2'?'2':'1';
-   if(p.cover){const first=page.document.createElement('h1');first.textContent=p.cover;first.style.cssText='padding:30vh 1em;break-after:page;text-align:center';page.document.body.append(first);}
-   const head=page.document.createElement('header'),foot=page.document.createElement('footer');
-   head.textContent=p.header||'';foot.textContent=p.footer||'';page.document.body.append(head,copy,foot);
+   page.document.head.append(style);const p=state.body.page||{},copy=page.document.createElement('main');
+   for(let set=0;set<copies.valueAsNumber;set++)for(const number of state.body.print.selected){
+    const sheet=page.document.createElement('section');sheet.style.breakBefore=copy.childElementCount?'page':'auto';
+    const body=page.document.createElement('article');body.style.columnCount=p.columns==='2'?'2':'1';
+    body.append(...pages[number-1].map(n=>n.cloneNode(true)));
+    const head=page.document.createElement('header'),foot=page.document.createElement('footer');head.textContent=p.header||'';foot.textContent=p.footer||'';
+    sheet.append(head,body,foot);copy.append(sheet)
+   }
+   page.document.body.append(copy);
    if(p.numbered)style.textContent+='@page{@bottom-center{content:counter(page)}}';
    style.textContent+='table[data-border=outside]{border:2px solid}table[data-border=outside] td,table[data-border=none] td{border:none}table[data-theme=green] tr:nth-child(even){background:#e1efda}table[data-theme=blue] tr:nth-child(even){background:#deedf6}';
    Promise.allSettled([...copy.querySelectorAll('img')].map(image=>image.decode())).then(()=>page.print());

@@ -1,3 +1,4 @@
+import {resourceFolder} from './story-files.mjs'
 import {pack,rate} from '../av/model.mjs'
 import {el,button,select,field} from '../office-common/ui.mjs'
 import {paintFrame,soundBuffer} from './story.mjs'
@@ -17,6 +18,13 @@ export function mountStory(host,initial,changed){
   image(scene.src).then(img=>{if(!dead&&ticket===view&&!stop)paintFrame(canvas,img,scene,.35)}).catch(()=>note('تعذرت قراءة الصورة.'))
   const title=el('input'),seconds=el('input');title.maxLength=80;title.value=scene.title;title.onchange=()=>edit({title:title.value.trim()});seconds.type='number';seconds.min=1;seconds.max=10;seconds.value=scene.duration;seconds.onchange=()=>{if(seconds.reportValidity()&&Number.isInteger(seconds.valueAsNumber))edit({duration:seconds.valueAsNumber})}
   function choice(label,key,options){const c=select(label,options,value=>edit({[key]:value}));c.value=scene[key];return field(label,c)}
+  const meta=el('details');meta.append(el('summary','مصدر الصورة وبيانات الحيوان'))
+  for(const [key,label] of [['subject','الحيوان'],['description','وصفه'],['sourceUrl','رابط مصدر الصورة'],['license','ترخيص الاستخدام'],['videoUrl','رابط مقطع الحيوان'],['minutes','مدة الفيديو بالدقائق']]){
+   const input=el('input');input.value=scene[key]||'';input.maxLength=key.endsWith('Url')?1000:150;
+   if(key==='minutes'){input.type='number';input.min=0;input.step='any'}
+   input.onchange=()=>{const scenes=story.scenes.map((s,i)=>i===index?{...s,[key]:input.value.trim()}:s);if(!update({...story,scenes}))input.value=scene[key]||''};meta.append(field(label,input))
+  }
+  tools.append(meta)
   function move(step){const dest=index+step;if(dest<0||dest>=story.scenes.length)return;const scenes=[...story.scenes];[scenes[index],scenes[dest]]=[scenes[dest],scenes[index]];index=dest;update({...story,scenes});draw()}
   tools.append(field('النص',title),choice('نمط النص','style',[['plain','عادي'],['adventure','المغامرة']]),choice('التأثير','effect',[['none','بدون'],['sparkles','بريق العدسة']]),choice('الحركة','motion',[['none','ثابتة'],['panzoom','تحريك وتكبير']]),field('المدة بالثواني',seconds),button('تقديم',()=>move(-1)),button('تأخير',()=>move(1)),button('إزالة',()=>{const scenes=story.scenes.filter((_,i)=>i!==index);index=Math.max(0,index-1);update({...story,scenes});draw()}))
  }
@@ -54,6 +62,11 @@ export function mountStory(host,initial,changed){
    if(recorder){recorder.stop();await ended;if(!cancelled&&chunks.length){const blob=new Blob(chunks,{type:recorder.mimeType}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='قصة الغابة.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);story={...story,exportRevision:snapshot.revision};changed(story);note('اكتمل تصدير الفيلم.')}} 
   }catch(e){note(e.message)}finally{if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(track=>track.stop());await ctx?.close();stop=null;bar.inert=board.inert=tools.inert=false;if(!dead)draw()}
  }
+ const folder=el('input');folder.maxLength=70;folder.value=story.folder||'';folder.onchange=()=>update({...story,folder:folder.value.trim()})
+ bar.append(field('اسم مجلد الموارد',folder),button('تنزيل مجلد الموارد ZIP',()=>{
+  if(!story.scenes.length){note('أضف صورة أولًا.');return}
+  try{const url=URL.createObjectURL(resourceFolder(story)),a=el('a');a.href=url;a.download=(story.folder||'موارد الفيديو')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){note(e.message)}
+ }))
  bar.append(button('معاينة القصة',()=>play(false)),button('إنهاء الفيديو وتصديره',()=>play(true)))
  panel.append(bar,canvas,button('إيقاف المعاينة',()=>stop?.()),el('h3','لوحة العمل'),board,tools,status);host.replaceChildren(panel);draw()
  return ()=>{dead=true;stop?.();cache.clear()}

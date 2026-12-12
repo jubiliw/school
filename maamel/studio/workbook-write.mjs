@@ -1,17 +1,17 @@
 const encode=s=>new TextEncoder().encode(s);
 const escape=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const crcTable=Array.from({length:256},(_,n)=>{for(let b=0;b<8;b++)n=n&1?(n>>>1)^0xedb88320:n>>>1;return n>>>0});
-function archive(entries){
+export function archive(entries,type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'){
  const local=[],central=[];let pos=0,centralSize=0;
- for(const [path,xml] of entries){
-  const name=encode(path),data=encode(xml);let crc=0xffffffff;for(const b of data)crc=crcTable[(crc^b)&255]^(crc>>>8);crc=(crc^0xffffffff)>>>0;
+ for(const [path,value] of entries){
+  const name=encode(path),data=value instanceof Uint8Array?value:encode(value);let crc=0xffffffff;for(const b of data)crc=crcTable[(crc^b)&255]^(crc>>>8);crc=(crc^0xffffffff)>>>0;
   function header(length,signature){const a=new Uint8Array(length+name.length),v=new DataView(a.buffer);v.setUint32(0,signature,true);a.set(name,length);return [a,v]}
   const [lh,l]=header(30,0x04034b50),[ch,c]=header(46,0x02014b50);l.setUint16(4,20,true);c.setUint16(4,20,true);c.setUint16(6,20,true);
-  for(const [v,b] of [[l,0],[c,2]]){v.setUint32(14+b,crc,true);v.setUint32(18+b,data.length,true);v.setUint32(22+b,data.length,true);v.setUint16(26+b,name.length,true)}
+  for(const [v,b] of [[l,0],[c,2]]){v.setUint16(6+b,0x800,true);v.setUint32(14+b,crc,true);v.setUint32(18+b,data.length,true);v.setUint32(22+b,data.length,true);v.setUint16(26+b,name.length,true)}
   c.setUint32(42,pos,true);local.push(lh,data);central.push(ch);pos+=lh.length+data.length;centralSize+=ch.length;
  }
  const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,pos,true);
- return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ return new Blob([...local,...central,end],{type});
 }
 export function column(n){let out='';while(n>0){n--;out=String.fromCharCode(65+n%26)+out;n=Math.floor(n/26)}return out}
 export function workbookFile(sheets,{formulas=false}={}){
