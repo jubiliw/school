@@ -1,6 +1,9 @@
+import {translatorResult} from './translator.mjs';
 import {totals} from './shop.mjs';
 import {calculate,exercises,vocabulary} from './search-tools.mjs';
 export const HOME='https://بحث.test/';
+export const parkURL='https://حدائق.test/مشروع-حديقة-الملك-سلمان';
+export const ienURL='https://www.ien.edu.sa/';
 export const pages=[
  {url:'https://موسوعة.test/الروبوتات',title:'الروبوتات',publisher:'موسوعة معامل التعليمية',text:'الروبوت آلة تنفذ سلسلة أوامر. تستقبل المستشعرات معلومات عن البيئة وتستخدم المحركات للتحرك.'},
  {url:'https://معرفة.test/الأمن-الرقمي',title:'الأمن الرقمي',publisher:'مكتبة معامل التعليمية',text:'الأمن الرقمي هو حماية الأجهزة والحسابات والملفات. نستخدم كلمات مرور قوية ونستعين بشخص بالغ عند تلقي رسالة مريبة.'},
@@ -14,7 +17,9 @@ export const pages=[
  {url:'https://www.neom.com/ar-sa',title:'نيوم',publisher:'صفحة تدريب على التنقل',text:'تعرّف إلى موقع نيوم شمال غرب المملكة العربية السعودية.'},
  {url:'https://معرفة.test/السلامة',title:'السلامة في المختبر',publisher:'مكتبة معامل التعليمية',text:'نستخدم أدوات المختبر وفق إرشادات المعلم.'},
  {url:'https://معرفة.test/عبور',title:'السلامة المرورية عند العبور',publisher:'مكتبة معامل التعليمية',text:'ننتظر عند ممر المشاة ونتأكد من توقف المركبات.'},
- {url:'https://معرفة.test/المرور',title:'السلامة المرورية في المملكة العربية السعودية',publisher:'مكتبة معامل التعليمية',text:'تجمع هذه البطاقة التدريبية أمثلة على سلامة المشاة والركاب وقراءة الإشارات.'}
+ {url:'https://معرفة.test/المرور',title:'السلامة المرورية في المملكة العربية السعودية',publisher:'مكتبة معامل التعليمية',text:'تجمع هذه البطاقة التدريبية أمثلة على سلامة المشاة والركاب وقراءة الإشارات.'},
+ {url:parkURL,title:'مشروع حديقة الملك سلمان',publisher:'بطاقة تدريب محلية',text:'تدرّب على العثور على صفحة المشروع باستخدام اسمه ضمن نتائج البحث.'},
+ {url:ienURL,title:'بوابة عين التعليمية',publisher:'بطاقة تدريب محلية',text:'صفحة تعليمية للتدرب على حفظ عنوان بوابة عين والعودة إليه من المفضلة.'}
 ];
 export const safety=[
  {question:'أي اسم تختار لحسابك التدريبي؟',options:['رقمي الشخصي','اسم شخصية خيالية','عنوان منزلي'],correct:1},
@@ -32,6 +37,9 @@ export function toggleFavorite(state,url){
 }
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const tasks=[
+ {id:'park-search',title:'البحث عن مشروع حديقة الملك سلمان',page:246,instructions:'ابحث عن مشروع حديقة الملك سلمان. افتح بطاقة المشروع ثم أدرج عنوانها في حقل المصدر.'},
+ {id:'ien-favorite',title:'حفظ بوابة عين في المفضلة',page:249,instructions:'اكتب www.ien.edu.sa في شريط العنوان. أضف الصفحة إلى المفضلة واختر اسمًا يسهل تذكّره.'},
+ {id:'translator-phrase',title:'ترجمة عبارة',page:250,instructions:'افتح المترجم التدريبي. اختر العربية أو الكشف التلقائي لغةً للمصدر والإنجليزية للترجمة، ثم اكتب «المخدرات طريق إلى الموت».'},
  {id:'keyword-counts',title:'تضييق البحث بالكلمات الأساسية',page:98,instructions:'سجّل توقعك لعدد النتائج لكل عبارة، ثم ابحث عنها في مكتبة التدريب المحلية وسجّل العدد الظاهر. ناقش أثر الكلمات الإضافية.'},
  {id:'neom-visit',title:'استكشاف موقع نيوم',page:93,instructions:'انتقل إلى https://www.neom.com/ar-sa في المتصفح التدريبي. سجّل عنوان الصفحة ووصفًا لها ورأيك مع السبب، ثم احفظ مستندك.'},
  {id:'shop-cart',title:'اختيار منتج وإضافته إلى السلة',page:106,instructions:'افتح المتجر التدريبي ثم اذهب للتسوق. اختر منتجًا وأضفه إلى السلة. اعرض السلة واضبط الكمية وراجع الإجمالي.'},
@@ -49,10 +57,23 @@ export const tasks=[
 ];
 export function initial(){return {history:[HOME],cursor:0,filename:'',source:'',note:'',saved:null};}
 const norm=s=>String(s??'').replace(/[ًٌٍَُِّْ]/g,'').replace(/[أإآ]/g,'ا').trim().toLowerCase();
-export function search(q){const words=norm(q).split(/\s+/).filter(Boolean);return words.length?pages.filter(p=>words.every(w=>norm(p.title+' '+p.text+' '+p.publisher).includes(w))):[];}
+export function search(q){
+ const terms=[...norm(q).matchAll(/"([^"]+)"|“([^”]+)”|«([^»]+)»|([^\s]+)/g)].map(m=>m[1]||m[2]||m[3]||m[4]);
+ return terms.length?pages.filter(p=>terms.every(term=>norm(p.title+' '+p.text+' '+p.publisher).includes(term))):[];
+}
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(id==='park-search')return {score:s?.source===parkURL?100:0,feedback:'أدرج عنوان صفحة مشروع الحديقة في حقل المصدر.'};
+ if(id==='ien-favorite'){
+  const saved=favorites(s).includes(ienURL);
+  return {score:saved?(s.favoriteNames?.[ienURL]?.trim()?100:50):0,feedback:'يُفحص عنوان بوابة عين والاسم المحفوظ في المفضلة.'};
+ }
+ if(id==='translator-phrase'){
+  const draft=s?.translator??{};
+  const ok=translatorResult(draft)==='Drugs are the way to death.';
+  return {score:ok?100:0,feedback:'تحقق من نص العبارة ومن اختيار الإنجليزية لغة للنتيجة.'};
+ }
  if(id==='keyword-counts'){
   const number=v=>String(v??'').trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
   const marks=trafficQueries.flatMap((q,i)=>{const row=s.traffic?.[i]||{},observed=number(row.observed);return [/^\d+$/.test(number(row.predicted)),/^\d+$/.test(observed)&&Number(observed)===search(q).length];});

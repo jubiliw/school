@@ -1,5 +1,5 @@
 import {meetingPane} from './meeting.mjs';
-import {initial,peers,questions,connect,send,makeGroup,presenceOptions} from './model.mjs';
+import {initial,peers,questions,connect,send,makeGroup,blockRequest,presenceOptions} from './model.mjs';
 export function mount(host,state,onChange){
  let s={...initial(),...state},mode='chat',call=null,screen=null,screenRequest=0;
  function stopScreen(){screenRequest++;screen?.getTracks().forEach(t=>t.stop());screen=null;}
@@ -44,9 +44,20 @@ export function mount(host,state,onChange){
  }
  if(mode==='new'){
   node(area,'h3','إلى · دليل الفصل التدريبي');const search=node(area,'input');search.placeholder='ابحث بالاسم أو البريد';search.setAttribute('aria-label',search.placeholder);const list=node(area,'div');
-  const refresh=()=>{list.replaceChildren();for(const p of peers.filter(p=>(p.name+' '+p.email).toLowerCase().includes(search.value.trim().toLowerCase())))button(list,p.name+' · '+p.email,()=>{if(s.threads[p.id]){mode='chat';change({...s,selected:p.id});}else if(s.incoming.includes(p.id))page('requests');else{mode='chat';change(connect(s,p.id));}});};search.oninput=refresh;refresh();return;
+  const refresh=()=>{list.replaceChildren();for(const p of peers.filter(p=>(p.name+' '+p.email).toLowerCase().includes(search.value.trim().toLowerCase())))button(list,p.name+' · '+p.email,()=>{if(s.threads[p.id]){mode='chat';change({...s,selected:p.id});}else if(s.incoming.includes(p.id)||s.blocked?.includes(p.id))page('requests');else{mode='chat';change(connect(s,p.id));}});};search.oninput=refresh;refresh();return;
  }
- if(mode==='requests'){node(area,'h3','طلبات المحادثة');for(const id of s.incoming)button(area,'قبول · '+peers.find(p=>p.id===id).name,()=>{mode='chat';change(connect(s,id,true));});if(!s.incoming.length)node(area,'p','لا توجد طلبات معلقة');return;}
+ if(mode==='requests'){
+  node(area,'h3','طلبات المحادثة');
+  for(const id of s.incoming){
+   const name=peers.find(p=>p.id===id)?.name;
+   button(area,'قبول · '+name,()=>{mode='chat';change(connect(s,id,true));});
+   button(area,'حظر · '+name,()=>change(blockRequest(s,id,true)));
+  }
+  if(!s.incoming.length)node(area,'p','لا توجد طلبات معلقة');
+  if(s.blocked?.length)node(area,'h4','جهات محظورة');
+  for(const id of s.blocked??[])button(area,'إلغاء حظر · '+peers.find(p=>p.id===id)?.name,()=>change(blockRequest(s,id,false)));
+  return;
+ }
  if(mode==='notes'){questions.forEach((q,i)=>{const label=node(area,'label',q),input=node(label,'textarea');input.maxLength=1000;input.value=s.answers[i]||'';input.oninput=()=>{const answers=[...s.answers];answers[i]=input.value;save({...s,answers});};});return;}
  const thread=s.threads[s.selected];if(!thread){node(area,'p','اختر محادثة جديدة أو افتح طلبات المحادثة.');return;}
  node(area,'h3',title(s.selected));
@@ -58,7 +69,7 @@ export function mount(host,state,onChange){
   button(area,'تغيير الاسم',()=>{if(name.value.trim())update({name:name.value.trim()});});
   button(area,thread.muted?'تشغيل الإشعارات':'تجاهل الإشعارات',()=>update({muted:!thread.muted}));
  }
- for(const [video,label] of [[false,'اتصال صوتي'],[true,'اتصال فيديو']])button(area,label,()=>{call={id:s.selected,video,muted:false};draw();});
+ for(const [video,label] of [[false,'اتصال صوتي'],[true,'اتصال فيديو']])button(area,label,()=>{call={id:s.selected,startedVideo:video,video,muted:false};draw();});
  const history=node(area,'ol');for(const m of thread.messages)node(history,'li',(m.author==='me'?'أنت':'المجموعة التدريبية')+' · '+m.body);
  const form=node(area,'form'),input=node(form,'input');input.maxLength=1200;input.required=true;input.placeholder='اكتب رسالة';input.setAttribute('aria-label',input.placeholder);node(form,'button','إرسال').type='submit';
  form.onsubmit=e=>{e.preventDefault();change(send(s,input.value));area.querySelector('form input')?.focus();};

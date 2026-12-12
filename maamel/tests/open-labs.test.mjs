@@ -16,6 +16,9 @@ test('Trimming preserves the source duration and rejects inverted ranges',()=>{
 });
 test('Python interpreter executes functions, loops, input and standard library',async()=>{
  const messages=[];const context=vm.createContext({setTimeout,clearTimeout,setImmediate,clearImmediate,console,postMessage:m=>messages.push(m)});
+ for(const [name,file] of Object.entries({maamelTurtle:'turtle.py',maamelWorkbook:'openpyxl.py',maamelTextFiles:'textfiles.py'})){
+  context[name]=readFileSync(new URL('../studio/'+file,import.meta.url),'utf8');
+ }
  vm.runInContext('self=this;window=this',context);
  for(const f of ['vendor/skulpt/skulpt.min.js','vendor/skulpt/skulpt-stdlib.js','studio/python-engine.js'])vm.runInContext(readFileSync(new URL('../'+f,import.meta.url),'utf8'),context);
  await context.onmessage({data:{source:'import math\ndef square(x):\n    return x*x\nprint(sum(square(i) for i in range(int(input()))))\nprint(math.sqrt(25))',stdin:'4'}});

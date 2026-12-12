@@ -739,6 +739,21 @@
     },
     {
       "program": "web",
+      "task": "park-search",
+      "page": 246
+    },
+    {
+      "program": "web",
+      "task": "ien-favorite",
+      "page": 249
+    },
+    {
+      "program": "web",
+      "task": "translator-phrase",
+      "page": 250
+    },
+    {
+      "program": "web",
       "task": "three-favorites",
       "page": 254
     },
@@ -771,6 +786,21 @@
       "program": "review",
       "task": "teams-controls",
       "page": 267
+    },
+    {
+      "program": "teams",
+      "task": "request-block",
+      "page": 259
+    },
+    {
+      "program": "teams",
+      "task": "presence",
+      "page": 263
+    },
+    {
+      "program": "teams",
+      "task": "video-call",
+      "page": 264
     },
     {
       "program": "teams",

@@ -14,7 +14,7 @@ export function calculate(query) {
 
 export function translate(query) {
  const normalize = value => value.trim().toLowerCase().replace(/[أإآ]/g,'ا');
- for (const [arabic,english] of vocabulary) {
+ for (const [arabic,english] of [...vocabulary,['المخدرات طريق إلى الموت','Drugs are the way to death.']]) {
   if (normalize(query) === normalize(arabic)) return english;
   if (normalize(query) === english) return arabic;
  }
