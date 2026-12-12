@@ -1009,6 +1009,31 @@
     },
     {
       "program": "robot",
+      "task": "small-rectangle",
+      "page": 381
+    },
+    {
+      "program": "robot",
+      "task": "large-rectangle",
+      "page": 381
+    },
+    {
+      "program": "robot",
+      "task": "house-blocks",
+      "page": 382
+    },
+    {
+      "program": "robot",
+      "task": "square-pattern",
+      "page": 407
+    },
+    {
+      "program": "robot",
+      "task": "triangle-pattern",
+      "page": 407
+    },
+    {
+      "program": "robot",
       "task": "diamond-path",
       "page": 408
     },

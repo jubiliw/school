@@ -1,3 +1,4 @@
+import {patternChecks} from './patterns.mjs';
 import {houseChecks} from './house.mjs';
 import {sensors,defaultObjects} from './scene.mjs';
 import {run,assess,near} from '../scratch/runtime.mjs';
@@ -18,6 +19,11 @@ export const tasks=[
  ['cube','رسم مكعب ورسائل شاشة EV3',400,'استدر ٣٠ درجة وارسم سداسيًا طول ضلعه ٤٠ سم. اعرض «اكتمل المضلع السداسي» لمدة ٢٠٠٠ مللي ثانية وامسح الشاشة. ارسم المعين بزاويتي ١٢٠ و٦٠، وأصدر النغمات وفق الشكل ثم اعرض «اكتمل المكعب».'],
  ['pentagon','الرسم الخماسي',405,'اعرض اسم المضلع الخماسي لمدة ٣٠٠٠ مللي ثانية. ارسم خمسة أضلاع طول كل منها ٣٠ سم، واستدر ٧٢ درجة وأصدر نغمة بعد كل انعطاف.'],
  ['octagon','الرسم الثماني',405,'اعرض اسم المضلع الثماني لمدة ٣٠٠٠ مللي ثانية. ارسم ثمانية أضلاع طول كل منها ٣٠ سم، واستدر ٤٥ درجة وأصدر نغمة بعد كل انعطاف.'],
+ ['small-rectangle','رسم المستطيل الصغير',381,'فعّل المسار وارسم بالتكرار مستطيل الصورة الأولى. استعن بتدريج المحاور لتقدير أبعاده بنحو ٧٠ في ٤٠ سم.'],
+ ['large-rectangle','تكبير المستطيل',381,'استخدم لبنات التكرار نفسها وغيّر مسافتي القيادة لمضاعفة عرض المستطيل الصغير وارتفاعه، إلى نحو ١٤٠ في ٨٠ سم.'],
+ ['house-blocks','ترتيب لبنات رسم منزل',382,'رتب حلقة المثلث، والاستدارة، وحلقة المستطيل لترسم سقفًا طول ضلعه ٤٠ سم وجدارين بطول ٨٠ سم. استعمل القيم والاتجاهات في مجموعات اللبنات المصورة.'],
+ ['square-pattern','رسم نمط المربعات',407,'فعّل المسار وابدأ من الأصل. تحرّك يسارًا وارسم مربّعين ارتفاعهما وعرضهما ٢٠ سم فوق المحور، بين −٢٠ و−٤٠ ثم −٦٠ و−٨٠.'],
+ ['triangle-pattern','رسم نمط المثلثات',407,'فعّل المسار وارسم أربعة مثلثات متتالية فوق المحور إلى يسار الأصل. طول القاعدة والارتفاع لكل مثلث ٢٠ سم كما في الصورة الثانية.'],
  ['diamond-path','رسم مربع مائل على المحاور',408,'ابدأ من نقطة الأصل وارسم المربع المائل إلى يسارها كما في الصورة الأولى، ثم أعد الروبوت إلى الأصل.'],
  ['diamond-circle','إحاطة المربع المائل بدائرة',408,'ارسم المربع المائل ثم أضف دائرة تمر برؤوسه الأربعة كما في الصورة الثانية. ابدأ من نقطة الأصل وعد إليها.'],
  ['wheel-circle','دائرة بسرعتين محددتين',367,'وجّه الروبوت للأمام بسرعة ٦٠ للمحرك الأيسر و٢٨ للأيمن. عدّل المسافة حتى يعود إلى البداية بعد دورة واحدة.'],
@@ -81,6 +87,28 @@ export function grade(s,id){
   const count=id==='pentagon'?5:8,edges=tr.filter((_,i)=>i%2===0),turns=tr.filter((_,i)=>i%2),events=r.trace.filter(e=>e.op!=='repeat'),name=count===5?'خماسي':'ثماني';
   c=[['اسم الشكل على الشاشة قبل الحركة',events[0]?.op==='lcd'&&events[0].text.includes(name)&&tr[0].start-events[0].start===3000],['عدد الأضلاع وأطوالها',edges.length===count&&edges.every(e=>forward(e)&&e.distance===30)],['زوايا المضلع وإغلاقه',back&&turns.length===count&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,360/count))],['نغمة بعد كل انعطاف',turns.length===count&&turns.every(e=>events[events.indexOf(e)+1]?.op==='tone')]];break;
  }
+ case 'small-rectangle':case 'large-rectangle':{
+  const scale=id==='small-rectangle'?1:2,edges=tr.filter(e=>e.op!=='turn');
+  const target=[40*scale,70*scale],lengths=edges.map(e=>e.distance).sort((a,b)=>a-b);
+  const dimensions=edges.length===4&&edges.every(forward)&&lengths.every((v,i)=>Math.abs(v-target[Math.floor(i/2)])<=4*scale);
+  const rightAngles=dimensions&&edges.every((e,i)=>Math.abs(Math.cos((e.angle-edges[(i+1)%4].angle)*Math.PI/180))<.02);
+  c=[['حركة متكررة مع إظهار المسار',s.trail===true&&r.trace.some(e=>e.op==='repeat')],['أطوال الأضلاع حسب تدريج الرسم',dimensions],['أربع زوايا قائمة ومسار مغلق',rightAngles&&back]];break;
+ }
+ case 'house-blocks':{
+  const edges=tr.filter(e=>e.op==='drive'),verts=(e)=>[[e.x,e.y],[e.toX,e.toY]];
+  const same=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<1;
+  const identical=(a,b)=>verts(a).every(p=>verts(b).some(q=>same(p,q)));
+  const loops=r.trace.filter(e=>e.op==='repeat').map(e=>edges.filter(v=>v.start>=e.start&&v.end<=e.end));
+  const roof=loops.find(es=>es.length===3),walls=loops.find(es=>es.length===4);
+  const closed=es=>es&&same(verts(es[0])[0],verts(es.at(-1))[1]);
+  const correctRoof=closed(roof)&&roof.every(e=>drive(e,40,30,'forward'));
+  const correctWalls=closed(walls)&&walls.every((e,i)=>drive(e,i%2?40:80,30,'forward'))&&walls.every((e,i)=>Math.abs(Math.cos((e.angle-walls[(i+1)%4].angle)*Math.PI/180))<.02);
+  const shared=correctRoof&&correctWalls&&roof.find(e=>walls.some(w=>identical(e,w)));
+  const side=(p)=>shared&&(shared.toX-shared.x)*(p[1]-shared.y)-(shared.toY-shared.y)*(p[0]-shared.x);
+  const center=es=>[es.reduce((n,e)=>n+e.x,0)/es.length,es.reduce((n,e)=>n+e.y,0)/es.length];
+  c=[['رسم مثلث مغلق بثلاثة تكرارات',correctRoof],['رسم مستطيل مغلق بتكرارين',correctWalls],['اتصال السقف بالجدار من الخارج',shared&&side(center(roof))*side(center(walls))<0&&edges.length===7&&tr.filter(e=>e.op==='steer').length===0]];break;
+ }
+ case 'square-pattern':case 'triangle-pattern':c=patternChecks(tr,r.origin,s.trail,id==='triangle-pattern');break;
  case 'diamond-path':case 'diamond-circle':{
   const edges=tr.filter(e=>e.op!=='turn'&&e.left===e.right&&e.distance>0);
   const arcs=tr.filter(e=>e.op==='steer'&&e.left!==e.right);
