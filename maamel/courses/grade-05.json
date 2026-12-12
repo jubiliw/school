@@ -944,6 +944,16 @@
     },
     {
       "program": "blog",
+      "task": "profile-visibility",
+      "page": 333
+    },
+    {
+      "program": "blog",
+      "task": "blog-format",
+      "page": 335
+    },
+    {
+      "program": "blog",
       "task": "museum-blog",
       "page": 352
     },
@@ -991,6 +1001,16 @@
       "program": "clipchamp",
       "task": "compose-film",
       "page": 417
+    },
+    {
+      "program": "robot",
+      "task": "diamond-path",
+      "page": 408
+    },
+    {
+      "program": "robot",
+      "task": "diamond-circle",
+      "page": 408
     },
     {
       "program": "robot",

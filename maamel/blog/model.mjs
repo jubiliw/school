@@ -1,4 +1,6 @@
 export const tasks=[
+ {id:'profile-visibility',title:'خصوصية اسم العرض',page:333,instructions:'أنشئ المدونة باسم مستعار ثم افتح الملف الشخصي وأخفِ اسم العرض عن القرّاء واحفظ التغيير.'},
+ {id:'blog-format',title:'تنسيق نص المشاركة',page:335,instructions:'اكتب عنوانًا ونصًا ثم حدد عبارة واجعلها غامقة. عاين المشاركة وانشرها.'},
  {id:'museum-blog',title:'مدونة حول المتاحف',page:352,instructions:'ابحث عن متاحف في المملكة وأنشئ تدوينة تتضمن معلومات وصورة مضبوطة الحجم، وأضف مصدر المادة. انشر التدوينة داخل المعمل.'},
  {id:'blog-replies',title:'تعليقات المدونة والردود',page:343,instructions:'انشر تدوينة قصيرة، ثم انتقل إلى عرض المدونة وأضف تعليقًا تجريبيًا وردًا عليه.'},
  {id:'create-blog',title:'إنشاء المدوّنة',page:330,instructions:'اختر عنوانًا للمدونة وعنوانًا لاتينيًا واسمًا مستعارًا للعرض. تُحفظ المدونة داخل معامل.'},
@@ -7,6 +9,11 @@ export const tasks=[
 export function initial(){return {title:'',slug:'',author:'',posts:[],selected:null};}
 export function grade(s,task){
  const setup=[s?.title?.trim(),/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s?.slug||''),s?.author?.trim()];
+ if(task==='profile-visibility')return {score:50*Number(!!s?.author?.trim())+50*Number(s?.showAuthor===false),feedback:'يُفحص اسم العرض المحفوظ وخيار إخفائه عن القرّاء.'};
+ if(task==='blog-format'){
+  const score=(s?.posts||[]).map(({published:p})=>p?50*Number(Boolean(p.title?.trim()&&p.body?.trim()))+50*Number((p.marks||[]).some((v,i)=>(v&1)&&p.body?.[i]?.trim())):0);
+  return {score:Math.max(0,...score),feedback:'يُفحص العنوان والنص والتنسيق الغامق في النسخة المنشورة.'};
+ }
  if(task==='create-blog')return {score:Math.round(100*setup.filter(Boolean).length/3),feedback:'يُفحص عنوان المدونة وعنوانها اللاتيني واسم العرض.'};
  if(task==='blog-replies'){
   const scores=(s?.posts||[]).filter(p=>p.published).map(p=>{const cs=p.comments||[];const roots=cs.filter(c=>!c.parent&&c.body?.trim());return 25+25*Number(roots.length>0)+50*Number(cs.some(c=>c.body?.trim()&&roots.some(r=>r.id===c.parent)));});return {score:Math.max(0,...scores),feedback:'المعيار: مشاركة منشورة وتعليق ورد مرتبط به.'};

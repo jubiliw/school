@@ -15,7 +15,10 @@ const house=[message('السطح'),slow(40),left(120),slow(40),left(120),slow(40
 const sense=block=>[{op:'motorsOn',speed:40},block,{op:'motorsOff'}];
 const light=lamp=>({op:'evLight',lamp,mode:'flash'});
 const monitor=body=>[{op:'motorsOn',speed:30},{op:'monitor',body}];
+const ring=circle(60,20);
+const diamond=[corner(135),...loop(4,drive(ring.distance/Math.PI/Math.SQRT2),corner(90))];
 const examples={
+ 'diamond-path':diamond,'diamond-circle':[...diamond,left(45),ring],
  'backward-30':[drive(30,60,'back')],
  'draw-first-path':[drive(100),steer(10,50,60)],
  'draw-angle-path':[drive(30),{op:'turn',speed:50,direction:'right',n:45},drive(30,30,'back')],

@@ -18,6 +18,8 @@ export const tasks=[
  ['cube','رسم مكعب ورسائل شاشة EV3',400,'استدر ٣٠ درجة وارسم سداسيًا طول ضلعه ٤٠ سم. اعرض «اكتمل المضلع السداسي» لمدة ٢٠٠٠ مللي ثانية وامسح الشاشة. ارسم المعين بزاويتي ١٢٠ و٦٠، وأصدر النغمات وفق الشكل ثم اعرض «اكتمل المكعب».'],
  ['pentagon','الرسم الخماسي',405,'اعرض اسم المضلع الخماسي لمدة ٣٠٠٠ مللي ثانية. ارسم خمسة أضلاع طول كل منها ٣٠ سم، واستدر ٧٢ درجة وأصدر نغمة بعد كل انعطاف.'],
  ['octagon','الرسم الثماني',405,'اعرض اسم المضلع الثماني لمدة ٣٠٠٠ مللي ثانية. ارسم ثمانية أضلاع طول كل منها ٣٠ سم، واستدر ٤٥ درجة وأصدر نغمة بعد كل انعطاف.'],
+ ['diamond-path','رسم مربع مائل على المحاور',408,'ابدأ من نقطة الأصل وارسم المربع المائل إلى يسارها كما في الصورة الأولى، ثم أعد الروبوت إلى الأصل.'],
+ ['diamond-circle','إحاطة المربع المائل بدائرة',408,'ارسم المربع المائل ثم أضف دائرة تمر برؤوسه الأربعة كما في الصورة الثانية. ابدأ من نقطة الأصل وعد إليها.'],
  ['wheel-circle','دائرة بسرعتين محددتين',367,'وجّه الروبوت للأمام بسرعة ٦٠ للمحرك الأيسر و٢٨ للأيمن. عدّل المسافة حتى يعود إلى البداية بعد دورة واحدة.'],
  ['loop-triangle','مثلث باستخدام التكرار',372,'كرّر التقدم ٨٠ سم والاستدارة يمينًا ١٢٠ درجة ثلاث مرات لرسم مثلث مغلق.'],
  ['loop-rectangle','مستطيل باستخدام التكرار',378,'كرّر مرتين: تقدم ١٠٠ سم، استدر يمينًا ٩٠ درجة، تقدم ٥٠ سم، ثم استدر يمينًا ٩٠ درجة.'],
@@ -78,6 +80,21 @@ export function grade(s,id){
  case 'pentagon':case 'octagon':{
   const count=id==='pentagon'?5:8,edges=tr.filter((_,i)=>i%2===0),turns=tr.filter((_,i)=>i%2),events=r.trace.filter(e=>e.op!=='repeat'),name=count===5?'خماسي':'ثماني';
   c=[['اسم الشكل على الشاشة قبل الحركة',events[0]?.op==='lcd'&&events[0].text.includes(name)&&tr[0].start-events[0].start===3000],['عدد الأضلاع وأطوالها',edges.length===count&&edges.every(e=>forward(e)&&e.distance===30)],['زوايا المضلع وإغلاقه',back&&turns.length===count&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,360/count))],['نغمة بعد كل انعطاف',turns.length===count&&turns.every(e=>events[events.indexOf(e)+1]?.op==='tone')]];break;
+ }
+ case 'diamond-path':case 'diamond-circle':{
+  const edges=tr.filter(e=>e.op!=='turn'&&e.left===e.right&&e.distance>0);
+  const arcs=tr.filter(e=>e.op==='steer'&&e.left!==e.right);
+  const radius=edges.length?edges[0].distance/Math.SQRT2:0;
+  const vertices=[[0,0],[-radius,radius],[-2*radius,0],[-radius,-radius]];
+  const point=(x,y)=>vertices.findIndex(([vx,vy])=>Math.hypot(x-vx,y-vy)<Math.max(.01,radius*.04));
+  const links=edges.map(e=>[point(e.x,e.y),point(e.toX,e.toY)]);
+  const square=radius>0&&links.length===4&&links.every(([a,b])=>a>=0&&b>=0&&Math.abs(a-b)%2===1)&&new Set(links.map(([a,b])=>[a,b].sort().join(','))).size===4;
+  c=[['انطلاق من الأصل وعودة إليه',back&&r.origin.x===0&&r.origin.y===0],['أربعة أضلاع مائلة متساوية إلى يسار الأصل',square]];
+  if(id==='diamond-circle'){
+   const arc=arcs[0],frames=arc?r.frames.filter(f=>f.time>arc.start&&f.time<=arc.end):[];
+   c.push(['دائرة واحدة تمر برؤوس المربع',square&&arcs.length===1&&circle(arc)&&frames.length>4&&frames.every(f=>Math.abs(Math.hypot(f.x+radius,f.y)-radius)<radius*.06)]);
+  }else c.push(['المسار المستقيم بين الرؤوس',square&&arcs.length===0]);
+  break;
  }
  case 'wheel-circle':c=[['سرعتا المحركين ٦٠ و٢٨',tr.length===1&&tr[0].op==='steer'&&tr[0].direction==='forward'&&tr[0].left===60&&tr[0].right===28],['دائرة مغلقة واحدة',tr.length===1&&circle(tr[0])]];break;
  case 'loop-triangle':case 'loop-rectangle':case 'loop-hexagon':{
