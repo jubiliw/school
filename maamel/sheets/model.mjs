@@ -64,6 +64,9 @@ export const tasks=[
  {id:'preorder-tax',title:'حان وقت الحساب',page:74,instructions:'في E4:E9 احسب تكلفة كل صنف بعد طرح القطع المجانية من الكمية وإضافة ضريبة ١٥٪. احسب الإجمالي في E10.'},
  {id:'population-workbook',title:'تحليل سكان الرياض وجدة ومكة',page:315,instructions:'ابحث في مصادر موثوقة عن سكان المدن الثلاث للأعوام ٢٠١٨–٢٠٢٢. أدخل الأعداد في B2:F4 واحسب المجموع والمتوسط لكل مدينة في G وH، ثم أعلى وأقل تعداد لكل سنة في الصفين ٥ و٦. دوّن المصدر والاستنتاج وقدّم الجدول. يراجع المعلم صحة الأعداد والاستنتاج.'},
  {id:'marks-summary',title:'ملخص درجات المواد',page:311,instructions:'استخدم SUM وAVERAGE في F3 وG3 وعبّئ الصيغ حتى الصف ١٠. اعرض المتوسطات بمنزلة عشرية واحدة، ثم احسب أصغر متوسط في B12 وأكبر متوسط في B13 باستخدام MIN وMAX.'},
+ {id:'invoice-totals',title:'تحليل فواتير الكهرباء والمياه',page:314,instructions:'استورد G5.S3.1.2_Invoice.xlsx. اجمع فاتورتي أكتوبر في D3 واملأ الصيغة للأشهر التالية. احسب أعلى استهلاك وأقله بجوار التسميتين في المصنف، ثم احفظ.'},
+ {id:'sports-layout',title:'تنظيم استبانة الرياضات',page:302,instructions:'استورد ورقة G5.S3.1.1_Sports.xlsx. عدّل B2 إلى 10 ووسّط A1:C6. أدرج صف عنوان وادمج A1:C1 واكتب الرياضات المفضلة. اضبط عرض الأعمدة أو ارتفاع الصفوف واحفظ.'},
+ {id:'sports-totals',title:'تحليل أصوات الفصلين',page:314,instructions:'افتح جدول الرياضات المنظم من التدريب السابق أو استورد مصنف الرياضات المنظم. في D1 اكتب مجموع أصوات الطلبة، واجمع أصوات الفصلين لكل رياضة في D3:D7. احسب مجموع كل فصل في B8 وC8 واكتب الرياضة الأكثر أصواتًا في E8.'},
  {id:'marks-insert',title:'إدراج عمود المتوسط وصف المهارات الرقمية',page:293,instructions:'أدرج عمودًا قبل F واكتب متوسط الدرجات في F2. أدرج صفًا قبل الصف 9 واكتب المهارات الرقمية ودرجاتها بالترتيب 100، 99، 98، 100. احتفظ بالمواد السابقة.'},
  {id:'marks-delete',title:'حذف صف من جدول الدرجات',page:296,instructions:'احذف صف التربية الفنية رقم 10 كاملًا واحتفظ بصف المهارات الرقمية ودرجات المواد الأخرى.'},
  {id:'marks-merge',title:'توسيط عنوان الدرجات',page:291,instructions:'حدّد A1:F1 ثم اختر دمج وتوسيط ليظهر عنوان درجات سعد في وسط الجدول.'},
@@ -369,6 +372,37 @@ export function grade(state,task){
   const diagram=(body.diagrams||[]).some(d=>d.items?.some(t=>t.trim().length>=5)&&d.tone!=='green'&&d.style==='raised');
   if(id==='invoice-diagram')return result([[sparkCells.filter(([a])=>/^D(?:[1-9]|1[0-4])$/.test(a)).length>=2,'مخططات مصغرة لبيانات الفواتير'],[new Set(charts.map(ch=>ch.source)).size>=2,'مخططان بنطاقين مختلفين'],[charts.filter(ch=>ch.width&&ch.width!==540).length>=2,'تعديل أحجام المخططين'],[diagram,'رسم ملخص مع تعديل اللون والنمط'],[named(state),'حفظ التغييرات']]);
   return result([[charts.length>0,'مخطط يرتبط بالبيانات'],[sparkCells.length>=2,'مخططات مصغرة بجوار البيانات'],[Object.entries(cells).some(([a,c])=>c.between&&Number.isFinite(evaluate(cells,a))),'تطبيق قاعدة تنسيق على بيانات عددية'],[diagram,'رسم للنتائج بألوان ونمط مختارين'],[Object.values(cells).some(c=>/https?:\/\/\S+/.test(c.raw)||/المصدر\s*[:：]\s*\S+/.test(c.raw)),'توثيق المصادر'],[named(state),'حفظ ملف المشروع']]);
+ }
+ if(id==='invoice-totals'){
+  const amounts=[];
+  for(let r=3;r<=14;r++){
+   if(!['B','C'].every(c=>Number.isFinite(evaluate(cells,c+r))))break;
+   amounts.push('D'+r);
+  }
+  const filled=amounts.length>=2&&amounts.every(key=>formulaWorks(cells,key,['B'+key.slice(1),'C'+key.slice(1)],sum));
+  const extreme=(label,fn,select)=>{
+   const entry=Object.entries(cells).find(([,c])=>String(c.raw||'').includes(label));
+   if(!entry||!filled)return false;
+   const addr=entry[0],dest=String.fromCharCode(addr.charCodeAt(0)+1)+addr.slice(1);
+   if(!new RegExp('^=\\s*'+fn+'\\s*\\(','i').test(cells[dest]?.raw||''))return false;
+   const values=amounts.map(a=>evaluate(cells,a)),expected=select(...values);
+   return evaluate(cells,dest)===expected&&amounts.every(a=>{
+    const v=expected+(fn==='MAX'?100:-100);return evaluate({...cells,[a]:{raw:String(v)}},dest)===v;
+   });
+  };
+  return result([[formulaWorks(cells,'D3',['B3','C3'],sum),'إجمالي أكتوبر'],[filled,'تعبئة إجمالي كل شهر'],[extreme('أعلى','MAX',Math.max),'أعلى استهلاك'],[extreme('أقل','MIN',Math.min),'أقل استهلاك'],[named(state),'حفظ المصنف']]);
+ }
+ if(id==='sports-layout'||id==='sports-totals'){
+  const rows=[3,4,5,6,7];
+  const valid=rows.every(r=>cells['A'+r]?.raw?.trim()&&['B','C'].every(c=>{
+   const value=evaluate(cells,c+r);return Number.isInteger(value)&&value>=0;
+  }));
+  if(id==='sports-layout'){
+   const body=state.body, adjusted=Object.entries(body.widths||{}).some(([c,w])=>'ABC'.includes(c)&&w!==(c==='A'?146:85))||Object.keys(body.heights||{}).some(r=>Number(r)<=7);
+   return result([[valid,'بيانات الرياضات وأصوات الفصلين'],[evaluate(cells,'B3')===10,'تعديل العدد الذي انتقل إلى B3'],[cells.A1?.raw==='الرياضات المفضلة'&&body.merges?.includes('A1:C1'),'عنوان مدمج'],[[2,...rows].every(r=>[...'ABC'].every(c=>cells[c+r]?.align==='center')),'توسيط خلايا الجدول'],[adjusted,'تعديل أبعاد الجدول'],[named(state),'حفظ المصنف']]);
+  }
+  const votes=rows.map(r=>evaluate(cells,'B'+r)+evaluate(cells,'C'+r));
+  return result([[valid&&cells.D1?.raw?.trim()==='مجموع أصوات الطلبة','عنوان العمود وبيانات التصويت'],[valid&&rows.every(r=>formulaWorks(cells,'D'+r,['B'+r,'C'+r],sum)),'حساب مجموع كل رياضة'],...['B','C'].map(c=>[valid&&formulaWorks(cells,c+'8',rows.map(r=>c+r),sum),'مجموع الفصل في '+c+'8']),[valid&&rows.some((r,i)=>votes[i]===Math.max(...votes)&&cells.E8?.raw?.trim()===cells['A'+r]?.raw?.trim()),'تحديد الرياضة الأعلى تصويتًا']]);
  }
  if(id==='utility-bills'){
   const series=(state.body.charts||[]).flatMap(ch=>{try{return [{...ch,data:chartData(cells,ch.source)}];}catch{return [];}});

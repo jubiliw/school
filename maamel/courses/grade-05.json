@@ -874,6 +874,21 @@
     },
     {
       "program": "sheets",
+      "task": "sports-layout",
+      "page": 302
+    },
+    {
+      "program": "sheets",
+      "task": "invoice-totals",
+      "page": 314
+    },
+    {
+      "program": "sheets",
+      "task": "sports-totals",
+      "page": 314
+    },
+    {
+      "program": "sheets",
       "task": "marks-sum",
       "page": 304
     },
