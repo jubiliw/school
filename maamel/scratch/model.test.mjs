@@ -44,7 +44,7 @@ const examples={
  'sum-inputs':[{op:'ask',text:'العدد الأول؟'},{op:'setVar',name:'x',operand:'الإجابة'},{op:'ask',text:'العدد الثاني؟'},{op:'setVar',name:'y',operand:'الإجابة'},{op:'calculate',name:'sum',operator:'+',left:'x',right:'y'},{op:'sayVar',name:'sum'}],
  'baseball-catch':{costume:'baseball',x:-100,blocks:[{op:'key',key:' '},move(200),{op:'ifTouch',target:'glove',body:[{op:'costume',costume:'ball-a'}]}],others:[{costume:'glove',x:100,blocks:[]}]},
  'basketball-loop':{costume:'basketBall',blocks:[flag,{op:'forever',body:[move(10),turn(15),{op:'edge'}]}]},
- 'favorite-balloon':{costume:'blueBalloon',blocks:[{op:'clicked'},{op:'ask',text:'ما لونك المفضل؟'},...[['أزرق','blueBalloon'],['أصفر','yellowBalloon'],['بنفسجي','purpleBalloon']].map(([text,costume])=>({op:'ifTextAnswer',text,body:[{op:'costume',costume},say('لوني '+text,4)]}))]},
+ 'favorite-balloon':{plan:{steps:'اطلب اللون المفضل\nللأزرق اختر المظهر الأزرق\nللأصفر اعرض المظهر الأصفر\nللبنفسجي اختر المظهر البنفسجي',nodes:[],edges:[]},costume:'blueBalloon',blocks:[{op:'clicked'},{op:'ask',text:'ما لونك المفضل؟'},...[['أزرق','blueBalloon'],['أصفر','yellowBalloon'],['بنفسجي','purpleBalloon']].map(([text,costume])=>({op:'ifTextAnswer',text,body:[{op:'costume',costume},say('لوني '+text,4)]}))]},
  'cat-mouse':{scene:'rays',costume:'cat2',x:-100,blocks:[flag,say('أهلًا',1),{op:'broadcastWait',message:'حوار'},{op:'broadcast',message:'لعب'},{op:'forever',body:[move(4),{op:'edge'}]}],others:[
  {costume:'mouse1',blocks:[{op:'receive',message:'حوار'},say('لنبدأ',1),{op:'receive',message:'لعب'},{op:'forever',body:[{op:'ifTouch',target:'sprite',body:[{op:'stopAll'}]}]},...[[90,'ArrowRight'],[-90,'ArrowLeft'],[0,'ArrowUp'],[180,'ArrowDown']].flatMap(([direction,key])=>[{op:'key',key},{op:'point',direction},move(10)])]},
  ...[-60,60].map(y=>({costume:'greenButton',y,blocks:[{op:'receive',message:'لعب'},{op:'forever',body:[turn(15),{op:'wait',n:.1}]}]}))]},
@@ -146,4 +146,10 @@ test('تمييز ملامسة الكائن عن ملامسة اللونين وت
  const sensor=pair.blocks[1].body[1];
  [sensor.source,sensor.color]=[sensor.color,sensor.source];
  assert.ok(grade(pair,'touch-balloon-pair').score<100);
+});
+
+test('يفقد برنامج كرة السلة معيار الارتداد إذا استمر بالدوران فقط',()=>{
+ const project=structuredClone(examples['basketball-loop']);
+ project.blocks[1].body.pop();
+ assert.ok(grade(project,'basketball-loop').score<100);
 });

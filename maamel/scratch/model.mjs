@@ -24,7 +24,7 @@ export const tasks=[
  ['turn-until-key','دوران حتى ضغط أي مفتاح',140,'عند نقر العلم استدر ٣٠ درجة في كل دورة، وتوقف عند ضغط أي مفتاح.'],
  ['baseball-catch','الكرة والقفاز',237,'أضف كرة البيسبول والقفاز. عند ضغط المسافة حرّك الكرة ٢٠٠ خطوة، ثم اختبر ملامسة القفاز وغيّر مظهر الكرة إلى Ball-a إذا تحقق الشرط.'],
  ['basketball-loop','كرة تتحرك حول المسرح',236,'استخدم العلم والتكرار المستمر. اجعل كرة السلة تتحرك ١٠ خطوات وتستدير ١٥ درجة وترتد عند الحافة.'],
- ['favorite-balloon','بالون اللون المفضل',235,'عند نقر البالون اسأل عن اللون المفضل: أزرق أو أصفر أو بنفسجي. قارن الإجابة بالنص وغيّر المظهر إلى اللون المختار وقل اسم اللون أربع ثوانٍ.'],
+ ['favorite-balloon','بالون اللون المفضل',235,'عند نقر البالون اسأل عن اللون المفضل: أزرق أو أصفر أو بنفسجي. قارن الإجابة بالنص وغيّر المظهر إلى اللون المختار وقل اسم اللون أربع ثوانٍ. في تبويب الخوارزمية اشرح وظيفة السؤال وفروع الألوان الثلاثة، كل جزء في سطر.'],
  ['cat-mouse','مشروع القطة والفأر',225,'أضف Cat2 وMouse1 وزرين أخضرين وخلفية الأشعة الصفراء. برمج حوارًا بالبث ثم حركة القطة وارتدادها، ودوران الزرين، والتحكم بالفأر بالأسهم. أوقف الكل عندما يلامس الفأر القطة أو أحد الزرين.'],
  ['soccer-kick','ركلة نحو الهدف',224,'سمّ المشروع لعبة كرة القدم وأضف Ben والكرة وملعب كرة القدم. اجعل اللاعب يجري ثم يركل عند ملامسة الكرة، وتتحرك الكرة عند ملامسة اللاعب.'],
  ['giga-talk','الكائن Giga يتكلم',224,'سمّ المشروع «الكائن Giga يتكلم»، واختر خلفية الفضاء وأضف Giga. اجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
@@ -227,14 +227,23 @@ export function grade(s,id){
   return assess(checks);
  }
  if(id==='basketball-loop'){
-  const scene=createMotionScene([s]);const positions=[];for(let t=0;t<5000;t+=160){scene.tick(t);positions.push([scene.sprites[0].x,scene.sprites[0].y,scene.sprites[0].angle]);}
-  return assess([['كائن كرة السلة',s.costume==='basketBall'],['الحركة المستمرة',scene.sprites[0].threads.length>0&&positions.some(p=>p[0]!==positions[0][0]||p[1]!==positions[0][1])],['الاستدارة أثناء الحركة',positions.some(p=>p[2]!==positions[0][2])]]);
+  const track=x=>{
+   const scene=createMotionScene([{...s,x,y:0}]),sprite=scene.sprites[0],frames=[];
+   for(let t=0;t<1600;t+=16){scene.tick(t);frames.push([sprite.x,sprite.y,sprite.angle]);}
+   return {frames,active:sprite.threads.length>0};
+  };
+  const mid=track(0),edge=track(225);
+  return assess([['كائن كرة السلة',s.costume==='basketBall'],
+   ['حركة عشر خطوات مع استمرار المقطع',mid.active&&mid.frames.some(([x,y])=>near(x,10)&&near(y,0))],
+   ['الاستدارة خمس عشرة درجة',mid.frames.some(([, ,angle])=>near(angle,15))],
+   ['الارتداد عند الحافة',edge.frames.some(([x])=>x>=230)&&edge.frames.some(([x,,angle])=>x<225&&Math.cos(angle*Math.PI/180)<0)]]);
+
  }
  if(id==='favorite-balloon'){
-  const checks=[];
+  const checks=[planSteps(s?.plan,4)];
   for(const [color,costume] of [['أزرق','blueBalloon'],['أصفر','yellowBalloon'],['بنفسجي','purpleBalloon']]){
    const r=run(s,'scratch',[color],'clicked');
-   checks.push(['مظهر وكلام اللون '+color,r.valid&&r.trace.some(e=>e.op==='ask')&&r.trace.some(e=>e.op==='costume'&&e.costume===costume)&&r.trace.some(e=>e.op==='say'&&norm(e.text).includes(norm(color)))]);
+   checks.push(['مظهر وكلام اللون '+color,r.valid&&r.trace.some(e=>e.op==='ask')&&r.trace.filter(e=>e.op==='costume').length===1&&r.trace.some(e=>e.op==='costume'&&e.costume===costume)&&r.trace.filter(e=>e.op==='say').length===1&&r.trace.some(e=>e.op==='say'&&norm(e.text).includes(norm(color))&&e.end-e.start===4000)]);
   }
   const unknown=run(s,'scratch',['غير موجود'],'clicked');
   checks.push(['لا يختار لونًا عند إجابة غير مطابقة',unknown.valid&&!unknown.trace.some(e=>e.op==='costume')]);
@@ -250,6 +259,10 @@ export function grade(s,id){
   const spoken=new Set();let moved=false,rotated=[false,false],reversed=false,lastX=cat.x??0,lastDelta=0;
   for(let t=0;t<=30000;t+=20){scene.tick(t);const dx=scene.sprites[0].x-lastX;if(dx&&lastDelta&&dx*lastDelta<0)reversed=true;if(dx)lastDelta=dx;lastX=scene.sprites[0].x;scene.sprites.forEach((a,i)=>{if(a.speech)spoken.add(i);});moved ||= scene.sprites[0].x!==(cat.x??0)||scene.sprites[0].y!==(cat.y??0);for(let i=0;i<2;i++)rotated[i] ||= scene.sprites[i+2].angle!==0;}
   checks.push(['حوار القطة والفأر',spoken.has(0)&&spoken.has(1)],['حركة القطة ودوران الزرين',moved&&rotated.every(Boolean)],['استمرار القطة مع عكس اتجاهها',reversed]);
+  const speechMessages=cat.blocks.filter(b=>['broadcast','broadcastWait'].includes(b.op)).map(b=>b.message);
+  const answers=mouse.blocks.some((b,i,blocks)=>b.op==='receive'&&speechMessages.includes(b.message)&&blocks.slice(i+1).find(c=>['receive','key','flag','say'].includes(c.op))?.op==='say');
+  checks.push(['تنسيق الحوار برسالة بين الكائنين',answers||mouse.blocks.some(b=>['broadcast','broadcastWait'].includes(b.op)&&cat.blocks.some(c=>c.op==='receive'&&c.message===b.message))]);
+  checks.push(['دوران الزرين في موضعيهما',rotated.every(Boolean)&&buttons.every((a,i)=>scene.sprites[i+2].x===(a.x??0)&&scene.sprites[i+2].y===(a.y??0))]);
   let arrows=true,time=30020;
   for(const [key,axis,sign] of [['ArrowRight','x',1],['ArrowLeft','x',-1],['ArrowUp','y',-1],['ArrowDown','y',1]]){
    const before=scene.sprites[1][axis];scene.key(key,time);for(let t=time;t<time+500;t+=20)scene.tick(t);arrows &&= (scene.sprites[1][axis]-before)*sign>0;time+=500;
