@@ -49,13 +49,17 @@ const examples={
  {costume:'mouse1',blocks:[{op:'receive',message:'حوار'},say('لنبدأ',1),{op:'receive',message:'لعب'},{op:'forever',body:[{op:'ifTouch',target:'sprite',body:[{op:'stopAll'}]}]},...[[90,'ArrowRight'],[-90,'ArrowLeft'],[0,'ArrowUp'],[180,'ArrowDown']].flatMap(([direction,key])=>[{op:'key',key},{op:'point',direction},move(10)])]},
  ...[-60,60].map(y=>({costume:'greenButton',y,blocks:[{op:'receive',message:'لعب'},{op:'forever',body:[turn(15),{op:'wait',n:.1}]}]}))]},
  'soccer-kick':{title:'لعبة كرة القدم',scene:'football',costume:'ben-a',x:-120,blocks:[flag,{op:'repeat',n:10,body:[move(10),{op:'ifTouch',target:'soccer',body:[{op:'costume',costume:'ben-b'},say('سجلت هدفًا')]}]}],others:[{costume:'soccer',x:0,blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'sprite',body:[move(10)]}]}]}]},
- 'giga-talk':{costume:'giga-a',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[say('مرحبًا، اسمي Giga')]}]},flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'costume',costume:'giga-b'},{op:'wait',n:.3},{op:'costume',costume:'giga-a'},{op:'wait',n:.3}]}]}]},
+ 'giga-talk':{title:'الكائن Giga يتكلم',scene:'space',costume:'giga-a',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[say('مرحبًا، اسمي Giga')]}]},flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'costume',costume:'giga-b'},{op:'wait',n:.3},{op:'costume',costume:'giga-a'},{op:'wait',n:.3}]}]}]},
  ...Object.fromEntries([
   ['touch-balloon',{op:'ifTouch',target:'blueBalloon'}],
   ['touch-balloon-color',{op:'ifColor',color:'#279bd2'}],
   ['touch-balloon-pair',{op:'ifColorPair',source:'#e69256',color:'#279bd2'}]
  ].map(([id,condition])=>[id,{blocks:[flag,{op:'forever',body:[move(5),{...condition,body:[say('لقد لمسته')]}]}],others:[{costume:'blueBalloon',x:90,blocks:[]}]}])),
- 'color-bottles':{title:'لعبة الألوان',scene:'light',blocks:[flag,{op:'forever',body:[['#70c657','أخضر'],['#459bc9','أزرق'],['#7653aa','بنفسجي']].map(([color,text])=>({op:'ifColor',color,body:[say(text)]}))}],others:['greenBottle','blueBottle','purpleBottle'].map(costume=>({costume,blocks:[]}))},
+ ...Object.fromEntries(['color-bottles','color-bottles-pair'].map(id=>[id,{
+  title:'لعبة الألوان',scene:'light',blocks:[flag,{op:'forever',body:[move(5),{op:'nextCostume'}]},flag,{op:'forever',body:
+   [['#70c657','أخضر'],['#459bc9','أزرق'],['#7653aa','بنفسجي']].map(([color,text])=>({op:id==='color-bottles'?'ifColor':'ifColorPair',color,source:'#e69256',body:[say(text)]}))}],
+  others:['greenBottle','blueBottle','purpleBottle'].map(costume=>({costume,blocks:[]}))
+ }])),
  'gobo-talk':{costume:'gobo-a',blocks:[flag,say('حاول الإمساك بي'),repeat(2,{op:'costume',costume:'gobo-b'},{op:'wait',n:.3},{op:'costume',costume:'gobo-c'},{op:'wait',n:.3}),{op:'costume',costume:'gobo-a'}]},
  'gobo-follow':{costume:'gobo-a',blocks:[flag,say('المسني بالمؤشر واسحبني'),{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goPointer'}]}]}]},
  'pointer-dodge':{costume:'gobo-a',scene:'tunnel',blocks:[flag,{op:'forever',body:[{op:'ifTouch',target:'pointer',body:[{op:'goRandom'}]}]}]},

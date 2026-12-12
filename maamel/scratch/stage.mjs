@@ -142,7 +142,9 @@ export function paintSprite(c,kind,x,y,angle,scale=1,costume){
   c.fillStyle=({slate:'#82939b',sand:'#dabe87'})[costume]||'#e69256';c.beginPath();c.ellipse(-3,3,13,9,0,0,TAU);c.fill();
   path(c,[[0,-6],[1,-20],[9,-14],[16,-19],[19,-6]],true);circle(c,10,-5,11,true);
   c.fillStyle='#fff3da';c.beginPath();c.ellipse(13,-2,7,4,0,0,TAU);c.fill();c.fillStyle='#283941';circle(c,11,-7,1.3,true);circle(c,17,-7,1.3,true);
-  c.strokeStyle='#98512b';c.lineWidth=3;path(c,[[-7,6],[-9,13],[-12,13]]);path(c,[[3,7],[6,13],[10,13]]);
+  c.strokeStyle='#98512b';c.lineWidth=3;
+  if(costume==='orange-walk'){path(c,[[-7,6],[-3,13],[0,13]]);path(c,[[3,7],[1,13],[-2,13]]);}
+  else{path(c,[[-7,6],[-9,13],[-12,13]]);path(c,[[3,7],[6,13],[10,13]]);}
  }
  c.restore();
 }

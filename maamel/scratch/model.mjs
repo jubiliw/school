@@ -27,10 +27,11 @@ export const tasks=[
  ['favorite-balloon','بالون اللون المفضل',235,'عند نقر البالون اسأل عن اللون المفضل: أزرق أو أصفر أو بنفسجي. قارن الإجابة بالنص وغيّر المظهر إلى اللون المختار وقل اسم اللون أربع ثوانٍ.'],
  ['cat-mouse','مشروع القطة والفأر',225,'أضف Cat2 وMouse1 وزرين أخضرين وخلفية الأشعة الصفراء. برمج حوارًا بالبث ثم حركة القطة وارتدادها، ودوران الزرين، والتحكم بالفأر بالأسهم. أوقف الكل عندما يلامس الفأر القطة أو أحد الزرين.'],
  ['soccer-kick','ركلة نحو الهدف',224,'سمّ المشروع لعبة كرة القدم وأضف Ben والكرة وملعب كرة القدم. اجعل اللاعب يجري ثم يركل عند ملامسة الكرة، وتتحرك الكرة عند ملامسة اللاعب.'],
- ['giga-talk','الكائن Giga يتكلم',224,'أضف Giga واجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
+ ['giga-talk','الكائن Giga يتكلم',224,'سمّ المشروع «الكائن Giga يتكلم»، واختر خلفية الفضاء وأضف Giga. اجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
  ['touch-balloon','تحسس ملامسة البالون',218,'ضع القطة والبالون الأزرق على المنصة. عند العلم اجعل القطة تكرّر الحركة خمس خطوات وتقول «لقد لمسته» ثانيتين عند ملامسة كائن البالون.'],
  ['touch-balloon-color','تحسس لون البالون',219,'حرّك القطة خمس خطوات باستمرار. التقط اللون الأزرق من البالون واستخدم شرط ملامسة اللون لإظهار «لقد لمسته» مدة ثانيتين.'],
  ['touch-balloon-pair','ملامسة لون القطة للون البالون',219,'اختر لون جسم القطة ولون البالون الأزرق في لبنة ملامسة لون للون. حرّك القطة خمس خطوات باستمرار وأظهر «لقد لمسته» ثانيتين عند تحقق الشرط.'],
+ ['color-bottles-pair','لعبة الألوان بملامسة لون للون',223,'أعد لعبة الألوان مستخدمًا لون جسم القطة ولون السائل في كل زجاجة. حرّك القطة وبدّل مظهر مشيها أثناء اللعب.'],
  ['color-bottles','لعبة الألوان',223,'سمّ المشروع لعبة الألوان. أضف الزجاجات الخضراء والزرقاء والبنفسجية وخلفية الضوء. اجعل القطة تمشي وتعلن لون السائل عند ملامسته، وجرّب ملامسة اللون ثم ملامسة لون للون.'],
  ['gobo-talk','تبديل مظاهر Gobo',222,'عند العلم اطلب من اللاعب الإمساك بالكائن. بدّل بين مظهري الكلام مرتين مع انتظار ٠٫٣ ثانية بينهما ثم أعد المظهر الأول.'],
  ['gobo-follow','تتبّع مؤشر الفأرة',222,'عند العلم اطلب من اللاعب لمس Gobo بالمؤشر وسحبه، ثم استخدم شرط الملامسة داخل التكرار ليذهب إلى موضع المؤشر كلما لامسه.'],
@@ -278,7 +279,7 @@ export function grade(s,id){
   const silent=!scene.sprites[0].speech;scene.setPointer({x:0,y:0});
   const poses=new Set();let spoke=false;
   for(let t=20;t<2100;t+=20){scene.tick(t);const sprite=scene.sprites[0];if(sprite.speech.includes('Giga')){spoke=true;poses.add(sprite.costume??s.costume);}}
-  return assess([['الكائن Giga',s?.costume==='giga-a'||s?.costume==='giga-b'],['يتحدث عند ملامسة المؤشر',silent&&spoke],['يفتح فمه ويغلقه أثناء كلامه',poses.has('giga-a')&&poses.has('giga-b')]]);
+  return assess([['اسم المشروع وخلفية الفضاء',norm(s?.title)==='الكائن Giga يتكلم'&&s?.scene==='space'],['الكائن Giga',s?.costume==='giga-a'||s?.costume==='giga-b'],['يتحدث عند ملامسة المؤشر',silent&&spoke],['يفتح فمه ويغلقه أثناء كلامه',poses.has('giga-a')&&poses.has('giga-b')]]);
  }
  if(['touch-balloon','touch-balloon-color','touch-balloon-pair'].includes(id)){
   const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])];
@@ -306,15 +307,22 @@ export function grade(s,id){
   touching=false;if(said)scene.tick(sprite.until);
   return assess([['القطة والبالون الأزرق',Boolean(cat&&balloon)],['تكرار الحركة خمس خطوات',walking],['يظهر الكلام ثانيتين عند الملامسة المطلوبة',quiet&&said&&!sprite.speech]]);
  }
- if(id==='color-bottles'){
+ if(id==='color-bottles'||id==='color-bottles-pair'){
   const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])];
-  const cat=actors.find(a=>['orange','slate','sand'].includes(a?.costume??'orange'));
+  const cat=actors.find(a=>['orange','orange-walk','slate','sand'].includes(a?.costume??'orange'));
   const colors=[['greenBottle','#70c657','اخضر'],['blueBottle','#459bc9','ازرق'],['purpleBottle','#7653aa','بنفسج']];
   const checks=[['عنوان المشروع وخلفية الضوء',norm(s?.title)==='لعبة الالوان'&&s?.scene==='light']];
+  const walk=createMotionScene(cat?[{...cat,x:0,y:0}]:[]),frames=new Set();
+  let moved=false;
+  for(let t=0;t<=2000;t+=20){
+   walk.tick(t);const sprite=walk.sprites[0];if(!sprite)break;
+   frames.add(sprite.costume??cat.costume??'orange');moved||=sprite.x!==0||sprite.y!==0;
+  }
+  checks.push(['تتحرك القطة ويتغير مظهر المشي',moved&&frames.has('orange')&&frames.has('orange-walk')]);
   for(const [costume,color,label] of colors){
    checks.push(['وجود '+label,actors.some(a=>a?.costume===costume)]);
    let touched=false;const seen=[];
-   const scene=createMotionScene(cat?[cat]:[],{sensing:(_s,_all,b)=>touched&&b.color?.toLowerCase()===color&&(b.op==='ifColor'||b.op==='ifColorPair'&&b.source?.toLowerCase()==='#e69256')});
+   const scene=createMotionScene(cat?[cat]:[],{sensing:(_s,_all,b)=>touched&&b.color?.toLowerCase()===color&&(id==='color-bottles'?b.op==='ifColor':b.op==='ifColorPair'&&b.source?.toLowerCase()==='#e69256')});
    scene.tick(0);const quiet=!scene.sprites[0]?.speech;
    touched=true;for(let t=20;t<2200;t+=20){scene.tick(t);seen.push(norm(scene.sprites[0]?.speech));}
    checks.push(['تعرف '+label+' عند الملامسة',quiet&&seen.some(text=>text.includes(label))]);

@@ -647,6 +647,11 @@
     },
     {
       "program": "scratch",
+      "task": "color-bottles-pair",
+      "page": 223
+    },
+    {
+      "program": "scratch",
       "task": "color-bottles",
       "page": 223
     },

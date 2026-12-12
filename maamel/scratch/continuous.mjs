@@ -104,8 +104,8 @@ export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensin
      if(b.op==='goRandom'){sprite.x=Math.round(random()*440-220);sprite.y=Math.round(random()*320-160);continue;}
      if(b.op==='show'||b.op==='hide'){sprite.hidden=b.op==='hide';continue;}
      if(b.op==='nextCostume'){
-      const current=sprite.costume??sprite.actor.costume;
-      const pair=[['key-blue','key-tilt'],['fish','fish-swim'],['jelly','jelly-pulse'],['cloud-a','cloud-b'],['building-a','building-b'],['rocket-a','rocket-b'],['hen-c','hen-d'],['orange','slate']].find(g=>g.includes(current));
+      const current=sprite.costume??sprite.actor.costume??'orange';
+      const pair=[['key-blue','key-tilt'],['fish','fish-swim'],['jelly','jelly-pulse'],['cloud-a','cloud-b'],['building-a','building-b'],['rocket-a','rocket-b'],['hen-c','hen-d'],['orange','orange-walk'],['slate','orange']].find(g=>g.includes(current));
       if(pair)sprite.costume=pair[1-pair.indexOf(current)];continue;
      }
      if(b.op==='stamp'){if(sprite.stamps.length>=1200)sprite.stamps.shift();sprite.stamps.push({x:sprite.x,y:sprite.y,angle:sprite.angle,costume:sprite.costume??sprite.actor.costume,time:0});continue;}
