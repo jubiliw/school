@@ -3,6 +3,7 @@ import {run,assess,near,polygon} from './runtime.mjs';
 import {penExercises,gradePenExercise} from './pen-exercises.mjs';
 export const tasks=[
  ...penExercises,
+ ['class-presentation-plan','خوارزمية إعداد عرض صفي',168,'افتح تبويب الخوارزمية والمخطط. اكتب خطوات إعداد عرضك بترتيب التنفيذ، كل خطوة في سطر. احفظ الخطة كي يراجع المعلم محتواها وترتيبها.'],
  ['count-transport','عدّ السيارات والطائرات',92,'اختبر صورًا من الفئتين في معمل تعلم الآلة ثم صدّر النموذج. استورده هنا وأضف لبنات التصنيف وتجميع الفئات وعرض عدد كل فئة عند تشغيل العلم.'],
  ['ship-train','فرز السفن والقطارات',92,'درّب نموذجًا وأضف صور اختبار للسفن والقطارات ثم استورده. برمج فرز صور الاختبار إلى مجموعتين تطابقان فئتي النموذج.'],
  ['sort-wildlife','فرز صور الحيوانات',93,'استورد النموذج الذي درّبته على الحيوانين مع مثال اختبار لكل حيوان. استخدم لبنات تعلم الآلة لفرز الصور في مجموعتين.'],
@@ -69,6 +70,11 @@ export function initial(task){
 }
 const norm=t=>String(t??'').replace(/[أإآ]/g,'ا').replace(/[ً-ْـ!؟.]/g,'').trim();
 export function grade(s,id){
+ if(id==='class-presentation-plan'){
+  const steps=String(s?.plan?.steps||'').split(/\r?\n/).map(norm).filter(Boolean);
+  const actions=new Set(steps.filter(v=>v.split(/\s+/).length>=2));
+  return {score:Math.round(Math.min(3,actions.size)*100/3),feedback:'خطوات مستقلة مدوّنة: '+actions.size+'. يراجع المعلم ملاءمتها وترتيبها.'}
+ }
  const result=run(s,'scratch'), a=result.trace;
  if(penExercises.some(([key])=>key===id))return gradePenExercise(id,result);
  if(['count-transport','ship-train','sort-wildlife'].includes(id)){
