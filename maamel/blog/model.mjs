@@ -1,4 +1,5 @@
 export const tasks=[
+ {id:'blog-video',title:'إدراج فيديو في التدوينة',page:338,instructions:'أضف إلى المشاركة مقطع فيديو من الجهاز أو رابط مقطع من يوتيوب. عاين النتيجة ثم انشرها داخل المعمل.'},
  {id:'profile-visibility',title:'خصوصية اسم العرض',page:333,instructions:'أنشئ المدونة باسم مستعار ثم افتح الملف الشخصي وأخفِ اسم العرض عن القرّاء واحفظ التغيير.'},
  {id:'blog-format',title:'تنسيق نص المشاركة',page:335,instructions:'اكتب عنوانًا ونصًا ثم حدد عبارة واجعلها غامقة. عاين المشاركة وانشرها.'},
  {id:'museum-blog',title:'مدونة حول المتاحف',page:352,instructions:'ابحث عن متاحف في المملكة وأنشئ تدوينة تتضمن معلومات وصورة مضبوطة الحجم، وأضف مصدر المادة. انشر التدوينة داخل المعمل.'},
@@ -6,9 +7,29 @@ export const tasks=[
  {id:'create-blog',title:'إنشاء المدوّنة',page:330,instructions:'اختر عنوانًا للمدونة وعنوانًا لاتينيًا واسمًا مستعارًا للعرض. تُحفظ المدونة داخل معامل.'},
  {id:'publish-post',title:'معاينة تدوينة ونشرها',page:341,instructions:'أنشئ تدوينة عن الغذاء الصحي بعنوان ونص من فقرتين. أدرج صورة، عاين التدوينة ثم انشرها داخل معملك.'}
 ];
+export function youtubeLink(value){
+ try{
+  const url=new URL(value);
+  if(url.protocol!=='https:'||url.username||url.password||url.port)return '';
+  const host=url.hostname;
+  const id=host==='youtu.be'?url.pathname.slice(1):['www.youtube.com','youtube.com','m.youtube.com'].includes(host)&&url.pathname==='/watch'?url.searchParams.get('v'):'';
+  return /^[a-zA-Z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:'';
+ }catch{return '';}
+}
+export function localVideo(value){
+ if(typeof value!=='string'||value.length>175000)return false;
+ const match=/^data:video\/(mp4|webm);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+ if(!match||match[2].length<16||match[2].length%4)return false;
+ const header=atob(match[2].slice(0,16));
+ return match[1]==='mp4'?header.slice(4,8)==='ftyp':header.startsWith('\x1a\x45\xdf\xa3');
+}
 export function initial(){return {title:'',slug:'',author:'',posts:[],selected:null};}
 export function grade(s,task){
  const setup=[s?.title?.trim(),/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s?.slug||''),s?.author?.trim()];
+ if(task==='blog-video'){
+  const published=(s?.posts||[]).map(p=>p.published).filter(Boolean);
+  return {score:Math.max(0,...published.map(p=>50*Number(!!p.title?.trim()&&!!p.body?.trim())+50*Number(localVideo(p.clip)||!!youtubeLink(p.video)))),feedback:'تُفحص المشاركة المنشورة ومصدر الفيديو المدرج.'};
+ }
  if(task==='profile-visibility')return {score:50*Number(!!s?.author?.trim())+50*Number(s?.showAuthor===false),feedback:'يُفحص اسم العرض المحفوظ وخيار إخفائه عن القرّاء.'};
  if(task==='blog-format'){
   const score=(s?.posts||[]).map(({published:p})=>p?50*Number(Boolean(p.title?.trim()&&p.body?.trim()))+50*Number((p.marks||[]).some((v,i)=>(v&1)&&p.body?.[i]?.trim())):0);

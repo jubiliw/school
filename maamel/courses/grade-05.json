@@ -954,6 +954,11 @@
     },
     {
       "program": "blog",
+      "task": "blog-video",
+      "page": 338
+    },
+    {
+      "program": "blog",
       "task": "museum-blog",
       "page": 352
     },
