@@ -24,7 +24,7 @@ export const tasks=[...fourthTasks,
  {id:'oil-print',title:'إعداد مستند للطباعة',page:96,instructions:'افتح ملف ← طباعة لمعاينة المستند. اضبط اتجاه الصفحة عموديًا واضبط عدد النسخ بحسب عدد أفراد الفريق. تستطيع فتح نافذة طباعة الجهاز بعد المعاينة.'},
  {id:'design-process',title:'خطوات تصميم المجلة',page:89,instructions:'استخدم إدراج ثم SmartArt، واختر رسمًا يعرض مراحل تصميم مجلة بالترتيب. اكتب كل مرحلة في عنصر مستقل.'},
  {id:'family-hierarchy',title:'شجرة العائلة',page:89,instructions:'أنشئ مستندًا واختر تخطيطًا هيكليًا يمثل شجرة عائلة. استخدم أسماء افتراضية.'},
- {id:'nutrition-pyramid',title:'الهرم الغذائي',page:89,instructions:'اكتب عنوان الهرم الغذائي، وأدرج رسمًا هرميًا. سمّ مستويات الهرم وغيّر لون الرسم ثم احفظ المستند.'},
+ {id:'nutrition-pyramid',title:'الهرم الغذائي',page:89,instructions:'أدرج شكلًا واكتب داخله عنوان الهرم الغذائي، وأدرج رسمًا هرميًا. سمّ مستويات الهرم وغيّر لون الرسم ثم احفظ المستند.'},
  {id:'sports-inspection',title:'فحص خصائص الصور والأشكال',page:67,instructions:'افتح المستند التدريبي البديل، ثم حدّد كل شكل وصورة. من تنسيق الصورة افتح خصائص العنصر المحدد، واقرأ الارتفاع والنمط والتفاف النص واللون، ثم أكمل صف الجدول واحفظه.'},
  {id:'popular-sports',title:'مقال عن الرياضات الشعبية',page:68,instructions:'اكتب عن الرياضات في السعودية وكندا وباكستان. أدرج العنوان داخل شكل ملوّن، وضع حدودًا لقائمة الرياضات، وظلّل الفقرات الثلاث. استورد صور الرياضة من جهازك، وأزل خلفية صورة وعدّل حجمها والتفافها، ثم احفظ المستند. يراجع المعلم ملاءمة الصور والمعلومات.'},
  {id:'illustrated-facts',title:'تنسيق مستند باستخدام الصور',page:66,instructions:'أنشئ مستند «هل تعلم؟» وفق مثال الكتاب. أضف عناوين وفقرات عن المسجد الحرام والمها العربي ونيوم والعنكبوت، وأدرج صورتين مناسبتين من جهازك، ثم اضبط التفاف النص والحدود والتظليل.'},
@@ -111,7 +111,7 @@ export function grade(state,task){
  if(Object.hasOwn(diagramTasks,id)){
   const diagram=ps.find(p=>p.type==='diagram'&&p.layout===diagramTasks[id]);
   const checks=[[!!diagram,'التخطيط المناسب'],[new Set(diagram?.items?.map(normalize).filter(Boolean)).size>=3,'تسمية ثلاثة عناصر مختلفة']];
-  if(id==='nutrition-pyramid')checks.push([lines.some(l=>l.includes('الهرم الغذائي')),'عنوان الهرم الغذائي'],[diagram?.color&&diagram.color!=='#bee6db','تغيير لون الهرم'],[named(state),'حفظ المستند']);
+  if(id==='nutrition-pyramid')checks.push([ps.some(p=>p.type==='rectangle'&&normalize(p.title||'').includes('الهرم الغذائي')),'عنوان الهرم الغذائي داخل شكل'],[diagram?.color&&diagram.color!=='#bee6db','تغيير لون الهرم'],[named(state),'حفظ المستند']);
   return result(checks);
  }
  if(id==='vision-spacing'){
