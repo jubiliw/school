@@ -347,6 +347,11 @@
     },
     {
       "program": "word",
+      "task": "sports-inspection",
+      "page": 67
+    },
+    {
+      "program": "word",
       "task": "popular-sports",
       "page": 68
     },
@@ -354,6 +359,26 @@
       "program": "word",
       "task": "weekend-paragraphs",
       "page": 76
+    },
+    {
+      "program": "review",
+      "task": "g5-format-marks",
+      "page": 77
+    },
+    {
+      "program": "word",
+      "task": "vision-spacing",
+      "page": 78
+    },
+    {
+      "program": "word",
+      "task": "falcon-festival",
+      "page": 79
+    },
+    {
+      "program": "review",
+      "task": "g5-line-break",
+      "page": 80
     },
     {
       "program": "word",

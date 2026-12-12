@@ -1,3 +1,5 @@
+import {inspectionDocument,inspectionKeys} from './inspection.mjs';
+import {visionSizes,visionSpacing,visionLines,festivalLines} from './advanced-text.mjs';
 import {safeSource} from './picture.mjs';
 import {activities as fourthTasks,starter,assess} from './grade-four.mjs';
 import {mergedPages} from './mail-merge.mjs';
@@ -23,8 +25,11 @@ export const tasks=[...fourthTasks,
  {id:'design-process',title:'خطوات تصميم المجلة',page:89,instructions:'استخدم إدراج ثم SmartArt، واختر رسمًا يعرض مراحل تصميم مجلة بالترتيب. اكتب كل مرحلة في عنصر مستقل.'},
  {id:'family-hierarchy',title:'شجرة العائلة',page:89,instructions:'أنشئ مستندًا واختر تخطيطًا هيكليًا يمثل شجرة عائلة. استخدم أسماء افتراضية.'},
  {id:'nutrition-pyramid',title:'الهرم الغذائي',page:89,instructions:'اكتب عنوان الهرم الغذائي، وأدرج رسمًا هرميًا. سمّ مستويات الهرم وغيّر لون الرسم ثم احفظ المستند.'},
+ {id:'sports-inspection',title:'فحص خصائص الصور والأشكال',page:67,instructions:'افتح المستند التدريبي البديل، ثم حدّد كل شكل وصورة. من تنسيق الصورة افتح خصائص العنصر المحدد، واقرأ الارتفاع والنمط والتفاف النص واللون، ثم أكمل صف الجدول واحفظه.'},
  {id:'popular-sports',title:'مقال عن الرياضات الشعبية',page:68,instructions:'اكتب عن الرياضات في السعودية وكندا وباكستان. أدرج العنوان داخل شكل ملوّن، وضع حدودًا لقائمة الرياضات، وظلّل الفقرات الثلاث. استورد صور الرياضة من جهازك، وأزل خلفية صورة وعدّل حجمها والتفافها، ثم احفظ المستند. يراجع المعلم ملاءمة الصور والمعلومات.'},
  {id:'illustrated-facts',title:'تنسيق مستند باستخدام الصور',page:66,instructions:'أنشئ مستند «هل تعلم؟» وفق مثال الكتاب. أضف عناوين وفقرات عن المسجد الحرام والمها العربي ونيوم والعنكبوت، وأدرج صورتين مناسبتين من جهازك، ثم اضبط التفاف النص والحدود والتظليل.'},
+ {id:'vision-spacing',title:'تنسيق لوحة الأحرف',page:78,instructions:'حدد أحرف كل سطر في لوحة التدريب وطبّق حجم الخط وتباعد الأحرف بالنقاط كما في جدول ص78. وسّط الأسطر العشرة ثم احفظ المستند وافتح معاينة الطباعة.'},
+ {id:'falcon-festival',title:'تنسيق مقال مهرجان الصقور',page:79,instructions:'نسّق النص التدريبي البديل بحسب نموذج ص79. وسّط العنوان ولوّنه بالأحمر مع حد علوي وسفلي. اضبط خط كل فقرة وحجمه وتباعد الأحرف ثم احفظ الملف.'},
  {id:'weekend-paragraphs',title:'تنسيق النص والفقرات',page:76,instructions:'اكتب ثلاث فقرات تصف عطلة نهاية الأسبوع. اضغط مفتاح الإدخال مرة عند نهاية كل فقرة واترك السطر يلتف تلقائيًا.'},
  {id:'fruit',title:'قائمة الفواكه بلغتين',page:52,instructions:'اكتب أسماء الفواكه تفاح، أناناس، موز، ثم apple وpineapple وbanana. ضع كل اسم في سطر مستقل.'},
  {id:'edit',title:'تحرير الكلمات',page:63,instructions:'استبدل «التفاح» بعبارة «المشروبات الغازية»، واستبدل «مفيد» بعبارة «غير صحي»، ثم احذف كلمة «أيضًا». راجع الناتج.'},
@@ -33,7 +38,7 @@ export const tasks=[...fourthTasks,
  {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
 ];
 const paragraph=text=>({runs:[{text}]});
-export function initial(task){const id=taskId(task);const seeded=starter(id);if(seeded)return seeded;const lines=id==='security-proof'?['نصائح الأمان عبر الإنترنت','المستخدمون يحمي البيانت على الحاسوبب بكلمة المرورر.']:id==='mosque-proof'?['المسجد العائم','المصلون يزور المسجدد قرب الشاطىء.']:id==='oil-print'?['النفط والغاز','تستخدم المصانع مشتقات النفط في صناعة منتجات متعددة.','يساعد الغاز على تشغيل محطات توليد الطاقة.']:id==='edit'?['التفاح لذيذ','إنه مفيد لصحتك أيضًا']:id==='headline'?['التغير المناخي','يبحث الطلاب أثر الاحتباس الحراري في مدينتهم.','يستعرض المقال طرق ترشيد الطاقة.']:[''];return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};}
+export function initial(task){const id=taskId(task);if(id==='sports-inspection')return inspectionDocument();const seeded=starter(id);if(seeded)return seeded;const lines=id==='vision-spacing'?visionLines:id==='falcon-festival'?festivalLines:id==='security-proof'?['نصائح الأمان عبر الإنترنت','المستخدمون يحمي البيانت على الحاسوبب بكلمة المرورر.']:id==='mosque-proof'?['المسجد العائم','المصلون يزور المسجدد قرب الشاطىء.']:id==='oil-print'?['النفط والغاز','تستخدم المصانع مشتقات النفط في صناعة منتجات متعددة.','يساعد الغاز على تشغيل محطات توليد الطاقة.']:id==='edit'?['التفاح لذيذ','إنه مفيد لصحتك أيضًا']:id==='headline'?['التغير المناخي','يبحث الطلاب أثر الاحتباس الحراري في مدينتهم.','يستعرض المقال طرق ترشيد الطاقة.']:[''];return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};}
 export function plain(p){if(p?.type==='diagram')return p.items.join(' ');if(p?.type==='table')return p.rows.flatMap(row=>row.map(cell=>cell.blocks.map(plain).join(' '))).join(' ');return (p?.runs||[]).map(r=>typeof r?.text==='string'?r.text:'').join('');}
 function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').toLowerCase();}
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
@@ -108,6 +113,22 @@ export function grade(state,task){
   const checks=[[!!diagram,'التخطيط المناسب'],[new Set(diagram?.items?.map(normalize).filter(Boolean)).size>=3,'تسمية ثلاثة عناصر مختلفة']];
   if(id==='nutrition-pyramid')checks.push([lines.some(l=>l.includes('الهرم الغذائي')),'عنوان الهرم الغذائي'],[diagram?.color&&diagram.color!=='#bee6db','تغيير لون الهرم'],[named(state),'حفظ المستند']);
   return result(checks);
+ }
+ if(id==='vision-spacing'){
+  const checks=visionLines.map((line,i)=>[ps[i]&&plain(ps[i]).trim()===line&&styled(ps[i],'size',v=>v===visionSizes[i])&&styled(ps[i],'spacing',v=>v===visionSpacing[i]),'حجم وتباعد السطر '+(i+1)]);
+  return result([...checks,[ps.length>=10&&ps.slice(0,10).every(p=>p.align==='center'),'توسيط الأسطر العشرة'],[named(state),'حفظ الملف']]);
+ }
+ if(id==='falcon-festival'){
+  const font=(p,name)=>styled(p,'font',v=>String(v??'').replace(/["']/g,'')===name);
+  const title=ps[0],body=ps[1],third=ps[2],last=ps.at(-1);
+  return result([[plain(title).includes('الصقور')&&title?.align==='center','عنوان المهرجان في الوسط'],[font(title,'Times New Roman')&&styled(title,'size',v=>v===20),'خط العنوان وحجمه'],[styled(title,'color',v=>['#ff0000','rgb(255,0,0)','red'].includes(String(v).replaceAll(' ',''))),'لون العنوان الأحمر'],[title?.edges?.includes('Top')&&title?.edges?.includes('Bottom'),'حدا العنوان'],[font(body,'Simplified Arabic')&&styled(body,'size',v=>v===14)&&body?.align==='justify','خط الفقرة الأولى وضبطها'],[font(third,'Arial')&&styled(third,'size',v=>v===14)&&styled(third,'italic')&&third?.indent,'الفقرة المائلة والمسافة البادئة'],[font(last,'Calibri')&&styled(last,'size',v=>v===12),'تنسيق الفقرة الأخيرة'],[named(state),'حفظ المقال']]);
+ }
+ if(id==='sports-inspection'){
+  return result(inspectionKeys.flatMap(key=>['height','style','wrap','color'].map(property=>{
+   const row=state?.body?.inspections?.[key],value=row?.values?.[property],expected=row?.facts?.[property];
+   const correct=typeof expected==='string'&&typeof value==='string'&&!!value.trim()&&(property==='height'?Math.abs(Number(value)-Number(expected))<0.011:value===expected);
+   return [correct,key+' · '+({height:'الارتفاع',style:'النمط',wrap:'الالتفاف',color:'اللون'})[property]];
+  })));
  }
  if(id==='popular-sports'){
   const pics=ps.flatMap(p=>p.runs||[]).filter(r=>r.kind==='picture'&&safeSource(r.src));

@@ -16,6 +16,8 @@ function pictureSet(id,page,title,prompt,options,items) {
 const storage=['بطاقة ذاكرة','قرص صلب داخلي','قرص صلب خارجي','قرص ضوئي','ذاكرة فلاش'];
 const choices=(options,items)=>items.map(([prompt,correct])=>({prompt,correct,options}));
 export const fifthDevices=[
+ {id:'g5-format-marks',page:77,title:'قراءة علامات التنسيق',questions:choices(['مسافة','تبويب','فاصل سطر','نهاية فقرة'],[['ما معنى العلامة «¶»؟',3],['ما معنى النقطة الوسطية «·» بين كلمتين؟',0],['إلى ماذا يشير السهم المستقيم «←»؟',1],['إلى ماذا يشير السهم المنعطف عند نهاية السطر؟',2]])},
+ {id:'g5-line-break',page:80,title:'انتقال إلى سطر داخل الفقرة',questions:choices(['Enter مرتين','Shift + Enter','تكرار مفتاح المسافة'],[['ما الاختصار الذي يبدأ سطرًا جديدًا مع بقاء النص في الفقرة نفسها؟',1]])},
  pictureSet('g5-shortcut-symbol',47,'التعرّف على شارة الاختصار','ماذا يمثل هذا الرمز؟',['عنصر أصلي','اختصار لعنصر آخر'],[['folder',0],['doc-link',1],['folder-link',1],['doc',0]]),
  pictureSet('g5-space-saving',51,'مقارنة المساحة المشغولة','أي الشكلين يشغل مساحة أكبر؟',['الشكل الأيمن','الشكل الأيسر'],[['bottles',1],['bags',1]]),
  {id:'g5-controls-check',page:21,title:'خصائص أدوات التحكم',questions:choices(['صحيح','خطأ'],[
