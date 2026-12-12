@@ -1,3 +1,4 @@
+import {inventoryForm} from './inventory.mjs'
 import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
 import {raceRoutes,projectImages,resolutions} from './model.mjs'
 import {exercises} from './exercises.mjs'
@@ -109,6 +110,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       if(commit({type:'compress',id,entries})){render();report('أُنشئ المجلد المضغوط.')}
     }catch(error){report(error.message)}
   }
+  function showInventory(location){dialog('جدول خصائص المشروع',(form,close)=>{inventoryForm(form,state,location,commit);form.append(close)})}
   function showArchive(n){
     dialog(n.name,(form,dismiss)=>{
       const destination=h('select')
@@ -116,6 +118,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       for(const folder of state.nodes.filter(v=>v.kind==='folder'&&v.id!=='bin'&&!pathOf(state,v.id).startsWith(lookup('bin').name+' / '))){
         const option=h('option',pathOf(state,folder.id));option.value=folder.id;destination.append(option)
       }
+      if(taskId==='green-project'||n.entries.some(e=>e.id==='plan'))form.append(btn('جدول خصائص المشروع',()=>showInventory(n.id)))
       destination.value=n.parent
       form.append(h('label','استخراج إلى'),destination)
       async function extract(entries){
@@ -177,6 +180,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     home.setAttribute('aria-pressed','true');layout.setAttribute('aria-pressed','false')
     tabs.append(home,layout);body.append(tabs)
     const ribbon=h('div',undefined,'wm-tools');buttons(cmds(),ribbon)
+    if(taskId==='green-project')top.append(btn('جدول خصائص المشروع',()=>showInventory(dir)))
     const display=h('div',undefined,'wm-tools');display.hidden=true
     for(const [key,label] of [['icons','أيقونات'],['rows','قائمة'],['details','تفاصيل']])display.append(btn(label,()=>{view=key;render()}))
     body.append(ribbon,display,top)

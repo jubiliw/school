@@ -1,3 +1,4 @@
+import {safeSource} from './picture.mjs';
 import {activities as fourthTasks,starter,assess} from './grade-four.mjs';
 import {mergedPages} from './mail-merge.mjs';
 import {spellingIssues} from './proofing.mjs';
@@ -22,6 +23,7 @@ export const tasks=[...fourthTasks,
  {id:'design-process',title:'خطوات تصميم المجلة',page:89,instructions:'استخدم إدراج ثم SmartArt، واختر رسمًا يعرض مراحل تصميم مجلة بالترتيب. اكتب كل مرحلة في عنصر مستقل.'},
  {id:'family-hierarchy',title:'شجرة العائلة',page:89,instructions:'أنشئ مستندًا واختر تخطيطًا هيكليًا يمثل شجرة عائلة. استخدم أسماء افتراضية.'},
  {id:'nutrition-pyramid',title:'الهرم الغذائي',page:89,instructions:'اكتب عنوان الهرم الغذائي، وأدرج رسمًا هرميًا. سمّ مستويات الهرم وغيّر لون الرسم ثم احفظ المستند.'},
+ {id:'popular-sports',title:'مقال عن الرياضات الشعبية',page:68,instructions:'اكتب عن الرياضات في السعودية وكندا وباكستان. أدرج العنوان داخل شكل ملوّن، وضع حدودًا لقائمة الرياضات، وظلّل الفقرات الثلاث. استورد صور الرياضة من جهازك، وأزل خلفية صورة وعدّل حجمها والتفافها، ثم احفظ المستند. يراجع المعلم ملاءمة الصور والمعلومات.'},
  {id:'illustrated-facts',title:'تنسيق مستند باستخدام الصور',page:66,instructions:'أنشئ مستند «هل تعلم؟» وفق مثال الكتاب. أضف عناوين وفقرات عن المسجد الحرام والمها العربي ونيوم والعنكبوت، وأدرج صورتين مناسبتين من جهازك، ثم اضبط التفاف النص والحدود والتظليل.'},
  {id:'weekend-paragraphs',title:'تنسيق النص والفقرات',page:76,instructions:'اكتب ثلاث فقرات تصف عطلة نهاية الأسبوع. اضغط مفتاح الإدخال مرة عند نهاية كل فقرة واترك السطر يلتف تلقائيًا.'},
  {id:'fruit',title:'قائمة الفواكه بلغتين',page:52,instructions:'اكتب أسماء الفواكه تفاح، أناناس، موز، ثم apple وpineapple وbanana. ضع كل اسم في سطر مستقل.'},
@@ -39,7 +41,7 @@ export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
  const fourth=assess(state,id);if(fourth)return fourth;
  if(id==='makkah-magazine'){
-  const checks=[[/مك[ةه]/.test(text)&&text.split(/\s+/).length>=5,'فقرة عن مكة'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/jpeg;base64,'))),'صورة مضمّنة'],[named(state),'حفظ المقال']];
+  const checks=[[/مك[ةه]/.test(text)&&text.split(/\s+/).length>=5,'فقرة عن مكة'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&safeSource(r.src))),'صورة مضمّنة'],[named(state),'حفظ المقال']];
   return result(checks);
  }
  if(id==='rgb-rectangle'){const shapes=ps.filter(p=>p.type==='rectangle');return result([[shapes.length>0,'رسم المستطيل'],[shapes.some(p=>p.color?.toLowerCase()==='#ac5e2f'),'تعبئة الشكل بقيم RGB المطلوبة']]);}
@@ -82,7 +84,7 @@ export function grade(state,task){
   for(const [index,paragraph] of ps.entries()){
    const runs=paragraph.runs??[];
    for(const [position,run] of runs.entries()){
-    if(run.kind!=='picture'||!run.src?.startsWith('data:image/jpeg;base64,'))continue;
+    if(run.kind!=='picture'||!safeSource(run.src))continue;
     const following=runs.slice(position+1).map(part=>part.text??'').join('').trim()||plain(ps[index+1]).trim();
     captions.push(following.length>=3&&!following.includes('://'));
    }
@@ -93,7 +95,7 @@ export function grade(state,task){
  if(id==='research-project'){
   const body=ps.filter(p=>!p.type&&plain(p).trim().length>=18);
   const drawings=ps.filter(p=>p.type==='diagram');
-  return result([[body.length>=2,'معلومات البحث في فقرتين'],[body.some(p=>p.align||p.border||p.fill||p.runs?.some(r=>r.bold||r.color)),'تنسيق النص'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/jpeg;base64,'))),'إدراج صورة'],[drawings.some(d=>d.items?.filter(t=>t.trim()).length>=2),'رسم توضيحي بعناصر معنونة'],[named(state),'حفظ أحدث نسخة']]);
+  return result([[body.length>=2,'معلومات البحث في فقرتين'],[body.some(p=>p.align||p.border||p.fill||p.runs?.some(r=>r.bold||r.color)),'تنسيق النص'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&safeSource(r.src))),'إدراج صورة'],[drawings.some(d=>d.items?.filter(t=>t.trim()).length>=2),'رسم توضيحي بعناصر معنونة'],[named(state),'حفظ أحدث نسخة']]);
  }
  if(['security-proof','mosque-proof'].includes(id)){
   const initialText=initial(id).body.paragraphs.map(plain),issues=spellingIssues(initialText);
@@ -107,8 +109,12 @@ export function grade(state,task){
   if(id==='nutrition-pyramid')checks.push([lines.some(l=>l.includes('الهرم الغذائي')),'عنوان الهرم الغذائي'],[diagram?.color&&diagram.color!=='#bee6db','تغيير لون الهرم'],[named(state),'حفظ المستند']);
   return result(checks);
  }
+ if(id==='popular-sports'){
+  const pics=ps.flatMap(p=>p.runs||[]).filter(r=>r.kind==='picture'&&safeSource(r.src));
+  return result([[ps.some(p=>p.type==='rectangle'&&p.title?.trim()&&p.color),'عنوان داخل شكل ملوّن'],[['السعود','كندا','باكستان'].every(name=>text.includes(name)),'محتوى عن البلدان الثلاثة'],[ps.filter(p=>p.fill&&plain(p).trim()).length>=3,'تظليل ثلاث فقرات'],[ps.some(p=>p.border&&p.list),'حدود لقائمة الرياضات'],[pics.length>=2,'صورتان مضمّنتان'],[pics.some(r=>r.src.startsWith('data:image/png;')),'تعديل خلفية صورة'],[pics.some(r=>['left','right'].includes(r.wrap)),'التفاف الصورة'],[named(state),'حفظ المقال']]);
+ }
  if(id==='illustrated-facts'){
-  const images=ps.flatMap(p=>p.runs??[]).filter(r=>r.kind==='picture'&&r.src?.startsWith('data:image/jpeg;base64,'));
+  const images=ps.flatMap(p=>p.runs??[]).filter(r=>r.kind==='picture'&&safeSource(r.src));
   return result([[text.includes('هل تعلم'),'عنوان المستند'],[lines.filter(l=>l.length>16).length>=4,'أربع فقرات معلومات'],[images.length>=2,'إدراج صورتين'],[images.some(r=>['left','right'].includes(r.wrap)),'التفاف النص حول صورة'],[ps.some(p=>p.border),'حدود الفقرة'],[ps.some(p=>p.fill),'تظليل الفقرة']]);
  }
  if(id==='weekend-paragraphs')return result([[lines.filter(Boolean).length===3,'ثلاث فقرات مستقلة'],...Array.from({length:3},(_,i)=>[(lines.filter(Boolean)[i]||'').split(/\s+/).length>=3,'كتابة محتوى الفقرة '+(i+1)])]);

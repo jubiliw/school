@@ -1,3 +1,4 @@
+import {recordRow,tableComplete} from './inventory.mjs'
 import {printerStep} from './help.mjs'
 import {exercises} from './exercises.mjs'
 const core = new Set(['desktop','docs','bin'])
@@ -22,7 +23,7 @@ export const tasks = [
   {id:'school-folders',title:'تنظيم مجلدات الدراسة',page:36,instructions:'أنشئ في المستندات مجلدًا باسم تختاره. أضف فيه برامج واختبارات وتمارين. اجعل وورد وإكسل داخل برامج. قسّم الاختبارات والتمارين إلى نظرية وعملية كما في مخطط الكتاب.'},
   {id:'world-folders',title:'قارات العالم ودول آسيا',page:39,instructions:'أنشئ قارات العالم داخل المستندات، ثم المجلدات السبعة للقارات كما في الكتاب. داخل آسيا أضف المملكة العربية السعودية والإمارات العربية المتحدة وأوزبكستان ونيبال.'},
   {id:'storage-project',title:'مشروع أجهزة التخزين',page:'٥٥',instructions:'ابحث عن صور أجهزة التخزين. تتوفر رموز تدريبية أصلية في المستندات. أنشئ مجلدين على سطح المكتب باسم «أجهزة التخزين السابقة» و«أجهزة التخزين المستقبلية». ضع الصور المناسبة في كل مجلد، واضغط الأول. أنشئ اختصارًا للثاني ثم احذفه وافتح السلة وأفرغها.'},
-  {id:'green-project',title:'ضغط مجلد المشروع واستخراج صورة',page:'٥٢–٥٣',instructions:'أنشئ «مشروع» في المستندات وانقل إليه ملفّي الرياض الخضراء وصورتي المشروع. اضغط المجلد وسمّ النسخة «مشروع_مضغوط». قارن الأحجام ثم احذف المجلدين. استعد المضغوط واحذف الأصل نهائيًا. استخرج صورة الأشجار إلى المستندات وسمّها «أشجاري»، ثم احذف المضغوط نهائيًا.'},
+  {id:'green-project',title:'ضغط مجلد المشروع واستخراج صورة',page:'٥٢–٥٣',instructions:'أنشئ «مشروع» في المستندات وانقل إليه ملفّي الرياض الخضراء وصورتي المشروع. اضغط المجلد وسمّ النسخة «مشروع_مضغوط». دوّن خصائص الملفات في جدول المجلد وجدول الأرشيف ثم احذف المجلدين. استعد المضغوط واحذف الأصل نهائيًا. استخرج صورة الأشجار إلى المستندات وسمّها «أشجاري»، ثم احذف المضغوط نهائيًا.'},
   {id:'file-compression',title:'مقارنة حجم النص والرسم',page:'٥٤',instructions:'اضغط ملف النص واقرأ حجمه قبل الضغط وبعده. افتح الرسام وارسم جملًا واحفظه في المستندات، ثم اضغط الرسم وافتح كل مجلد مضغوط وسجّل الحجمين ونسبة التوفير في بطاقة المقارنة.'},
   {id:'shortcut-race',title:'لعبة الاختصارات والتوقيت',page:'٤٩–٥٠',instructions:'أنشئ «الوقت» في المستندات و«تسجيلات» بداخله. انقل ملف الوقت إلى تسجيلات، ثم أنشئ له اختصارين في الوقت وعلى سطح المكتب. من سطح المكتب ابدأ توقيتًا لكل طريقة وافتح الملف بها. دوّن اسم الفريق والأزمنة في الملف ثم احذف الاختصارين.'},
   {id:'picture-shortcuts',title:'إنشاء اختصارات للصور',page:'٤٨',instructions:'افتح مجلد الصور في المستندات. اختر صورتين وأنشئ لكل منهما اختصارًا بجوارها وآخر على سطح المكتب. افتح أحد الاختصارات ثم احذف الاختصارات الأربعة وتحقق من بقاء الصورتين.'},
@@ -130,7 +131,7 @@ export function valid(s){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='printer-help'){s.printerHelp=printerStep(s.printerHelp,op.event)}else if(type==='race-open'){
+  if(type==='inventory'){recordRow(s,op)}else if(type==='printer-help'){s.printerHelp=printerStep(s.printerHelp,op.event)}else if(type==='race-open'){
     const route=raceRoute(s,n)
     if(!route||s.task!=='shortcut-race')err('أعد تجهيز ملف التوقيت والاختصارات.')
     s.timings={...s.timings,[route]:op.elapsed}
@@ -238,6 +239,7 @@ export function grade(state,task='animals'){
     add('ضغط مجلد الأجهزة السابقة',!!old&&children(s,'desktop').some(n=>n.kind==='archive'&&n.entries.some(e=>e.id===old)))
     add('حذف اختصار المجلد المستقبلي نهائيًا مع بقاء المجلد',!!future&&s.deletedShortcutTargets?.includes(future)&&!s.nodes.some(n=>n.kind==='shortcut'&&n.target===future))
   }else if(task==='green-project'){
+    add('جدول خصائص الملفات الأصلية',tableComplete(s,'original'));add('جدول خصائص الملفات المضغوطة',tableComplete(s,'archive'));
     const image=children(s,'docs').find(n=>n.kind==='image'&&n.asset==='trees'&&n.extractedFrom==='trees')
     add('استخراج صورة الأشجار إلى المستندات',image)
     add('إعادة تسمية الصورة المستخرجة',image&&['أشجاري','أشجاري.png'].includes(image.name))

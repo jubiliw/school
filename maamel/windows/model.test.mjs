@@ -121,6 +121,13 @@ test('project archive preserves an independent extractable image after deleting 
  const files=children(state,folder.id)
  const entries=[await packEntry(folder,null),...await Promise.all(files.map(file=>packEntry(file,folder.id)))]
  run({type:'compress',id:folder.id,entries});const zip=state.nodes.at(-1).id
+ const {inventoryRows,tableComplete}=await import('./inventory.mjs')
+ for(const location of [folder.id,zip]){
+   const rows=inventoryRows(state,location)
+   for(const row of rows)run({type:'inventory',location,entryId:row.id,values:{...row,raw:'0'}})
+   assert.equal(tableComplete(state,rows[0].section),false)
+   for(const row of rows)run({type:'inventory',location,entryId:row.id,values:row})
+ }
  run({type:'trash',id:folder.id});run({type:'purge',id:folder.id})
  state=JSON.parse(JSON.stringify(state))
  const tree=entries.find(e=>e.id==='trees')

@@ -1,4 +1,4 @@
-const safeSource=src=>typeof src==='string'&&src.length<250000&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(src)
+export const safeSource=src=>typeof src==='string'&&src.length<250000&&/^data:image\/(?:jpeg|png);base64,[a-z0-9+/]+=*$/i.test(src)
 export function pictureElement(run){
   if(!safeSource(run.src))return null
   const img=document.createElement('img')
@@ -10,7 +10,7 @@ export function pictureElement(run){
 }
 export function readPicture(img){
   const src=img.getAttribute('src')
-  return safeSource(src)?{kind:'picture',src,alt:img.alt,width:img.width,wrap:img.style.float||'none'}:null
+  return safeSource(src)?{kind:'picture',src,alt:img.alt,width:Number(img.getAttribute('width'))||img.width,wrap:img.style.float||'none'}:null
 }
 export async function pictureFromFile(file){
   if(!file||!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)||file.size>20*1024*1024)throw Error('اختر صورة من جهازك بحجم أقل من ٢٠ ميغابايت.')

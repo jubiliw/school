@@ -1,20 +1,21 @@
+import {editBackground} from './background.mjs';
 import {mailings} from './mailings.mjs';
 import {spellingIssues} from './proofing.mjs';
 import {layouts,diagramElement,readDiagram} from './diagram.mjs';
-import {pictureElement,readPicture,pictureFromFile} from './picture.mjs';
+import {pictureElement,readPicture,pictureFromFile,safeSource} from './picture.mjs';
 import {newTable,changeTable} from './table.mjs';
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
 import {initial,plain} from './model.mjs';
 const fontPx=[0,10,13,16,18,24,32,48];
 const safeColor=v=>/^(#[a-f0-9]{3,8}|rgb\([\d., %]+\)|yellow)$/i.test(v||'')?v:'';
 function paraStyle(n,p){if(p.heading){n.dataset.heading=p.heading;n.style.fontSize=p.heading===1?'22pt':'18pt';n.style.fontWeight='600';}if(p.imported)n.dataset.imported=p.imported;if(p.indent)n.style.textIndent='1.25cm';if(p.newPage){n.style.breakBefore='page';n.dataset.pageBreak='true';}n.style.textAlign=['left','right','center','justify'].includes(p.align)?p.align:'';n.style.backgroundColor=safeColor(p.fill);if(p.border){const edges=Array.isArray(p.edges)?p.edges:p.edge?[p.edge]:['Top','Bottom','Left','Right'];for(const edge of edges)if(['Top','Bottom','Left','Right'].includes(edge))n.style['border'+edge]='1px solid #47616a';}if(p.dir==='ltr'||p.dir==='rtl')n.dir=p.dir;}
-function rectangle(color){
- const shape=el('figure');shape.dataset.rectangle=/^#[a-f0-9]{6}$/i.test(color)?color:'#4472c4';shape.contentEditable='false';shape.setAttribute('aria-label','مستطيل '+shape.dataset.rectangle);shape.style.cssText='width:9rem;height:5rem;border:1px solid #526276;background:'+shape.dataset.rectangle;return shape;
+function rectangle(color,title){
+ const shape=el('figure');shape.dataset.rectangle=/^#[a-f0-9]{6}$/i.test(color)?color:'#4472c4';shape.contentEditable='false';shape.setAttribute('aria-label','مستطيل '+shape.dataset.rectangle);shape.style.cssText='width:9rem;height:5rem;border:1px solid #526276;background:'+shape.dataset.rectangle;shape.textContent=title||'';return shape;
 }
 function writeDoc(doc,ps){
  doc.replaceChildren();let list=null,sublist=null;
  for(const p of ps){
-  if(p.type==='rectangle'){list=null;sublist=null;doc.append(rectangle(p.color));continue;}
+  if(p.type==='rectangle'){list=null;sublist=null;doc.append(rectangle(p.color,p.title));continue;}
   if(p.type==='toc'){
    list=null;sublist=null;const toc=el('section');toc.dataset.toc='true';toc.contentEditable='false';toc.append(el('strong','جدول المحتويات'));
    for(const entry of p.entries||[])toc.append(el('p',entry));doc.append(toc);continue;
@@ -47,7 +48,7 @@ function readDoc(doc){
  function walk(n,style={},list=null){
   if(n.nodeType===3){if(!p)begin(null,list);if(n.nodeValue)p.runs.push({text:n.nodeValue,...style});return;}
   if(n.nodeType!==1)return;const tag=n.tagName.toLowerCase(),css=n.style;
-  if(n.dataset.rectangle){ps.push({type:'rectangle',color:n.dataset.rectangle});p=null;return;}
+  if(n.dataset.rectangle){ps.push({type:'rectangle',color:n.dataset.rectangle,title:n.textContent});p=null;return;}
   if(n.dataset.toc==='true'){ps.push({type:'toc',entries:[...n.querySelectorAll('p')].map(row=>row.textContent)});p=null;return;}
   if(tag==='figure'&&n.dataset.diagram){ps.push(readDiagram(n));p=null;return;}
   if(tag==='img'){const run=readPicture(n);if(run){if(!p)begin(null,list);p.runs.push(run);}return;}
@@ -108,9 +109,10 @@ export function mount(host,input,onChange,task,drive){
  function shapeColor(){
   const selected=doc.querySelector('[data-rectangle][aria-selected="true"]'),hex=selected?.dataset.rectangle||'#4472c4';
   const channels=['أحمر','أخضر','أزرق'].map((name,i)=>{const n=el('input');n.type='number';n.min=0;n.max=255;n.required=true;n.value=parseInt(hex.slice(i*2+1,i*2+3),16);return {n,name};});
-  ui.dialog('تعبئة شكل · ألوان مخصصة',channels.map(({name,n})=>field(name,n)),[['موافق',()=>{if(channels.some(({n})=>!n.reportValidity()))return false;
-   const value='#'+channels.map(({n})=>Number(n.value).toString(16).padStart(2,'0')).join('');if(selected){selected.replaceWith(rectangle(value));sync();}
-   else setTimeout(()=>exec('insertHTML',rectangle(value).outerHTML+'<p><br></p>'),0);
+  const title=el('input');title.maxLength=120;title.value=selected?.textContent||'';
+  ui.dialog('تنسيق الشكل',[field('النص داخل الشكل',title),...channels.map(({name,n})=>field(name,n))],[['موافق',()=>{if(channels.some(({n})=>!n.reportValidity()))return false;
+   const value='#'+channels.map(({n})=>Number(n.value).toString(16).padStart(2,'0')).join('');if(selected){selected.replaceWith(rectangle(value,title.value));sync();}
+   else setTimeout(()=>exec('insertHTML',rectangle(value,title.value).outerHTML+'<p><br></p>'),0);
   }]]);
  }
  function choosePicture(){
@@ -130,6 +132,25 @@ export function mount(host,input,onChange,task,drive){
   if(!selectedImage||!doc.contains(selectedImage))return ui.notify('اضغط على الصورة في المستند أولًا.');
   if(property==='width')selectedImage.width=Number(value);else selectedImage.style.float=value;
   sync();
+ }
+ function setHeight(){
+  if(!selectedImage||!doc.contains(selectedImage)||!selectedImage.naturalHeight)return ui.notify('حدد صورة في المستند.')
+  const size=el('input');size.type='number';size.min='0.1';size.max='30';size.step='0.01';size.required=true;
+  size.value=(selectedImage.width*selectedImage.naturalHeight/selectedImage.naturalWidth*2.54/96).toFixed(2);
+  ui.dialog('حجم الصورة',[field('الارتفاع بالسنتيمتر',size)],[['تطبيق',()=>{
+   if(!size.reportValidity())return false;
+   const width=Math.round(size.valueAsNumber*96/2.54*selectedImage.naturalWidth/selectedImage.naturalHeight);
+   if(width<32||width>650){ui.notify('اختر ارتفاعًا يعطي عرضًا بين ٣٢ و٦٥٠ بكسل.');return false}
+   pictureStyle('width',width)
+  }]])
+ }
+ function background(){
+  const image=selectedImage;
+  if(!image||!doc.contains(image))return ui.notify('حدد صورة في المستند.');
+  editBackground(image,ui,src=>{
+   if(!safeSource(src)||new Blob([JSON.stringify(state)]).size+2*Math.max(0,src.length-image.src.length)>500000){ui.notify('الصورة المعدلة أكبر من مساحة المستند.');return false}
+   image.src=src;sync()
+  })
  }
  function diagramEditor(){
   const node=savedRange?.startContainer;
@@ -282,7 +303,7 @@ export function mount(host,input,onChange,task,drive){
    Promise.allSettled([...copy.querySelectorAll('img')].map(image=>image.decode())).then(()=>page.print());
   }]]);
  }
- function render(){ui.fileActions=[['طباعة',printPreview]];clearMarks();savedRange=null;ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['إدراج',()=>ui.ribbon.append(group('صفحات',button('صفحة غلاف',()=>pageText('cover','عنوان صفحة الغلاف')),button('رأس الصفحة',()=>pageText('header','رأس الصفحة')),button('تذييل الصفحة',()=>pageText('footer','تذييل الصفحة')),button('ترقيم الصفحات',()=>{const p=state.body.page||={};p.numbered=!p.numbered;applyPage();ui.touch();})),group('رسومات توضيحية',button('SmartArt',diagramEditor)),group('صور',button('صورة من هذا الجهاز',choosePicture)),group('أشكال',button('مستطيل · تعبئة الشكل',shapeColor)),group('نص',button('نص من ملف',importText)),group('جداول',button('جدول',insertTable)),group('الرموز',...['★','✓','©','♥','←','•'].map(s=>button(s,()=>exec('insertText',s)))))],['تنسيق الصورة',()=>ui.ribbon.append(group('حجم الصورة',select('العرض',[['80','صغير'],['180','متوسط'],['320','كبير']],v=>pictureStyle('width',v))),group('التفاف النص',select('موضع الصورة',[['none','ضمن السطر'],['right','إلى اليمين'],['left','إلى اليسار']],v=>pictureStyle('wrap',v))))],['أدوات الجدول',tableTools],['تخطيط',pageLayout],['مراجع',()=>ui.ribbon.append(group('جدول المحتويات',button('إدراج أو تحديث جدول المحتويات',updateContents)))],['مراسلات',()=>mailings(ui,state,v=>exec('insertText',v),writeDoc)],['مراجعة',()=>ui.ribbon.append(group('تدقيق',button('تدقيق المستند',proof)),group('لغة',button('ترجمة التحديد',translateTerm)))]]);
+ function render(){ui.fileActions=[['طباعة',printPreview]];clearMarks();savedRange=null;ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['إدراج',()=>ui.ribbon.append(group('صفحات',button('صفحة غلاف',()=>pageText('cover','عنوان صفحة الغلاف')),button('رأس الصفحة',()=>pageText('header','رأس الصفحة')),button('تذييل الصفحة',()=>pageText('footer','تذييل الصفحة')),button('ترقيم الصفحات',()=>{const p=state.body.page||={};p.numbered=!p.numbered;applyPage();ui.touch();})),group('رسومات توضيحية',button('SmartArt',diagramEditor)),group('صور',button('صورة من هذا الجهاز',choosePicture)),group('أشكال',button('مستطيل · تعبئة الشكل',shapeColor)),group('نص',button('نص من ملف',importText)),group('جداول',button('جدول',insertTable)),group('الرموز',...['★','✓','©','♥','←','•'].map(s=>button(s,()=>exec('insertText',s)))))],['تنسيق الصورة',()=>ui.ribbon.append(group('ضبط',button('إزالة الخلفية',background)),group('حجم الصورة',button('الارتفاع بالسنتيمتر',setHeight),select('العرض',[['80','صغير'],['180','متوسط'],['320','كبير']],v=>pictureStyle('width',v))),group('التفاف النص',select('موضع الصورة',[['none','ضمن السطر'],['right','إلى اليمين'],['left','إلى اليسار']],v=>pictureStyle('wrap',v))))],['أدوات الجدول',tableTools],['تخطيط',pageLayout],['مراجع',()=>ui.ribbon.append(group('جدول المحتويات',button('إدراج أو تحديث جدول المحتويات',updateContents)))],['مراسلات',()=>mailings(ui,state,v=>exec('insertText',v),writeDoc)],['مراجعة',()=>ui.ribbon.append(group('تدقيق',button('تدقيق المستند',proof)),group('لغة',button('ترجمة التحديد',translateTerm)))]]);
   cover=el('h1',null,'word-cover');topText=el('header',null,'word-running');bottomText=el('footer',null,'word-running');doc=el('article',null,'paper');doc.contentEditable='true';doc.setAttribute('role','textbox');doc.setAttribute('aria-label','صفحة المستند');doc.setAttribute('aria-multiline','true');doc.dir='auto';doc.style.cssText='min-height:410px;max-width:780px;outline-color:#258576;white-space:pre-wrap;overflow-wrap:anywhere;font:14pt/1.65 Arial,sans-serif';applyPage();writeDoc(doc,state.body.paragraphs);doc.oninput=sync;
   doc.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();capture();find();}});
   doc.onpaste=e=>{e.preventDefault();exec('insertText',(e.clipboardData?.getData('text/plain')||'').slice(0,50000));};doc.ondrop=e=>e.preventDefault();
