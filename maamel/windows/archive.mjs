@@ -1,10 +1,18 @@
 // Separate compressed streams keep individual virtual files independently extractable.
 const codec=new TextEncoder()
 const limit=512000
-export async function packEntry(node,parent){
-  const {id,name,kind}=node
+function entryBytes(node){
+  const {kind}=node
   const value=kind==='text'?node.content:kind==='drawing'?node.strokes:kind==='image'?node.asset:kind==='shortcut'?node.target:null
-  const bytes=codec.encode(JSON.stringify(value))
+  return codec.encode(JSON.stringify(value))
+}
+export function fileBytes(node){
+  if(node.kind==='folder')return null
+  if(node.kind==='archive')return node.entries.reduce((sum,entry)=>sum+entry.packed,0)
+  return entryBytes(node).length
+}
+export async function packEntry(node,parent){
+  const {id,name,kind}=node,bytes=entryBytes(node)
   if(bytes.length>limit)throw Error('الملف أكبر من مساحة الضغط المتاحة.')
   const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))
   const compressed=new Uint8Array(await new Response(stream).arrayBuffer())

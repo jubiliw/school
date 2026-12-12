@@ -1,4 +1,4 @@
-import {packEntry,unpackEntry} from './archive.mjs'
+import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
 import {raceRoutes,projectImages,resolutions} from './model.mjs'
 import {exercises} from './exercises.mjs'
 import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
@@ -178,11 +178,11 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     tabs.append(home,layout);body.append(tabs)
     const ribbon=h('div',undefined,'wm-tools');buttons(cmds(),ribbon)
     const display=h('div',undefined,'wm-tools');display.hidden=true
-    for(const [key,label] of [['icons','أيقونات'],['rows','قائمة']])display.append(btn(label,()=>{view=key;grid.classList.toggle('wm-rows',view==='rows')}))
+    for(const [key,label] of [['icons','أيقونات'],['rows','قائمة'],['details','تفاصيل']])display.append(btn(label,()=>{view=key;render()}))
     body.append(ribbon,display,top)
     const split=h('div',undefined,'wm-split'),side=h('nav');side.setAttribute('aria-label','أماكن الملفات')
     for(const id of roots){const b=btn(lookup(id).name,()=>openDir(id));if(dir===id)b.className='current';side.append(b)}
-    const grid=h('div',undefined,'wm-files'+(view==='rows'?' wm-rows':''))
+    const grid=h('div',undefined,'wm-files'+(view!=='icons'?' wm-rows':''))
     grid.oncontextmenu=e=>{if(e.target===grid||e.target.classList.contains('wm-empty')){selected='';render();popup(e,dir==='bin'?cmds():[creationMenu(e),['لصق',paste,!clip]])}}
     grid.ondragover=e=>e.preventDefault();grid.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-maamel-node');if(id&&dir!=='bin'&&commit({type:'move',id,parent:dir}))render()}
     function dropInto(el,id){el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.stopPropagation();e.preventDefault();const item=e.dataTransfer.getData('application/x-maamel-node');if(item&&commit(id==='bin'?{type:'trash',id:item}:{type:'move',id:item,parent:id}))render()}}
@@ -190,6 +190,12 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     for(const n of children(state,dir)){
       const tile=btn('',()=>{selected=n.id;grid.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));tile.setAttribute('aria-pressed','true');ribbon.replaceChildren();buttons(cmds(),ribbon)},'wm-tile')
       tile.setAttribute('aria-pressed',String(n.id===selected));tile.append(h('span',icons[n.kind],'wm-ico'),h('span',n.name))
+      if(view==='details'){
+        const kinds={text:'مستند نصي',drawing:'رسم',image:'صورة',archive:'مجلد مضغوط',folder:'مجلد',shortcut:'اختصار'}
+        const date=time=>Number.isFinite(time)?new Date(time).toLocaleString('ar-SA'):'غير مسجل'
+        const size=fileBytes(n)
+        tile.append(h('small',[kinds[n.kind],size===null?'':size+' بايت','الإنشاء '+date(n.createdAt),'التعديل '+date(n.modifiedAt)].filter(Boolean).join(' · ')))
+      }
       tile.ondblclick=()=>openFile(n.id);tile.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openFile(n.id)}}
       tile.oncontextmenu=e=>{selected=n.id;render();popup(e,cmds())};tile.draggable=dir!=='bin';tile.ondragstart=e=>e.dataTransfer.setData('application/x-maamel-node',n.id)
       if(n.kind==='folder'&&dir!=='bin')dropInto(tile,n.id);grid.append(tile)

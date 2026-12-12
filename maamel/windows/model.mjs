@@ -36,6 +36,7 @@ export const tasks = [
 ]
 const folder=(id,parent,name)=>({id,parent,name,kind:'folder'})
 export function initial(task='animals'){
+  const time=Date.now()
   return {version:1,task:tasks.some(t=>t.id===task)?task:'animals',answers:{},nodes:[
     folder('desktop',null,'سطح المكتب'),folder('docs',null,'المستندات'),folder('bin',null,'سلة المحذوفات'),
     ...(task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
@@ -45,7 +46,7 @@ export function initial(task='animals'){
     ]:task==='file-compression'?[{id:'camel-text',name:'G5.S1.1.3_Date.txt',kind:'text',parent:'docs',content:'استخدم الناس الجمال للسفر ونقل الأمتعة عبر الصحراء. يساعد الجمل المسافر على قطع المسافات الطويلة في بيئات قليلة الماء.'}]:task==='shortcut-race'?[{id:'timing-file',kind:'text',parent:'docs',name:'G5.S1.1.3_Time.txt',content:'اسم الفريق: \nمستكشف الملفات: \nاختصار مجلد الوقت: \nاختصار سطح المكتب: '}]:task==='picture-shortcuts'?[folder('pictures','docs','الصور'),
       ...animals.map(a=>({id:a.id,parent:'pictures',name:a.name+'.png',kind:'image',asset:a.id}))]:['desktop-order','free','school-folders','world-folders'].includes(task)?[]:[folder('samples','docs',animalFolder),
     ...animals.map((a,i)=>({id:a.id,parent:'samples',kind:'image',name:'صورة '+(i+1)+'.png',asset:a.id}))])
-  ],settings:{...(task==='desktop-order'?{barSide:'top',showIcons:false,iconSize:'large',sortIcons:false}:{}),background:'jade',resolution:'1280×800',volume:60,clockOffset:0}}
+  ].map(n=>({...n,createdAt:time,modifiedAt:time})),settings:{...(task==='desktop-order'?{barSide:'top',showIcons:false,iconSize:'large',sortIcons:false}:{}),background:'jade',resolution:'1280×800',volume:60,clockOffset:0}}
 }
 const key=s=>s.normalize('NFC').trim().toLocaleLowerCase()
 const err=msg=>{throw Error(msg)}
@@ -196,6 +197,10 @@ export function apply(state,op){
       }
     }else err('العملية غير متاحة لهذا العنصر.')
   }
+  const time=Date.now()+s.settings.clockOffset
+  const prior=new Set(state.nodes.map(item=>item.id))
+  for(const item of s.nodes)if(!prior.has(item.id)){item.createdAt=time;item.modifiedAt=time}
+  if(n&&['write','draw'].includes(type))n.modifiedAt=time
   const bg=s.settings.background
   if(!['jade','blue','dune'].includes(bg)&&ancestors(s,bg).includes('bin'))s.settings.background='jade'
   if(!valid(s))err('تجاوزت العملية حدود مساحة التدريب.')
