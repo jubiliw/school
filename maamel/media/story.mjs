@@ -1,6 +1,7 @@
 import {sourceLink} from './story-files.mjs'
 import {unpack,rate} from '../av/model.mjs'
 export const storyTasks=[
+ {id:'video-quality',title:'تصدير فيلم للمشاركة',page:146,instructions:'أضف صورًا إلى لوحة العمل، واكتب اسمًا للفيلم واختر الجودة المتوسطة. صدّر الفيلم ثم شغّل النسخة الناتجة في المشغّل.'},
  {id:'licensed-gallery',title:'مجموعة صور مرخّصة',page:149,instructions:'اجمع صورًا من اختيارك برخصة مشاع إبداعي. أضف كل صورة وسجّل المصدر والترخيص في بياناتها. قارن مجموعتك مع زملائك. يراجع المعلم صحة الترخيص.'},
  {id:'forest-resources',title:'مجلد ملفات حيوانات الغابة',page:150,instructions:'أنشئ مجلد G5.S2.2.2_Forest_Files في محرر الفيديو. أضف صوت الغابة وخمس صور مختلفة. اكتب اسم كل حيوان ووصفه ورابط فيديو تزيد مدته عن خمس دقائق. نزّل المجلد واحفظه في المستندات. يراجع المعلم صلاحية الروابط ومدة المقاطع.'},
  {id:'gardens-film',title:'فيلم حدائق الملك عبدالله العالمية',page:155,instructions:'اجمع صورًا مرخّصة للمشروع. سجّل تعليقك في معمل تحرير الصوت وصدّره. أضف الصور والتسجيل إلى لوحة العمل ثم صدّر الفيديو لعرضه في الفصل.'},
@@ -10,6 +11,7 @@ export const storyTasks=[
 export function gradeStory(story,id){
  const scenes=Array.isArray(story?.scenes)?story.scenes:[]
  const picture=s=>typeof s?.src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s.src)&&s.src.length>100
+ if(id==='video-quality'){const checks=[scenes.some(picture),!!story?.name?.trim(),story?.quality===480||story?.quality==null&&scenes.some(picture),Number.isSafeInteger(story?.revision)&&story.exportRevision===story.revision];return {score:25*checks.filter(Boolean).length,feedback:checks.every(Boolean)?'صُدّر الفيلم المسمّى بجودة متوسطة.':'أضف صورة، وسمّ الفيلم، واختر الجودة المتوسطة وصدّر النسخة الحالية.'}}
  if(id==='licensed-gallery'||id==='forest-resources'){
   const photos=scenes.filter(picture),different=new Set(photos.map(s=>s.src)).size;
   const checks=id==='licensed-gallery'?[[different>=2,'صورتان مختلفتان'],[photos.length>=2&&photos.every(s=>sourceLink(s.sourceUrl)&&s.license?.trim()),'توثيق المصدر والترخيص']]:[

@@ -1,5 +1,5 @@
 import {resourceFolder} from './story-files.mjs'
-import {pack,rate} from '../av/model.mjs'
+import {pack,unpack,rate} from '../av/model.mjs'
 import {el,button,select,field} from '../office-common/ui.mjs'
 import {paintFrame,soundBuffer} from './story.mjs'
 export function mountStory(host,initial,changed){
@@ -7,6 +7,7 @@ export function mountStory(host,initial,changed){
  const panel=el('section'),bar=el('header'),board=el('div'),tools=el('div'),canvas=el('canvas'),status=el('output')
  panel.className='photo-story';canvas.width=640;canvas.height=360;canvas.style.cssText='width:100%;max-width:640px;display:block;background:#182427'
  const cache=new Map(),note=s=>status.textContent=s
+ let exportUrl='';const movie=el('video');movie.controls=true;movie.hidden=true;movie.style.maxWidth='100%'
  function image(src){if(!cache.has(src)){const img=new Image();img.src=src;cache.set(src,img.decode().then(()=>img))}return cache.get(src)}
  function update(next){if(dead)return false;if(new Blob([JSON.stringify(next)]).size>475000){note('المساحة ممتلئة. استخدم صورًا أصغر أو صوتًا أقصر.');return false}
   story={...next,revision:(story.revision??0)+1,exportRevision:null};changed(story);return true}
@@ -14,6 +15,16 @@ export function mountStory(host,initial,changed){
  function draw(){
   const ticket=++view;board.replaceChildren();tools.replaceChildren()
   story.scenes.forEach((s,i)=>{const b=button((i+1)+' · '+s.name,()=>{index=i;draw()});b.setAttribute('aria-pressed',String(i===index));board.append(b)})
+  if(story.audio){
+   const length=(unpack(story.audio.pcm)?.length||0)/rate,from=el('input'),until=el('input')
+   for(const input of [from,until]){input.type='number';input.min=0;input.max=length;input.step='any'}
+   from.value=story.audio.from??0;until.value=story.audio.until??length
+   tools.append(field('بداية الصوت بالثواني',from),field('نهاية الصوت بالثواني',until),button('تطبيق نطاق الصوت',()=>{
+    const a=from.valueAsNumber,b=until.valueAsNumber
+    if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<=a||b>length){note('حدد بداية ونهاية ضمن مدة الصوت.');return}
+    if(update({...story,audio:{...story.audio,from:a,until:b}}))draw()
+   }))
+  }
   const scene=story.scenes[index];paintFrame(canvas,null,{},0);if(!scene)return
   image(scene.src).then(img=>{if(!dead&&ticket===view&&!stop)paintFrame(canvas,img,scene,.35)}).catch(()=>note('تعذرت قراءة الصورة.'))
   const title=el('input'),seconds=el('input');title.maxLength=80;title.value=scene.title;title.onchange=()=>edit({title:title.value.trim()});seconds.type='number';seconds.min=1;seconds.max=10;seconds.value=scene.duration;seconds.onchange=()=>{if(seconds.reportValidity()&&Number.isInteger(seconds.valueAsNumber))edit({duration:seconds.valueAsNumber})}
@@ -45,29 +56,31 @@ export function mountStory(host,initial,changed){
  })
  async function play(exporting){
   if(dead||stop||!story.scenes.length)return
-  const snapshot=story;let cancelled=false,ctx,stream,recorder,frame,finish
+  const snapshot=story;const size=Number(snapshot.quality)||480;canvas.width=Math.round(size*16/9);canvas.height=size;let cancelled=false,ctx,stream,recorder,frame,finish
   stop=()=>{cancelled=true;cancelAnimationFrame(frame);finish?.()};bar.inert=board.inert=tools.inert=true
   try{
    if(exporting&&(!canvas.captureStream||!window.MediaRecorder))throw Error('التصدير غير متاح في هذا المتصفح.')
    ctx=new AudioContext();await ctx.resume()
    const images=await Promise.all(snapshot.scenes.map(s=>image(s.src)));if(cancelled)return
    const out=exporting?ctx.createMediaStreamDestination():ctx.destination,chunks=[]
-   if(exporting){stream=canvas.captureStream(24);stream.addTrack(out.stream.getAudioTracks()[0]);recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}}
+   if(exporting){stream=canvas.captureStream(24);stream.addTrack(out.stream.getAudioTracks()[0]);recorder=new MediaRecorder(stream,{videoBitsPerSecond:size>=720?4000000:size>=480?1800000:800000});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)}}
    const ended=recorder&&new Promise(resolve=>{recorder.onstop=resolve})
-   const buffer=soundBuffer(ctx,snapshot.audio?.pcm);if(buffer){const source=ctx.createBufferSource();source.buffer=buffer;source.connect(out);source.start()}
+   const buffer=soundBuffer(ctx,snapshot.audio?.pcm);if(buffer){const source=ctx.createBufferSource();source.buffer=buffer;source.connect(out);const from=snapshot.audio.from||0,until=snapshot.audio.until??buffer.duration;source.start(0,from,until-from)}
    recorder?.start();const start=performance.now()
    await new Promise(resolve=>{finish=resolve;function tick(){let t=(performance.now()-start)/1000
     for(const [i,scene] of snapshot.scenes.entries()){if(t<scene.duration){paintFrame(canvas,images[i],scene,t/scene.duration);frame=requestAnimationFrame(tick);return}t-=scene.duration}resolve()
    }tick()})
-   if(recorder){recorder.stop();await ended;if(!cancelled&&chunks.length){const blob=new Blob(chunks,{type:recorder.mimeType}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='قصة الغابة.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);story={...story,exportRevision:snapshot.revision};changed(story);note('اكتمل تصدير الفيلم.')}} 
-  }catch(e){note(e.message)}finally{if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(track=>track.stop());await ctx?.close();stop=null;bar.inert=board.inert=tools.inert=false;if(!dead)draw()}
+   if(recorder){recorder.stop();await ended;if(!cancelled&&chunks.length){const blob=new Blob(chunks,{type:recorder.mimeType}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=(snapshot.name?.trim()||'قصتي')+'.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();if(exportUrl)URL.revokeObjectURL(exportUrl);exportUrl=url;movie.src=url;movie.hidden=false;story={...story,exportRevision:snapshot.revision};changed(story);note('اكتمل تصدير الفيلم.')}} 
+  }catch(e){note(e.message)}finally{if(recorder?.state==='recording')recorder.stop();stream?.getTracks().forEach(track=>track.stop());await ctx?.close();stop=null;bar.inert=board.inert=tools.inert=false;canvas.width=640;canvas.height=360;if(!dead)draw()}
  }
  const folder=el('input');folder.maxLength=70;folder.value=story.folder||'';folder.onchange=()=>update({...story,folder:folder.value.trim()})
  bar.append(field('اسم مجلد الموارد',folder),button('تنزيل مجلد الموارد ZIP',()=>{
   if(!story.scenes.length){note('أضف صورة أولًا.');return}
   try{const url=URL.createObjectURL(resourceFolder(story)),a=el('a');a.href=url;a.download=(story.folder||'موارد الفيديو')+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}catch(e){note(e.message)}
  }))
- bar.append(button('معاينة القصة',()=>play(false)),button('إنهاء الفيديو وتصديره',()=>play(true)))
- panel.append(bar,canvas,button('إيقاف المعاينة',()=>stop?.()),el('h3','لوحة العمل'),board,tools,status);host.replaceChildren(panel);draw()
- return ()=>{dead=true;stop?.();cache.clear()}
+ const film=el('input');film.maxLength=75;film.value=story.name||'';film.onchange=()=>update({...story,name:film.value.trim()})
+ const quality=select('جودة التصدير',[['360','منخفضة · 360p'],['480','متوسطة · 480p'],['720','عالية · 720p']],v=>update({...story,quality:Number(v)}));quality.value=String(story.quality||480)
+ bar.append(field('اسم الفيلم',film),field('جودة التصدير',quality),button('معاينة القصة',()=>play(false)),button('إنهاء الفيديو وتصديره',()=>play(true)))
+ panel.append(bar,canvas,button('إيقاف المعاينة',()=>stop?.()),el('h3','لوحة العمل'),board,tools,status,movie);host.replaceChildren(panel);draw()
+ return ()=>{dead=true;stop?.();movie.pause();if(exportUrl)URL.revokeObjectURL(exportUrl);cache.clear()}
 }
