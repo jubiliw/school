@@ -417,6 +417,11 @@
     },
     {
       "program": "word",
+      "task": "coastal-vocabulary",
+      "page": 95
+    },
+    {
+      "program": "word",
       "task": "oil-print",
       "page": 96
     },
@@ -424,6 +429,41 @@
       "program": "word",
       "task": "research-project",
       "page": 97
+    },
+    {
+      "program": "windows",
+      "task": "photo-scan",
+      "page": 106
+    },
+    {
+      "program": "windows",
+      "task": "camera-transfer",
+      "page": 108
+    },
+    {
+      "program": "review",
+      "task": "g5-capture-basics",
+      "page": 126
+    },
+    {
+      "program": "review",
+      "task": "g5-capture-devices",
+      "page": 127
+    },
+    {
+      "program": "review",
+      "task": "g5-media-extensions",
+      "page": 128
+    },
+    {
+      "program": "review",
+      "task": "g5-audio-commands",
+      "page": 129
+    },
+    {
+      "program": "review",
+      "task": "g5-audio-purpose",
+      "page": 130
     },
     {
       "program": "audacity",

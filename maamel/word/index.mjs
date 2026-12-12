@@ -2,7 +2,7 @@ import {pictureEffects,examine} from './inspection.mjs';
 import {spaceSelection,visionSpacing} from './advanced-text.mjs';
 import {editBackground} from './background.mjs';
 import {mailings} from './mailings.mjs';
-import {spellingIssues} from './proofing.mjs';
+import {spellingIssues,synonyms,vocabulary} from './proofing.mjs';
 import {layouts,diagramElement,readDiagram} from './diagram.mjs';
 import {pictureElement,readPicture,pictureFromFile,safeSource} from './picture.mjs';
 import {newTable,changeTable} from './table.mjs';
@@ -271,6 +271,23 @@ export function mount(host,input,onChange,task,drive){
   ui.ribbon.append(group('النص',setting('الأعمدة','columns',[['1','عمود واحد'],['2','عمودان']],'1'),button('مسافة بادئة للسطر الأول',()=>blockStyle('textIndent','1.25cm')),button('فاصل صفحة قبل الفقرة',breakBefore)));
   ui.ribbon.append(group('إعداد الصفحة',setting('اتجاه الصفحة','orientation',[['portrait','عمودي'],['landscape','أفقي']],'portrait'),setting('الهوامش','margin',[['narrow','ضيقة'],['normal','عادية'],['wide','واسعة']],'normal')));
  }
+ function thesaurus(){
+  const input=el('input'),results=el('div');input.value=savedRange?.toString().trim()||'';
+  const notes=state.body.vocabulary||{};
+  function lookup(){
+   results.replaceChildren();const match=synonyms(input.value);
+   if(!match){results.textContent='لا توجد نتيجة في مفردات التدريب.';return}
+   const [key,values]=match;
+   results.append(el('p',key+' · '+(key==='يرتفع'?'فعل':'اسم')));
+   for(const value of [key,...values].filter(v=>v!==input.value.trim())){
+    results.append(button(value,()=>{(state.body.vocabulary||={})[key]=value;ui.touch();lookup()}));
+   }
+   if(state.body.vocabulary?.[key])results.append(el('p','المرادف المسجّل: '+state.body.vocabulary[key]));
+  }
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lookup()}};
+  if(input.value)lookup();
+  ui.dialog('قاموس المرادفات',[field('الكلمة',input),button('بحث',lookup),results,el('small',Object.keys(notes).filter(k=>Object.hasOwn(vocabulary,k)).map(k=>k+' — '+notes[k]).join('، '))],[]);input.focus()
+ }
  function proof(){
   const panel=el('div');
   function list(){
@@ -315,9 +332,9 @@ export function mount(host,input,onChange,task,drive){
    Promise.allSettled([...copy.querySelectorAll('img')].map(image=>image.decode())).then(()=>page.print());
   }]]);
  }
- function render(){ui.fileActions=[['طباعة',printPreview]];clearMarks();savedRange=null;ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['إدراج',()=>ui.ribbon.append(group('صفحات',button('صفحة غلاف',()=>pageText('cover','عنوان صفحة الغلاف')),button('رأس الصفحة',()=>pageText('header','رأس الصفحة')),button('تذييل الصفحة',()=>pageText('footer','تذييل الصفحة')),button('ترقيم الصفحات',()=>{const p=state.body.page||={};p.numbered=!p.numbered;applyPage();ui.touch();})),group('رسومات توضيحية',button('SmartArt',diagramEditor)),group('صور',button('صورة من هذا الجهاز',choosePicture)),group('أشكال',button('مستطيل · تعبئة الشكل',shapeColor)),group('نص',button('نص من ملف',importText)),group('جداول',button('جدول',insertTable)),group('الرموز',...['★','✓','©','♥','←','•'].map(s=>button(s,()=>exec('insertText',s)))))],['تنسيق الصورة',()=>ui.ribbon.append(group('ضبط',button('خصائص العنصر المحدد',inspectSelection),button('إزالة الخلفية',background),select('ضبط اللون',[['0','طبيعي'],['1','رمادي'],['2','بني']],v=>pictureStyle('tone',v)),select('نمط الصورة',[['0','بسيط'],['1','إطار رفيع'],['2','إطار عريض']],v=>pictureStyle('frame',v))),group('حجم الصورة',button('الارتفاع بالسنتيمتر',setHeight),select('العرض',[['80','صغير'],['180','متوسط'],['320','كبير']],v=>pictureStyle('width',v))),group('التفاف النص',select('موضع الصورة',[['none','ضمن السطر'],['right','إلى اليمين'],['left','إلى اليسار']],v=>pictureStyle('wrap',v))))],['أدوات الجدول',tableTools],['تخطيط',pageLayout],['مراجع',()=>ui.ribbon.append(group('جدول المحتويات',button('إدراج أو تحديث جدول المحتويات',updateContents)))],['مراسلات',()=>mailings(ui,state,v=>exec('insertText',v),writeDoc)],['مراجعة',()=>ui.ribbon.append(group('تدقيق',button('تدقيق المستند',proof)),group('لغة',button('ترجمة التحديد',translateTerm)))]]);
+ function render(){ui.fileActions=[['طباعة',printPreview]];clearMarks();savedRange=null;ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['إدراج',()=>ui.ribbon.append(group('صفحات',button('صفحة غلاف',()=>pageText('cover','عنوان صفحة الغلاف')),button('رأس الصفحة',()=>pageText('header','رأس الصفحة')),button('تذييل الصفحة',()=>pageText('footer','تذييل الصفحة')),button('ترقيم الصفحات',()=>{const p=state.body.page||={};p.numbered=!p.numbered;applyPage();ui.touch();})),group('رسومات توضيحية',button('SmartArt',diagramEditor)),group('صور',button('صورة من هذا الجهاز',choosePicture)),group('أشكال',button('مستطيل · تعبئة الشكل',shapeColor)),group('نص',button('نص من ملف',importText)),group('جداول',button('جدول',insertTable)),group('الرموز',...['★','✓','©','♥','←','•'].map(s=>button(s,()=>exec('insertText',s)))))],['تنسيق الصورة',()=>ui.ribbon.append(group('ضبط',button('خصائص العنصر المحدد',inspectSelection),button('إزالة الخلفية',background),select('ضبط اللون',[['0','طبيعي'],['1','رمادي'],['2','بني']],v=>pictureStyle('tone',v)),select('نمط الصورة',[['0','بسيط'],['1','إطار رفيع'],['2','إطار عريض']],v=>pictureStyle('frame',v))),group('حجم الصورة',button('الارتفاع بالسنتيمتر',setHeight),select('العرض',[['80','صغير'],['180','متوسط'],['320','كبير']],v=>pictureStyle('width',v))),group('التفاف النص',select('موضع الصورة',[['none','ضمن السطر'],['right','إلى اليمين'],['left','إلى اليسار']],v=>pictureStyle('wrap',v))))],['أدوات الجدول',tableTools],['تخطيط',pageLayout],['مراجع',()=>ui.ribbon.append(group('جدول المحتويات',button('إدراج أو تحديث جدول المحتويات',updateContents)))],['مراسلات',()=>mailings(ui,state,v=>exec('insertText',v),writeDoc)],['مراجعة',()=>ui.ribbon.append(group('تدقيق',button('تدقيق المستند',proof),button('قاموس المرادفات',thesaurus)),group('لغة',button('ترجمة التحديد',translateTerm)))]]);
   cover=el('h1',null,'word-cover');topText=el('header',null,'word-running');bottomText=el('footer',null,'word-running');doc=el('article',null,'paper');doc.contentEditable='true';doc.setAttribute('role','textbox');doc.setAttribute('aria-label','صفحة المستند');doc.setAttribute('aria-multiline','true');doc.dir='auto';doc.style.cssText='min-height:410px;max-width:780px;outline-color:#258576;white-space:pre-wrap;overflow-wrap:anywhere;font:14pt/1.65 Arial,sans-serif';applyPage();writeDoc(doc,state.body.paragraphs);doc.oninput=sync;
-  doc.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();capture();find();}});
+  doc.addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F7'){e.preventDefault();capture();thesaurus();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();printPreview();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();capture();find();}});
   doc.onpaste=e=>{e.preventDefault();exec('insertText',(e.clipboardData?.getData('text/plain')||'').slice(0,50000));};doc.ondrop=e=>e.preventDefault();
   doc.onkeyup=capture;doc.onpointerup=e=>{for(const f of doc.querySelectorAll('[data-rectangle]')){const chosen=f===e.target;f.setAttribute('aria-selected',String(chosen));f.style.outline=chosen?'2px solid #248270':'';}if(e.target.tagName==='IMG')selectedImage=e.target;capture();};doc.onfocusout=capture;ui.ribbon.onpointerdown=e=>{capture();if(e.target.tagName==='BUTTON')e.preventDefault();};
   words=el('span',state.body.paragraphs.map(plain).join(' ').trim().split(/\s+/).filter(Boolean).length+' كلمة');const zoomer=el('input');zoomer.type='range';zoomer.min=75;zoomer.max=150;zoomer.step=5;zoomer.value=zoom;zoomer.oninput=()=>{zoom=+zoomer.value;doc.style.zoom=zoom+'%';};const ruler=el('div',null,'ruler');ruler.setAttribute('aria-hidden','true');for(let n=0;n<16;n++)ruler.append(el('span',String(n)));

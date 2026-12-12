@@ -1,3 +1,4 @@
+import {isScan} from './scanner.mjs'
 import {recordRow,tableComplete} from './inventory.mjs'
 import {printerStep} from './help.mjs'
 import {exercises} from './exercises.mjs'
@@ -17,6 +18,8 @@ const prompts = {
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
 export const tasks = [
+  {id:'photo-scan',title:'معاينة صورة ومسحها وحفظها',page:106,instructions:'من بدء افتح الفاكس والمسح الضوئي. اختر صورة من جهازك بدل ورقة الماسح، ثم عاينها وامسحها بصيغة JPG واحفظها باسم في المستندات.'},
+  {id:'camera-transfer',title:'نقل صور من الكاميرا',page:108,instructions:'افتح مجلد الكاميرا على سطح المكتب. أنشئ مجلدًا داخل المستندات وانسخ إليه صورتي الكاميرا ثم افتحهما. تبقى النسختان الأصليتان على الكاميرا.'},
   {id:'restore-display',title:'تغيير الإعدادات واستعادتها',page:38,instructions:'لاحظ الدقة الأصلية ثم احتفظ بدقة 800×600. استكشف حجم الرموز، واختر يومًا تدريبيًا من تقويم هذا العام وخلفية أخرى، ثم استعد الدقة الأصلية.'},
   {id:'printer-help',title:'البحث عن مساعدة للطباعة',page:28,instructions:'من بدء افتح الحصول على التعليمات. صف مشكلة الطباعة وأكدها ثم اختر موضوع الطابعة واتبع خطواته. تحقق من النتيجة بصفحة اختبار داخل المعمل.'},
   {id:'desktop-order',title:'استعادة ترتيب سطح المكتب',page:50,instructions:'أعد شريط المهام إلى أسفل الشاشة. أظهر أيقونات سطح المكتب، واختر حجمًا متوسطًا ورتبها بالاسم.'},
@@ -40,7 +43,7 @@ export function initial(task='animals'){
   const time=Date.now()
   return {version:1,task:tasks.some(t=>t.id===task)?task:'animals',answers:{},nodes:[
     folder('desktop',null,'سطح المكتب'),folder('docs',null,'المستندات'),folder('bin',null,'سلة المحذوفات'),
-    ...(task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
+    ...(task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
       {id:'plan',kind:'text',name:'G5.S1.1.3_Green_Riyadh_project.txt',content:'يسهم التشجير في تحسين بيئة المدينة وتظليل الطرق.',parent:'docs'},
       {id:'species',kind:'text',name:'G5.S1.1.3_Tree_Types.txt',content:'تختار الأشجار المحلية الملائمة للمناخ.',parent:'docs'},
       ...[['trees','الأشجار','🌳'],['park','الحديقة','🌿']].map(([id,name])=>({id,kind:'image',asset:id,parent:'docs',name:name+'.png'}))
@@ -113,7 +116,7 @@ export function valid(s){
       }
       if(n.kind==='shortcut'&&(typeof n.target!=='string'||!n.target||n.target.length>100||index.get(n.target)?.kind==='shortcut'))return false
       if(n.kind==='text'&&(typeof n.content!=='string'||n.content.length>50000))return false
-      if(n.kind==='image'&&!Object.hasOwn(projectImages,n.asset)&&!animals.some(a=>n.asset===a.id))return false
+      if(n.kind==='image'&&!isScan(n.asset)&&!Object.hasOwn(projectImages,n.asset)&&!animals.some(a=>n.asset===a.id))return false
       if(n.kind==='drawing'&&(!Array.isArray(n.strokes)||n.strokes.length>500||!n.strokes.every(st=>st&&/^#[0-9a-f]{6}$/i.test(st.color)&&Array.isArray(st.points)&&st.points.length>0&&st.points.length<=1000&&st.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))))return false
     }
     if(s.deletedShortcutTargets!==undefined&&(!Array.isArray(s.deletedShortcutTargets)||s.deletedShortcutTargets.length>600||!s.deletedShortcutTargets.every(id=>typeof id==='string'&&id.length<=100)))return false
@@ -131,7 +134,9 @@ export function valid(s){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='inventory'){recordRow(s,op)}else if(type==='printer-help'){s.printerHelp=printerStep(s.printerHelp,op.event)}else if(type==='race-open'){
+  if(type==='scan'){
+    if(!isScan(op.asset))err('تعذر حفظ الصورة.');unique(s,'docs',op.name);s.nodes.push({id:generate(),kind:'image',parent:'docs',name:op.name,asset:op.asset})
+  }else if(type==='inventory'){recordRow(s,op)}else if(type==='printer-help'){s.printerHelp=printerStep(s.printerHelp,op.event)}else if(type==='race-open'){
     const route=raceRoute(s,n)
     if(!route||s.task!=='shortcut-race')err('أعد تجهيز ملف التوقيت والاختصارات.')
     s.timings={...s.timings,[route]:op.elapsed}
@@ -223,7 +228,13 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='restore-display'){
+  if(task==='photo-scan'){
+    const photos=s.nodes.filter(n=>n.parent==='docs'&&isScan(n.asset));add('حفظ صورة ممسوحة في المستندات',photos.length);add('تطابق محتوى JPEG مع امتداد الاسم',photos.some(n=>n.asset.startsWith('data:image/jpeg;')&&/\.jpe?g$/i.test(n.name)))
+  }else if(task==='camera-transfer'){
+    const folders=children(s,'docs').filter(n=>n.kind==='folder')
+    add('نسخ الصورتين في مجلد واحد داخل المستندات',folders.some(f=>['trees','park'].every(a=>children(s,f.id).some(n=>n.kind==='image'&&n.asset===a))))
+    add('المحافظة على الأصل بعد النسخ',folders.some(f=>children(s,f.id).some(n=>n.kind==='image'))&&['trees','park'].every(a=>children(s,'camera').some(n=>n.asset===a)))
+  }else if(task==='restore-display'){
     add('الاحتفاظ بدقة 800×600',!!s.originalResolution);add('استعادة دقة البداية',s.originalResolution&&s.settings.resolution===s.originalResolution);
     add('استعراض يوم من هذا العام',s.calendarViewed);add('تغيير الخلفية',s.settings.background!=='jade');
   }else if(task==='printer-help'){

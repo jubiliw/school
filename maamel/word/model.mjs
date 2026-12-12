@@ -3,7 +3,7 @@ import {visionSizes,visionSpacing,visionLines,festivalLines} from './advanced-te
 import {safeSource} from './picture.mjs';
 import {activities as fourthTasks,starter,assess} from './grade-four.mjs';
 import {mergedPages} from './mail-merge.mjs';
-import {spellingIssues} from './proofing.mjs';
+import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[...fourthTasks,
  {id:'makkah-magazine',title:'مقال مصور عن مكة المكرمة',page:268,instructions:'اكتب مقالًا قصيرًا عن مكة المكرمة وأدرج صورة عدّلتها في معمل الصور. احفظ المقال. يراجع المعلم ملاءمة الصورة والنص.'},
@@ -20,6 +20,7 @@ export const tasks=[...fourthTasks,
  {id:'traditional-food',title:'وجبات الطعام التقليدية',page:253,instructions:'ابحث عن أطعمة من بلدك. أدرج الصور في مستند وضع تحت كل صورة وصفًا للوجبة. اكتب عنوان المصدر ورابطه في نهاية المستند، ثم احفظه باسم وجبات الطعام التقليدية.'},
  {id:'research-project',title:'مشروع البحث المصوّر',page:97,instructions:'اختر موضوعًا عن السياحة في مدينتك أو توسعة الحرمين أو المنتخب السعودي. اجمع المعلومات واكتبها في مستند. نسّق الفقرات وأدرج صورة ورسمًا توضيحيًا ثم راجع المستند واحفظه. اعرضه على مجموعتك.'},
  {id:'security-proof',title:'تدقيق نص عن أمان الإنترنت',page:94,instructions:'راجع النص التدريبي البديل وصحّح الأخطاء الإملائية والنحوية. استخدم تبويب مراجعة أو حرّر النص مباشرة.'},
+ {id:'coastal-vocabulary',page:95,title:'مرادفات مفردات المسجد العائم',instructions:'من مراجعة افتح قاموس المرادفات وابحث عن مسجد وساحل وممر ويرتفع. اختر مرادفًا لكل كلمة ليُحفظ في سجلك.'},
  {id:'mosque-proof',title:'مراجعة نص المسجد العائم',page:95,instructions:'افحص النص التدريبي البديل عن المسجد العائم. قارن اقتراحات التصحيح ثم أصلح الأخطاء في مواضعها.'},
  {id:'oil-print',title:'إعداد مستند للطباعة',page:96,instructions:'افتح ملف ← طباعة لمعاينة المستند. اضبط اتجاه الصفحة عموديًا واضبط عدد النسخ بحسب عدد أفراد الفريق. تستطيع فتح نافذة طباعة الجهاز بعد المعاينة.'},
  {id:'design-process',title:'خطوات تصميم المجلة',page:89,instructions:'استخدم إدراج ثم SmartArt، واختر رسمًا يعرض مراحل تصميم مجلة بالترتيب. اكتب كل مرحلة في عنصر مستقل.'},
@@ -102,6 +103,7 @@ export function grade(state,task){
   const drawings=ps.filter(p=>p.type==='diagram');
   return result([[body.length>=2,'معلومات البحث في فقرتين'],[body.some(p=>p.align||p.border||p.fill||p.runs?.some(r=>r.bold||r.color)),'تنسيق النص'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&safeSource(r.src))),'إدراج صورة'],[drawings.some(d=>d.items?.filter(t=>t.trim()).length>=2),'رسم توضيحي بعناصر معنونة'],[named(state),'حفظ أحدث نسخة']]);
  }
+ if(id==='coastal-vocabulary')return result(Object.entries(vocabulary).map(([key,values])=>[values.includes(state?.body?.vocabulary?.[key]),'مرادف '+key]));
  if(['security-proof','mosque-proof'].includes(id)){
   const initialText=initial(id).body.paragraphs.map(plain),issues=spellingIssues(initialText);
   return result(issues.map(([wrong,right])=>[text.includes(normalize(right))&&!spellingIssues(ps.map(plain)).some(([error])=>error===wrong),right]));

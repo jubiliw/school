@@ -1,4 +1,4 @@
-import {initial,mix,sample} from './model.mjs'
+import {initial,mix,sample,endTime,trimEnd,readProject} from './model.mjs'
 import {rate,pack,unpack,wav} from '../av/model.mjs'
 import {displayWave} from '../av/window.mjs'
 import {el,button,field} from '../office-common/ui.mjs'
@@ -8,7 +8,7 @@ export function mount(host,previous,onChange){
  root.dir='rtl';root.className='audio-editor';link.rel='stylesheet';link.href=new URL('style.css',import.meta.url).href
  audio.controls=true;name.value=state.exported?.name||'مشهد.wav';name.maxLength=90
  const toolbar=el('div'),samples=el('select')
- for(const [i,title] of ['نداء منخفض','تغريد','نبض الغابة'].entries())samples.add(new Option(title,i))
+ for(const [i,title] of ['نداء منخفض','تغريد','نبض الغابة','نداء متقطع','صفير','نبض منخفض'].entries())samples.add(new Option(title,i))
  function message(s){status.textContent=s}
  function render(){
   list.replaceChildren()
@@ -16,11 +16,14 @@ export function mount(host,previous,onChange){
    const row=el('section'),canvas=el('canvas'),title=el('strong',track.name);canvas.width=600;canvas.height=60
    displayWave(canvas,unpack(track.pcm))
    function slider(label,key,min,max,step){
-    const input=el('input');input.type='number';input.min=min;input.max=max;input.step=step;input.value=track[key]
+    const input=el('input');input.type='number';input.min=min;input.max=max;input.step=step;input.value=track[key]??0
     input.onchange=()=>{if(!input.reportValidity()||!Number.isFinite(input.valueAsNumber))return;change(next=>{next.tracks[i][key]=input.valueAsNumber})}
     return field(label,input)
    }
-   row.append(title,canvas,slider('السرعة','speed',.5,2,.1),slider('مستوى الصوت','gain',0,2,.1),slider('بداية المسار بالثواني','offset',0,10,.1),button('حذف المسار',()=>change(next=>next.tracks.splice(i,1))))
+   const end=el('input');end.type='number';end.min=0;end.step='any';end.value=endTime(track).toFixed(3)
+   row.append(title,canvas,field('نهاية المقطع بالثواني',end),button('قص النهاية',()=>{
+    try{const trimmed=trimEnd(track,end.valueAsNumber);change(next=>{next.tracks[i]=trimmed})}catch(e){message(e.message)}
+   }),slider('النغمة بأنصاف الدرجات','pitch',-12,12,1),slider('السرعة','speed',.5,2,.1),slider('مستوى الصوت','gain',0,2,.1),slider('بداية المسار بالثواني','offset',0,10,.1),button('حذف المسار',()=>change(next=>next.tracks.splice(i,1))))
    list.append(row)
   })
   if(url)URL.revokeObjectURL(url);url=''
@@ -66,7 +69,16 @@ export function mount(host,previous,onChange){
   const filename=name.value.trim().replace(/\.wav$/i,'')+'.wav',anchor=el('a');anchor.href=url;anchor.download=filename;anchor.click()
   state={...state,exported:{name:filename,pcm:pack(mix(state.tracks))}};onChange(state);message('صُدّر المزيج بصيغة WAV.')
  }
- toolbar.append(record,button('استيراد صوت',()=>file.click()),file,field('عينة تدريبية',samples),button('إضافة مسار',()=>add(samples.selectedOptions[0].text,sample(Number(samples.value)))),button('تراجع',()=>{if(history.length){state=history.pop();onChange(state);render()}}))
+ const project=el('input');project.type='file';project.accept='.json';project.hidden=true
+ project.onchange=async()=>{const f=project.files[0];project.value='';if(!f)return
+  try{if(f.size>395000)throw Error('المشروع أكبر من مساحة المعمل.');const tracks=readProject(await f.text());if(!disposed)change(next=>{next.tracks=tracks})}catch{message('تعذر فتح مشروع الصوت.')}
+ }
+ function saveProject(){
+  const blob=new Blob([JSON.stringify({format:'maamel-audio-1',tracks:state.tracks})],{type:'application/json'})
+  const link=el('a'),objectUrl=URL.createObjectURL(blob);link.href=objectUrl;link.download=(name.value.trim().replace(/\.wav$/i,'')||'مشروع')+'.maamel-audio.json';link.click();setTimeout(()=>URL.revokeObjectURL(objectUrl),1000)
+ }
+ root.tabIndex=0;root.onkeydown=e=>{if(e.code==='Space'&&!['INPUT','BUTTON','SELECT','AUDIO'].includes(e.target.tagName)){e.preventDefault();if(audio.paused&&url)audio.play().catch(()=>message('تعذر التشغيل.'));else audio.pause()}}
+ toolbar.append(button('فتح مشروع',()=>project.click()),project,button('حفظ المشروع على الجهاز',saveProject),record,button('استيراد صوت',()=>file.click()),file,field('عينة تدريبية',samples),button('إضافة مسار',()=>add(samples.selectedOptions[0].text,sample(Number(samples.value)))),button('تراجع',()=>{if(history.length){state=history.pop();onChange(state);render()}}))
  root.append(el('h2','محرر الصوت متعدد المسارات'),toolbar,list,audio,field('اسم ملف التصدير',name),button('تصدير WAV',exportFile),status);host.replaceChildren(link,root);render()
  return ()=>{disposed=true;if(recorder?.state==='recording')recorder.stop();else release();audio.pause();if(url)URL.revokeObjectURL(url)}
 }

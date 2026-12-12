@@ -1,3 +1,4 @@
+import {isScan,scanner} from './scanner.mjs'
 import {inventoryForm} from './inventory.mjs'
 import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
 import {raceRoutes,projectImages,resolutions} from './model.mjs'
@@ -7,7 +8,7 @@ import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -83,6 +84,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     if(drive?.documentOf(n)){location.hash='lab/word/'+encodeURIComponent(n.id);return}
     if(n.kind==='drawing'){drawId=id;drawing=structuredClone(n.strokes);return launch('paint')}
     if(n.kind==='image'){
+      if(isScan(n.asset))return dialog(n.name,(f,close)=>{const img=h('img');img.src=n.asset;img.alt=n.name;img.style.maxWidth='100%';f.append(img,close)})
       const a=animals.find(v=>v.id===n.asset)??projectImages[n.asset]
       return dialog(n.name,(f,dismiss)=>{const pic=h('div',a.symbol,'wm-picture');pic.setAttribute('role','img');pic.setAttribute('aria-label',a.name);f.append(pic,h('p',a.name),dismiss);dismiss.textContent='إغلاق'})
     }
@@ -347,6 +349,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       }
       const body=h('div',undefined,'wm-body');win.append(title,body);bench.append(win)
       if(app==='explorer')explorer(body)
+      if(app==='scanner')scanner(body,commit)
       if(app==='paint')paint(body)
       if(app==='settings')settings(body)
       if(app==='calc')calculator(body)
@@ -395,7 +398,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       const entries=h('div',undefined,'wm-app-list')
       const shortcuts=h('div',undefined,'wm-start-rail')
       shortcuts.append(btn('المستندات',()=>openDir('docs')),btn('إعدادات النظام',()=>settingsAt('display')))
-      const accessories=h('details');accessories.className='wm-accessories';accessories.append(h('summary','البرامج الملحقة'),btn('فتح الرسام',()=>launch('paint')))
+      const accessories=h('details');accessories.className='wm-accessories';accessories.append(h('summary','البرامج الملحقة'),btn('فتح الرسام',()=>launch('paint')),btn('الفاكس والمسح الضوئي',()=>launch('scanner')))
       function listApps(){
         entries.replaceChildren();const query=search.value.trim()
         for(const [id,t] of Object.entries(apps))if(t.includes(query))entries.append(btn(t,()=>launch(id)))
