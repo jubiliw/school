@@ -592,6 +592,11 @@
     },
     {
       "program": "scratch",
+      "task": "city-dialog",
+      "page": 209
+    },
+    {
+      "program": "scratch",
       "task": "space-dialog",
       "page": 216
     },

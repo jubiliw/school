@@ -7,6 +7,16 @@ export function paintBackdrop(c,kind,scene) {
  c.fillStyle=colors[scene]||'#fff';c.fillRect(-240,-180,480,360);
  c.lineWidth=2;c.strokeStyle='#fffa';
  if(scene==='rays'){c.fillStyle='#fff5b4';c.fillRect(-240,-180,480,360);c.fillStyle='#ffe988';for(let i=0;i<12;i++){const a=i*TAU/12;path(c,[[0,0],[400*Math.cos(a),400*Math.sin(a)],[400*Math.cos(a+.22),400*Math.sin(a+.22)]],true);}}
+ if(scene==='night-city'){
+  c.fillStyle='#253357';c.fillRect(-240,-180,480,360);
+  for(let i=0;i<35;i++){c.fillStyle='#ffefc9';circle(c,(i*67)%480-240,(i*41)%110-172,1.3,true);}
+  for(let i=0;i<12;i++){
+   const x=-240+40*i,top=-90+(i*23)%100;
+   c.fillStyle=i%2?'#424c72':'#52648a';c.fillRect(x,top,37,130-top);
+   c.fillStyle='#fee8a9';for(let y=top+10;y<110;y+=20)for(let dx=6;dx<32;dx+=12)c.fillRect(x+dx,y,6,8);
+  }
+  c.fillStyle='#697589';c.fillRect(-240,120,480,60);
+ }
  if(scene==='spaceship'){c.fillStyle='#447969';c.fillRect(-240,-180,480,360);c.fillStyle='#173657';c.beginPath();c.ellipse(0,-50,165,90,0,0,TAU);c.fill();for(let i=0;i<24;i++){c.fillStyle='#f5ce6a';circle(c,(i*23)%205-103,(i*13)%75-90,2,true);}c.fillStyle='#254d46';c.fillRect(-200,90,400,49);}
  if(scene==='space'){for(let i=0;i<90;i++){c.fillStyle=i%3?'white':'#ffd680';circle(c,(i*263%479)-240,(i*197%357)-180,(i%3+1)*.65,true);}c.fillStyle='#8587cc';circle(c,-135,-86,28,true);c.strokeStyle='#d1c3ef';c.beginPath();c.ellipse(-135,-86,42,9,-.3,0,TAU);c.stroke();}
  if(scene==='grass'){c.fillStyle='#72b986';c.beginPath();c.ellipse(100,160,310,110,0,0,TAU);c.fill();c.fillStyle='#437f68';c.beginPath();c.ellipse(-160,180,300,80,0,0,TAU);c.fill();}

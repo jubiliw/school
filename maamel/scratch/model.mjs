@@ -30,6 +30,7 @@ export const tasks=[
  ['giga-talk','الكائن Giga يتكلم',224,'أضف Giga واجعله يقول «مرحبًا، اسمي Giga» عندما يلامسه مؤشر الفأرة، ويفتح فمه ويغلقه أثناء الكلام باستخدام مقطعين.'],
  ['color-bottles','لعبة الألوان',223,'سمّ المشروع لعبة الألوان. أضف الزجاجات الخضراء والزرقاء والبنفسجية وخلفية الضوء. اجعل القطة تمشي وتعلن لون السائل عند ملامسته، وجرّب ملامسة اللون ثم ملامسة لون للون.'],
  ['pointer-dodge','تجنب مؤشر الفأرة',222,'استخدم التكرار المستمر وشرط ملامسة مؤشر الفأرة لينتقل الكائن إلى موضع عشوائي عند ملامسته.'],
+ ['city-dialog','حوار برسالتين في المدينة الليلية',209,'ضع Pico وNano في المدينة الليلية. حرّك Pico وابدأ الحوار، ثم نسّق رد Nano واستئناف كلام Pico برسالتين مختلفتين. شغّل المشهد بالعلم.'],
  ['space-dialog','حوار في سفينة الفضاء',216,'اختر سفينة الفضاء وأضف Pico وNano. اكتب حوارًا من اختيارك، واستخدم رسالة لانتقال الكلام من أحدهما إلى الآخر.'],
  ['catch-balls','اضغط على الكرة',204,'ابدأ بثلاث كرات متحركة ترتد عن الحافة. عند نقر أي كرة أوقف حركتها واجعلها تقول «لقد حصلت على الكرة».'],
  ['arrow-cat','تحريك القطة بالأسهم',205,'ارسم مسارين في تبويب المخطط، واحدًا للسهم الأعلى وآخر للأسفل. اكتب خطوات كل مسار ثم برمج القطة لتتحرك وتعلن اتجاهها عند ضغط السهم الموافق.'],
@@ -296,9 +297,10 @@ export function grade(s,id){
   scene.setPointer({x:0,y:0});scene.tick(40);const moved=actor.x!==0||actor.y!==0;
   return assess([['يبقى في مكانه دون ملامسة',idle&&away],['يتحرك عند ملامسة المؤشر',moved],['يكرر فحص الملامسة',s.blocks.some(b=>b.op==='forever'&&b.body?.some(c=>c.op==='ifTouch'&&c.target==='pointer'&&c.body?.some(d=>d.op==='goRandom')))]]);
  }
- if(id==='space-dialog'){
+ if(id==='space-dialog'||id==='city-dialog'){
   const actors=[s,...(Array.isArray(s?.others)?s.others.slice(0,11):[])].filter(Boolean);
-  const checks=[['السفينة والكائنان',s?.scene==='spaceship'&&actors.length===2&&['pico','nano'].every(key=>actors.some(a=>a.costume===key))]];
+  const city=id==='city-dialog';
+  const checks=[['خلفية المشهد والكائنان',s?.scene===(city?'night-city':'spaceship')&&actors.length===2&&['pico','nano'].every(key=>actors.some(a=>a.costume===key))]];
   const scene=createMotionScene(actors),spoke=new Set();let exchanged=false,previous='';
   for(let t=0;t<=30000;t+=100){
    scene.tick(t);for(const sprite of scene.sprites)if(sprite.speech.trim()){
@@ -306,6 +308,12 @@ export function grade(s,id){
    }
   }
   const signals=actors.flatMap(a=>a.blocks.filter(b=>b.op==='broadcast'||b.op==='broadcastWait').map(b=>({from:a,message:b.message})));
+  if(city){
+   const delivered=signals.filter(v=>actors.some(a=>a!==v.from&&a.blocks.some(b=>b.op==='receive'&&b.message===v.message)));
+   checks.push(['رسالتان مختلفتان بين الكائنين',delivered.some(v=>delivered.some(w=>w.from!==v.from&&w.message!==v.message))]);
+   const pico=scene.sprites.find(sprite=>sprite.actor.costume==='pico');
+   checks.push(['حركة Pico عند التشغيل',Boolean(pico&&pico.x!==(pico.actor.x||0))]);
+  }
   return assess([...checks,['بث واستقبال رسالة مشتركة',signals.some(v=>actors.some(a=>a!==v.from&&a.blocks.some(b=>b.op==='receive'&&b.message===v.message)))],['كلام الكائنين عند التشغيل',exchanged&&spoke.has('pico')&&spoke.has('nano')]]);
  }
  if(id==='catch-balls'){
