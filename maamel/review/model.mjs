@@ -1,3 +1,4 @@
+import {sixthOrder} from './sixth-order.mjs';
 import {fifthFirstReview} from './fifth-first-review.mjs';
 import {fifthDevices} from './fifth-devices.mjs';
 import {fifthHardware} from './fifth-hardware.mjs';
@@ -6,7 +7,7 @@ import {fifthFinal} from './fifth-final.mjs';
 import {fifthProgramming} from './fifth-programming.mjs';
 import {term1} from './term1.mjs';
 import {term2} from './term2.mjs';
-export const reviews=[...fifthFirstReview,...fifthDevices,...fifthHardware,...term1,...term2,...fifthProgramming,...fifthFinal,...sixthTerm1];
+export const reviews=[sixthOrder,...fifthFirstReview,...fifthDevices,...fifthHardware,...term1,...term2,...fifthProgramming,...fifthFinal,...sixthTerm1];
 export const tasks=reviews.map(({id,title,page})=>({id,title,page,instructions:'اختر إجابة لكل سؤال. تُحسَب الدرجة من عدد الإجابات الصحيحة، ويمكنك مراجعة اختياراتك قبل التسليم.'}));
 export function initial(){return {answers:{}}}
 export function grade(state,task){

@@ -57,6 +57,8 @@ export const tasks=[
  {id:'shape-areas',title:'قياس الأشكال وحساب المساحة',page:76,instructions:'استخدم المسطرة من لوحة الأشكال لقياس القاعدة والارتفاع بالسنتيمتر، وأدخل القياسات في B2:C4. احسب المساحات في D2:D4 باستعمال مراجع الخلايا.'},
  {id:'research-chart',title:'مشروع جمع البيانات وعرضها',page:91,instructions:'اختر موضوع الأطعمة أو التلوث أو الأجهزة. اجمع بيانات من مصدرين وسجّلهما في B12 وB13. نظّم جدولك من A1، واستخدم صيغة ومخططين مختلفين لعرض النتائج أمام زملائك.'},
  {id:'print-margins',title:'إعداد صفحة الطباعة',page:87,instructions:'افتح إعداد الصفحة. اضبط الهوامش الأربعة على ٢ سم ووسّط الجدول أفقيًا وعموديًا. جرّب معاينة طباعة نطاق تحدده من الورقة.'},
+ {id:'friends-table',title:'جدول الأصدقاء',page:116,instructions:'أنشئ جدولًا بأسماء مستعارة لأربعة أصدقاء وأضف بريدًا تدريبيًا ورقمًا افتراضيًا لكل منهم، ثم العمر والهواية المفضلة. نسّقه كجدول واحفظ المصنف باسم Friends.'},
+ {id:'friends-sort',title:'إضافة صديق وفرز الأسماء',page:126,instructions:'افتح جدول Friends أو استخدم السجلات التدريبية الأربعة. أضف سجلًا خامسًا ببيانات افتراضية، ثم افرز عمود الاسم تصاعديًا مع إبقاء كل سجل متماسكًا.'},
  {id:'test-percentages',title:'درجات اختبار المهارات الرقمية',page:78,instructions:'استورد مصنف G6.S1.2.1_Percentage.xlsx. اكتب صيغ المجموع والمتوسط والنسبة المئوية في F وG وH للصفوف 2–12. اعرض المتوسط والنسبة بمنزلة عشرية. تحقق من ظهور 20 و6.7 و66.7٪ لأحمد في الصف الخامس ثم احفظ.'},
  {id:'activity-charts',title:'تحليل الأنشطة بمخططين',page:90,instructions:'استورد مصنف الأنشطة المرفق بالكتاب. أضف ورقة وانسخ إليها بيانات القراءة والتمرين والتنشئة الاجتماعية والنوم والطبخ والتنظيف وأخرى. أنشئ مخططًا لها، ثم انسخ جميع البيانات إلى نطاق آخر وأنشئ مخططًا ثانيًا. اكتب تفسير اختيار كل مخطط وملخص النتائج في J2:J4، ثم احفظ واطبع.'},
  {id:'five-marks-chart',title:'مقارنة درجات خمسة طلبة',page:90,instructions:'أنشئ جدول درجات لخمسة طلبة بأسماء مستعارة. أدخل الأسماء في A2:A6 والدرجات في B2:B6 وعنواني العمودين في الصف الأول. أدرج مخطط أعمدة للمقارنة.'},
@@ -143,6 +145,10 @@ export function initial(task){
    [['قائمة التسوق'],['','حصة المنتج من التكلفة الإجمالية'],...shares.map((v,i)=>[groceries[i+2][0],'='+v+'%'])];
   chartRows.forEach((r,i)=>r.forEach((v,j)=>{cells['ABCD'[j]+(i+1)]={raw:String(v)};}));
  }
+ if(id==='friends-sort'){
+  const records=[['الاسم','البريد الإلكتروني','رقم الهاتف','العمر','الهواية المفضلة'],...['نورا','بدر','فهد','أمل'].map((n,i)=>[n,'friend'+i+'@example.invalid','000000000'+i,11+i%2,['الرسم','القراءة','السباحة','الجري'][i]])];
+  records.forEach((record,i)=>record.forEach((v,j)=>cells['ABCDE'[j]+(i+1)]={raw:String(v)}));
+ }
  const roster=['database-table','sort-roster','filter-section'].includes(id);
  if(roster)[rosterHeaders,...rosterRows].forEach((r,i)=>r.forEach((v,j)=>{cells['ABCDEFG'[j]+(i+1)]={raw:String(v)};}));
  if(id==='shape-areas'){
@@ -176,7 +182,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -376,6 +382,16 @@ export function grade(state,task){
   const diagram=(body.diagrams||[]).some(d=>d.items?.some(t=>t.trim().length>=5)&&d.tone!=='green'&&d.style==='raised');
   if(id==='invoice-diagram')return result([[sparkCells.filter(([a])=>/^D(?:[1-9]|1[0-4])$/.test(a)).length>=2,'مخططات مصغرة لبيانات الفواتير'],[new Set(charts.map(ch=>ch.source)).size>=2,'مخططان بنطاقين مختلفين'],[charts.filter(ch=>ch.width&&ch.width!==540).length>=2,'تعديل أحجام المخططين'],[diagram,'رسم ملخص مع تعديل اللون والنمط'],[named(state),'حفظ التغييرات']]);
   return result([[charts.length>0,'مخطط يرتبط بالبيانات'],[sparkCells.length>=2,'مخططات مصغرة بجوار البيانات'],[Object.entries(cells).some(([a,c])=>c.between&&Number.isFinite(evaluate(cells,a))),'تطبيق قاعدة تنسيق على بيانات عددية'],[diagram,'رسم للنتائج بألوان ونمط مختارين'],[Object.values(cells).some(c=>/https?:\/\/\S+/.test(c.raw)||/المصدر\s*[:：]\s*\S+/.test(c.raw)),'توثيق المصادر'],[named(state),'حفظ ملف المشروع']]);
+ }
+ if(id==='friends-table'||id==='friends-sort'){
+  const sort=id==='friends-sort',count=sort?5:4;
+  const records=Array.from({length:count},(_,i)=>[...'ABCDE'].map(c=>(cells[c+(i+2)]?.raw||'').trim()));
+  const names=records.map(r=>r[0]),headers=[/اسم/,/بريد/,/هاتف|جوال/,/عمر/,/هواي/];
+  const table=bounds(state.body.table?.source);
+  checks.push([headers.every((re,i)=>re.test(cells['ABCDE'[i]+'1']?.raw||'')),'الحقول الخمسة'],[new Set(names).size===count&&records.every(([n,email,phone,age,hobby])=>n&&/^[^@ ]+@[^@ ]+\.[^@ ]+$/.test(email)&&/^[+٠-٩0-9 -]{4,20}$/.test(phone)&&Number(arabicDigits(age))>0&&hobby),'اكتمال السجلات بأسماء مختلفة'],[table&&table.left==='A'&&table.top===1&&table.right>='E'&&table.bottom>=count+1,'تنسيق النطاق كاملًا كجدول']);
+  if(sort)checks.push([names.every((n,i)=>n&&(!i||names[i-1].localeCompare(n,'ar')<=0)),'ترتيب الأسماء أبجديًا']);
+  else checks.push([named(state)&&/^friends(?:\.xlsx)?$/i.test(state.name),'حفظ المصنف باسم Friends']);
+  return result(checks);
  }
  if(id==='activity-charts'){
   const pages=worksheets(state.body),normalize=value=>String(value).trim().replace(/[أإآ]/g,'ا');

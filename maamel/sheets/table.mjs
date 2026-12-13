@@ -9,6 +9,14 @@ export function bounds(source){
  if(top===bottom||bottom>10000)return null;
  return {left,right,top,bottom};
 }
+export function expandTable(body,address,value){
+ const b=bounds(body.table?.source);if(!b||!String(value).trim())return;
+ const col=address[0],row=Number(address.slice(1));
+ if(row===b.bottom+1&&col>=b.left&&col<=b.right)b.bottom=row;
+ else if(row===b.top&&col.charCodeAt(0)===b.right.charCodeAt(0)+1)b.right=col;
+ else return;
+ body.table.source=b.left+b.top+':'+b.right+b.bottom;
+}
 export function rowVisible(body,row){
  const t=body.table,b=bounds(t?.source);
  if(!b||row<=b.top||row>b.bottom)return true;

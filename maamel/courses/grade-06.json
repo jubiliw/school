@@ -55,7 +55,7 @@
       "unit": "قواعد البيانات",
       "lesson": "الفرز والتصفية",
       "start": 118,
-      "end": 122
+      "end": 126
     },
     {
       "term": 1,
@@ -316,6 +316,11 @@
       "page": 74
     },
     {
+      "program": "review",
+      "task": "formula-first-operation",
+      "page": 77
+    },
+    {
       "program": "sheets",
       "task": "test-percentages",
       "page": 78
@@ -354,6 +359,16 @@
       "program": "sheets",
       "task": "research-chart",
       "page": 91
+    },
+    {
+      "program": "sheets",
+      "task": "friends-table",
+      "page": 116
+    },
+    {
+      "program": "sheets",
+      "task": "friends-sort",
+      "page": 126
     },
     {
       "program": "sheets",

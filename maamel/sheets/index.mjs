@@ -1,3 +1,4 @@
+import {expandTable} from './table.mjs';
 import {worksheets,activate,nextName} from './workbook.mjs';
 import {listOptions,accepts,keepRule} from './validation.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
@@ -22,7 +23,7 @@ export function mount(host,input,onChange,task){
  function cell(){return state.body.cells[active]||={raw:''};}
  function blocked(){if(!state.body.protected)return false;ui.notify('ألغ حماية الورقة لتغيير بنيتها.');return true;}
  function valid(a,v){if(accepts(state.body,a,v))return true;ui.notify(state.body.protected&&state.body.cells[a]?.locked?'الخلية محمية.':state.body.cells[a]?.validation?.message||'القيمة لا تطابق قاعدة التحقق لهذه الخلية.');return false;}
- function write(text){if(!valid(active,text)){drawGrid();return;}cell().raw=text.slice(0,350);ui.touch();drawGrid();}
+ function write(text){if(!valid(active,text)){drawGrid();return;}cell().raw=text.slice(0,350);expandTable(state.body,active,text);ui.touch();drawGrid();}
  function range(){const a=cols.indexOf(active[0]),b=cols.indexOf(anchor[0]),r=Number(active.slice(1)),s=Number(anchor.slice(1)),ids=[];for(let row=Math.min(r,s);row<=Math.max(r,s);row++)for(let c=Math.min(a,b);c<=Math.max(a,b);c++)ids.push(cols[c]+row);return ids;}
  function format(prop,value){for(const a of range()){state.body.cells[a]||={raw:''};state.body.cells[a][prop]=value;}ui.touch();drawGrid();}
  function choose(a,extend=false){const merge=(state.body.merges||[]).find(r=>{const [l,h]=r.split(':');return l.slice(1)===a.slice(1)&&a[0]>=l[0]&&a[0]<=h[0];});if(merge&&!extend)a=merge.split(':')[0];if(!extend)anchor=a;active=a;reveal(Number(a.slice(1)));edit=false;drawGrid();grid.querySelector('[data-address="'+active+'"]')?.focus();}
@@ -65,7 +66,7 @@ export function mount(host,input,onChange,task){
     if(a===active){td.style.outline='2px solid #148266';td.style.outlineOffset='-2px';}
     if(a===active&&edit){
      const inp=el('input');inp.maxLength=350;inp.value=record.raw||'';inp.style.width='100%';inp.setAttribute('aria-label','تحرير '+a);let ended=false;
-     function commit(){if(ended)return;ended=true;edit=false;if(valid(a,inp.value)){(state.body.cells[a]||={}).raw=inp.value;ui.touch();}}
+     function commit(){if(ended)return;ended=true;edit=false;if(valid(a,inp.value)){(state.body.cells[a]||={}).raw=inp.value;expandTable(state.body,a,inp.value);ui.touch();}}
      inp.onblur=()=>{commit();queueMicrotask(()=>{if(!edit&&grid.contains(inp))drawGrid();});};
      inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))choose(a);else move(e.key==='Tab'?1:0,e.key==='Enter'?1:0);}else if(e.key==='Escape'){e.preventDefault();ended=true;choose(a);}};td.append(inp);
     }else {
