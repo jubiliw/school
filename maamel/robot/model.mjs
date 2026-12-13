@@ -1,3 +1,4 @@
+import {parkingChecks,parkingStart} from './parking.mjs';
 import {patternChecks} from './patterns.mjs';
 import {houseChecks} from './house.mjs';
 import {sensors,defaultObjects} from './scene.mjs';
@@ -19,6 +20,7 @@ export const tasks=[
  ['cube','رسم مكعب ورسائل شاشة EV3',400,'استدر ٣٠ درجة وارسم سداسيًا طول ضلعه ٤٠ سم. اعرض «اكتمل المضلع السداسي» لمدة ٢٠٠٠ مللي ثانية وامسح الشاشة. ارسم المعين بزاويتي ١٢٠ و٦٠، وأصدر النغمات وفق الشكل ثم اعرض «اكتمل المكعب».'],
  ['pentagon','الرسم الخماسي',405,'اعرض اسم المضلع الخماسي لمدة ٣٠٠٠ مللي ثانية. ارسم خمسة أضلاع طول كل منها ٣٠ سم، واستدر ٧٢ درجة وأصدر نغمة بعد كل انعطاف.'],
  ['octagon','الرسم الثماني',405,'اعرض اسم المضلع الثماني لمدة ٣٠٠٠ مللي ثانية. ارسم ثمانية أضلاع طول كل منها ٣٠ سم، واستدر ٤٥ درجة وأصدر نغمة بعد كل انعطاف.'],
+ ['nearest-parking','قيادة الروبوت إلى أقرب موقف',380,'تقدم من بداية الطريق وانعطف عند التقاطع. اتبع الطريق إلى أقرب علامة P وتوقف داخل الموقف.'],
  ['small-rectangle','رسم المستطيل الصغير',381,'فعّل المسار وارسم بالتكرار مستطيل الصورة الأولى. استعن بتدريج المحاور لتقدير أبعاده بنحو ٧٠ في ٤٠ سم.'],
  ['large-rectangle','تكبير المستطيل',381,'استخدم لبنات التكرار نفسها وغيّر مسافتي القيادة لمضاعفة عرض المستطيل الصغير وارتفاعه، إلى نحو ١٤٠ في ٨٠ سم.'],
  ['house-blocks','ترتيب لبنات رسم منزل',382,'رتب حلقة المثلث، والاستدارة، وحلقة المستطيل لترسم سقفًا طول ضلعه ٤٠ سم وجدارين بطول ٨٠ سم. استعمل القيم والاتجاهات في مجموعات اللبنات المصورة.'],
@@ -42,7 +44,7 @@ export const tasks=[
  ['two-circles','دائرتان على خط',299,'تقدم على خط وارسم دائرتين مختلفتي الحجم بلبنتي توجيه، مع تقدم مستقيم بينهما ثم بعدهما.'],
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=(task)=>({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:['stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
+export const initial=(task)=>task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:['stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
 export function grade(s,id){
  const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
  if(id==='guard'||id==='obstacle-turn'){
@@ -87,6 +89,7 @@ export function grade(s,id){
   const count=id==='pentagon'?5:8,edges=tr.filter((_,i)=>i%2===0),turns=tr.filter((_,i)=>i%2),events=r.trace.filter(e=>e.op!=='repeat'),name=count===5?'خماسي':'ثماني';
   c=[['اسم الشكل على الشاشة قبل الحركة',events[0]?.op==='lcd'&&events[0].text.includes(name)&&tr[0].start-events[0].start===3000],['عدد الأضلاع وأطوالها',edges.length===count&&edges.every(e=>forward(e)&&e.distance===30)],['زوايا المضلع وإغلاقه',back&&turns.length===count&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,360/count))],['نغمة بعد كل انعطاف',turns.length===count&&turns.every(e=>events[events.indexOf(e)+1]?.op==='tone')]];break;
  }
+ case 'nearest-parking':c=parkingChecks(s,r);break;
  case 'small-rectangle':case 'large-rectangle':{
   const scale=id==='small-rectangle'?1:2,edges=tr.filter(e=>e.op!=='turn');
   const target=[40*scale,70*scale],lengths=edges.map(e=>e.distance).sort((a,b)=>a-b);

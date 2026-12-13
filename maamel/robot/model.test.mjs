@@ -18,6 +18,7 @@ const monitor=body=>[{op:'motorsOn',speed:30},{op:'monitor',body}];
 const ring=circle(60,20);
 const diamond=[corner(135),...loop(4,drive(ring.distance/Math.PI/Math.SQRT2),corner(90))];
 const examples={
+ 'nearest-parking':[drive(120),corner(90),drive(80),corner(90),drive(80),corner(90),drive(35)],
  'small-rectangle':loop(2,drive(70),corner(90),drive(40),corner(90)),
  'large-rectangle':loop(2,drive(140),corner(90),drive(80),corner(90)),
  'house-blocks':[...loop(3,drive(40,30),left(120)),corner(90),...loop(2,drive(80,30),left(90),drive(40,30),left(90))],

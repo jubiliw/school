@@ -1,3 +1,4 @@
+import {paintParking} from '../robot/parking.mjs';
 import {paintScene} from '../robot/scene.mjs';
 const TAU=2*Math.PI;
 const circle=(c,x,y,r,fill)=>{c.beginPath();c.arc(x,y,r,0,TAU);fill?c.fill():c.stroke();};
@@ -154,7 +155,7 @@ export function renderStage(canvas,state,kind,result,t=0,onPose,layer=false){
  const origin=result?.origin??{x:state.x||0,y:state.y||0,angle:0};
  const frames=result?.frames||[];
  const scale=kind==='robot'&&frames.length?Math.min(1,220/Math.max(220,...frames.map(p=>Math.abs(p.x))),155/Math.max(155,...frames.map(p=>Math.abs(p.y)))):1;
- c.scale(scale,scale);if(kind==='robot')paintScene(c,state.objects);c.lineCap='round';let end=origin;
+ c.scale(scale,scale);if(kind==='robot'){if(state.scene==='parking')paintParking(c);paintScene(c,state.objects);}c.lineCap='round';let end=origin;
  for(const f of frames){
   if(f.time<=t){end=f;continue;}
   // A pause between motions must leave the sprite at its last pose.

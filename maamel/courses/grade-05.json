@@ -1009,6 +1009,11 @@
     },
     {
       "program": "robot",
+      "task": "nearest-parking",
+      "page": 380
+    },
+    {
+      "program": "robot",
       "task": "small-rectangle",
       "page": 381
     },
