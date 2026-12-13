@@ -1,3 +1,4 @@
+import {worksheets} from './workbook.mjs';
 import {forecast} from './forecast.mjs';
 import {sparkValues} from './cell-charts.mjs';
 import {chartData} from './charts.mjs';
@@ -56,6 +57,9 @@ export const tasks=[
  {id:'shape-areas',title:'قياس الأشكال وحساب المساحة',page:76,instructions:'استخدم المسطرة من لوحة الأشكال لقياس القاعدة والارتفاع بالسنتيمتر، وأدخل القياسات في B2:C4. احسب المساحات في D2:D4 باستعمال مراجع الخلايا.'},
  {id:'research-chart',title:'مشروع جمع البيانات وعرضها',page:91,instructions:'اختر موضوع الأطعمة أو التلوث أو الأجهزة. اجمع بيانات من مصدرين وسجّلهما في B12 وB13. نظّم جدولك من A1، واستخدم صيغة ومخططين مختلفين لعرض النتائج أمام زملائك.'},
  {id:'print-margins',title:'إعداد صفحة الطباعة',page:87,instructions:'افتح إعداد الصفحة. اضبط الهوامش الأربعة على ٢ سم ووسّط الجدول أفقيًا وعموديًا. جرّب معاينة طباعة نطاق تحدده من الورقة.'},
+ {id:'test-percentages',title:'درجات اختبار المهارات الرقمية',page:78,instructions:'استورد مصنف G6.S1.2.1_Percentage.xlsx. اكتب صيغ المجموع والمتوسط والنسبة المئوية في F وG وH للصفوف 2–12. اعرض المتوسط والنسبة بمنزلة عشرية. تحقق من ظهور 20 و6.7 و66.7٪ لأحمد في الصف الخامس ثم احفظ.'},
+ {id:'activity-charts',title:'تحليل الأنشطة بمخططين',page:90,instructions:'استورد مصنف الأنشطة المرفق بالكتاب. أضف ورقة وانسخ إليها بيانات القراءة والتمرين والتنشئة الاجتماعية والنوم والطبخ والتنظيف وأخرى. أنشئ مخططًا لها، ثم انسخ جميع البيانات إلى نطاق آخر وأنشئ مخططًا ثانيًا. اكتب تفسير اختيار كل مخطط وملخص النتائج في J2:J4، ثم احفظ واطبع.'},
+ {id:'five-marks-chart',title:'مقارنة درجات خمسة طلبة',page:90,instructions:'أنشئ جدول درجات لخمسة طلبة بأسماء مستعارة. أدخل الأسماء في A2:A6 والدرجات في B2:B6 وعنواني العمودين في الصف الأول. أدرج مخطط أعمدة للمقارنة.'},
  {id:'food-columns',title:'مقارنة أسعار المواد الغذائية',page:83,instructions:'حدّد نطاق أسعار المنتجات للأشهر الثلاثة A1:D9 ثم أدرج مخطط أعمدة مجمعة.'},
  {id:'shopping-doughnut',title:'قائمة التسوق في مخطط دائري مجوف',page:85,instructions:'أدرج مخططًا دائريًا مجوفًا من A1:B9 ثم فعّل تسميات النسب ليظهر نصيب كل بند.'},
  {id:'order-operations',title:'أولوية العمليات الحسابية',page:66,instructions:'في A2 أدخل ‎=5*2+12-3/2+20‎ ثم غيّر التجميع في A4 إلى ‎=(5*2)+(12-3)/(2+20)‎ وقارن نتيجتي الخليتين.'},
@@ -372,6 +376,40 @@ export function grade(state,task){
   const diagram=(body.diagrams||[]).some(d=>d.items?.some(t=>t.trim().length>=5)&&d.tone!=='green'&&d.style==='raised');
   if(id==='invoice-diagram')return result([[sparkCells.filter(([a])=>/^D(?:[1-9]|1[0-4])$/.test(a)).length>=2,'مخططات مصغرة لبيانات الفواتير'],[new Set(charts.map(ch=>ch.source)).size>=2,'مخططان بنطاقين مختلفين'],[charts.filter(ch=>ch.width&&ch.width!==540).length>=2,'تعديل أحجام المخططين'],[diagram,'رسم ملخص مع تعديل اللون والنمط'],[named(state),'حفظ التغييرات']]);
   return result([[charts.length>0,'مخطط يرتبط بالبيانات'],[sparkCells.length>=2,'مخططات مصغرة بجوار البيانات'],[Object.entries(cells).some(([a,c])=>c.between&&Number.isFinite(evaluate(cells,a))),'تطبيق قاعدة تنسيق على بيانات عددية'],[diagram,'رسم للنتائج بألوان ونمط مختارين'],[Object.values(cells).some(c=>/https?:\/\/\S+/.test(c.raw)||/المصدر\s*[:：]\s*\S+/.test(c.raw)),'توثيق المصادر'],[named(state),'حفظ ملف المشروع']]);
+ }
+ if(id==='activity-charts'){
+  const pages=worksheets(state.body),normalize=value=>String(value).trim().replace(/[أإآ]/g,'ا');
+  const chosen=['القراءة','التمرين','التنشئة الاجتماعية','النوم','الطبخ','التنظيف','أخرى'].map(normalize);
+  let best=result([[false,'أضف ورقة لتحليل بيانات المصدر']]);
+  for(const page of pages){
+   const plots=(page.charts||[]).flatMap(ch=>{try{const d=chartData(page.cells,ch.source);return d.series.some(s=>s.points.every(Number.isFinite))?[d]:[];}catch{return [];}});
+   const selected=plots.find(d=>d.labels.length===7&&chosen.every(n=>d.labels.map(normalize).includes(n)));
+   const whole=plots.find(d=>d.labels.length>7&&chosen.every(n=>d.labels.map(normalize).includes(n)));
+   const copied=pages.some(p=>{
+    if(p===page||!whole||!selected)return false;
+    const entries=Object.entries(p.cells);
+    return [whole,selected].every(plot=>plot.labels.every((label,i)=>entries.some(([address,cell])=>{
+     if(normalize(cell.raw)!==normalize(label))return false;
+     const row=address.slice(1),col=address.charCodeAt(0);
+     return plot.series.every((series,j)=>Number.isFinite(series.points[i])&&evaluate(p.cells,String.fromCharCode(col+j+1)+row)===series.points[i]);
+    })));
+   });
+   const score=result([[!!selected,'مخطط الأنشطة السبعة'],[!!whole,'مخطط جميع الأنشطة'],[copied,'احتفاظ المصنف بورقة البيانات الأصلية'],[['J2','J3','J4'].every(a=>(page.cells[a]?.raw||'').trim().length>=8),'شرح المخططين وتلخيص النتائج؛ يراجع المعلم النص'],[named(state),'حفظ المصنف']]);
+   if(score.score>=best.score)best=score;
+  }
+  return best;
+ }
+ if(id==='five-marks-chart'){
+  const names=[2,3,4,5,6].map(r=>cells['A'+r]?.raw?.trim()),values=[2,3,4,5,6].map(r=>evaluate(cells,'B'+r));
+  const rows=names.every(Boolean)&&new Set(names).size===5&&values.every(n=>Number.isFinite(n)&&n>=0);
+  const chart=(state.body.charts||[]).some(c=>c.kind==='column'&&['A1:B6','A2:B6'].includes(c.source));
+  return result([[rows,'خمسة أسماء مميزة ودرجاتها'],[!!cells.A1?.raw?.trim()&&!!cells.B1?.raw?.trim(),'عنوانا العمودين'],[rows&&chart,'مخطط أعمدة مرتبط بدرجات الطلبة الخمسة']]);
+ }
+ if(id==='test-percentages'){
+  const rows=Array.from({length:11},(_,i)=>i+2);
+  const refs=r=>['BCD','CDE'].map(cols=>[...cols].map(c=>c+r)).find(addrs=>formulaWorks(cells,'F'+r,addrs,sum));
+  const inputs=rows.map(refs),hasFormulas=(column,fn)=>rows.every((r,i)=>inputs[i]&&formulaWorks(cells,column+r,inputs[i],fn));
+  return result([[inputs.every(Boolean),'جمع درجات الاختبارات الثلاثة لكل طالب'],[hasFormulas('G',xs=>sum(xs)/3),'متوسط يتغير بتغير الدرجات'],[hasFormulas('H',xs=>sum(xs)/30)&&rows.every(r=>cells['H'+r]?.numberStyle==='percent'),'حساب النسبة وعرضها بالمئة'],[evaluate(cells,'F5')===20&&Math.round(evaluate(cells,'G5')*10)===67&&Math.round(evaluate(cells,'H5')*1000)===667&&cells.G5?.decimals===1&&cells.H5?.decimals===1,'نتائج أحمد كما تظهر في الكتاب'],[named(state),'حفظ المصنف']]);
  }
  if(id==='invoice-totals'){
   const amounts=[];

@@ -317,6 +317,21 @@
     },
     {
       "program": "sheets",
+      "task": "test-percentages",
+      "page": 78
+    },
+    {
+      "program": "sheets",
+      "task": "activity-charts",
+      "page": 90
+    },
+    {
+      "program": "sheets",
+      "task": "five-marks-chart",
+      "page": 90
+    },
+    {
+      "program": "sheets",
       "task": "food-columns",
       "page": 83
     },

@@ -1,3 +1,4 @@
+import {worksheets,activate,nextName} from './workbook.mjs';
 import {listOptions,accepts,keepRule} from './validation.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
 import {diagramEditor,drawDiagrams} from './diagram.mjs';
@@ -66,7 +67,7 @@ export function mount(host,input,onChange,task){
      const inp=el('input');inp.maxLength=350;inp.value=record.raw||'';inp.style.width='100%';inp.setAttribute('aria-label','تحرير '+a);let ended=false;
      function commit(){if(ended)return;ended=true;edit=false;if(valid(a,inp.value)){(state.body.cells[a]||={}).raw=inp.value;ui.touch();}}
      inp.onblur=()=>{commit();queueMicrotask(()=>{if(!edit&&grid.contains(inp))drawGrid();});};
-     inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit();move(e.key==='Tab'?1:0,e.key==='Enter'?1:0);}else if(e.key==='Escape'){e.preventDefault();ended=true;choose(a);}};td.append(inp);
+     inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))choose(a);else move(e.key==='Tab'?1:0,e.key==='Enter'?1:0);}else if(e.key==='Escape'){e.preventDefault();ended=true;choose(a);}};td.append(inp);
     }else {
      const value=evaluate(state.body.cells,a,new Set(),cache);
      td.textContent=typeof value==='number'&&Number.isInteger(record.decimals)?value.toFixed(Math.max(0,Math.min(10,record.decimals))):String(value);if(typeof value==='number'){
@@ -255,7 +256,10 @@ export function mount(host,input,onChange,task){
     ui.dialog('استيراد من Excel',[field('ورقة المصنف',page),el('p','سيحل محتوى الورقة المستوردة محل الورقة الحالية.')],[['استيراد',()=>{
      const [sheetName,source]=sheets[Number(page.value)];
      if(Object.keys(source).some(k=>!/^([A-Z])([1-9]\d{0,3}|10000)$/.test(k))){ui.notify('تتجاوز الورقة مساحة المعمل');return false}
-     state.body={...initial('free').body,cells:Object.fromEntries(Object.entries(source).map(([k,v])=>[k,{raw:String(v)}])),sheetName};
+     const pages=worksheets(state.body),index=state.body.sheetIndex||0;
+     const imported={...initial('free').body,cells:Object.fromEntries(Object.entries(source).map(([k,v])=>[k,{raw:String(v)}])),sheetName};
+     if(pages.some((p,i)=>i!==index&&p.sheetName===sheetName))imported.sheetName=nextName(pages);
+     pages[index]=imported;state.body=pages.length===1?imported:activate(pages,index);
      active=anchor='A1';firstRow=1;ui.touch();render()
     }]]);
    }catch(err){ui.notify(err.message)}finally{excel.value=''}
@@ -266,7 +270,7 @@ export function mount(host,input,onChange,task){
   };
   ui.ribbon.append(group('ملفات CSV',button('استيراد CSV',()=>{if(!blocked())input.click()}),button('تصدير CSV',exportCSV),input));
  }
- function rename(){const inp=el('input');inp.maxLength=40;inp.value=state.body.sheetName;ui.dialog('اسم ورقة العمل',[inp],[['تسمية',()=>{if(!inp.value.trim())return false;state.body.sheetName=inp.value.trim();ui.touch();render();}]]);}
+ function rename(){const inp=el('input');inp.maxLength=40;inp.value=state.body.sheetName;ui.dialog('اسم ورقة العمل',[inp],[['تسمية',()=>{if(!inp.value.trim()||worksheets(state.body).some((p,i)=>i!==(state.body.sheetIndex||0)&&p.sheetName===inp.value.trim())){ui.notify('اختر اسمًا مميزًا لهذه الورقة.');return false;}state.body.sheetName=inp.value.trim();ui.touch();render();}]]);}
  let chartHost;
  function paintCharts(){
   if(!chartHost)return;chartHost.replaceChildren();drawDiagrams(chartHost,ui,state.body,paintCharts);
@@ -317,7 +321,11 @@ export function mount(host,input,onChange,task){
  function render(){edit=false;extendByTouch=false;rows=Object.keys(state.body.cells).reduce((max,a)=>Math.max(max,Number(a.slice(1))||1),50);reveal(+active.slice(1));ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['تخطيط الصفحة',layout],['عرض',()=>ui.ribbon.append(group('تجميد الأجزاء',button('تجميد الصفوف أعلى الخلية',()=>{const n=Number(active.slice(1))-1;if(n>12)return ui.notify('اختر خلية ضمن أول ١٣ صفًا.');state.body.frozenRows=n;ui.touch();drawGrid();}),button('إلغاء التجميد',()=>{state.body.frozenRows=0;ui.touch();drawGrid();})))],['مراجعة',sheetReview],['صيغ',functions],['بيانات',dataTab],['إدراج',()=>ui.ribbon.append(group('مخططات',button('إدراج مخطط',()=>chartDialog()),button('مخطط مصغّر',sparkDialog),button('SmartArt',()=>diagramEditor(ui,state.body,paintCharts)))) ]]);
   pos=el('input');pos.className='address';pos.setAttribute('aria-label','مربع الاسم');pos.dir='ltr';pos.onkeydown=e=>{if(e.key!=='Enter')return;const a=pos.value.trim().toUpperCase();if(/^[A-Z][1-9]\d{0,4}$/.test(a)&&Number(a.slice(1))<=10000)choose(a);else{pos.value=active;ui.notify('أدخل عنوانًا بين A1 وZ10000.');}};bar=el('input');bar.setAttribute('aria-label','شريط الصيغة');bar.maxLength=350;bar.dir='auto';bar.style.flex='1';bar.onchange=()=>write(bar.value);bar.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();write(bar.value);choose(active);}};
   const formula=el('div',null,'formula');formula.append(pos,el('span','ƒx','fx'),bar);grid=el('table');grid.style.cssText='border-collapse:collapse;background:white;min-width:100%;font-size:14px';const scroll=el('div',null,'gridbox');scroll.append(grid);
-  const sheetTab=button(state.body.sheetName,rename);sheetTab.className='sheet-tab';sheetTab.title='إعادة تسمية ورقة العمل';const controls=el('div',null,'sheet-navigation');
+  const sheetTab=el('nav');sheetTab.setAttribute('aria-label','أوراق المصنف');
+  const switchTo=(pages,index)=>{state.body=activate(pages,index);active=anchor='A1';firstRow=1;ui.touch();render();};
+  worksheets(state.body).forEach((p,i)=>{const current=i===(state.body.sheetIndex||0),b=button(p.sheetName,()=>current?rename():switchTo(worksheets(state.body),i));b.className='sheet-tab';if(current){b.setAttribute('aria-current','page');b.title='إعادة تسمية ورقة العمل';}sheetTab.append(b);});
+  sheetTab.append(button('إضافة ورقة',()=>{const pages=worksheets(state.body);pages.push({...initial('free').body,sheetName:nextName(pages)});switchTo(pages,pages.length-1);}));
+  const controls=el('div',null,'sheet-navigation');
   rangeButton=button('تحديد نطاق باللمس',()=>{extendByTouch=!extendByTouch;rangeButton.setAttribute('aria-pressed',String(extendByTouch));if(extendByTouch){anchor=active;ui.notify('اضغط آخر خلية في النطاق.');}});
   controls.append(rangeButton,button('الصفوف السابقة',()=>choose(active[0]+Math.max(1,firstRow-50),extendByTouch)),button('الصفوف التالية',()=>choose(active[0]+Math.min(10000,firstRow+50),extendByTouch)));
   chartHost=el('div');if((task?.id||task)==='shape-areas')ui.work.append(measurementBoard());ui.work.append(formula,controls,scroll,sheetTab,chartHost);drawGrid();
