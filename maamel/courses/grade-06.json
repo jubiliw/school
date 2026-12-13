@@ -222,6 +222,21 @@
   "activities": [
     {
       "program": "cad",
+      "task": "roof-house",
+      "page": 31
+    },
+    {
+      "program": "cad",
+      "task": "finish-organizer",
+      "page": 52
+    },
+    {
+      "program": "cad",
+      "task": "organizer-view",
+      "page": 45
+    },
+    {
+      "program": "cad",
       "task": "size-solids",
       "page": 34
     },

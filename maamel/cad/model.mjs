@@ -1,8 +1,12 @@
+import {organizerScore} from './assembly.mjs';
 import {subtract} from './subtract.mjs';
 export const dimensions={box:[40,20,20],cylinder:[30,30,20],roof:[20,20,30]};
 export const labels={box:'صندوق',cylinder:'أسطوانة',roof:'سقف',sphere:'كرة',cone:'مخروط',wedge:'وتد',polygon:'مضلع سداسي',parabola:'قطاع مكافئ'};
 export const defaultColors={box:'red',cylinder:'orange',roof:'green',sphere:'pink',cone:'purple',wedge:'blue',polygon:'purple',parabola:'green'};
 export const tasks=[
+ {id:'roof-house',title:'نمذجة المنزل والمدخنتين',page:31,instructions:'أنشئ قاعدة صندوق ٤٠ × ٢٠ × ٢٠ مم، وضع سقفين متجاورين فوقها برفع ٢٠ مم. دوّر السقفين ٩٠ درجة. انسخ أسطوانة قطرها ٢ مم وارتفاعها ١٠ مم والصقها لتصنع مدخنتين بين السقفين على ارتفاع ٢٠ مم.'},
+ {id:'finish-organizer',title:'تجميع حامل المستلزمات المكتبية',page:52,instructions:'رتّب الحوامل الثلاثة فوق القاعدة دون تداخل، ثم حدّد الأجزاء الأربعة ولوّنها بالأزرق واجمعها لتتحرك كقطعة واحدة.'},
+ {id:'organizer-view',title:'فحص حامل الأقلام من أعلى',page:45,instructions:'افتح نموذج حامل الأقلام المجوّف واستخدم زاوية العرض العليا لفحص الفتحة والقاعدة.'},
  {id:'kingdom-centre',title:'تصميم مركز المملكة',page:56,instructions:'أنشئ جسمًا طويلًا لمركز المملكة. استخدم قطاعًا مكافئًا مفرغًا لصنع فتحة نافذة في الجزء العلوي مع بقاء الجسر فوقها.'},
  {id:'hex-opening',title:'دمج الأشكال الصلبة والفارغة',page:55,instructions:'أضف صندوقًا ومضلعًا سداسيًا. حوّل المضلع إلى فراغ يمر عبر الصندوق، ثم حاذِ الشكلين واجمعهما للحصول على فتحة في المركز.'},
  {id:'drink-holder',title:'تجويف الوتد',page:51,instructions:'أضف وتدًا بطول ٣٠ مم وارفعه ٢ مم. دوّره ١٨٠ درجة ثم انسخه وحوّل النسخة إلى فراغ بطول ٢٨ وعرض ١٨ مم. حاذِ المركز واجمع القطعتين.'},
@@ -20,6 +24,12 @@ export function solid(kind,x=0){
  return {id:crypto.randomUUID(),kind,x,y:0,z:0,length:20,width:20,height:20,rx:0,ry:0,rz:0};
 }
 export function initial(task){
+ if(task==='finish-organizer'){
+  const s=initial('drink-holder');
+  s.objects.push({...solid('wedge',55),width:20,length:30,z:2,rz:180,cut:{kind:'wedge',x:0,y:0,z:0,length:28,width:18,height:20,rx:0,ry:0,rz:0,base:[30,20,20]}});
+  return s;
+ }
+ if(task==='organizer-view')return initial('hollow-box');
  if(task==='drink-holder'){
   const s=initial('hollow-box');
   s.objects.push({...solid('box',17),y:-12,z:2,length:40,width:40,height:30,bore:{length:.95,width:.95}});
@@ -61,6 +71,15 @@ export function applyCut(outer,hole){
 }
 export function grade(state,task){
  const solids=(Array.isArray(state?.objects)?state.objects:[]).filter(o=>o&&!o.hole);
+ if(task==='finish-organizer')return {score:organizerScore(solids),feedback:'تُفحص مواضع الحوامل فوق القاعدة وتباعدها ولونها وانتماؤها إلى المجموعة نفسها.'};
+ if(task==='organizer-view')return {score:state.view==='top'&&solids.some(o=>o.kind==='cylinder'&&o.bore)?100:0,feedback:'اعرض حامل الأقلام المجوف من الأعلى.'};
+ if(task==='roof-house'){
+  const base=solids.find(o=>o.kind==='box'&&o.length===40&&o.width===20&&o.height===20&&o.z===0&&!o.rx&&!o.ry&&!o.rz);
+  const roofs=solids.filter(o=>base&&o.kind==='roof'&&o.length===20&&o.width===20&&o.z===20&&o.y===base.y&&!o.rx&&!o.ry);
+  const pair=base&&[-10,10].map(dx=>roofs.find(o=>o.x===base.x+dx&&Math.abs(o.rz)%180===90));
+  const pipes=solids.filter(o=>base&&o.kind==='cylinder'&&o.length===2&&o.width===2&&o.height===10&&o.z===20&&!o.rx&&!o.ry&&Math.abs(o.x-base.x)<=2&&Math.abs(o.y-base.y)<=9);
+  return {score:25*Number(!!base)+25*Number(roofs.some(o=>Math.abs(o.x-base.x)===10))+25*Number(!!pair&&pair.every(Boolean))+25*Number(pipes.some(a=>pipes.some(b=>Math.abs(a.y-b.y)>=2))),feedback:'تُفحص أبعاد القاعدة ومواقع السقفين ودورانهما ومقاسات المدخنتين وتباعدهما.'};
+ }
  if(task==='kingdom-centre'){
   const towers=solids.filter(o=>['box','cylinder'].includes(o.kind)&&o.height>Math.max(o.width,o.length)&&!o.rx&&!o.ry);
   const done=towers.some(o=>{
