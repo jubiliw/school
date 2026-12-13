@@ -19,6 +19,7 @@ export const tasks=[
  ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
  ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
  ['football-to-edge','تمرير الكرة حتى الحافة',141,'أنشئ ملعبًا فيه لاعب وكرة قدم. برمج اللاعب ليتحرك حتى يلمس الكرة، ثم اجعل الكرة تتحرك حتى حافة المنصة.'],
+ ['key-color-lines','رسم خطين بالمفتاحين R وB',171,'امسح الرسم عند نقر العلم. برمج R ليرسم خطًا أحمر من المركز إلى (100، 100)، وB ليرسم بالأزرق إلى (−100، −100). يستغرق انزلاق كل خط ثانية واحدة.'],
  ['water-decision','البحث عن الماء',159,'ارسم خلفية خضراء عليها دائرة زرقاء. عند النقر على العلم ينتقل الكائن إلى موضع عشوائي، ثم يخبرك لمدة ثانيتين هل وجد ماءً بحسب اللون الذي يلمسه.'],
  ['egg-counter','جمع البيض في المتاهة',150,'أضف الدجاجة والوعاء إلى المتاهة. برمج بيضة لتظهر عند البدء وتزيد العداد مرة واحدة وتختفي عند لمس الدجاجة. ضاعفها ثلاث مرات ووزّع البيض على المسرح.'],
  ['arithmetic-seven','تطبيق المعاملات الحسابية',151,'استخدم لبنات العمليات لحساب التعابير السبعة بالترتيب: 8 − 6، 3 × 7، 8 ÷ 2، 9 ÷ 3، 5 + 4 + 4، 2 × 9 − 3، 8 ÷ 4 + 7. خزّن النتائج في متغيرات وشغّل المقطع.'],
@@ -249,6 +250,15 @@ export function grade(s,id){
    for(const value of inputs){const q=scene.pending();if(!q)break;scene.respond(q.id,String(value),0);scene.tick(0);count++;}
    const speech=String(scene.sprites[0].speech||'').trim();
    checks.push(['نتيجة المدخلات '+inputs.join('، '),count===inputs.length&&!scene.pending()&&(typeof expected==='number'?speech!==''&&Number(speech)===expected:norm(speech).includes(norm(expected)))]);
+  }
+  return assess(checks);
+ }
+ if(id==='key-color-lines'){
+  const checks=[['المسح عند النقر على العلم',run(s,'scratch').trace.some(e=>e.op==='erase')]];
+  for(const [key,n] of [['r',100],['b',-100]]){
+   const result=run({...s,x:35,y:-25},'scratch',[],key),line=result.segments[0];
+   checks.push(['مسار المفتاح '+key,Boolean(line&&result.segments.length===1&&line.from.x===0&&line.from.y===0&&line.to.x===n&&line.to.y===-n&&line.time-line.start===1000)],
+    ['لون المفتاح '+key,Boolean(line&&(key==='r'?line.color<=5||line.color>=95:line.color>=54&&line.color<=69))]);
   }
   return assess(checks);
  }

@@ -161,7 +161,7 @@ export function mountEditor(host,previous,onChange,kind,initial){
  function reset(){stop();lcdReset();result=null;clock=0;status.textContent='جاهز للتشغيل';positions.x.value=state.x;positions.y.value=-state.y;redraw();}
  function play(click,key){
   const oldRuns=result?[result,...(result.others??[])]:[];
-  stop();clock=0;
+  const priorTime=clock;stop();clock=0;
   const actors=robot?[state]:[state,...(state.others??[])],answers=actors.map(()=>[]);
   const needsScene=list=>list.some(b=>['ifCondition','untilComparison','untilVar','nextCostume','hide','show','waitCondition','untilCondition','ifColorElse','compareValues','ifElseText','setVar','calculate','changeVar','sayVar','untilKey','forever','receive','broadcast','broadcastWait','ifTouch','ifColor','ifColorPair'].includes(b.op)||Array.isArray(b.body)&&needsScene(b.body));
   if(!robot&&actors.some(a=>needsScene(a.blocks))){
@@ -184,7 +184,16 @@ export function mountEditor(host,previous,onChange,kind,initial){
   function simulate(){
    runs=actors.map((actor,i)=>{
     const last=oldRuns[i],start=key&&last?{...actor,x:last.x??last.origin.x,y:last.y??last.origin.y}:actor;
-    return run(start,kind,answers[i],key??(Number.isInteger(click)?(i===click?'clicked':'inactive'):'flag'));
+    const next=run(start,kind,answers[i],key??(Number.isInteger(click)?(i===click?'clicked':'inactive'):'flag'));
+    if(!robot&&key&&last&&!next.trace.some(e=>e.op==='erase')){
+     const prior=(last.segments??[]).filter(l=>(l.start??l.time)<=priorTime).map(l=>{
+      const k=l.time<=priorTime?1:(priorTime-l.start)/(l.time-l.start||1);
+      return {...l,to:{x:l.from.x+(l.to.x-l.from.x)*k,y:l.from.y+(l.to.y-l.from.y)*k},start:0,time:0};
+     });
+     next.segments=[...prior,...next.segments].slice(-6000);
+     for(const key of ['stamps','dots'])next[key]=[...(last[key]??[]).filter(v=>v.time<=priorTime).map(v=>({...v,time:0})),...next[key]].slice(-6000);
+    }
+    return next;
    });result=runs[0];result.others=runs.slice(1);
    view.querySelector('.ml-groups')?.remove();
    if(result.buckets&&Object.keys(result.buckets).length){const groups=el('div');groups.className='ml-groups';
@@ -256,8 +265,8 @@ export function mountEditor(host,previous,onChange,kind,initial){
  if(!robot){
   canvas.tabIndex=0;
   const pad=el('div');pad.className='bar';pad.setAttribute('aria-label','مفاتيح المنصة');
-  for(const [i,key] of [...arrows,'s','m','w'].entries()){
-   const btn=button(['↑ أعلى','↓ أسفل','← يسار','→ يمين','مسافة','S','M','W'][i],()=>{});
+  for(const [i,key] of [...arrows,'s','m','w','r','b'].entries()){
+   const btn=button(['↑ أعلى','↓ أسفل','← يسار','→ يمين','مسافة','S','M','W','R','B'][i],()=>{});
    btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);pressArrow(key);};
    btn.onlostpointercapture=()=>motion?.release(key);
    btn.onclick=e=>{if(e.detail===0){pressArrow(key);const scene=motion;setTimeout(()=>scene?.release(key),250);}};
