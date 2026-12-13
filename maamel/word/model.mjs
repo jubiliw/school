@@ -16,6 +16,8 @@ export const tasks=[...fourthTasks,
  {id:'merged-invitations',title:'إتمام دمج الدعوات',page:86,instructions:'اكتب رسالة دعوة وأدرج حقول المستلمين. عاين الرسائل ثم أنشئ مستندًا مدمجًا وافتحه من قائمة ملف.'},
 
  {id:'illustrated-report',title:'مشروع التصميم المتقدم للمستندات',page:246,instructions:'اختر مع مجموعتك موضوعًا للبحث. اكتب مستندًا يتضمن نصكم وصورًا وجدولًا منظمًا. استخدم الأعمدة والرأس والتذييل وأضف غلافًا. احفظ الملف واعرضه على زملائك.'},
+ {id:'diriyah-design',title:'تصميم مستند عن الدرعية',page:245,instructions:'تدرّب على تنسيق نصك عن متاحف الدرعية. نشاط الكتاب يستخدم ملف G6.S3.1.3_Development_Program.docx. قسّم النص إلى عمودين، واضبط المسافات البادئة، وضع رأسًا بعنوان «برنامج تطوير الدرعية التاريخية» وتذييلًا مرقمًا. أضف رموزًا لعناوين المتاحف وطبّق الأنماط. انقل فقرة متحف التجارة وبيت المال إلى صفحة جديدة وأضف غلافًا. استعرض المستند واحفظه.'},
+ {id:'extend-metro',title:'تحرير جدول خطوط المترو',page:227,instructions:'تابع جدول ص218 وأضف الخط البنفسجي: طريق عبدالرحمن بن عوف – طريق الشيخ حسن بن حسين بن علي، 30 كم. اضبط الاحتواء للمحتويات. وسّط الصف الأول أعلى الخلايا والثاني في الوسط والبقية أسفلها. غيّر اتجاه نص عمود الطول واستبدل كيلومتر بـ كم. احفظ المستند.'},
  {id:'riyadh-metro',title:'خطوط قطار الرياض',page:218,instructions:'أنشئ جدولًا من ٣ أعمدة و٦ صفوف باسم الخط والمحور والطول بالكيلومتر. بيانات الكتاب: الأزرق ٣٨ (العليا–البطحاء–الحاير)، الأحمر ٢٥٫٣ (الملك عبدالله)، البرتقالي ٤٠٫٧ (المدينة المنورة–الأمير سعد بن عبدالرحمن)، الأصفر ٢٩٫٦ (مطار الملك خالد)، الأخضر ١٢٫٩ (الملك عبدالعزيز). طبّق نمطًا وظلّل صف العناوين وأضف حدودًا خارجية ثم احفظ المستند.'},
  {id:'traditional-food',title:'وجبات الطعام التقليدية',page:253,instructions:'ابحث عن أطعمة من بلدك. أدرج الصور في مستند وضع تحت كل صورة وصفًا للوجبة. اكتب عنوان المصدر ورابطه في نهاية المستند، ثم احفظه باسم وجبات الطعام التقليدية.'},
  {id:'research-project',title:'مشروع البحث المصوّر',page:97,instructions:'اختر موضوعًا عن السياحة في مدينتك أو توسعة الحرمين أو المنتخب السعودي. اجمع المعلومات واكتبها في مستند. نسّق الفقرات وأدرج صورة ورسمًا توضيحيًا ثم راجع المستند واحفظه. اعرضه على مجموعتك.'},
@@ -39,7 +41,11 @@ export const tasks=[...fourthTasks,
  {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
 ];
 const paragraph=text=>({runs:[{text}]});
-export function initial(task){const id=taskId(task);if(id==='sports-inspection')return inspectionDocument();const seeded=starter(id);if(seeded)return seeded;const lines=id==='vision-spacing'?visionLines:id==='falcon-festival'?festivalLines:id==='security-proof'?['نصائح الأمان عبر الإنترنت','المستخدمون يحمي البيانت على الحاسوبب بكلمة المرورر.']:id==='mosque-proof'?['المسجد العائم','المصلون يزور المسجدد قرب الشاطىء.']:id==='oil-print'?['النفط والغاز','تستخدم المصانع مشتقات النفط في صناعة منتجات متعددة.','يساعد الغاز على تشغيل محطات توليد الطاقة.']:id==='edit'?['التفاح لذيذ','إنه مفيد لصحتك أيضًا']:id==='headline'?['التغير المناخي','يبحث الطلاب أثر الاحتباس الحراري في مدينتهم.','يستعرض المقال طرق ترشيد الطاقة.']:[''];return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};}
+export function initial(task){const id=taskId(task);if(id==='extend-metro'){
+ const values=[['اسم الخط','محور','الطول الإجمالي (كيلومتر)'],['الأزرق','العليا – البطحاء – الحاير','38'],['الأحمر','طريق الملك عبدالله','25.3'],['البرتقالي','طريق المدينة المنورة – طريق الأمير سعد بن عبدالرحمن','40.7'],['الأصفر','طريق مطار الملك خالد الدولي','29.6'],['الأخضر','طريق الملك عبدالعزيز','12.9']];
+ const rows=values.map(r=>r.map(text=>({span:1,blocks:[paragraph(text)]})));
+ return {version:1,name:'',files:[],body:{paragraphs:[{type:'table',border:'outside',theme:'green',rows}]}};
+}if(id==='sports-inspection')return inspectionDocument();const seeded=starter(id);if(seeded)return seeded;const lines=id==='vision-spacing'?visionLines:id==='falcon-festival'?festivalLines:id==='security-proof'?['نصائح الأمان عبر الإنترنت','المستخدمون يحمي البيانت على الحاسوبب بكلمة المرورر.']:id==='mosque-proof'?['المسجد العائم','المصلون يزور المسجدد قرب الشاطىء.']:id==='oil-print'?['النفط والغاز','تستخدم المصانع مشتقات النفط في صناعة منتجات متعددة.','يساعد الغاز على تشغيل محطات توليد الطاقة.']:id==='edit'?['التفاح لذيذ','إنه مفيد لصحتك أيضًا']:id==='headline'?['التغير المناخي','يبحث الطلاب أثر الاحتباس الحراري في مدينتهم.','يستعرض المقال طرق ترشيد الطاقة.']:[''];return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};}
 export function plain(p){if(p?.type==='diagram')return p.items.join(' ');if(p?.type==='table')return p.rows.flatMap(row=>row.map(cell=>cell.blocks.map(plain).join(' '))).join(' ');return (p?.runs||[]).map(r=>typeof r?.text==='string'?r.text:'').join('');}
 function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[أإآ]/g,'ا').toLowerCase();}
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
@@ -73,6 +79,23 @@ export function grade(state,task){
   return result([[ps.some(p=>p.runs?.some(r=>r.text?.trim())),'كتابة محتوى البحث'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/'))),'إدراج صورة'],
    [table?.rows?.length>=2&&table.rows.every(r=>r.length>=2&&r.every(c=>c.blocks.map(plain).join('').trim())),'جدول ببيانات وعناوين'],[page.columns==='2','تقسيم النص إلى أعمدة'],
    [page.header?.trim()&&page.footer?.trim(),'الرأس والتذييل'],[page.cover?.trim(),'عنوان الغلاف'],[named(state),'حفظ البحث']]);
+ }
+ if(id==='diriyah-design'){
+  const page=state.body?.page??{},museums=ps.filter(p=>plain(p).includes('متحف')&&p.heading);
+  const paragraphs=ps.filter(p=>p.runs?.some(r=>r.text?.trim())&&!p.heading);
+  return result([[page.columns==='2','عمودان'],[paragraphs.length>=2&&paragraphs.every(p=>p.indent||p.hanging),'مسافات الفقرات البادئة'],
+   [normalize(page.header??'')===normalize('برنامج تطوير الدرعية التاريخية'),'عنوان الرأس'],[page.numbered,'تذييل مرقّم'],
+   [museums.length>=2&&museums.every(p=>/[★✓©♥←•]|\p{Extended_Pictographic}/u.test(plain(p))),'عنوان ورمز لكل متحف'],
+   [ps.some(p=>p.newPage&&plain(p).includes('التجارة')&&plain(p).includes('بيت المال')),'فاصل صفحة قبل متحف التجارة وبيت المال'],
+   [page.cover?.trim(),'صفحة غلاف'],[named(state),'حفظ المستند']]);
+ }
+ if(id==='extend-metro'){
+  const table=ps.find(p=>p.type==='table'),rows=table?.rows??[],last=rows.at(-1)??[];
+  const value=c=>normalize((c?.blocks??[]).map(plain).join(' ')).replace(/\s+/g,'');
+  const route=value(last[1]),length=value(last[2]).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
+  const populated=rows.length===7&&rows.every(r=>r.length===3&&r.every(c=>value(c)));
+  const aligned=(r,v)=>r?.length===3&&r.every(c=>c.vertical===v&&c.blocks.every(p=>p.align==='center'));
+  return result([[populated&&value(last[0]).includes('بنفسجي')&&route.includes('عبدالرحمنبنعوف')&&route.includes('حسنبنحسينبنعلي')&&/^30(?:كم)?$/.test(length),'إضافة بيانات الخط السادس'],[table?.fit==='contents','احتواء تلقائي للمحتويات'],[aligned(rows[0],'top'),'توسيط الصف الأول أعلى الخلايا'],[aligned(rows[1],'middle'),'توسيط الصف الثاني'],[populated&&rows.slice(2).every(r=>aligned(r,'bottom')),'توسيط بقية الصفوف أسفل الخلايا'],[populated&&rows.every(r=>r[2].rotate),'تغيير اتجاه نص عمود الطول'],[value(rows[0]?.[2]).includes('كم')&&!text.includes('كيلومتر'),'استبدال وحدة الطول'],[named(state),'حفظ المستند']]);
  }
  if(id==='riyadh-metro'){
   const t=ps.filter(p=>p.type==='table').sort((a,b)=>b.rows.length-a.rows.length)[0],rows=t?.rows||[];

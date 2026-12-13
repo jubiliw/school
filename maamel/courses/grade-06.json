@@ -217,6 +217,20 @@
       "lesson": "اختبر نفسك",
       "start": 387,
       "end": 394
+    },
+    {
+      "term": 2,
+      "unit": "التصميم المتقدم للمستندات",
+      "lesson": "تحرير الجداول",
+      "start": 219,
+      "end": 227
+    },
+    {
+      "term": 2,
+      "unit": "التصميم المتقدم للمستندات",
+      "lesson": "التنسيق المتقدم",
+      "start": 228,
+      "end": 245
     }
   ],
   "activities": [
@@ -684,6 +698,16 @@
       "program": "robot",
       "task": "stop-red",
       "page": 394
+    },
+    {
+      "program": "word",
+      "task": "extend-metro",
+      "page": 227
+    },
+    {
+      "program": "word",
+      "task": "diriyah-design",
+      "page": 245
     }
   ]
 }

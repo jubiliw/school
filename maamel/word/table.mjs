@@ -23,10 +23,11 @@ export function changeTable(table,row,col,op){
  }else if(op==='row'||op==='rowBefore'){
   if(table.rows.length>=200)throw Error('بلغ الجدول حد الصفوف.');
   table.rows.splice(row+(op==='row'?1:0),0,Array.from({length:width},emptyCell));
- }else if(op==='column'){
+ }else if(op==='column'||op==='columnBefore'){
   if(width>=30)throw Error('بلغ الجدول حد الأعمدة.');
-  const boundary=cells.slice(0,col+1).reduce((sum,c)=>sum+c.span,0);
+  const boundary=cells.slice(0,col+(op==='column'?1:0)).reduce((sum,c)=>sum+c.span,0);
   for(const r of table.rows){
+   if(boundary===0){r.unshift(emptyCell());continue;}
    let end=0;const index=r.findIndex(c=>(end+=c.span)>=boundary);
    if(end===boundary)r.splice(index+1,0,emptyCell());else r[index].span++;
   }
