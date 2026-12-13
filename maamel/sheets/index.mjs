@@ -1,4 +1,4 @@
-import {expandTable} from './table.mjs';
+import {expandTable,completedLookup} from './table.mjs';
 import {worksheets,activate,nextName} from './workbook.mjs';
 import {listOptions,accepts,keepRule} from './validation.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
@@ -15,6 +15,7 @@ import {initial,evaluate} from './model.mjs';
 export function mount(host,input,onChange,task){
  let state=structuredClone(input||initial(task)),active='A1',anchor='A1',edit=false,ui,grid,bar,pos;
  const cols=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+ let markedRows=[],rowAnchor=null,addRowsByTouch=false;
  let rows=50,firstRow=1,extendByTouch=false;
  function reveal(row){
   rows=Math.max(rows,Math.ceil(row/50)*50);
@@ -24,10 +25,10 @@ export function mount(host,input,onChange,task){
  function blocked(){if(!state.body.protected)return false;ui.notify('ألغ حماية الورقة لتغيير بنيتها.');return true;}
  function valid(a,v){if(accepts(state.body,a,v))return true;ui.notify(state.body.protected&&state.body.cells[a]?.locked?'الخلية محمية.':state.body.cells[a]?.validation?.message||'القيمة لا تطابق قاعدة التحقق لهذه الخلية.');return false;}
  function write(text){if(!valid(active,text)){drawGrid();return;}cell().raw=text.slice(0,350);expandTable(state.body,active,text);ui.touch();drawGrid();}
- function range(){const a=cols.indexOf(active[0]),b=cols.indexOf(anchor[0]),r=Number(active.slice(1)),s=Number(anchor.slice(1)),ids=[];for(let row=Math.min(r,s);row<=Math.max(r,s);row++)for(let c=Math.min(a,b);c<=Math.max(a,b);c++)ids.push(cols[c]+row);return ids;}
+ function range(){if(markedRows.length)return markedRows.flatMap(row=>cols.map(col=>col+row));const a=cols.indexOf(active[0]),b=cols.indexOf(anchor[0]),r=Number(active.slice(1)),s=Number(anchor.slice(1)),ids=[];for(let row=Math.min(r,s);row<=Math.max(r,s);row++)for(let c=Math.min(a,b);c<=Math.max(a,b);c++)ids.push(cols[c]+row);return ids;}
  function format(prop,value){for(const a of range()){state.body.cells[a]||={raw:''};state.body.cells[a][prop]=value;}ui.touch();drawGrid();}
- function choose(a,extend=false){const merge=(state.body.merges||[]).find(r=>{const [l,h]=r.split(':');return l.slice(1)===a.slice(1)&&a[0]>=l[0]&&a[0]<=h[0];});if(merge&&!extend)a=merge.split(':')[0];if(!extend)anchor=a;active=a;reveal(Number(a.slice(1)));edit=false;drawGrid();grid.querySelector('[data-address="'+active+'"]')?.focus();}
- function editCell(a,seed){if(state.body.protected&&state.body.cells[a]?.locked){ui.notify('هذه الخلية محمية.');return;}anchor=active=a;edit=true;drawGrid();const i=grid.querySelector('input');i.focus();if(seed!==undefined){i.value=seed;}else i.select();}
+ function choose(a,extend=false){markedRows=[];rowAnchor=null;const merge=(state.body.merges||[]).find(r=>{const [l,h]=r.split(':');return l.slice(1)===a.slice(1)&&a[0]>=l[0]&&a[0]<=h[0];});if(merge&&!extend)a=merge.split(':')[0];if(!extend)anchor=a;active=a;reveal(Number(a.slice(1)));edit=false;drawGrid();grid.querySelector('[data-address="'+active+'"]')?.focus();}
+ function editCell(a,seed){markedRows=[];rowAnchor=null;if(state.body.protected&&state.body.cells[a]?.locked){ui.notify('هذه الخلية محمية.');return;}anchor=active=a;edit=true;drawGrid();const i=grid.querySelector('input');i.focus();if(seed!==undefined){i.value=seed;}else i.select();}
  function move(dx,dy,extend=false){const span=(state.body.merges||[]).find(r=>r.startsWith(active+':'));const base=span&&dx>0&&!extend?span.split(':')[1]:active;const c=Math.max(0,Math.min(cols.length-1,cols.indexOf(base[0])+dx)),row=Math.max(1,Math.min(10000,Number(active.slice(1))+dy));choose(cols[c]+row,extend);}
  function drawGrid(){
   paintCharts();
@@ -44,6 +45,7 @@ export function mount(host,input,onChange,task){
    th.tabIndex=0;
    const open=e=>{
     e.preventDefault();
+    if(axis!=='row'||!markedRows.includes(Number(address.slice(1)))){markedRows=[];rowAnchor=null;}
     active=anchor=address;
     drawGrid();
     ui.dialog(axis==='row'?'أوامر الصف':'أوامر العمود',[],[['إدراج',()=>structure(axis,true)],['حذف',()=>structure(axis,false)]]);
@@ -59,7 +61,13 @@ export function mount(host,input,onChange,task){
   for(let n=1;n<=frozen;n++)visibleRows.add(n);
   for(let n=firstRow;n<firstRow+50;n++)visibleRows.add(n);
   let frozenTop=0;
-  for(const row of visibleRows){if(!rowVisible(state.body,row))continue;const tr=el('tr'),rh=el('th',String(row));rh.scope='row';if(+active.slice(1)===row)rh.className='head-active';rh.onclick=()=>{anchor='A'+row;choose('Z'+row,true);};headerMenu(rh,'row','A'+row);grip(rh,false,row);tr.append(rh);tr.style.height=(state.body.heights[row]||30)+'px';
+  for(const row of visibleRows){if(!rowVisible(state.body,row))continue;const tr=el('tr'),rh=el('th',String(row));rh.scope='row';if(markedRows.includes(row)||+active.slice(1)===row)rh.className='head-active';
+   rh.onclick=e=>{
+    if(e.shiftKey&&rowAnchor!==null){const start=Math.min(row,rowAnchor);markedRows=Array.from({length:Math.abs(row-rowAnchor)+1},(_,i)=>start+i);}
+    else if(e.ctrlKey||e.metaKey||addRowsByTouch){markedRows=markedRows.includes(row)?markedRows.filter(n=>n!==row):[...markedRows,row].sort((a,b)=>a-b);rowAnchor=row;}
+    else{markedRows=[row];rowAnchor=row;}
+    active='A'+row;anchor=active;drawGrid();
+   };headerMenu(rh,'row','A'+row);grip(rh,false,row);tr.append(rh);tr.style.height=(state.body.heights[row]||30)+'px';
    for(const c of cols){const a=c+row;const merged=(state.body.merges||[]).find(r=>{const [lo,hi]=r.split(':');return lo.slice(1)===String(row)&&lo[0]<=c&&hi[0]>=c;});if(merged&&!merged.startsWith(a+':'))continue;const td=el('td'),record=state.body.cells[a]||{};if(merged)td.colSpan=merged.split(':')[1].charCodeAt(0)-c.charCodeAt(0)+1;td.tabIndex=a===active?0:-1;td.dataset.address=a;td.setAttribute('aria-label',a);td.style.cssText='cursor:cell;border:1px solid #d1dadd;padding:2px 6px;white-space:nowrap;max-width:270px;overflow:hidden;text-overflow:ellipsis;color:#1c313a';
     td.style.textAlign=record.align||(typeof evaluate(state.body.cells,a,new Set(),cache)==='number'?'left':'right');td.style.backgroundColor=record.fill||(grid.style.backgroundImage!=='none'?'rgba(255,255,255,.7)':'white');td.style.color=record.color||'';td.style.fontWeight=record.bold?'700':'400';td.style.fontFamily=record.font||'inherit';td.style.fontStyle=record.italic?'italic':'normal';td.style.textDecoration=record.underline?'underline':'';if(selected.has(a)&&a!==active)td.style.boxShadow='inset 0 0 0 100px #46916d26';td.style.fontSize=(record.size||14)+'px';
     if(record.wrap){td.style.whiteSpace='normal';td.style.overflowWrap='anywhere';td.style.width=(state.body.widths[c]||85)+'px';td.style.maxWidth=td.style.width;}
@@ -111,9 +119,9 @@ export function mount(host,input,onChange,task){
  }
  function shades(prop,txt,def){const n=el('input');n.type='color';n.value=def;n.oninput=()=>format(prop,n.value);return field(txt,n);}
  let clipboard=null;
- function copy(){clipboard=range().map(a=>({a,c:structuredClone(state.body.cells[a]||{raw:''})}));ui.notify('نُسخت الخلايا المحددة.');}
+ function copy(){const positions=new Map(markedRows.map((r,i)=>[r,i]));clipboard=range().map(a=>({a,offset:positions.get(Number(a.slice(1))),c:structuredClone(state.body.cells[a]||{raw:''})}));ui.notify('نُسخت الخلايا المحددة.');}
  function paste(){if(!clipboard?.length){ui.notify('انسخ خلية أو نطاقًا أولًا.');return;}const origin=clipboard[0].a;
-  const updates={};for(const {a,c} of clipboard){const col=cols.indexOf(active[0])+cols.indexOf(a[0])-cols.indexOf(origin[0]),row=+active.slice(1)+Number(a.slice(1))-Number(origin.slice(1));if(row>=1&&row<=10000&&col>=0&&col<cols.length){const fresh=structuredClone(c);if(fresh.raw.startsWith('='))fresh.raw=copyFormula(fresh.raw,col-cols.indexOf(a[0]),row-Number(a.slice(1)));const target=cols[col]+row;if(!valid(target,fresh.raw))return;keepRule(state.body.cells[target],fresh);updates[target]=fresh;}}
+  const updates={};for(const {a,c,offset} of clipboard){const col=cols.indexOf(active[0])+cols.indexOf(a[0])-cols.indexOf(origin[0]),row=+active.slice(1)+(offset??(Number(a.slice(1))-Number(origin.slice(1))));if(row>=1&&row<=10000&&col>=0&&col<cols.length){const fresh=structuredClone(c);if(fresh.raw.startsWith('='))fresh.raw=copyFormula(fresh.raw,col-cols.indexOf(a[0]),row-Number(a.slice(1)));const target=cols[col]+row;if(!valid(target,fresh.raw))return;keepRule(state.body.cells[target],fresh);updates[target]=fresh;}}
   Object.assign(state.body.cells,updates);ui.touch();drawGrid();}
  function mergeSelection(){if(blocked())return;
   const previous=(state.body.merges||[]).find(r=>r.startsWith(active+':'));
@@ -123,7 +131,9 @@ export function mount(host,input,onChange,task){
  }
  function structure(axis,insert){if(blocked())return;
   const at=axis==='row'?Number(active.slice(1)):active.charCodeAt(0)-64;
-  try{state.body=shiftSheet(state.body,axis,at,insert);anchor=active;ui.touch();drawGrid();}catch(err){ui.notify(err.message);}
+  try{let next=state.body;const indices=axis==='row'&&markedRows.length?[...markedRows].reverse():[at];
+   for(const index of indices)next=shiftSheet(next,axis,index,insert);
+   state.body=next;markedRows=[];rowAnchor=null;anchor=active;ui.touch();drawGrid();}catch(err){ui.notify(err.message);}
  }
  function formatTable(){if(blocked())return;
   const source=el('input'),notice=el('output');source.value=anchor+':'+active;source.dir='ltr';
@@ -150,7 +160,10 @@ export function mount(host,input,onChange,task){
   ui.dialog('فرز وتصفية',[choice,field('شرط رقمي',op),field('قيمة المقارنة (اختياري)',min),field('ثم حسب',second),field('ترتيب المستوى الثاني',direction)],[['فرز تصاعدي',()=>sort(false)],['فرز تنازلي',()=>sort(true)],['تطبيق التصفية',()=>{
    t.filters||={};const picks=[...choice.selectedOptions].map(o=>o.value);
    if(min.value!==''&&min.validity.valid)t.filters[col]={operator:op.value,value:Number(min.value)};
-   else if(!picks.length||picks.includes('all'))delete t.filters[col];
+   else if(!picks.length||picks.includes('all')){
+    if(col==='A'&&['animal-habitats','produce-types'].includes(task?.id||task))completedLookup(state.body);
+    delete t.filters[col];
+   }
    else {const chosen=picks.map(i=>values[Number(i)]);t.filters[col]=chosen.length===1?chosen[0]:chosen;}ui.touch();drawGrid();
   }]]);
  }
@@ -319,7 +332,7 @@ export function mount(host,input,onChange,task){
   }]]);
  }
  let rangeButton;
- function render(){edit=false;extendByTouch=false;rows=Object.keys(state.body.cells).reduce((max,a)=>Math.max(max,Number(a.slice(1))||1),50);reveal(+active.slice(1));ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['تخطيط الصفحة',layout],['عرض',()=>ui.ribbon.append(group('تجميد الأجزاء',button('تجميد الصفوف أعلى الخلية',()=>{const n=Number(active.slice(1))-1;if(n>12)return ui.notify('اختر خلية ضمن أول ١٣ صفًا.');state.body.frozenRows=n;ui.touch();drawGrid();}),button('إلغاء التجميد',()=>{state.body.frozenRows=0;ui.touch();drawGrid();})))],['مراجعة',sheetReview],['صيغ',functions],['بيانات',dataTab],['إدراج',()=>ui.ribbon.append(group('مخططات',button('إدراج مخطط',()=>chartDialog()),button('مخطط مصغّر',sparkDialog),button('SmartArt',()=>diagramEditor(ui,state.body,paintCharts)))) ]]);
+ function render(){markedRows=[];rowAnchor=null;addRowsByTouch=false;edit=false;extendByTouch=false;rows=Object.keys(state.body.cells).reduce((max,a)=>Math.max(max,Number(a.slice(1))||1),50);reveal(+active.slice(1));ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['تخطيط الصفحة',layout],['عرض',()=>ui.ribbon.append(group('تجميد الأجزاء',button('تجميد الصفوف أعلى الخلية',()=>{const n=Number(active.slice(1))-1;if(n>12)return ui.notify('اختر خلية ضمن أول ١٣ صفًا.');state.body.frozenRows=n;ui.touch();drawGrid();}),button('إلغاء التجميد',()=>{state.body.frozenRows=0;ui.touch();drawGrid();})))],['مراجعة',sheetReview],['صيغ',functions],['بيانات',dataTab],['إدراج',()=>ui.ribbon.append(group('مخططات',button('إدراج مخطط',()=>chartDialog()),button('مخطط مصغّر',sparkDialog),button('SmartArt',()=>diagramEditor(ui,state.body,paintCharts)))) ]]);
   pos=el('input');pos.className='address';pos.setAttribute('aria-label','مربع الاسم');pos.dir='ltr';pos.onkeydown=e=>{if(e.key!=='Enter')return;const a=pos.value.trim().toUpperCase();if(/^[A-Z][1-9]\d{0,4}$/.test(a)&&Number(a.slice(1))<=10000)choose(a);else{pos.value=active;ui.notify('أدخل عنوانًا بين A1 وZ10000.');}};bar=el('input');bar.setAttribute('aria-label','شريط الصيغة');bar.maxLength=350;bar.dir='auto';bar.style.flex='1';bar.onchange=()=>write(bar.value);bar.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();write(bar.value);choose(active);}};
   const formula=el('div',null,'formula');formula.append(pos,el('span','ƒx','fx'),bar);grid=el('table');grid.style.cssText='border-collapse:collapse;background:white;min-width:100%;font-size:14px';const scroll=el('div',null,'gridbox');scroll.append(grid);
   const sheetTab=el('nav');sheetTab.setAttribute('aria-label','أوراق المصنف');
@@ -328,7 +341,8 @@ export function mount(host,input,onChange,task){
   sheetTab.append(button('إضافة ورقة',()=>{const pages=worksheets(state.body);pages.push({...initial('free').body,sheetName:nextName(pages)});switchTo(pages,pages.length-1);}));
   const controls=el('div',null,'sheet-navigation');
   rangeButton=button('تحديد نطاق باللمس',()=>{extendByTouch=!extendByTouch;rangeButton.setAttribute('aria-pressed',String(extendByTouch));if(extendByTouch){anchor=active;ui.notify('اضغط آخر خلية في النطاق.');}});
-  controls.append(rangeButton,button('الصفوف السابقة',()=>choose(active[0]+Math.max(1,firstRow-50),extendByTouch)),button('الصفوف التالية',()=>choose(active[0]+Math.min(10000,firstRow+50),extendByTouch)));
+  const multi=button('تحديد عدة صفوف',()=>{addRowsByTouch=!addRowsByTouch;multi.setAttribute('aria-pressed',String(addRowsByTouch));});multi.setAttribute('aria-pressed','false');
+  controls.append(multi,rangeButton,button('الصفوف السابقة',()=>choose(active[0]+Math.max(1,firstRow-50),extendByTouch)),button('الصفوف التالية',()=>choose(active[0]+Math.min(10000,firstRow+50),extendByTouch)));
   chartHost=el('div');if((task?.id||task)==='shape-areas')ui.work.append(measurementBoard());ui.work.append(formula,controls,scroll,sheetTab,chartHost);drawGrid();
  }
  ui=shell(host,'الجداول الإلكترونية',state,onChange,()=>initial(task),render);ui.fileActions.push(['طباعة',printDialog]);host.addEventListener('keydown',printKey);render();

@@ -362,8 +362,23 @@
     },
     {
       "program": "sheets",
+      "task": "copy-selected-records",
+      "page": 113
+    },
+    {
+      "program": "sheets",
       "task": "friends-table",
       "page": 116
+    },
+    {
+      "program": "sheets",
+      "task": "animal-habitats",
+      "page": 127
+    },
+    {
+      "program": "sheets",
+      "task": "produce-types",
+      "page": 127
     },
     {
       "program": "sheets",

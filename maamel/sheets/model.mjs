@@ -57,6 +57,9 @@ export const tasks=[
  {id:'shape-areas',title:'قياس الأشكال وحساب المساحة',page:76,instructions:'استخدم المسطرة من لوحة الأشكال لقياس القاعدة والارتفاع بالسنتيمتر، وأدخل القياسات في B2:C4. احسب المساحات في D2:D4 باستعمال مراجع الخلايا.'},
  {id:'research-chart',title:'مشروع جمع البيانات وعرضها',page:91,instructions:'اختر موضوع الأطعمة أو التلوث أو الأجهزة. اجمع بيانات من مصدرين وسجّلهما في B12 وB13. نظّم جدولك من A1، واستخدم صيغة ومخططين مختلفين لعرض النتائج أمام زملائك.'},
  {id:'print-margins',title:'إعداد صفحة الطباعة',page:87,instructions:'افتح إعداد الصفحة. اضبط الهوامش الأربعة على ٢ سم ووسّط الجدول أفقيًا وعموديًا. جرّب معاينة طباعة نطاق تحدده من الورقة.'},
+ {id:'animal-habitats',title:'قاعدة بيانات الحيوانات وبيئاتها',page:127,instructions:'أنشئ جدولًا بأسماء ثلاثة حيوانات أو أكثر في A وبيئاتها في B مع عناوين للحقول. رتّبه حسب البيئة. صفِّ عمود الاسم لإيجاد حيوان واحد، أزل التصفية، وكرّر مع حيوان آخر ثم اعرض السجلات كلها.'},
+ {id:'produce-types',title:'قاعدة بيانات الفواكه والخضار',page:127,instructions:'أنشئ جدولًا بثلاثة أصناف أو أكثر في A ونوع كل صنف في B مع عناوين للحقول. افرز بحسب النوع. صفِّ عمود الاسم للعثور على صنف محدد، ثم أزل التصفية وكرّر لصنف آخر واعرض كل السجلات.'},
+ {id:'copy-selected-records',title:'نسخ سجلين غير متجاورين',page:113,instructions:'حدّد الصف الثاني ثم اضغط Ctrl وحدّد الرابع. على جهاز اللمس استخدم تحديد عدة صفوف. انسخ السجلين والصقهما بدءًا من A10، واترك الجدول الأصلي في مكانه.'},
  {id:'friends-table',title:'جدول الأصدقاء',page:116,instructions:'أنشئ جدولًا بأسماء مستعارة لأربعة أصدقاء وأضف بريدًا تدريبيًا ورقمًا افتراضيًا لكل منهم، ثم العمر والهواية المفضلة. نسّقه كجدول واحفظ المصنف باسم Friends.'},
  {id:'friends-sort',title:'إضافة صديق وفرز الأسماء',page:126,instructions:'افتح جدول Friends أو استخدم السجلات التدريبية الأربعة. أضف سجلًا خامسًا ببيانات افتراضية، ثم افرز عمود الاسم تصاعديًا مع إبقاء كل سجل متماسكًا.'},
  {id:'test-percentages',title:'درجات اختبار المهارات الرقمية',page:78,instructions:'استورد مصنف G6.S1.2.1_Percentage.xlsx. اكتب صيغ المجموع والمتوسط والنسبة المئوية في F وG وH للصفوف 2–12. اعرض المتوسط والنسبة بمنزلة عشرية. تحقق من ظهور 20 و6.7 و66.7٪ لأحمد في الصف الخامس ثم احفظ.'},
@@ -149,7 +152,7 @@ export function initial(task){
   const records=[['الاسم','البريد الإلكتروني','رقم الهاتف','العمر','الهواية المفضلة'],...['نورا','بدر','فهد','أمل'].map((n,i)=>[n,'friend'+i+'@example.invalid','000000000'+i,11+i%2,['الرسم','القراءة','السباحة','الجري'][i]])];
   records.forEach((record,i)=>record.forEach((v,j)=>cells['ABCDE'[j]+(i+1)]={raw:String(v)}));
  }
- const roster=['database-table','sort-roster','filter-section'].includes(id);
+ const roster=['copy-selected-records','database-table','sort-roster','filter-section'].includes(id);
  if(roster)[rosterHeaders,...rosterRows].forEach((r,i)=>r.forEach((v,j)=>{cells['ABCDEFG'[j]+(i+1)]={raw:String(v)};}));
  if(id==='shape-areas'){
   [['الأشكال','القاعدة (سم)','الارتفاع (سم)','المساحة'],['مثلث'],['متوازي أضلاع'],['مستطيل']].forEach((r,i)=>r.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:v}));
@@ -382,6 +385,20 @@ export function grade(state,task){
   const diagram=(body.diagrams||[]).some(d=>d.items?.some(t=>t.trim().length>=5)&&d.tone!=='green'&&d.style==='raised');
   if(id==='invoice-diagram')return result([[sparkCells.filter(([a])=>/^D(?:[1-9]|1[0-4])$/.test(a)).length>=2,'مخططات مصغرة لبيانات الفواتير'],[new Set(charts.map(ch=>ch.source)).size>=2,'مخططان بنطاقين مختلفين'],[charts.filter(ch=>ch.width&&ch.width!==540).length>=2,'تعديل أحجام المخططين'],[diagram,'رسم ملخص مع تعديل اللون والنمط'],[named(state),'حفظ التغييرات']]);
   return result([[charts.length>0,'مخطط يرتبط بالبيانات'],[sparkCells.length>=2,'مخططات مصغرة بجوار البيانات'],[Object.entries(cells).some(([a,c])=>c.between&&Number.isFinite(evaluate(cells,a))),'تطبيق قاعدة تنسيق على بيانات عددية'],[diagram,'رسم للنتائج بألوان ونمط مختارين'],[Object.values(cells).some(c=>/https?:\/\/\S+/.test(c.raw)||/المصدر\s*[:：]\s*\S+/.test(c.raw)),'توثيق المصادر'],[named(state),'حفظ ملف المشروع']]);
+ }
+ if(id==='animal-habitats'||id==='produce-types'){
+  const body=state.body,t=body.table,b=bounds(t?.source);
+  if(!b||b.left!=='A'||b.right<'B'||b.bottom-b.top>100)return result([[false,'نسّق سجلاتك كجدول يبدأ بالعمود A ويشمل B']]);
+  const rows=Array.from({length:b.bottom-b.top},(_,i)=>[cells['A'+(b.top+i+1)]?.raw?.trim(),cells['B'+(b.top+i+1)]?.raw?.trim()]);
+  const ready=rows.length>=3&&rows.every(pair=>pair.every(Boolean))&&new Set(rows.map(r=>r[0])).size===rows.length&&new Set(rows.map(r=>r[1])).size>1;
+  const desc=t.sortLevels?.[0]?.descending;
+  const sorted=ready&&t.sortLevels?.[0]?.col==='B'&&rows.every((r,i)=>!i||(desc?-1:1)*rows[i-1][1].localeCompare(r[1],'ar',{numeric:true})<=0);
+  const matches=new Set((body.lookups||[]).filter(pair=>rows.some(r=>r[0]===pair[0]&&r[1]===pair[1])).map(pair=>pair[0]));
+  return result([[ready&&!!cells['A'+b.top]?.raw&&!!cells['B'+b.top]?.raw,'جدول بأسماء مختلفة وتصنيفين على الأقل؛ يراجع المعلم صحة المعلومات'],[sorted,'تصنيف السجلات بالعمود الثاني'],[ready&&matches.size>=1,'استرجاع سجل صحيح بالتصفية'],[ready&&matches.size>=2&&!Object.keys(t.filters||{}).length,'استرجاع سجل آخر وإعادة عرض الجدول كاملًا']]);
+ }
+ if(id==='copy-selected-records'){
+  const match=(r,data)=>data.every((v,i)=>cells['ABCDEFG'[i]+r]?.raw===String(v));
+  return result([[match(10,rosterRows[0]),'نسخ السجل الثاني كاملًا'],[match(11,rosterRows[2]),'نسخ السجل الرابع بعده مباشرة'],[rosterRows.every((r,i)=>match(i+2,r))&&match(10,rosterRows[0]),'بقاء السجلات الأصلية سليمة']]);
  }
  if(id==='friends-table'||id==='friends-sort'){
   const sort=id==='friends-sort',count=sort?5:4;

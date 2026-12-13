@@ -56,3 +56,16 @@ export function sortRecords(body,col,descending,secondary){
   }
  });body.cells=cells;
 }
+
+// Preserve the record returned by a completed lookup before clearing its filter.
+export function completedLookup(body){
+ const b=bounds(body.table?.source),filter=body.table?.filters;
+ if(!b||b.bottom-b.top>100||Object.keys(filter||{}).length!==1||typeof filter.A!=='string')return;
+ const matches=[];
+ for(let r=b.top+1;r<=b.bottom;r++){
+  if(rowVisible(body,r))matches.push([String(evaluate(body.cells,'A'+r)),String(evaluate(body.cells,'B'+r))]);
+ }
+ if(matches.length!==1||!matches[0].every(Boolean))return;
+ const record=matches[0],other=(body.lookups||[]).filter(pair=>pair[0]!==record[0]);
+ body.lookups=[...other,record].slice(-4);
+}
