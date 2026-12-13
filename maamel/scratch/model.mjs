@@ -18,6 +18,7 @@ export const tasks=[
  ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
  ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
  ['football-to-edge','تمرير الكرة حتى الحافة',141,'أنشئ ملعبًا فيه لاعب وكرة قدم. برمج اللاعب ليتحرك حتى يلمس الكرة، ثم اجعل الكرة تتحرك حتى حافة المنصة.'],
+ ['age-from-years','حساب العمر من سنتين',152,'دوّن الخوارزمية ثم برمج الكائن ليسأل عن سنة الميلاد ثم السنة الحالية ويقول الفرق بينهما.'],
  ['walk-until-click','إيقاف المشي بزر الفأرة',141,'دوّن الخوارزمية، ثم برمج الكائن ليقول مرحبًا لمدة ثانيتين ويسأل عن المشي. إذا كانت الإجابة نعم فليتحرك خطوتين في كل مرة حتى يُضغط زر الفأرة.'],
  ['larger-number','عرض العدد الأكبر',157,'اسأل المستخدم عن عددين وخزنهما. استخدم المقارنة ولبنة إذا وإلا لعرض العدد الأكبر عند التشغيل.'],
  ['food-total','حساب ثمن المشتريات',158,'دوّن خوارزمية إدخال أسعار الحليب والشوفان والعصير والبيض وحفظها وجمعها وعرض المجموع، ثم نفّذ البرنامج.'],
@@ -243,6 +244,20 @@ export function grade(s,id){
    for(const value of inputs){const q=scene.pending();if(!q)break;scene.respond(q.id,String(value),0);scene.tick(0);count++;}
    const speech=String(scene.sprites[0].speech||'').trim();
    checks.push(['نتيجة المدخلات '+inputs.join('، '),count===inputs.length&&!scene.pending()&&(typeof expected==='number'?speech!==''&&Number(speech)===expected:norm(speech).includes(norm(expected)))]);
+  }
+  return assess(checks);
+ }
+ if(id==='age-from-years'){
+  const checks=[planSteps(s.plan,3)];
+  for(const [birth,current] of [[2014,2026],[2014,2030],[2011,2026]]){
+   const scene=createMotionScene([s]);scene.tick(0);
+   let answers=0;
+   for(const year of [birth,current]){
+    const q=scene.pending();if(!q?.text.trim())break;
+    scene.respond(q.id,year,0);scene.tick(0);answers++;
+   }
+   const numbers=scene.sprites[0].speech.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).match(/-?\d+/g)??[];
+   checks.push(['حساب العمر بين '+birth+' و'+current,answers===2&&numbers.length===1&&Number(numbers[0])===current-birth]);
   }
   return assess(checks);
  }
