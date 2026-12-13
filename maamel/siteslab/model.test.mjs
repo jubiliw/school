@@ -11,3 +11,12 @@ test('published student work retains its own pages until republished',()=>{
  publish(s);assert.ok(grade(s,'personal-site').score<100);
 });
 test('footer supports HTTPS links',()=>{assert.equal(safeLink('javascript:void(0)'),'');assert.equal(safeLink('https://example.org'),'https://example.org/');});
+
+test('footer layout is published while teacher notes stay out of the site',()=>{
+ const s=initial();s.name='مشروعي';s.footer='https://example.org';
+ s.footerIcon={label:'منصة تعليمية',position:'center',size:40};s.footerReason='اخترتها لمشاركة أعمال المجموعة';
+ publish(s);s.footerIcon.size=52;
+ assert.equal(s.published.footerIcon.size,40);assert.equal(s.published.footerReason,undefined);
+ assert.equal(grade(s,'social-footer').score,100);
+ s.footer='';publish(s);assert.ok(grade(s,'social-footer').score<100);
+});

@@ -55,7 +55,23 @@ export function mount(host,input,onChange){
    }else{const img=element(wrap,'img');img.src=b.value;img.alt=b.alt;img.style.width=b.width+'%';if(edit){field(wrap,'وصف الصورة',b.alt,v=>{b.alt=v;img.alt=v;});select(wrap,'عرض الصورة (%)',['25','50','75','100'],String(b.width),v=>b.width=Number(v));}}
    if(edit){if(index)button(wrap,'تحريك للأعلى',()=>change(()=>{[p.blocks[index-1],p.blocks[index]]=[b,p.blocks[index-1]];}));button(wrap,'إزالة العنصر',()=>change(()=>p.blocks.splice(index,1)));}
   }
-  const foot=element(canvas,'footer');if(edit)field(foot,'رابط اجتماعي في التذييل',doc.footer,v=>s.footer=v);else if(safeLink(doc.footer)){const a=element(foot,'a','رابط التواصل الاجتماعي');a.href=safeLink(doc.footer);a.target='_blank';a.rel='noopener noreferrer';}
+  const foot=element(canvas,'footer'),icon=doc.footerIcon??{};
+  if(edit){
+   const set=(key,value)=>{(s.footerIcon??={})[key]=value;};
+   field(foot,'رابط اجتماعي في التذييل',s.footer,v=>s.footer=v);
+   field(foot,'اسم منصة التواصل',icon.label,v=>set('label',v));
+   const alignment={'اختر الموضع':'','البداية':'start','الوسط':'center','النهاية':'end'};
+   select(foot,'موضع الأيقونة',Object.keys(alignment),Object.keys(alignment).find(k=>alignment[k]===icon.position)||'اختر الموضع',v=>set('position',alignment[v]));
+   select(foot,'حجم الأيقونة',['اختر الحجم','28','40','52'],String(icon.size||'اختر الحجم'),v=>set('size',Number(v)||0));
+   field(work.querySelector('aside'),'سبب اختيار المنصة (للمعلم)',s.footerReason,v=>s.footerReason=v,true);
+  }else if(safeLink(doc.footer)){
+   foot.style.textAlign=icon.position||'start';
+   const link=element(foot,'a'),name=icon.label?.trim()||'رابط التواصل الاجتماعي';
+   link.href=safeLink(doc.footer);link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',name);
+   const glyph=element(link,'span','↗');glyph.setAttribute('aria-hidden','true');
+   const size=[28,40,52].includes(icon.size)?icon.size:28;
+   glyph.style.cssText='display:inline-grid;place-items:center;border-radius:50%;background:#245a85;color:white;margin-inline-end:.5em;width:'+size+'px;height:'+size+'px';element(link,'span',name);
+  }
   element(root,'output').setAttribute('role','status');
  }
  draw();
