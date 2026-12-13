@@ -497,6 +497,16 @@
     },
     {
       "program": "scratch",
+      "task": "random-coordinate-log",
+      "page": 170
+    },
+    {
+      "program": "scratch",
+      "task": "touch-either-ball",
+      "page": 178
+    },
+    {
+      "program": "scratch",
       "task": "key-color-lines",
       "page": 171
     },

@@ -9,6 +9,7 @@ const contactOptions=[['mouse-down','زر الفأرة مضغوط'],['pointer','
 const logicFields=[choice('left','الشرط الأول',' ',contactOptions),choice('operator','المعامل','and',[['and','و'],['or','أو'],['not','ليس الشرط الأول'],['one','الشرط الأول فقط']]),choice('right','الشرط الثاني','ArrowRight',contactOptions)];
 export const scratchTools=[
  ['ifCondition','التحكم','إذا تحقق الشرط',...logicFields],
+ ['ifElseCondition','التحكم','إذا تحقق الشرط … وإلا',...logicFields],
  ['untilVar','التحكم','كرّر حتى قيمة المتغير',{key:'name',type:'text',label:'اسم المتغير',value:'points'},n('value','تساوي',0,-99999,99999)],
  ['waitCondition','التحكم','انتظر حتى',...logicFields],
  ['untilCondition','التحكم','كرّر حتى',...logicFields],
@@ -74,4 +75,4 @@ export const robotTools=[
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
 export const scenes={scratch:[['drawing','خلفيتي المرسومة'],['hen-maze','متاهة الدجاجة'],['tunnel','نفق اللعبة'],['blue-sky','سماء زرقاء'],['xy','شبكة الإحداثيات'],['rays','أشعة صفراء · Rays'],['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['night-city','مدينة ليلية · Night City'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['parking','خريطة المواقف'],['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['monitor','ifRange','ifSurface','ifCondition','untilVar','untilComparison','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(['ifColorElse','compareValues','ifElseText','ifSurface'].includes(block.op)){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export function newBlock(def){const block={op:def[0]};if(['monitor','ifRange','ifSurface','ifCondition','untilVar','untilComparison','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(['ifElseCondition','ifColorElse','compareValues','ifElseText','ifSurface'].includes(block.op)){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}

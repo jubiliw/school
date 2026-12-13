@@ -19,6 +19,8 @@ export const tasks=[
  ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
  ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
  ['football-to-edge','تمرير الكرة حتى الحافة',141,'أنشئ ملعبًا فيه لاعب وكرة قدم. برمج اللاعب ليتحرك حتى يلمس الكرة، ثم اجعل الكرة تتحرك حتى حافة المنصة.'],
+ ['random-coordinate-log','قراءة إحداثيات ثلاثة مواضع عشوائية',170,'عند نقر العلم انتقل إلى موضع عشوائي. قل س لمدة ثانيتين ثم ص لمدة ثانيتين. شغّل المقطع ثلاث مرات وسجّل في تبويب الخوارزمية زوج الإحداثيات لكل مرة، مثل 20، -15.'],
+ ['touch-either-ball','ملامسة إحدى الكرتين',178,'أضف كرة السلة والبيسبول. اجعل القطة تنتقل باستمرار إلى موضع عشوائي وتقول «ألمس الكرة» عند ملامسة أي كرة وإلا تقول «قريبة جدًا» لمدة ثانيتين. جرّب تغيير أو إلى و وقارن السلوك.'],
  ['key-color-lines','رسم خطين بالمفتاحين R وB',171,'امسح الرسم عند نقر العلم. برمج R ليرسم خطًا أحمر من المركز إلى (100، 100)، وB ليرسم بالأزرق إلى (−100، −100). يستغرق انزلاق كل خط ثانية واحدة.'],
  ['water-decision','البحث عن الماء',159,'ارسم خلفية خضراء عليها دائرة زرقاء. عند النقر على العلم ينتقل الكائن إلى موضع عشوائي، ثم يخبرك لمدة ثانيتين هل وجد ماءً بحسب اللون الذي يلمسه.'],
  ['egg-counter','جمع البيض في المتاهة',150,'أضف الدجاجة والوعاء إلى المتاهة. برمج بيضة لتظهر عند البدء وتزيد العداد مرة واحدة وتختفي عند لمس الدجاجة. ضاعفها ثلاث مرات ووزّع البيض على المسرح.'],
@@ -250,6 +252,34 @@ export function grade(s,id){
    for(const value of inputs){const q=scene.pending();if(!q)break;scene.respond(q.id,String(value),0);scene.tick(0);count++;}
    const speech=String(scene.sprites[0].speech||'').trim();
    checks.push(['نتيجة المدخلات '+inputs.join('، '),count===inputs.length&&!scene.pending()&&(typeof expected==='number'?speech!==''&&Number(speech)===expected:norm(speech).includes(norm(expected)))]);
+  }
+  return assess(checks);
+ }
+ if(id==='random-coordinate-log'){
+  const checks=[];
+  for(const [x,y] of [[-120,50],[37,-81],[80,110]]){
+   const values=[(x+220)/440,(-y+160)/320];let calls=0;
+   const sc=createMotionScene([s],{random:()=>values[calls++%2]});sc.tick(0);
+   const a=sc.sprites[0],first=a.speech===String(x)&&a.until===2000;sc.tick(2000);
+   checks.push(['عرض س ثم ص للموضع '+x+'، '+y,calls===2&&first&&a.speech===String(y)&&a.until===4000]);
+  }
+  const entries=String(s.plan?.steps??'').trim().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).split(/\r?\n/);
+  checks.push(['تدوين ثلاث مشاهدات ضمن حدود المنصة',entries.length===3&&entries.every(line=>{
+   const pair=line.trim().match(/^\(?\s*(-?\d+)\s*[,،]\s*(-?\d+)\s*\)?$/);return pair&&Math.abs(+pair[1])<=240&&Math.abs(+pair[2])<=180;
+  })]);
+  return assess(checks);
+ }
+ if(id==='touch-either-ball'){
+  const actors=[s,...(s.others??[])],cat=actors.find(a=>['orange','orange-walk'].includes(a.costume??'orange'));
+  const checks=[['إضافة الكرتين والقطة',Boolean(cat)&&['basketBall','baseball'].every(c=>actors.some(a=>a.costume===c))]];
+  if(!cat)return assess([...checks,['حوار القطة',false]]);
+  let target='',moves=0;
+  const sc=createMotionScene([cat],{random:()=>{moves++;return .5;},sensing:(_,__,b)=>b.op==='ifTouch'&&b.target===target});
+  for(const [i,contact] of ['','baseball','basketBall',''].entries()){
+   target=contact;const before=moves;
+   for(let t=i?((i-1)*2016+16):0;t<=i*2016;t+=16)sc.tick(t);
+   const a=sc.sprites[0],speech=norm(a.speech);
+   checks.push([contact?'يعلن لمس '+contact:'يتعرف على غياب الملامسة',moves>before&&a.until-i*2016===2000&&(contact?speech.includes('الكرة'):speech.includes('قريب'))]);
   }
   return assess(checks);
  }
