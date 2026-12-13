@@ -17,6 +17,7 @@ export const tasks=[
  ['instant-origin','الانتقال إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم اذهب مباشرة إلى س = ٠، ص = ٠.'],
  ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
  ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
+ ['football-to-edge','تمرير الكرة حتى الحافة',141,'أنشئ ملعبًا فيه لاعب وكرة قدم. برمج اللاعب ليتحرك حتى يلمس الكرة، ثم اجعل الكرة تتحرك حتى حافة المنصة.'],
  ['walk-until-click','إيقاف المشي بزر الفأرة',141,'دوّن الخوارزمية، ثم برمج الكائن ليقول مرحبًا لمدة ثانيتين ويسأل عن المشي. إذا كانت الإجابة نعم فليتحرك خطوتين في كل مرة حتى يُضغط زر الفأرة.'],
  ['larger-number','عرض العدد الأكبر',157,'اسأل المستخدم عن عددين وخزنهما. استخدم المقارنة ولبنة إذا وإلا لعرض العدد الأكبر عند التشغيل.'],
  ['food-total','حساب ثمن المشتريات',158,'دوّن خوارزمية إدخال أسعار الحليب والشوفان والعصير والبيض وحفظها وجمعها وعرض المجموع، ثم نفّذ البرنامج.'],
@@ -86,6 +87,29 @@ function planSteps(plan,min){
  return ['تدوين خطوات مستقلة (يراجع المعلم مضمونها)',steps.size>=min];
 }
 export function grade(s,id){
+ if(id==='football-to-edge'){
+  const actors=[s,...(s?.others??[])],ball=actors.find(a=>a.costume==='soccer'),player=actors.find(a=>a!==ball);
+  const checks=[['مشهد الملعب واللاعب والكرة',s.scene==='football'&&Boolean(ball&&player)]];
+  if(!ball||!player)return assess([...checks,['حركة اللاعب',false],['حركة الكرة',false]]);
+  let approaches=true,kicks=true;
+  for(const delay of [640,1280]){
+   let contact=false;
+   const scene=createMotionScene([player,ball],{sensing:(sprite,all,b)=>contact&&b.op==='ifTouch'&&(b.target==='sprite'||b.target===all.find(other=>other!==sprite).actor.costume)});
+   const [runner,rolling]=scene.sprites,start={x:runner.x,y:runner.y},origin={x:rolling.x,y:rolling.y};
+   for(let t=0;t<delay;t+=40)scene.tick(t);
+   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+   approaches &&= distance(runner,origin)<distance(start,origin);
+   kicks &&= distance(rolling,origin)===0;
+   contact=true;
+   for(let t=delay;t<=delay+400;t+=40)scene.tick(t);
+   const stop={x:runner.x,y:runner.y};
+   contact=false;
+   for(let t=delay+440;t<=delay+45000;t+=40)scene.tick(t);
+   approaches &&= distance(runner,stop)===0;
+   kicks &&= distance(rolling,origin)>0&&(Math.abs(rolling.x)>=230||Math.abs(rolling.y)>=170);
+  }
+  return assess([...checks,['يتقدم اللاعب ويتوقف عند لمس الكرة',approaches],['تنتظر الكرة اللمس ثم تصل إلى الحافة',kicks]]);
+ }
  if(id==='walk-until-click'){
   const checks=[planSteps(s.plan,3)];
   for(const answer of ['نعم','لا']){

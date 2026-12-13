@@ -41,6 +41,7 @@ const examples={
  'glide-origin':[{op:'goRandom'},{op:'wait',n:1},{op:'glideXY',x:0,y:0,seconds:1}],
  'place-sports':{costume:'basketBall',blocks:[flag,{op:'gotoXY',x:-50,y:-20}],others:[{costume:'baseball',blocks:[flag,{op:'gotoXY',x:-80,y:-20}]}]},
  'choose-turn':[{op:'ask',text:'إلى أين؟'},{op:'ifElseText',text:'يمين',body:[{op:'untilKey',key:'m',body:[turn(15)]}],otherwise:[{op:'untilKey',key:'w',body:[turn(15,'ccw')]}]}],
+ 'football-to-edge':{scene:'football',costume:'ben-a',x:-120,blocks:[flag,{op:'untilCondition',operator:'one',left:'sprite',body:[move(5)]}],others:[{costume:'soccer',x:0,blocks:[flag,{op:'waitCondition',operator:'one',left:'sprite'},{op:'untilCondition',operator:'one',left:'edge',body:[move(10)]}]}]},
  'walk-until-click':{blocks:[flag,say('مرحبًا'),{op:'ask',text:'هل تريد أن أمشي؟'},{op:'ifTextAnswer',text:'نعم',body:[{op:'untilCondition',operator:'one',left:'mouse-down',body:[move(2)]}]}],plan:{steps:'ألق التحية\nاسأل المستخدم\nكرر المشي'}},
  'larger-number':[{op:'ask',text:'الأول؟'},{op:'setVar',name:'x',operand:'الإجابة'},{op:'ask',text:'الثاني؟'},{op:'setVar',name:'y',operand:'الإجابة'},{op:'compareValues',comparison:'gt',left:'x',right:'y',body:[{op:'sayVar',name:'x'}],otherwise:[{op:'sayVar',name:'y'}]}],
  'food-total':{blocks:[flag,{op:'setVar',name:'total',operand:'0'},...['الحليب','الشوفان','العصير','البيض'].flatMap(text=>[{op:'ask',text},{op:'changeVar',name:'total',operand:'الإجابة'}]),{op:'sayVar',name:'total'}],plan:{steps:'أدخل الأسعار\nخزن الإجابات\nاجمع الأسعار\nاعرض الإجمالي'}},
