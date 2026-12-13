@@ -83,7 +83,7 @@
       "unit": "البرمجة باستخدام سكراتش",
       "lesson": "اتخاذ القرارات",
       "start": 153,
-      "end": 155
+      "end": 159
     },
     {
       "term": 1,
@@ -429,6 +429,26 @@
       "program": "scratch",
       "task": "sum-inputs",
       "page": 148
+    },
+    {
+      "program": "scratch",
+      "task": "walk-until-click",
+      "page": 141
+    },
+    {
+      "program": "scratch",
+      "task": "larger-number",
+      "page": 157
+    },
+    {
+      "program": "scratch",
+      "task": "food-total",
+      "page": 158
+    },
+    {
+      "program": "scratch",
+      "task": "rain-umbrella",
+      "page": 190
     },
     {
       "program": "scratch",

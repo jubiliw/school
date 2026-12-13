@@ -3,7 +3,7 @@ import {run} from './runtime.mjs';
 function* instructions(blocks,depth=0,condition=()=>false){
  if(depth>5)return;
  for(const block of blocks){
-  if(block.op==='ifElseText'){
+  if(block.op==='ifElseText'||block.op==='compareValues'){
    yield* instructions(condition(block)?block.body:block.otherwise,depth+1,condition);continue;
   }
   if(['ifCondition','ifTouch','ifColor','ifColorPair','ifAnswer','ifTextAnswer'].includes(block.op)){
@@ -32,7 +32,7 @@ function scripts(actor,event,message){
  return groups;
 }
 export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensing=()=>false,event='flag',message,actorIndex=null}={}){
- let pointer=null,stopped=false,answer='',questionId=0;
+ let pointer=null,mouseDown=false,stopped=false,answer='',questionId=0;
  const questions=[],held=new Set(),variables=new Map();
  const read=value=>{
   const key=String(value??'').trim();
@@ -42,9 +42,13 @@ export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensin
  const numeric=v=>Number(String(v).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.'))||0;
  const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0,stamps:[]}));
  const condition=sprite=>block=>{
+  if(block.op==='compareValues'){
+   const a=numeric(read(block.left)),b=numeric(read(block.right));
+   return ({gt:a>b,lt:a<b,eq:a===b,gte:a>=b,lte:a<=b})[block.comparison]===true;
+  }
   if(block.op==='untilVar')return numeric(variables.get(String(block.name).trim()))===Number(block.value);
   if(['ifCondition','waitCondition','untilCondition'].includes(block.op)){
-   const sensor=k=>String(k).startsWith('touch:')?condition(sprite)({op:'ifTouch',target:k.slice(6)}):['pointer','edge','sprite'].includes(k)?condition(sprite)({op:'ifTouch',target:k}):held.has(k);
+   const sensor=k=>k==='mouse-down'?mouseDown:String(k).startsWith('touch:')?condition(sprite)({op:'ifTouch',target:k.slice(6)}):['pointer','edge','sprite'].includes(k)?condition(sprite)({op:'ifTouch',target:k}):held.has(k);
    const left=sensor(block.left);return block.operator==='one'?left:block.operator==='not'?!left:block.operator==='or'?left||sensor(block.right):left&&sensor(block.right);
   }
   if(block.op==='untilKey')return block.key==='any'?held.size>0:held.has(block.key);
@@ -130,5 +134,5 @@ export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensin
    }
   }
  }
- return {variables,sprites,tick,click,key,release:value=>held.delete(value),releaseAll:()=>held.clear(),setPointer,pending,respond};
+ return {variables,sprites,tick,click,key,release:value=>held.delete(value),releaseAll:()=>{held.clear();mouseDown=false;},setMouseDown:value=>{mouseDown=Boolean(value);},setPointer,pending,respond};
 }

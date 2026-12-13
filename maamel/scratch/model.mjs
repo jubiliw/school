@@ -17,6 +17,10 @@ export const tasks=[
  ['instant-origin','الانتقال إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم اذهب مباشرة إلى س = ٠، ص = ٠.'],
  ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
  ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
+ ['walk-until-click','إيقاف المشي بزر الفأرة',141,'دوّن الخوارزمية، ثم برمج الكائن ليقول مرحبًا لمدة ثانيتين ويسأل عن المشي. إذا كانت الإجابة نعم فليتحرك خطوتين في كل مرة حتى يُضغط زر الفأرة.'],
+ ['larger-number','عرض العدد الأكبر',157,'اسأل المستخدم عن عددين وخزنهما. استخدم المقارنة ولبنة إذا وإلا لعرض العدد الأكبر عند التشغيل.'],
+ ['food-total','حساب ثمن المشتريات',158,'دوّن خوارزمية إدخال أسعار الحليب والشوفان والعصير والبيض وحفظها وجمعها وعرض المجموع، ثم نفّذ البرنامج.'],
+ ['rain-umbrella','قرار المظلة',190,'اكتب خطوات خوارزمية تسأل هل السماء تمطر، ثم نفّذها. عند الإجابة بنعم اعرض «افتح المظلة»، وعند الإجابة بلا اعرض «ضع المظلة في حقيبتك».'],
  ['choose-turn','الدوران باتخاذ قرار',154,'اسأل عن اتجاه الدوران. عند كتابة «يمين» استدر يمينًا ١٥ درجة حتى ضغط m، ولأي إجابة أخرى استدر يسارًا حتى ضغط w.'],
  ['sum-inputs','جمع عددين باستخدام المتغيرات',148,'اسأل عن عددين وخزّن كل إجابة في متغير مختلف. اجمع القيمتين في متغير ثالث ثم اجعل الكائن يقول النتيجة.'],
  ['until-space','توقف الحركة عند ضغط المسافة',140,'عند نقر العلم كرّر التحرك ١٠ خطوات إلى أن يضغط اللاعب مفتاح المسافة.'],
@@ -82,6 +86,23 @@ function planSteps(plan,min){
  return ['تدوين خطوات مستقلة (يراجع المعلم مضمونها)',steps.size>=min];
 }
 export function grade(s,id){
+ if(id==='walk-until-click'){
+  const checks=[planSteps(s.plan,3)];
+  for(const answer of ['نعم','لا']){
+   const scene=createMotionScene([s]);scene.tick(0);
+   const actor=scene.sprites[0],x=actor.x;
+   const greeting=norm(actor.speech).includes('مرحبا')&&actor.until===2000;
+   scene.tick(2000);const question=scene.pending();if(question)scene.respond(question.id,answer,2000);scene.tick(2000);
+   const step=actor.x-x;scene.setPointer({x:actor.x,y:actor.y});
+   for(let t=2020;t<=2400;t+=20)scene.tick(t);
+   const before=actor.x;scene.setMouseDown(true);
+   for(let t=2420;t<=2700;t+=20)scene.tick(t);
+   scene.setMouseDown(false);scene.tick(3000);
+   if(answer==='نعم')checks.push(['التحية ثم سؤال المستخدم',greeting&&!!question],['المشي بخطوتين واستمراره عند ملامسة المؤشر',step===2&&before>x+2],['التوقف بالضغط دون استئناف بعد الإفلات',before>x+2&&actor.x===before]);
+   else checks.push(['عدم المشي عند الرفض',!!question&&actor.x===x]);
+  }
+  return assess(checks);
+ }
  if(id==='class-presentation-plan'){
   const steps=String(s?.plan?.steps||'').split(/\r?\n/).map(norm).filter(Boolean);
   const actions=new Set(steps.filter(v=>v.split(/\s+/).length>=2));
@@ -186,6 +207,18 @@ export function grade(s,id){
    for(let t=240;t<=600;t+=20)scene.tick(t);
    checks.push(['اتجاه الدوران بعد «'+answer+'»',!!q&&first===sign*15&&sign*before>15],
     ['توقف الفرع بالمفتاح '+exit,sign*before>15&&sprite.angle===before]);
+  }
+  return assess(checks);
+ }
+ if(['larger-number','food-total','rain-umbrella'].includes(id)){
+  const cases=id==='rain-umbrella'?[[['نعم'],'افتح المظلة'],[['لا'],'ضع المظلة في حقيبتك']]:id==='food-total'?[[[2,3,4,5],14],[[4.5,0,2,1.5],8]]:[[[8,3],8],[[2,9],9],[[-3,-8],-3],[[4,4],4]];
+  const checks=[];
+  if(id!=='larger-number')checks.push(planSteps(s.plan,id==='food-total'?4:3));
+  for(const [inputs,expected] of cases){
+   const scene=createMotionScene([s]);scene.tick(0);let count=0;
+   for(const value of inputs){const q=scene.pending();if(!q)break;scene.respond(q.id,String(value),0);scene.tick(0);count++;}
+   const speech=String(scene.sprites[0].speech||'').trim();
+   checks.push(['نتيجة المدخلات '+inputs.join('، '),count===inputs.length&&!scene.pending()&&(typeof expected==='number'?speech!==''&&Number(speech)===expected:norm(speech).includes(norm(expected)))]);
   }
   return assess(checks);
  }
