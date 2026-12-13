@@ -3,7 +3,7 @@ import {run} from './runtime.mjs';
 function* instructions(blocks,depth=0,condition=()=>false){
  if(depth>5)return;
  for(const block of blocks){
-  if(block.op==='ifElseText'||block.op==='compareValues'){
+  if(block.op==='ifColorElse'||block.op==='ifElseText'||block.op==='compareValues'){
    yield* instructions(condition(block)?block.body:block.otherwise,depth+1,condition);continue;
   }
   if(['ifCondition','ifTouch','ifColor','ifColorPair','ifAnswer','ifTextAnswer'].includes(block.op)){
@@ -46,6 +46,7 @@ export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensin
    const a=numeric(read(block.left)),b=numeric(read(block.right));
    return ({gt:a>b,lt:a<b,eq:a===b,gte:a>=b,lte:a<=b})[block.comparison]===true;
   }
+  if(block.op==='ifColorElse')return sensing(sprite,sprites,{...block,op:'ifColor'});
   if(block.op==='untilVar')return numeric(variables.get(String(block.name).trim()))===Number(block.value);
   if(['ifCondition','waitCondition','untilCondition'].includes(block.op)){
    const sensor=k=>k==='mouse-down'?mouseDown:String(k).startsWith('touch:')?condition(sprite)({op:'ifTouch',target:k.slice(6)}):['pointer','edge','sprite'].includes(k)?condition(sprite)({op:'ifTouch',target:k}):held.has(k);

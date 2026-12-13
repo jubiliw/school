@@ -1,9 +1,11 @@
+import {drawBackground} from './backdrop.mjs';
 import {paintParking} from '../robot/parking.mjs';
 import {paintScene} from '../robot/scene.mjs';
 const TAU=2*Math.PI;
 const circle=(c,x,y,r,fill)=>{c.beginPath();c.arc(x,y,r,0,TAU);fill?c.fill():c.stroke();};
 const path=(c,points,fill=false)=>{c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(fill)c.fill();else c.stroke();};
-export function paintBackdrop(c,kind,scene) {
+export function paintBackdrop(c,kind,scene,drawing) {
+ if(scene==='drawing'){drawBackground(c,drawing);return;}
  const colors={plain:'#fff',grid:'#f1f7f6',grass:'#d1eff9',castle:'#f5ddbd',basketball:'#dda96a',football:'#319469',space:'#172953'};
  c.fillStyle=colors[scene]||'#fff';c.fillRect(-240,-180,480,360);
  c.lineWidth=2;c.strokeStyle='#fffa';
@@ -156,7 +158,7 @@ export function paintSprite(c,kind,x,y,angle,scale=1,costume){
 }
 export function renderStage(canvas,state,kind,result,t=0,onPose,layer=false){
  const c=canvas.getContext('2d');if(!c)return;
- c.save();c.scale(canvas.width/480,canvas.height/360);c.translate(240,180);if(!layer)paintBackdrop(c,kind,state.scene);
+ c.save();c.scale(canvas.width/480,canvas.height/360);c.translate(240,180);if(!layer)paintBackdrop(c,kind,state.scene,state.drawing);
  const origin=result?.origin??{x:state.x||0,y:state.y||0,angle:0};
  const frames=result?.frames||[];
  const scale=kind==='robot'&&frames.length?Math.min(1,220/Math.max(220,...frames.map(p=>Math.abs(p.x))),155/Math.max(155,...frames.map(p=>Math.abs(p.y)))):1;

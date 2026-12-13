@@ -1,3 +1,4 @@
+import {validDrawing} from './backdrop.mjs';
 import {validPlan} from './planner.mjs';
 import {createMotionScene} from './continuous.mjs';
 import {run,assess,near,polygon} from './runtime.mjs';
@@ -18,6 +19,7 @@ export const tasks=[
  ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
  ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
  ['football-to-edge','تمرير الكرة حتى الحافة',141,'أنشئ ملعبًا فيه لاعب وكرة قدم. برمج اللاعب ليتحرك حتى يلمس الكرة، ثم اجعل الكرة تتحرك حتى حافة المنصة.'],
+ ['water-decision','البحث عن الماء',159,'ارسم خلفية خضراء عليها دائرة زرقاء. عند النقر على العلم ينتقل الكائن إلى موضع عشوائي، ثم يخبرك لمدة ثانيتين هل وجد ماءً بحسب اللون الذي يلمسه.'],
  ['egg-counter','جمع البيض في المتاهة',150,'أضف الدجاجة والوعاء إلى المتاهة. برمج بيضة لتظهر عند البدء وتزيد العداد مرة واحدة وتختفي عند لمس الدجاجة. ضاعفها ثلاث مرات ووزّع البيض على المسرح.'],
  ['arithmetic-seven','تطبيق المعاملات الحسابية',151,'استخدم لبنات العمليات لحساب التعابير السبعة بالترتيب: 8 − 6، 3 × 7، 8 ÷ 2، 9 ÷ 3، 5 + 4 + 4، 2 × 9 − 3، 8 ÷ 4 + 7. خزّن النتائج في متغيرات وشغّل المقطع.'],
  ['compare-loop','تتبّع متغيرين في التكرار',151,'ابدأ بقيمتي x = 3 وy = 0. كرّر زيادة x بمقدار 1 وy بمقدار 2 حتى يصبح y أكبر من 3. توقّع القيمتين النهائيتين ثم شغّل البرنامج وقارنهما بتوقعك.'],
@@ -247,6 +249,22 @@ export function grade(s,id){
    for(const value of inputs){const q=scene.pending();if(!q)break;scene.respond(q.id,String(value),0);scene.tick(0);count++;}
    const speech=String(scene.sprites[0].speech||'').trim();
    checks.push(['نتيجة المدخلات '+inputs.join('، '),count===inputs.length&&!scene.pending()&&(typeof expected==='number'?speech!==''&&Number(speech)===expected:norm(speech).includes(norm(expected)))]);
+  }
+  return assess(checks);
+ }
+ if(id==='water-decision'){
+  const drawing=s.scene==='drawing'&&validDrawing(s.drawing)?s.drawing:null;
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  const dominant=(h,i)=>rgb(h).every((n,j,a)=>j===i||a[i]>n+12);
+  const water=drawing?.circles.find(c=>dominant(c.color,2));
+  const checks=[['خلفية خضراء ودائرة زرقاء',Boolean(water&&dominant(drawing.fill,1))]];
+  if(!water)return assess([...checks,['قرار عند ملامسة الماء',false],['قرار خارج الماء',false]]);
+  const dry=[[-210,-140],[210,140],[-210,140],[210,-140]].find(([x,y])=>Math.hypot(x-water.x,y-water.y)>water.radius+20);
+  for(const [inside,point] of [[true,[water.x,water.y]],[false,dry??[0,0]]]){
+   const [x,y]=point,values=[(x+220)/440,(y+160)/320];let calls=0;
+   const scene=createMotionScene([s],{random:()=>Math.max(0,Math.min(1,values[calls++%2])),sensing:(a,_,b)=>b.op==='ifColor'&&b.color.toLowerCase()===water.color.toLowerCase()&&Math.hypot(a.x-water.x,a.y-water.y)<=water.radius});
+   scene.tick(0);const actor=scene.sprites[0],said=norm(actor.speech),negative=/(لم|لا|لن|ما)\s/.test(said);
+   checks.push([inside?'الإعلان عن وجود الماء':'الإعلان عن غياب الماء',calls>=2&&said.includes('ماء')&&negative!==inside&&actor.until===2000]);
   }
   return assess(checks);
  }

@@ -467,6 +467,11 @@
     },
     {
       "program": "scratch",
+      "task": "water-decision",
+      "page": 159
+    },
+    {
+      "program": "scratch",
       "task": "food-total",
       "page": 158
     },
