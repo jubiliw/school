@@ -11,7 +11,7 @@ function* instructions(blocks,depth=0,condition=()=>false){
    continue;
   }
   if(block.op==='waitCondition'){while(!condition(block))yield {op:'yield'};continue;}
-  if(['untilKey','untilCondition','untilVar'].includes(block.op)){
+  if(['untilKey','untilCondition','untilComparison','untilVar'].includes(block.op)){
    while(!condition(block)){yield* instructions(block.body??[],depth+1,condition);yield {op:'yield'};}
    continue;
   }
@@ -31,7 +31,7 @@ function scripts(actor,event,message){
  }
  return groups;
 }
-export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensing=()=>false,event='flag',message,actorIndex=null}={}){
+export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensing=()=>false,event='flag',message,actorIndex=null,onCalculate}={}){
  let pointer=null,mouseDown=false,stopped=false,answer='',questionId=0;
  const questions=[],held=new Set(),variables=new Map();
  const read=value=>{
@@ -42,7 +42,7 @@ export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensin
  const numeric=v=>Number(String(v).replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace('٫','.'))||0;
  const sprites=actors.map(actor=>({actor,x:actor.x??0,y:actor.y??0,angle:0,threads:[],speech:'',until:0,stamps:[]}));
  const condition=sprite=>block=>{
-  if(block.op==='compareValues'){
+  if(block.op==='compareValues'||block.op==='untilComparison'){
    const a=numeric(read(block.left)),b=numeric(read(block.right));
    return ({gt:a>b,lt:a<b,eq:a===b,gte:a>=b,lte:a<=b})[block.comparison]===true;
   }
@@ -90,7 +90,7 @@ export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensin
       if(b.op==='sayVar'){sprite.speech=String(variables.get(name)??0);thread.due+=1000*Math.max(.1,Math.min(60,Number(b.seconds)||2));sprite.until=thread.due;}
       else if(b.op==='setVar')variables.set(name,read(b.operand));
       else if(b.op==='changeVar')variables.set(name,numeric(variables.get(name))+numeric(read(b.operand)));
-      else {const a=numeric(read(b.left)),v=numeric(read(b.right));variables.set(name,b.operator==='+'?a+v:b.operator==='-'?a-v:b.operator==='*'?a*v:a/v);}
+      else {const a=numeric(read(b.left)),v=numeric(read(b.right));variables.set(name,b.operator==='+'?a+v:b.operator==='-'?a-v:b.operator==='*'?a*v:a/v);onCalculate?.(b,a,v,variables.get(name));}
       continue;
      }
      if(b.op==='ask'){thread.waiting=true;questions.push({id:++questionId,text:String(b.text??'').slice(0,180),sprite,thread});break;}

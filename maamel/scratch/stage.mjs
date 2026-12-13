@@ -7,6 +7,11 @@ export function paintBackdrop(c,kind,scene) {
  const colors={plain:'#fff',grid:'#f1f7f6',grass:'#d1eff9',castle:'#f5ddbd',basketball:'#dda96a',football:'#319469',space:'#172953'};
  c.fillStyle=colors[scene]||'#fff';c.fillRect(-240,-180,480,360);
  c.lineWidth=2;c.strokeStyle='#fffa';
+ if(scene==='hen-maze'){
+  c.fillStyle='#397a41';c.fillRect(-240,-180,480,360);
+  c.strokeStyle='#182d20';c.lineWidth=5;
+  for(const wall of [[[-175,-180],[-175,-100],[-90,-100]],[[-60,-180],[-60,-130],[50,-130],[50,0]],[[140,-180],[140,-72],[220,-72]],[[-240,-15],[-120,-15],[-120,90],[-45,90],[-45,180]],[[0,38],[96,38],[96,120],[178,120]],[[165,0],[240,0]]])path(c,wall);
+ }
  if(scene==='rays'){c.fillStyle='#fff5b4';c.fillRect(-240,-180,480,360);c.fillStyle='#ffe988';for(let i=0;i<12;i++){const a=i*TAU/12;path(c,[[0,0],[400*Math.cos(a),400*Math.sin(a)],[400*Math.cos(a+.22),400*Math.sin(a+.22)]],true);}}
  if(scene==='tunnel'){
   c.fillStyle='#19486b';c.fillRect(-240,-180,480,360);c.strokeStyle='#8ccdd1';

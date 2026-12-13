@@ -18,6 +18,9 @@ export const tasks=[
  ['glide-origin','الانزلاق إلى نقطة الأصل',164,'عند العلم انتقل إلى موضع عشوائي، انتظر ثانية، ثم انزلق خلال ثانية إلى نقطة الأصل.'],
  ['place-sports','تصحيح إحداثيات الكرات',170,'أضف كرة السلة والبيسبول. عند العلم انقل كرة السلة إلى س = −٥٠ وص = −٢٠، والبيسبول إلى س = −٨٠ وص = −٢٠.'],
  ['football-to-edge','تمرير الكرة حتى الحافة',141,'أنشئ ملعبًا فيه لاعب وكرة قدم. برمج اللاعب ليتحرك حتى يلمس الكرة، ثم اجعل الكرة تتحرك حتى حافة المنصة.'],
+ ['egg-counter','جمع البيض في المتاهة',150,'أضف الدجاجة والوعاء إلى المتاهة. برمج بيضة لتظهر عند البدء وتزيد العداد مرة واحدة وتختفي عند لمس الدجاجة. ضاعفها ثلاث مرات ووزّع البيض على المسرح.'],
+ ['arithmetic-seven','تطبيق المعاملات الحسابية',151,'استخدم لبنات العمليات لحساب التعابير السبعة بالترتيب: 8 − 6، 3 × 7، 8 ÷ 2، 9 ÷ 3، 5 + 4 + 4، 2 × 9 − 3، 8 ÷ 4 + 7. خزّن النتائج في متغيرات وشغّل المقطع.'],
+ ['compare-loop','تتبّع متغيرين في التكرار',151,'ابدأ بقيمتي x = 3 وy = 0. كرّر زيادة x بمقدار 1 وy بمقدار 2 حتى يصبح y أكبر من 3. توقّع القيمتين النهائيتين ثم شغّل البرنامج وقارنهما بتوقعك.'],
  ['age-from-years','حساب العمر من سنتين',152,'دوّن الخوارزمية ثم برمج الكائن ليسأل عن سنة الميلاد ثم السنة الحالية ويقول الفرق بينهما.'],
  ['walk-until-click','إيقاف المشي بزر الفأرة',141,'دوّن الخوارزمية، ثم برمج الكائن ليقول مرحبًا لمدة ثانيتين ويسأل عن المشي. إذا كانت الإجابة نعم فليتحرك خطوتين في كل مرة حتى يُضغط زر الفأرة.'],
  ['larger-number','عرض العدد الأكبر',157,'اسأل المستخدم عن عددين وخزنهما. استخدم المقارنة ولبنة إذا وإلا لعرض العدد الأكبر عند التشغيل.'],
@@ -246,6 +249,43 @@ export function grade(s,id){
    checks.push(['نتيجة المدخلات '+inputs.join('، '),count===inputs.length&&!scene.pending()&&(typeof expected==='number'?speech!==''&&Number(speech)===expected:norm(speech).includes(norm(expected)))]);
   }
   return assess(checks);
+ }
+ if(id==='egg-counter'){
+  const actors=[s,...(s.others??[])],eggs=actors.filter(a=>a.costume==='egg'),hen=actors.find(a=>['hen-c','hen-d'].includes(a.costume));
+  const checks=[['متاهة ودجاجة ووعاء',s.scene==='hen-maze'&&Boolean(hen)&&actors.some(a=>a.costume==='bowl')],['أربع بيضات في مواضع مختلفة',eggs.length===4&&new Set(eggs.map(a=>[a.x,a.y].join(','))).size===4]];
+  let touching=null;
+  const sc=createMotionScene(actors,{sensing:(sprite,_all,b)=>!sprite.hidden&&sprite.actor===touching&&Boolean(hen)&&b.op==='ifTouch'&&['sprite',hen.costume].includes(b.target)});
+  sc.tick(0);
+  const counters=[...sc.variables.keys()].filter(k=>Number(sc.variables.get(k))===0);
+  checks.push(['تصفير العداد عند البدء',counters.length>0]);
+  let candidates=counters;
+  for(const [i,egg] of eggs.slice(0,4).entries()){
+   const sprite=sc.sprites.find(a=>a.actor===egg),visible=!sprite.hidden;
+   touching=egg;sc.tick(64*(i+1));sc.tick(64*(i+1)+32);
+   candidates=candidates.filter(k=>Number(sc.variables.get(k))===i+1);
+   checks.push(['اختفاء البيضة '+(i+1)+' وزيادة العداد مرة واحدة',visible&&sprite.hidden&&candidates.length>0]);
+  }
+  if(eggs.length===0)checks.push(['جمع البيض',false]);
+  return assess(checks);
+ }
+ if(id==='arithmetic-seven'){
+  const expressions=[['8 − 6',[['-',8,6]]],['3 × 7',[['*',3,7]]],['8 ÷ 2',[['/',8,2]]],['9 ÷ 3',[['/',9,3]]],['5 + 4 + 4',[['+',5,4],['+',9,4]]],['2 × 9 − 3',[['*',2,9],['-',18,3]]],['8 ÷ 4 + 7',[['/',8,4],['+',2,7]]]];
+  const steps=expressions.map(()=>0);
+  const scene=createMotionScene([s],{onCalculate:(block,a,b)=>{
+   for(const [i,[,operations]] of expressions.entries()){
+    const expected=operations[steps[i]];if(!expected)continue;
+    const [op,x,y]=expected;
+    if(op===block.operator&&(a===x&&b===y||['+','*'].includes(op)&&a===y&&b===x))steps[i]++;
+   }
+  }});
+  for(let t=0;t<=30000&&scene.sprites[0].threads.length;t+=40)scene.tick(t);
+  return assess(expressions.map(([label,operations],i)=>[label,steps[i]===operations.length]));
+ }
+ if(id==='compare-loop'){
+  const sc=createMotionScene([s]);sc.tick(0);
+  const pair=()=>[Number(sc.variables.get('x')),Number(sc.variables.get('y'))].join(',');
+  const first=pair();sc.tick(16);const second=pair();sc.tick(32);sc.tick(1000);
+  return assess([['زيادة المتغيرين في الدورة الأولى',first==='4,2'],['الدورة الثانية',second==='5,4'],['التوقف بالقيم الصحيحة',pair()==='5,4'&&!sc.sprites[0].threads.length]]);
  }
  if(id==='age-from-years'){
   const checks=[planSteps(s.plan,3)];

@@ -427,6 +427,21 @@
     },
     {
       "program": "scratch",
+      "task": "egg-counter",
+      "page": 150
+    },
+    {
+      "program": "scratch",
+      "task": "arithmetic-seven",
+      "page": 151
+    },
+    {
+      "program": "scratch",
+      "task": "compare-loop",
+      "page": 151
+    },
+    {
+      "program": "scratch",
       "task": "age-from-years",
       "page": 152
     },
