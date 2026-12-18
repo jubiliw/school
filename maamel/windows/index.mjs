@@ -29,10 +29,10 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   desk.append(bench,bar,status);host.append(link,desk)
   let state=valid(previous)?structuredClone(previous):initial(taskId),app='explorer',dir='docs',selected='',clip=null,start=false,menu=null,modal=null,minimized=false,maximized=false
   let drawing=[],drawId='',color='#197060',calcValue='0',operand=null,operator=null,fresh=true
-  if(['hardware','filetypes'].includes(taskId))app='practice'
+  if(Object.hasOwn(exercises,taskId))app='practice'
   if(taskId==='alarm')app='alarm'
   if(['display','restore-display'].includes(taskId))app='settings'
-  let questionSet=taskId==='filetypes'?'filetypes':'hardware',timer=0,unmounted=false,audioContext=null,lastAlarm=''
+  let questionSet=Object.hasOwn(exercises,taskId)?taskId:'hardware',timer=0,unmounted=false,audioContext=null,lastAlarm=''
   let view='icons',settingsPane='display',brush='pen',paintFile=false,backStack=[],forwardStack=[]
   const gridNumbers=new Intl.NumberFormat('ar-SA')
   const lookup=id=>state.nodes.find(n=>n.id===id)
@@ -366,7 +366,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function practice(body){
     const qs=h('div',undefined,'wm-settings');const group=h('select');group.setAttribute('aria-label','موضوع التصنيف')
-    for(const [id,name] of [['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
+    for(const [id,name] of [['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء'],['uninstall','إزالة برنامج'],['eject','الإخراج الآمن']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
     body.append(group,qs)
     for(const q of exercises[questionSet]){
       const l=h('label',q.label),select=h('select');select.append(h('option','اختر إجابة'));select.firstChild.value=''

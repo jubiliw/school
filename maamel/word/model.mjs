@@ -6,6 +6,9 @@ import {mergedPages} from './mail-merge.mjs';
 import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[...fourthTasks,
+ {id:'colored-underline',page:62,title:'تسطير مزدوج بلون مستقل',instructions:'حدّد كلمة أو عبارة وافتح تنسيق التسطير في مجموعة خط. اختر النمط المزدوج ولونًا أحمر داكنًا للتسطير.'},
+ {id:'custom-paragraph-edges',title:'حدود الفقرة المخصصة',page:61,instructions:'اكتب فقرة وحددها. افتح حدود مخصصة واختر الخط المزدوج وحدد لونه وعرضه. فعّل الحدين العلوي والسفلي وحدهما وطبّق التغييرات.'},
+ {id:'hanging-paragraph',title:'المسافة البادئة المعلقة',page:60,instructions:'اكتب فقرة ثم حددها. من الشريط الرئيسي افتح إعدادات الفقرة واختر «معلقة»، واضبط مقدارها ثم وافق. لاحظ موضع السطر الأول عند التفاف النص.'},
  {id:'makkah-magazine',title:'مقال مصور عن مكة المكرمة',page:268,instructions:'اكتب مقالًا قصيرًا عن مكة المكرمة وأدرج صورة عدّلتها في معمل الصور. احفظ المقال. يراجع المعلم ملاءمة الصورة والنص.'},
  {id:'rgb-rectangle',title:'تعبئة شكل بقيم RGB',page:24,instructions:'حوّل AC و5E و2F من الستة عشري إلى العشري، ثم أدرج مستطيلًا واضبط تعبئته بقنوات اللون الناتجة.'},
  {id:'sustainability',title:'وثيقة التنمية المستدامة',page:331,instructions:'اكتب عن الطاقة المتجددة، والبيئة والمحافظة عليها وحمايتها، والمدن الخضراء الصالحة للعيش. طبّق أنماط العنوان وأدرج جدول المحتويات. أنشئ قائمة متعددة المستويات للاقتصاد الدائري للكربون، واستورد محتوى بحثك من ملف نصي. حدّد مصطلح الطاقة المتجددة وترجمه من تبويب مراجعة.'},
@@ -52,6 +55,20 @@ function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
  const fourth=assess(state,id);if(fourth)return fourth;
+ if(id==='colored-underline'){
+  const runs=ps.flatMap(p=>p.runs||[]).filter(r=>r.text?.trim()&&r.underline&&r.underlineStyle==='double');
+  const darkRed=run=>{
+   const color=String(run.underlineColor||'');
+   const rgb=/^#[a-f0-9]{6}$/i.test(color)?color.slice(1).match(/../g).map(x=>parseInt(x,16)):/^rgb\([\d ,]+\)$/.test(color)?color.match(/\d+/g).map(Number):[];
+   return rgb.length===3&&rgb[0]>=80&&rgb[0]<=200&&rgb[1]<rgb[0]/2&&rgb[2]<rgb[0]/2;
+  };
+  return result([[runs.length>0,'تسطير مزدوج لنص محدد'],[runs.some(darkRed),'تسطير أحمر داكن']]);
+ }
+ if(id==='custom-paragraph-edges'){
+  const written=ps.filter(p=>plain(p).trim()),pair=p=>p.borderStyles?.Top&&p.borderStyles?.Bottom&&!p.borderStyles.Left&&!p.borderStyles.Right;
+  return result([[written.some(pair),'حدان علوي وسفلي فقط'],[written.some(p=>pair(p)&&['Top','Bottom'].every(k=>p.borderStyles[k].style==='double')),'نمط مزدوج على الحدين']]);
+ }
+ if(id==='hanging-paragraph')return result([[lines.some(Boolean),'فقرة تحتوي على نص'],[ps.some(p=>plain(p).trim()&&(p.layout?p.layout.special==='hanging'&&p.layout.amount>0:p.hanging)),'مسافة معلقة في فقرة مكتوبة']]);
  if(id==='makkah-magazine'){
   const checks=[[/مك[ةه]/.test(text)&&text.split(/\s+/).length>=5,'فقرة عن مكة'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&safeSource(r.src))),'صورة مضمّنة'],[named(state),'حفظ المقال']];
   return result(checks);

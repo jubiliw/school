@@ -25,6 +25,13 @@
     {
       "term": 1,
       "unit": "معالجة النصوص المتقدمة",
+      "lesson": "التنسيق المتقدم",
+      "start": 60,
+      "end": 67
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
       "lesson": "دمج المراسلات",
       "start": 68,
       "end": 77
@@ -367,6 +374,36 @@
       "program": "slides",
       "task": "climate-presentation",
       "page": 348
+    },
+    {
+      "program": "word",
+      "task": "hanging-paragraph",
+      "page": 60
+    },
+    {
+      "program": "word",
+      "task": "custom-paragraph-edges",
+      "page": 61
+    },
+    {
+      "program": "slides",
+      "task": "compare-operating-systems",
+      "page": 54
+    },
+    {
+      "program": "windows",
+      "task": "uninstall",
+      "page": 51
+    },
+    {
+      "program": "windows",
+      "task": "eject",
+      "page": 53
+    },
+    {
+      "program": "word",
+      "task": "colored-underline",
+      "page": 62
     }
   ]
 }

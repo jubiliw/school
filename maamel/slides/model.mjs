@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'compare-operating-systems',page:54,title:'مقارنة أنظمة التشغيل',instructions:'ابحث مع فريقك عن نظامي تشغيل أو أكثر. خصص لكل نظام شريحة بعنوان اسمه، واكتب فيها سنة ظهوره ومزاياه وعيوبه، ثم اعرض المقارنة أمام الصف. يتحقق المعمل من وجود الشرائح والتواريخ، ويراجع المعلم دقة البحث والمقارنة والعرض الشفهي.'},
  {id:'vision-bilingual',page:457,title:'عرض مشروع الرؤية بالعربية والإنجليزية',instructions:'حضّر عرضك الشفوي عن مشروع اخترته من رؤية السعودية ٢٠٣٠. اربط المشروع بالذكاء الاصطناعي والاستدامة والمدن الذكية، واستخدم العربية والإنجليزية في نص الشرائح أو ملاحظاتها.'},
  {id:'mobile-coverage',page:396,title:'تغطية شبكات الهاتف النقال',instructions:'اختر مع مجموعتك شبكة نقال في المملكة. أنشئ عرضًا يوضح تغطيتها في المدن، وأدرج متوسط سرعة التنزيل والتحميل ووقت تنزيل تطبيق مع مصادر البيانات. يراجع المعلم دقة المقارنة.'},
  {id:'family-ewaste',page:151,title:'النفايات الرقمية في المنزل',instructions:'قدّم لعائلتك عرضًا يشرح مشكلة نفايات الأجهزة الرقمية والحلول التي تستطيع الأسرة تطبيقها.'},
@@ -30,6 +31,12 @@ export function slide(layout='title'){return {layout,title:'',text:'',notes:'',t
 export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='compare-operating-systems'){
+  const systems=ss.filter(s=>filled(s.title)&&filled(s.text));
+  const distinct=rows=>new Set(rows.map(s=>normalize(s.title).toLowerCase())).size>=2;
+  const dated=systems.filter(s=>/(?:^|[^0-9])(?:19|20)[0-9]{2}(?![0-9])/.test(s.text.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632))));
+  return result([[distinct(systems),'شريحتان بعنوانين مختلفين ومحتوى للمقارنة'],[distinct(dated),'سنة ظهور لكل من نظامين']]);
+ }
  if(id==='vision-bilingual'){
   const content=ss.flatMap(s=>[s.title,s.text,s.notes,...(s.items||[]).map(i=>i.text)]).filter(Boolean).join(' ');
   return result([[/[ء-ي]{2,}/.test(content)&&/[A-Za-z]{3,}\s+[A-Za-z]{3,}/.test(content),'العرض باللغتين'],[/ذكاء|artificial intelligence|\bAI\b/i.test(content),'الذكاء الاصطناعي'],[/استدام|مستدام|sustainab/i.test(content),'الاستدامة'],[/مدن.{0,10}ذكي|مدينة.{0,10}ذكي|smart cit/i.test(content),'المدن الذكية']]);
