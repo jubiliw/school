@@ -9,3 +9,6 @@ export function mergedPages(paragraphs,list){
   ps.forEach(replace);return ps;
  });
 }
+
+export const envelopeSizes={DL:[220,110],C5:[229,162],C6:[162,114]};
+export function envelopeSize(page){return Object.hasOwn(envelopeSizes,page?.envelope)?envelopeSizes[page.envelope]:null;}

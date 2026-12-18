@@ -1,3 +1,6 @@
+import {envelopeSize} from './mail-merge.mjs';
+import {documentText} from './text-export.mjs';
+import {paintPageBorder,pageBorderDialog} from './page-border.mjs';
 import {applyEdges,readEdges,editBorders} from './paragraph-borders.mjs';
 import {displayLayout,readLayout,editLayout} from './paragraph-layout.mjs';
 import {sheetGroups,pageNumbers} from './print-pages.mjs';
@@ -273,9 +276,11 @@ export function mount(host,input,onChange,task,drive){
  }
  function applyPage(){
   const {orientation='portrait',margin='normal'}=state.body.page||{};
-  const p=state.body.page||{};doc.style.columnCount=p.columns==='2'?'2':'1';doc.style.columnGap='2em';
+  const p=state.body.page||{};paintPageBorder(doc,p.border);doc.style.columnCount=p.columns==='2'?'2':'1';doc.style.columnGap='2em';
   if(cover){cover.textContent=p.cover||'';cover.hidden=!p.cover;topText.textContent=p.header||'';topText.hidden=!p.header;bottomText.textContent=[p.footer,p.numbered?'١':''].filter(Boolean).join(' · ');bottomText.hidden=!bottomText.textContent;}
   const wide=orientation==='landscape';doc.style.maxWidth=wide?'990px':'760px';doc.style.aspectRatio=wide?'297 / 210':'210 / 297';
+  const envelope=envelopeSize(p);doc.style.minHeight=envelope?'0':'410px';
+  if(envelope){doc.style.maxWidth=envelope[0]+'mm';doc.style.aspectRatio=envelope.join(' / ');}
   doc.style.padding=({narrow:'clamp(10px,2.2vw,26px)',normal:'clamp(18px,5vw,64px)',wide:'clamp(24px,8vw,94px)'})[margin]||'5%';
  }
  function pageText(key,title){
@@ -306,7 +311,7 @@ export function mount(host,input,onChange,task,drive){
    control.value=state.body.page?.[key]||initial;return field(title,control);
   }
   ui.ribbon.append(group('النص',setting('الأعمدة','columns',[['1','عمود واحد'],['2','عمودان']],'1'),button('مسافة بادئة للسطر الأول',()=>indent(false)),button('مسافة بادئة معلّقة',()=>indent(true)),button('فاصل صفحة قبل الفقرة',breakBefore)));
-  ui.ribbon.append(group('إعداد الصفحة',setting('اتجاه الصفحة','orientation',[['portrait','عمودي'],['landscape','أفقي']],'portrait'),setting('الهوامش','margin',[['narrow','ضيقة'],['normal','عادية'],['wide','واسعة']],'normal')));
+  ui.ribbon.append(group('إعداد الصفحة',button('حدود الصفحة',()=>pageBorderDialog(ui,state.body.page?.border,border=>{(state.body.page||={}).border=border;applyPage();ui.touch();})),setting('اتجاه الصفحة','orientation',[['portrait','عمودي'],['landscape','أفقي']],'portrait'),setting('الهوامش','margin',[['narrow','ضيقة'],['normal','عادية'],['wide','واسعة']],'normal')));
  }
  function thesaurus(){
   const input=el('input'),results=el('div');input.value=savedRange?.toString().trim()||'';
@@ -344,6 +349,26 @@ export function mount(host,input,onChange,task,drive){
   }
   list();ui.dialog('تدقيق المستند',[panel],[]);
  }
+ function exportDocument(){
+  const name=el('input');name.value=state.name||'مستند';name.maxLength=80;
+  const format=select('نوع الملف',[['html','صفحة ويب (.html)'],['txt','نص عادي (.txt)'],['pdf','PDF عبر نافذة الطباعة']],()=>{});
+  ui.dialog('تصدير نسخة',[field('اسم الملف',name),field('نوع الملف',format)],[['تصدير',()=>{
+   if(format.value==='pdf'){printPreview();return;}
+   const title=name.value.trim()||'مستند',ps=state.body.paragraphs;
+   let content=documentText(state.body);
+   if(format.value==='html'){
+    const out=document.implementation.createHTMLDocument(title);
+    out.documentElement.lang='ar';out.documentElement.dir='rtl';
+    const meta=out.createElement('meta');meta.charset='utf-8';out.head.prepend(meta);
+    const article=out.createElement('article');writeDoc(article,ps);paintPageBorder(article,state.body.page?.border);
+    for(const key of ['cover','header'])if(state.body.page?.[key])out.body.append(el(key==='cover'?'h1':'header',state.body.page[key]));
+    out.body.append(article);if(state.body.page?.footer)out.body.append(el('footer',state.body.page.footer));
+    content='<!doctype html>\n'+out.documentElement.outerHTML;
+   }
+   const blob=new Blob([content],{type:(format.value==='html'?'text/html':'text/plain')+';charset=utf-8'});
+   const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=title+'.'+format.value;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }]]);
+ }
  function printPreview(){
   const preview=el('article'),pages=sheetGroups(doc,state.body.page?.cover);preview.dir='rtl';
   preview.style.cssText='background:white;color:#172332;padding:1rem;max-height:45vh;overflow:auto';
@@ -354,9 +379,9 @@ export function mount(host,input,onChange,task,drive){
   range.value=previous.range||'';range.placeholder='1-3,5';range.dir='ltr';zoom.type='range';zoom.min=50;zoom.max=150;zoom.value=100;
   current.onchange=zoom.oninput=()=>update();range.oninput=()=>range.setCustomValidity('');
   const orientation=select('اتجاه الصفحة',[['portrait','عمودي'],['landscape','أفقي']],()=>update());
-  orientation.value=state.body.page?.orientation||'portrait';
+  const envelope=envelopeSize(state.body.page);orientation.value=envelope?'landscape':state.body.page?.orientation||'portrait';orientation.disabled=!!envelope;
   const copies=el('input');copies.type='number';copies.min=1;copies.max=99;copies.value=state.body.print?.copies||1;
-  function update(){range.disabled=mode.value!=='range';preview.replaceChildren(...pages[Number(current.value)-1].map(n=>n.cloneNode(true)));preview.style.zoom=Number(zoom.value)/100;preview.style.columnCount=state.body.page?.columns==='2'?'2':'1';preview.style.aspectRatio=orientation.value==='portrait'?'210 / 297':'297 / 210';}
+  function update(){paintPageBorder(preview,state.body.page?.border);range.disabled=mode.value!=='range';preview.replaceChildren(...pages[Number(current.value)-1].map(n=>n.cloneNode(true)));preview.style.zoom=Number(zoom.value)/100;preview.style.columnCount=state.body.page?.columns==='2'?'2':'1';preview.style.aspectRatio=envelope?envelope.join(' / '):orientation.value==='portrait'?'210 / 297':'297 / 210';}
   function settings(){
    if(!copies.reportValidity()||!Number.isInteger(copies.valueAsNumber))return false;
    const selected=pageNumbers(mode.value,range.value,Number(current.value),pages.length);
@@ -368,10 +393,10 @@ export function mount(host,input,onChange,task,drive){
    if(!settings())return false;
    const page=window.open('','_blank');if(!page){ui.notify('اسمح بفتح نافذة الطباعة.');return false;}
    page.opener=null;page.document.title=state.name||'مستند معامل';page.document.documentElement.dir='rtl';
-   const style=page.document.createElement('style');style.textContent='@page{size:A4 '+orientation.value+'}body{font:14pt/1.65 Arial}table{border-collapse:collapse}td{border:1px solid;padding:.3rem}img{max-width:100%}';
+   const style=page.document.createElement('style');style.textContent='@page{size:'+(envelope?envelope.map(n=>n+'mm').join(' '):'A4 '+orientation.value)+'}body{font:14pt/1.65 Arial}table{border-collapse:collapse}td{border:1px solid;padding:.3rem}img{max-width:100%}';
    page.document.head.append(style);const p=state.body.page||{},copy=page.document.createElement('main');
    for(let set=0;set<copies.valueAsNumber;set++)for(const number of state.body.print.selected){
-    const sheet=page.document.createElement('section');sheet.style.breakBefore=copy.childElementCount?'page':'auto';
+    const sheet=page.document.createElement('section');paintPageBorder(sheet,p.border);sheet.style.breakBefore=copy.childElementCount?'page':'auto';
     const body=page.document.createElement('article');body.style.columnCount=p.columns==='2'?'2':'1';
     body.append(...pages[number-1].map(n=>n.cloneNode(true)));
     const head=page.document.createElement('header'),foot=page.document.createElement('footer');head.textContent=p.header||'';foot.textContent=p.footer||'';
@@ -383,7 +408,7 @@ export function mount(host,input,onChange,task,drive){
    Promise.allSettled([...copy.querySelectorAll('img')].map(image=>image.decode())).then(()=>page.print());
   }]]);
  }
- function render(){ui.fileActions=[['طباعة',printPreview]];clearMarks();savedRange=null;ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['إدراج',()=>ui.ribbon.append(group('صفحات',button('صفحة غلاف',()=>pageText('cover','عنوان صفحة الغلاف')),button('رأس الصفحة',()=>pageText('header','رأس الصفحة')),button('تذييل الصفحة',()=>pageText('footer','تذييل الصفحة')),button('ترقيم الصفحات',()=>{const p=state.body.page||={};p.numbered=!p.numbered;applyPage();ui.touch();})),group('رسومات توضيحية',button('SmartArt',diagramEditor)),group('صور',button('صورة من هذا الجهاز',choosePicture)),group('أشكال',button('مستطيل · تعبئة الشكل',shapeColor)),group('نص',button('نص من ملف',importText)),group('جداول',button('جدول',insertTable)),group('الرموز',...['★','✓','©','♥','←','•'].map(s=>button(s,()=>exec('insertText',s)))))],['تنسيق الصورة',()=>ui.ribbon.append(group('ضبط',button('خصائص العنصر المحدد',inspectSelection),button('إزالة الخلفية',background),select('ضبط اللون',[['0','طبيعي'],['1','رمادي'],['2','بني']],v=>pictureStyle('tone',v)),select('نمط الصورة',[['0','بسيط'],['1','إطار رفيع'],['2','إطار عريض']],v=>pictureStyle('frame',v))),group('حجم الصورة',button('الارتفاع بالسنتيمتر',setHeight),select('العرض',[['80','صغير'],['180','متوسط'],['320','كبير']],v=>pictureStyle('width',v))),group('التفاف النص',select('موضع الصورة',[['none','ضمن السطر'],['right','إلى اليمين'],['left','إلى اليسار']],v=>pictureStyle('wrap',v))))],['أدوات الجدول',tableTools],['تخطيط',pageLayout],['عرض',()=>ui.ribbon.append(group('طرق عرض المستند',...['وضع القراءة','مخطط تفصيلي','مسودة','تخطيط ويب'].map(v=>button(v,()=>documentView(v))),button('تخطيط الطباعة',printPreview)))],['مراجع',()=>ui.ribbon.append(group('جدول المحتويات',button('إدراج أو تحديث جدول المحتويات',updateContents)))],['مراسلات',()=>mailings(ui,state,v=>exec('insertText',v),writeDoc)],['مراجعة',()=>ui.ribbon.append(group('تدقيق',button('تدقيق المستند',proof),button('قاموس المرادفات',thesaurus)),group('لغة',button('ترجمة التحديد',translateTerm)))]]);
+ function render(){ui.fileActions=[['تصدير نسخة',exportDocument],['طباعة',printPreview]];clearMarks();savedRange=null;ui.work.replaceChildren();ui.tabset([['الصفحة الرئيسية',home],['إدراج',()=>ui.ribbon.append(group('صفحات',button('صفحة غلاف',()=>pageText('cover','عنوان صفحة الغلاف')),button('رأس الصفحة',()=>pageText('header','رأس الصفحة')),button('تذييل الصفحة',()=>pageText('footer','تذييل الصفحة')),button('ترقيم الصفحات',()=>{const p=state.body.page||={};p.numbered=!p.numbered;applyPage();ui.touch();})),group('رسومات توضيحية',button('SmartArt',diagramEditor)),group('صور',button('صورة من هذا الجهاز',choosePicture)),group('أشكال',button('مستطيل · تعبئة الشكل',shapeColor)),group('نص',button('نص من ملف',importText)),group('جداول',button('جدول',insertTable)),group('الرموز',...['★','✓','©','♥','←','•'].map(s=>button(s,()=>exec('insertText',s)))))],['تنسيق الصورة',()=>ui.ribbon.append(group('ضبط',button('خصائص العنصر المحدد',inspectSelection),button('إزالة الخلفية',background),select('ضبط اللون',[['0','طبيعي'],['1','رمادي'],['2','بني']],v=>pictureStyle('tone',v)),select('نمط الصورة',[['0','بسيط'],['1','إطار رفيع'],['2','إطار عريض']],v=>pictureStyle('frame',v))),group('حجم الصورة',button('الارتفاع بالسنتيمتر',setHeight),select('العرض',[['80','صغير'],['180','متوسط'],['320','كبير']],v=>pictureStyle('width',v))),group('التفاف النص',select('موضع الصورة',[['none','ضمن السطر'],['right','إلى اليمين'],['left','إلى اليسار']],v=>pictureStyle('wrap',v))))],['أدوات الجدول',tableTools],['تخطيط',pageLayout],['عرض',()=>ui.ribbon.append(group('طرق عرض المستند',...['وضع القراءة','مخطط تفصيلي','مسودة','تخطيط ويب'].map(v=>button(v,()=>documentView(v))),button('تخطيط الطباعة',printPreview)))],['مراجع',()=>ui.ribbon.append(group('جدول المحتويات',button('إدراج أو تحديث جدول المحتويات',updateContents)))],['مراسلات',()=>mailings(ui,state,v=>exec('insertText',v),writeDoc,applyPage)],['مراجعة',()=>ui.ribbon.append(group('تدقيق',button('تدقيق المستند',proof),button('قاموس المرادفات',thesaurus)),group('لغة',button('ترجمة التحديد',translateTerm)))]]);
   cover=el('h1',null,'word-cover');topText=el('header',null,'word-running');bottomText=el('footer',null,'word-running');doc=el('article',null,'paper');doc.contentEditable='true';doc.setAttribute('role','textbox');doc.setAttribute('aria-label','صفحة المستند');doc.setAttribute('aria-multiline','true');doc.dir='auto';doc.style.cssText='min-height:410px;max-width:780px;outline-color:#258576;white-space:pre-wrap;overflow-wrap:anywhere;font:14pt/1.65 Arial,sans-serif';applyPage();writeDoc(doc,state.body.paragraphs);doc.oninput=sync;
   doc.addEventListener('keydown',e=>{if(e.shiftKey&&e.key==='F7'){e.preventDefault();capture();thesaurus();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();printPreview();return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='f'){e.preventDefault();capture();find();}});
   doc.onpaste=e=>{e.preventDefault();exec('insertText',(e.clipboardData?.getData('text/plain')||'').slice(0,50000));};doc.ondrop=e=>e.preventDefault();

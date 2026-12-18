@@ -45,6 +45,13 @@
     },
     {
       "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "مشروع الوحدة",
+      "start": 88,
+      "end": 89
+    },
+    {
+      "term": 1,
       "unit": "التنسيق المتقدم والدوال",
       "lesson": "الدوال المتقدمة",
       "start": 104,
@@ -404,6 +411,26 @@
       "program": "word",
       "task": "colored-underline",
       "page": 62
+    },
+    {
+      "program": "word",
+      "task": "page-ornament",
+      "page": 61
+    },
+    {
+      "program": "word",
+      "task": "green-riyadh-format",
+      "page": 67
+    },
+    {
+      "program": "word",
+      "task": "group-envelopes",
+      "page": 86
+    },
+    {
+      "program": "word",
+      "task": "community-research-merge",
+      "page": 89
     }
   ]
 }

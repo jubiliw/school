@@ -1,11 +1,14 @@
+import {validPageBorder} from './page-border.mjs';
 import {inspectionDocument,inspectionKeys} from './inspection.mjs';
 import {visionSizes,visionSpacing,visionLines,festivalLines} from './advanced-text.mjs';
 import {safeSource} from './picture.mjs';
 import {activities as fourthTasks,starter,assess} from './grade-four.mjs';
-import {mergedPages} from './mail-merge.mjs';
+import {mergedPages,envelopeSize} from './mail-merge.mjs';
 import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[...fourthTasks,
+ {id:'page-ornament',page:61,title:'إطار مزخرف للصفحة',instructions:'اكتب نصًا قصيرًا ثم افتح تخطيط ← حدود الصفحة. اختر نقشًا واضبط لونه وعرضه. تحقق من الإطار في معاينة الطباعة.'},
+ {id:'green-riyadh-format',page:67,title:'تنسيق مشروع الرياض الخضراء',instructions:'اكتب عنوان مشروع الرياض الخضراء وفقراته الثلاث بالرجوع إلى نموذج ص67. وسّط العنوان وظلله بالبرتقالي، ثم ظلّل الفقرات بالأخضر الفاتح وأضف حدودها. راجع مواضع تمييز الكلمات وناقش خيارات التنسيق مع معلمك.'},
  {id:'colored-underline',page:62,title:'تسطير مزدوج بلون مستقل',instructions:'حدّد كلمة أو عبارة وافتح تنسيق التسطير في مجموعة خط. اختر النمط المزدوج ولونًا أحمر داكنًا للتسطير.'},
  {id:'custom-paragraph-edges',title:'حدود الفقرة المخصصة',page:61,instructions:'اكتب فقرة وحددها. افتح حدود مخصصة واختر الخط المزدوج وحدد لونه وعرضه. فعّل الحدين العلوي والسفلي وحدهما وطبّق التغييرات.'},
  {id:'hanging-paragraph',title:'المسافة البادئة المعلقة',page:60,instructions:'اكتب فقرة ثم حددها. من الشريط الرئيسي افتح إعدادات الفقرة واختر «معلقة»، واضبط مقدارها ثم وافق. لاحظ موضع السطر الأول عند التفاف النص.'},
@@ -15,6 +18,8 @@ export const tasks=[...fourthTasks,
  {id:'group-survey',title:'استبانة البحث الجماعي',page:368,instructions:'اختر موضوعًا مع مجموعتك، وصمّم استبانة لجمع البيانات حوله. احفظ أسئلة الاستبانة في مستند لعرضها على زملائك.'},
  {id:'store-review',title:'تقرير تقييم متجر إلكتروني',page:127,instructions:'اختر متجرًا يبيع أجهزة محمولة. دوّن اسمه أو رابطه وناقش إشارات الثقة وعلامات التحذير وأمان الاتصال ووسائل الدفع. قارن بمتجر آخر وبرّر اختيارك. يراجع المعلم دقة الأدلة والاستنتاج.'},
  {id:'networks-article',title:'مقال مصوّر عن الشبكات وأدوات التواصل',page:296,instructions:'ابحث مع فريقك عن أنواع الشبكات وتاريخها وأدوات التواصل الحديثة. تحقّق من مصادرك واستعن بمعلمك. اكتب المقال بأسلوبك وأدرج صورة مناسبة واذكر المصدر أو المؤلف. يراجع المعلم دقة المحتوى والتعاون.'},
+ {id:'community-research-merge',page:89,title:'بحث التسول ودمج نسخ المستلمين',instructions:'ارجع إلى مشروع ص88–89 واكتب بحثك عن تعريف التسول وآثاره وعقوباته. نسّق البحث وأدرج صورة مسموحًا باستخدامها ووثّق المصادر. أضف حقول الاسم الأول والصف والبريد الإلكتروني، واستخدم بيانات افتراضية لإنشاء نسخ مخصصة. يراجع المعلم دقة البحث والمراجع.'},
+ {id:'group-envelopes',page:86,title:'مغلفات أسماء المجموعة',instructions:'اختر حجم المغلف في مراسلات. أنشئ قائمة تدريبية فيها الاسم الأول واسم العائلة فقط. أدرج الحقلين في فقرة في الوسط، ثم أنهِ الدمج لإنشاء مغلف مستقل لكل اسم. استخدم أسماء افتراضية.'},
  {id:'party-list',title:'دعوة وقائمة مستلمين',page:77,instructions:'اكتب دعوة تبدأ بكلمة عزيزي، وأنشئ قائمة عناوين بأسماء تدريبية من مراسلات ← تحديد المستلمين. خصص الحقول ثم احفظ المستند.'},
  {id:'merged-invitations',title:'إتمام دمج الدعوات',page:86,instructions:'اكتب رسالة دعوة وأدرج حقول المستلمين. عاين الرسائل ثم أنشئ مستندًا مدمجًا وافتحه من قائمة ملف.'},
 
@@ -55,6 +60,16 @@ function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
  const fourth=assess(state,id);if(fourth)return fourth;
+ if(id==='page-ornament')return result([[lines.some(Boolean),'وجود نص في الصفحة'],[validPageBorder(state.body.page?.border)&&state.body.page.border.pattern!=='double','إطار بنقش على مستوى الصفحة']]);
+ if(id==='green-riyadh-format'){
+  const paragraphs=ps.filter(p=>plain(p).trim()),[title,...body]=paragraphs;
+  function rgb(color){
+   const s=String(color||'');if(/^#[0-9a-f]{6}$/i.test(s))return s.slice(1).match(/../g).map(x=>parseInt(x,16));
+   return /^rgb\([\d ,]+\)$/.test(s)?s.match(/\d+/g).map(Number):[];
+  }
+  const [r,g,b]=rgb(title?.fill),firstThree=body.slice(0,3);
+  return result([[/مشروع الرياض الخضراء/.test(title?plain(title):'')&&title.align==='center','عنوان المشروع في الوسط'],[r>g&&g>b&&g>=65&&r>=180,'تظليل العنوان بالبرتقالي'],[firstThree.length===3&&firstThree.every(p=>{const [r,g,b]=rgb(p.fill);return g>r&&g>b&&r>=140&&b>=140;}),'تظليل ثلاث فقرات بالأخضر الفاتح'],[firstThree.length===3&&firstThree.every(p=>p.border),'حدود فقرات النص']]);
+ }
  if(id==='colored-underline'){
   const runs=ps.flatMap(p=>p.runs||[]).filter(r=>r.text?.trim()&&r.underline&&r.underlineStyle==='double');
   const darkRed=run=>{
@@ -84,6 +99,25 @@ export function grade(state,task){
   return result([[lines.some(l=>/شبك|LAN|WAN/i.test(l))&&lines.filter(l=>l.length>20).length>=2,'كتابة المقال عن الشبكات في فقرات'],
    [/تواصل|اتصال|مكالم/.test(text),'ذكر أدوات التواصل'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&r.src?.startsWith('data:image/'))),'صورة توضيحية'],
    [lines.some(l=>/https?:\/\/[^\s]+|(?:المصدر|المؤلف|المرجع)\s*[:：]\s*\S{3}/i.test(l)),'نسبة المعلومات إلى المصدر'],[named(state),'حفظ نسخة المقال']]);
+ }
+ if(id==='community-research-merge'){
+  const body=state.body||{},list=body.mailings||{},fields=list.fields||[],rows=list.rows||[];
+  const required=['الاسم الأول','الصف','البريد الإلكتروني'];
+  const indices=required.map(f=>fields.findIndex(v=>normalize(v)===normalize(f)));
+  const addressed=indices.every(i=>i>=0)&&rows.length>=2&&rows.every(row=>indices.every(i=>row[i]?.trim()));
+  const placeholders=indices.every(i=>i>=0&&text.includes(normalize('«'+fields[i]+'»')));
+  const pages=addressed&&placeholders?mergedPages(ps,list):[];
+  const output=pages.flatMap((page,i)=>page.map((p,j)=>i&&j===0?{...p,newPage:true}:p));
+  return result([[/تسول/.test(text)&&/اثر|اثار|تاثير/.test(text)&&/عقوب|عقاب/.test(text),'موضوع البحث وآثاره وعقوباته'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&safeSource(r.src))),'صورة في المستند'],[/https?:\/\/\S+/.test(text),'رابط مصدر للمراجعة'],[addressed&&placeholders,'بيانات المستلمين وحقول الدمج الثلاثة'],[output.length>0&&state.files?.some(f=>JSON.stringify(f.body?.paragraphs)===JSON.stringify(output)),'ملف مدمج يطابق بيانات المستلمين']]);
+ }
+ if(id==='group-envelopes'){
+  const body=state.body||{},list=body.mailings||{},fields=list.fields||[],rows=list.rows||[],size=envelopeSize(body.page);
+  const names=['الاسم الأول','اسم العائلة'];
+  const recipients=fields.length===2&&names.every(f=>fields.includes(f))&&rows.length>=2&&rows.every(r=>r.length===2&&r.every(v=>v.trim()));
+  const centered=ps.some(p=>p.align==='center'&&names.every(f=>plain(p).includes('«'+f+'»')));
+  const output=recipients?mergedPages(ps,list).flatMap((page,i)=>page.map((p,j)=>i&&j===0?{...p,newPage:true}:p)):[];
+  const saved=size&&recipients&&centered&&state.files?.some(f=>f.body?.page?.envelope===body.page.envelope&&JSON.stringify(f.body.paragraphs)===JSON.stringify(output));
+  return result([[size,'اختيار حجم للمغلف'],[recipients,'قائمة مستلمين بحقلَي الاسم'],[centered,'حقلا الاسم في وسط الفقرة'],[saved,'إنشاء مغلفات المجموعة بعد الدمج']]);
  }
  if(id==='party-list'||id==='merged-invitations'){
   const body=state?.body||{},list=body.mailings,rows=list?.rows||[],fields=list?.fields||[];

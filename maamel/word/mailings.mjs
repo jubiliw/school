@@ -1,7 +1,15 @@
 import {button,el,field,group,select} from '../office-common/ui.mjs';
-import {newList,mergedPages} from './mail-merge.mjs';
-export function mailings(ui,state,insert,writeDoc){
+import {newList,mergedPages,envelopeSizes} from './mail-merge.mjs';
+export function mailings(ui,state,insert,writeDoc,applyPage){
  const list=()=>state.body.mailings||newList();
+ function envelope(){
+  const size=select('حجم المغلف',[['','مستند عادي'],...Object.entries(envelopeSizes).map(([k,[w,h]])=>[k,k+' · '+w+' × '+h+' مم'])],()=>{});
+  size.value=state.body.page?.envelope||'';
+  ui.dialog('إعداد المغلفات',[field('حجم المغلف',size)],[['تطبيق',()=>{
+   const page=state.body.page||={};if(size.value)page.envelope=size.value;else delete page.envelope;
+   applyPage();ui.touch();
+  }]]);
+ }
  function recipients(){
   const draft=structuredClone(list()),panel=el('div'),notice=el('output');
   function draw(){panel.replaceChildren();
@@ -34,5 +42,5 @@ export function mailings(ui,state,insert,writeDoc){
    (state.files??=[]).push({name,folder:'docs',body});ui.touch();ui.notify('حُفظ '+name+' في ملف ← فتح.');
   }]]:[]);
  }
- ui.ribbon.append(group('بدء دمج المراسلات',button('تحديد المستلمين',recipients)),group('كتابة الحقول وإدراجها',button('إدراج حقل دمج',()=>{const pick=select('الحقل',list().fields.map(n=>[n,n]),()=>{});ui.dialog('إدراج حقل دمج',[pick],[['إدراج',()=>setTimeout(()=>insert('«'+pick.value+'»'),0)]]);})),group('النتائج',button('معاينة النتائج',()=>preview(false)),button('إنهاء ودمج',()=>preview(true))));
+ ui.ribbon.append(group('بدء دمج المراسلات',button('مغلفات',envelope),button('تحديد المستلمين',recipients)),group('كتابة الحقول وإدراجها',button('إدراج حقل دمج',()=>{const pick=select('الحقل',list().fields.map(n=>[n,n]),()=>{});ui.dialog('إدراج حقل دمج',[pick],[['إدراج',()=>setTimeout(()=>insert('«'+pick.value+'»'),0)]]);})),group('النتائج',button('معاينة النتائج',()=>preview(false)),button('إنهاء ودمج',()=>preview(true))));
 }
