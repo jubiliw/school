@@ -3,6 +3,8 @@ import {isScan} from './scanner.mjs'
 import {recordRow,tableComplete} from './inventory.mjs'
 import {printerStep} from './help.mjs'
 import {exercises} from './exercises.mjs'
+export const pinTargets={paint:'الرسام',web:'Microsoft Edge',slides:'PowerPoint',calc:'الحاسبة',word:'Word',sheets:'Excel'}
+const places={startPins:'قائمة بدء',barPins:'شريط المهام'}
 const core = new Set(['desktop','docs','bin'])
 const animalFolder = 'G4.S1.1.2_animals_photos'
 export const animals = [
@@ -24,6 +26,8 @@ export const tasks = [
   {id:'restore-display',title:'تغيير الإعدادات واستعادتها',page:38,instructions:'لاحظ الدقة الأصلية ثم احتفظ بدقة 800×600. استكشف حجم الرموز، واختر يومًا تدريبيًا من تقويم هذا العام وخلفية أخرى، ثم استعد الدقة الأصلية.'},
   {id:'printer-help',title:'البحث عن مساعدة للطباعة',page:28,instructions:'من بدء افتح الحصول على التعليمات. صف مشكلة الطباعة وأكدها ثم اختر موضوع الطابعة واتبع خطواته. تحقق من النتيجة بصفحة اختبار داخل المعمل.'},
   {id:'desktop-order',title:'استعادة ترتيب سطح المكتب',page:50,instructions:'أعد شريط المهام إلى أسفل الشاشة. أظهر أيقونات سطح المكتب، واختر حجمًا متوسطًا ورتبها بالاسم.'},
+  {id:'mouse-buttons',title:'استعادة وظيفة زر الفأرة',page:48,instructions:'افحص تعيين الزر الأساسي في إعدادات الفأرة وأعد الاختيار إلى الزر الأيسر، ثم جرّب الزرين في مساحة الاختبار واكتب خطوات الحل.'},
+  {id:'pin-apps',title:'تثبيت التطبيقات في بدء وشريط المهام',page:37,instructions:'ثبّت الرسام وMicrosoft Edge وPowerPoint على شريط المهام، وثبّت الحاسبة وWord وExcel في قائمة بدء. افتح خيارات التطبيق لتغيير موضع تثبيته.'},
   {id:'jpeg-preview',title:'معاينة رسم بصيغة JPEG',page:38,instructions:'ارسم شكلًا في الرسام واحفظه باسم تختاره بصيغة JPEG في مجلد الصور. أغلق الرسام وافتح مجلد الصور، ثم فعّل جزء المعاينة وحدد الرسم دون فتحه. افتح خصائصه وسجّل نوع الملف وموقعه وحجمه وتاريخي إنشائه وتعديله.'},
   {id:'school-folders',title:'تنظيم مجلدات الدراسة',page:36,instructions:'أنشئ في المستندات مجلدًا باسم تختاره. أضف فيه برامج واختبارات وتمارين. اجعل وورد وإكسل داخل برامج. قسّم الاختبارات والتمارين إلى نظرية وعملية كما في مخطط الكتاب.'},
   {id:'world-folders',title:'قارات العالم ودول آسيا',page:39,instructions:'أنشئ قارات العالم داخل المستندات، ثم المجلدات السبعة للقارات كما في الكتاب. داخل آسيا أضف المملكة العربية السعودية والإمارات العربية المتحدة وأوزبكستان ونيبال.'},
@@ -52,7 +56,7 @@ export function initial(task='animals'){
     ]:task==='file-compression'?[{id:'camel-text',name:'G5.S1.1.3_Date.txt',kind:'text',parent:'docs',content:'استخدم الناس الجمال للسفر ونقل الأمتعة عبر الصحراء. يساعد الجمل المسافر على قطع المسافات الطويلة في بيئات قليلة الماء.'}]:task==='shortcut-race'?[{id:'timing-file',kind:'text',parent:'docs',name:'G5.S1.1.3_Time.txt',content:'اسم الفريق: \nمستكشف الملفات: \nاختصار مجلد الوقت: \nاختصار سطح المكتب: '}]:task==='picture-shortcuts'?[folder('pictures','docs','الصور'),
       ...animals.map(a=>({id:a.id,parent:'pictures',name:a.name+'.png',kind:'image',asset:a.id}))]:['desktop-order','free','school-folders','world-folders'].includes(task)?[]:[folder('samples','docs',animalFolder),
     ...animals.map((a,i)=>({id:a.id,parent:'samples',kind:'image',name:'صورة '+(i+1)+'.png',asset:a.id}))])
-  ].map(n=>({...n,createdAt:time,modifiedAt:time})),settings:{...(task==='desktop-order'?{barSide:'top',showIcons:false,iconSize:'large',sortIcons:false}:{}),background:'jade',resolution:'1280×800',volume:60,clockOffset:0}}
+  ].map(n=>({...n,createdAt:time,modifiedAt:time})),settings:{...(task==='mouse-buttons'?{primaryButton:'right'}:{}),...(task==='desktop-order'?{barSide:'top',showIcons:false,iconSize:'large',sortIcons:false}:{}),background:'jade',resolution:'1280×800',volume:60,clockOffset:0}}
 }
 const key=s=>s.normalize('NFC').trim().toLocaleLowerCase()
 const err=msg=>{throw Error(msg)}
@@ -130,6 +134,12 @@ export function valid(s){
     }
     if(s.deletedShortcutTargets!==undefined&&(!Array.isArray(s.deletedShortcutTargets)||s.deletedShortcutTargets.length>600||!s.deletedShortcutTargets.every(id=>typeof id==='string'&&id.length<=100)))return false
     if(s.timings!==undefined&&(!s.timings||typeof s.timings!=='object'||Array.isArray(s.timings)||Object.entries(s.timings).some(([k,v])=>!Object.hasOwn(raceRoutes,k)||!Number.isSafeInteger(v)||v<1)))return false
+    for(const place of Object.keys(places)){
+      const pins=s.settings[place]
+      if(pins!==undefined&&(!Array.isArray(pins)||pins.length!==new Set(pins).size||pins.some(id=>!Object.hasOwn(pinTargets,id))))return false
+    }
+    if(s.settings.primaryButton!==undefined&&!['left','right'].includes(s.settings.primaryButton))return false
+    if(s.mouseNotes!==undefined&&(typeof s.mouseNotes!=='string'||s.mouseNotes.length>1000))return false
     const alarm=s.settings.alarm
     if(alarm&&(!/^([01]\d|2[0-3]):[0-5]\d$/.test(alarm.time)||!['wave','bell','bird'].includes(alarm.tone)||typeof alarm.enabled!=='boolean'))return false
     if(s.answers!==undefined){
@@ -143,7 +153,15 @@ export function valid(s){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='export-jpeg'){
+  if(type==='mouse-notes'){
+    s.mouseNotes=op.value
+  }else if(type==='pin-app'){
+    if(!Object.hasOwn(places,op.place)||!Object.hasOwn(pinTargets,op.app)||typeof op.pinned!=='boolean')err('خيار التثبيت غير صالح.')
+    const pins=new Set(s.settings[op.place]??[])
+    if(op.pinned)pins.add(op.app)
+    else pins.delete(op.app)
+    s.settings[op.place]=[...pins]
+  }else if(type==='export-jpeg'){
     dest(s,op.parent);unique(s,op.parent,op.name)
     if(!isScan(op.asset)||!op.asset.startsWith('data:image/jpeg;base64,/9j/')||!/[.]jpe?g$/i.test(op.name))err('اختر صورة JPEG صالحة.')
     s.nodes.push({id:generate(),kind:'image',parent:op.parent,name:op.name,asset:op.asset})
@@ -247,7 +265,13 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='jpeg-preview'){
+  if(task==='mouse-buttons'){
+    add('استعادة الزر الأيسر بوصفه الزر الأساسي',s.settings.primaryButton==='left')
+  }else if(task==='pin-apps'){
+    for(const [place,ids] of Object.entries({barPins:['paint','web','slides'],startPins:['calc','word','sheets']})){
+      for(const id of ids)add(pinTargets[id]+' في '+places[place],s.settings[place]?.includes(id))
+    }
+  }else if(task==='jpeg-preview'){
     const images=children(s,'pictures').filter(n=>n.kind==='image'&&n.asset.startsWith('data:image/jpeg;base64,/9j/')&&/[.]jpe?g$/i.test(n.name))
     add('صورة JPEG محفوظة داخل مجلد الصور',images.length)
     add('عرض الصورة المحفوظة في جزء المعاينة',images.some(n=>n.id===s.previewed))

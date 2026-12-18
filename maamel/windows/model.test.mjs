@@ -155,3 +155,30 @@ test('display activity restores the resolution that was actually selected at the
  s=apply(s,{type:'settings',settings:{resolution:'1024×768',background:'blue'}});
  assert.equal(grade(s,'restore-display').score,100);assert.equal(valid(s),true);
 })
+test('application pins persist, grade by destination and can be removed independently',()=>{
+  let state=initial('pin-apps')
+  const set=(app,place,pinned=true)=>{state=apply(state,{type:'pin-app',app,place,pinned})}
+  set('word','barPins')
+  assert.equal(grade(state,'pin-apps').score,0)
+  for(const id of ['paint','web','slides'])set(id,'barPins')
+  for(const id of ['calc','word','sheets'])set(id,'startPins')
+  set('word','startPins')
+  state=JSON.parse(JSON.stringify(state))
+  assert.equal(state.settings.startPins.length,3)
+  assert.equal(grade(state,'pin-apps').score,100)
+  set('word','startPins',false)
+  assert.ok(state.settings.barPins.includes('word'))
+  assert.equal(grade(state,'pin-apps').score,83)
+  assert.throws(()=>set('unknown','startPins'))
+})
+test('reversed mouse assignment and pupil explanation survive reopening',()=>{
+  let state=initial('mouse-buttons')
+  assert.equal(state.settings.primaryButton,'right')
+  assert.equal(grade(state,'mouse-buttons').score,0)
+  state=apply(state,{type:'settings',settings:{primaryButton:'left'}})
+  state=apply(state,{type:'mouse-notes',value:'اخترت الأيسر من إعدادات الفأرة'})
+  const restored=JSON.parse(JSON.stringify(state))
+  assert.equal(restored.mouseNotes,state.mouseNotes)
+  assert.equal(grade(restored,'mouse-buttons').score,100)
+  assert.throws(()=>apply(state,{type:'settings',settings:{primaryButton:'other'}}))
+})

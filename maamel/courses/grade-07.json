@@ -178,6 +178,11 @@
     },
     {
       "program": "windows",
+      "task": "pin-apps",
+      "page": 37
+    },
+    {
+      "program": "windows",
       "task": "jpeg-preview",
       "page": 38
     },
@@ -195,6 +200,11 @@
       "program": "word",
       "task": "merged-invitations",
       "page": 86
+    },
+    {
+      "program": "windows",
+      "task": "mouse-buttons",
+      "page": 48
     },
     {
       "program": "windows",

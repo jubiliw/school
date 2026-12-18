@@ -1,14 +1,14 @@
 import {isScan,scanner} from './scanner.mjs'
 import {inventoryForm} from './inventory.mjs'
 import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
-import {raceRoutes,projectImages,resolutions,properties} from './model.mjs'
+import {pinTargets,raceRoutes,projectImages,resolutions,properties} from './model.mjs'
 import {exercises} from './exercises.mjs'
 import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={...pinTargets,scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -63,7 +63,9 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   function clipboard(action){if(!selected)return;clip={id:selected,action};render();report(action==='move'?'تم القص. افتح المجلد المطلوب ثم الصق.':'تم النسخ. افتح المجلد المطلوب ثم الصق.')}
   function take(type){if(commit({type,id:selected})){selected='';render();report(type==='trash'?'نُقل العنصر إلى السلة.':'استُعيد العنصر.')}} 
   function openDir(id,history=true){if(id!==dir&&history){backStack.push(dir);forwardStack=[]}dir=id;selected='';app='explorer';minimized=false;start=false;render()}
-  function launch(id){paintFile=false;app=id;minimized=start=false;render()}
+  function launch(id){
+    if(['web','slides','word','sheets'].includes(id)){location.hash='lab/'+id;return}
+    paintFile=false;app=id;minimized=start=false;render()}
   let raceStarted=null
   function openFile(id,via=id){
     const n=lookup(id);if(!n)return
@@ -278,12 +280,26 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function settings(body){
     const panel=h('div',undefined,'wm-settings-frame'),nav=h('nav'),form=h('div',undefined,'wm-settings')
-    const sections={desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
+    const sections={mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
     nav.setAttribute('aria-label','أقسام الإعدادات')
     for(const [key,text] of Object.entries(sections)){const b=btn(text,()=>{settingsPane=key;render()});if(key===settingsPane)b.setAttribute('aria-current','page');nav.append(b)}
     form.append(h('h3',sections[settingsPane]));panel.append(nav,form);body.append(panel)
     function choice(label,opts,current,change){const l=h('label',label),s=h('select');for(const [value,text] of opts){const o=h('option',text);o.value=value;s.append(o)}s.value=current;s.onchange=()=>change(s.value);l.append(s);form.append(l)}
     function set(settings){if(commit({type:'settings',settings})){render();report('حُفظ الإعداد.')}}
+    if(settingsPane==='mouse'){
+      const primary=state.settings.primaryButton??'left'
+      choice('اختيار الزر الأساسي',[['left','الأيسر'],['right','الأيمن']],primary,v=>set({primaryButton:v}))
+      const result=h('output','جرّب الزرين هنا.');result.setAttribute('aria-live','polite')
+      function press(side){result.textContent=side===primary?'الزر الأساسي: تحديد العنصر':'الزر الثانوي: عرض خيارات العنصر'}
+      const pad=h('div','مساحة تجربة الفأرة','wm-monitor')
+      pad.onpointerdown=e=>{if(e.button===0||e.button===2)press(e.button===0?'left':'right')}
+      pad.oncontextmenu=e=>e.preventDefault()
+      form.append(pad,btn('تجربة الزر الأيسر',()=>press('left')),btn('تجربة الزر الأيمن',()=>press('right')),result)
+      if(taskId==='mouse-buttons'){
+        const label=h('label','خطوات الحل'),notes=h('textarea');notes.maxLength=1000;notes.value=state.mouseNotes??''
+        notes.oninput=()=>commit({type:'mouse-notes',value:notes.value});label.append(notes);form.append(label)
+      }
+    }
     if(settingsPane==='desktop'){
       choice('مكان شريط المهام',[['top','أعلى'],['bottom','أسفل']],state.settings.barSide||'bottom',v=>set({barSide:v}))
       choice('أيقونات سطح المكتب',[['show','إظهار'],['hide','إخفاء']],state.settings.showIcons===false?'hide':'show',v=>set({showIcons:v==='show'}))
@@ -423,6 +439,18 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       }
     }
     const first=btn('⊞  بدء',()=>{start=!start;render()});first.setAttribute('aria-expanded',String(start));bar.append(first,btn('الملفات',()=>openDir('docs')))
+    function pinOptions(e,id){
+      popup(e,[['startPins','قائمة بدء'],['barPins','شريط المهام']].map(([place,label])=>{
+        const pinned=state.settings[place]?.includes(id)??false
+        return [(pinned?'إلغاء التثبيت من ':'تثبيت في ')+label,()=>{if(commit({type:'pin-app',app:id,place,pinned:!pinned}))render()}]
+      }))
+    }
+    function shortcutButton(id){
+      const button=btn(apps[id],()=>launch(id))
+      if(Object.hasOwn(pinTargets,id))button.oncontextmenu=e=>pinOptions(e,id)
+      return button
+    }
+    for(const id of state.settings.barPins??[])bar.append(shortcutButton(id))
     if(app)bar.append(btn(apps[app],()=>{minimized=!minimized;render()}))
     function settingsAt(key){settingsPane=key;launch('settings')}
     const clock=btn('',()=>settingsAt('time'),'wm-clock')
@@ -437,10 +465,20 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       const entries=h('div',undefined,'wm-app-list')
       const shortcuts=h('div',undefined,'wm-start-rail')
       shortcuts.append(btn('المستندات',()=>openDir('docs')),btn('إعدادات النظام',()=>settingsAt('display')))
+      if(state.settings.startPins?.length){
+        shortcuts.append(h('strong','التطبيقات المثبتة'))
+        for(const id of state.settings.startPins)shortcuts.append(shortcutButton(id))
+      }
       const accessories=h('details');accessories.className='wm-accessories';accessories.append(h('summary','البرامج الملحقة'),btn('فتح الرسام',()=>launch('paint')),btn('الفاكس والمسح الضوئي',()=>launch('scanner')))
       function listApps(){
         entries.replaceChildren();const query=search.value.trim()
-        for(const [id,t] of Object.entries(apps))if(t.includes(query))entries.append(btn(t,()=>launch(id)))
+        for(const [id,t] of Object.entries(apps))if(t.toLowerCase().includes(query.toLowerCase())){
+          const row=h('div',undefined,'wm-app-row');row.append(shortcutButton(id))
+          if(Object.hasOwn(pinTargets,id)){
+            const options=btn('⋯',e=>pinOptions(e,id));options.setAttribute('aria-label','خيارات '+t);options.setAttribute('aria-haspopup','menu');row.append(options)
+          }
+          entries.append(row)
+        }
         if(!query)entries.append(accessories);if(!entries.childElementCount)entries.append(h('p','لا توجد تطبيقات مطابقة.'))
       }
       search.oninput=listApps;search.onkeydown=e=>{if(e.key==='Enter')entries.querySelector('button')?.click()}
