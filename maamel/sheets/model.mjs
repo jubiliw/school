@@ -47,6 +47,8 @@ export const tasks=[
  {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
  {id:'grocery-if',title:'قائمة البقالة الشرطية',page:238,instructions:'في E4 استخدم IF لإظهار «مكلفة» إذا تجاوز مجموع الصنف في D4 خمسة ريالات وإلا «رخيصة». عبّئ الصيغة حتى E9.'},
  {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
+ {id:'language-synonyms',title:'اختبار اللغة ودوال النص',page:116,instructions:'استخدم جدول النشاط المعاد بناؤه من صورة ص116. ادمج مترادفات كل مجموعة بفواصل باستخدام CONCAT في E4 وE7 وE11، واحسب أطوال النتائج باستخدام LEN في العمود F. استخدم COUNT في C13 لعدّ المترادفات المرقمة.'},
+ {id:'weekly-study',title:'جدول الدراسة الأسبوعي وأيقوناته',page:101,instructions:'أنشئ جدولًا لأيام الدراسة والمواد. طبّق تنسيق خط ومحاذاة على البيانات. أدخل تاريخًا بجوار إحدى المهام ونسّقه كتاريخ. احفظ باسم «جدول الدراسة الأسبوعي». تابع تدريب ص102 بفتح الملف وإضافة أيقونات مناسبة للتواريخ والمهام من تبويب إدراج.'},
  {id:'clock-cells',title:'تاريخ اليوم والوقت الحالي',page:115,instructions:'أدخل TODAY في A1 وNOW في A2. قارن القيمتين وجرّب اختيار التقويم الهجري.'},
  {id:'name-length',title:'دمج الاسم وحساب عدد أحرفه',page:112,instructions:'أدخل اسمًا تدريبيًا في B4 واسم الأب في C4. استخدم CONCAT في D4 مع مسافة بينهما ثم LEN في E4 لحساب الأحرف.'},
  {id:'habitat-database',title:'مشروع قاعدة بيانات الحيوانات',page:127,instructions:'اكتب أسماء الحيوانات في العمود A وبيئاتها في B. أضف خاصية أخرى في C. حوّل البيانات إلى جدول، ثم صفِّ حسب البيئة وجرّب البحث عن حيوان آخر مع زميلك.'},
@@ -97,6 +99,16 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='language-synonyms'){
+  const put=(address,raw)=>cells[address]={raw:String(raw)};
+  put('A2','اختبار اللغة');
+  for(const [i,label] of ['المجموعة','الكلمة','العدد','المترادفات','المترادفات معًا','طول السلسلة النصية'].entries())put('ABCDEF'[i]+'3',label);
+  const groups=[[4,'شخص',['فرد','إنسان','امرؤ']],[7,'سهل',['سلس','يسير','ميسور','هيّن']],[11,'قوي',['شديد','متين']]];
+  groups.forEach(([row,word,words],i)=>{
+   put('A'+row,i+1);put('B'+row,word);
+   words.forEach((synonym,j)=>{put('C'+(row+j),j+1);put('D'+(row+j),synonym);});
+  });put('B13','عدد المترادفات الكلي');
+ }
  if(id==='fruit-prices'){
   [['المواد','السعر'],['التفاح','2.5'],['البرتقال','3.5'],['الكمثرى','1.5'],['الليمون','4'],['الموز','3.5'],['المجموع','=SUM(B2:B6)']].forEach((row,i)=>row.forEach((raw,j)=>cells['AB'[j]+(i+1)]={raw}));
   cells.D1={raw:'الإجمالي بعد تعديل سعر التفاح'};
@@ -195,6 +207,14 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  const value=cells?.[address]?.raw??'';
  if(typeof value!=='string'||value.length>350)return error.value;
  const src=arabicDigits(value.trim());
+ if(['date','hijri','datetime'].includes(cells?.[address]?.numberStyle)){
+  const iso=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(src),us=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(src);
+  if(iso||us){
+   const [year,month,day]=iso?iso.slice(1).map(Number):[Number(us[3]),Number(us[1]),Number(us[2])];
+   const date=new Date(Date.UTC(year,month-1,day));
+   if(date.getUTCFullYear()===year&&date.getUTCMonth()===month-1&&date.getUTCDate()===day)return date.getTime()/86400000+25569;
+  }
+ }
  if(!src.startsWith('='))return src!==''&&Number.isFinite(Number(src))?Number(src):value;
  if(src.includes('#REF!'))return error.ref;
  const tokens=(value.trim().slice(1).match(/"(?:[^"]|"")*"|\$?[A-Za-z]+\$?[1-9]\d*|[A-Za-z]+|[0-9٠-٩]*[.٫][0-9٠-٩]+|[0-9٠-٩]+|[^\s]/g)||[]).map(t=>t.startsWith('"')?t:arabicDigits(t).toUpperCase().replace(/^(\$?[A-Z]+)\$?([1-9]\d*)$/,(_,col,row)=>col.replace('$','')+row));
@@ -313,6 +333,32 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='language-synonyms'){
+  const uses=(address,fn)=>String(cells[address]?.raw||'').trim().toUpperCase().startsWith('='+fn+'(');
+  for(const [row,count] of [[4,3],[7,4],[11,2]]){
+   const addresses=Array.from({length:count},(_,i)=>'D'+(row+i));
+   const output='E'+row,length='F'+row;
+   const changed={...cells,...Object.fromEntries(addresses.map((a,i)=>[a,{raw:'اختبار'+i}]))};
+   const matches=sheet=>{
+    const got=evaluate(sheet,output);
+    return typeof got==='string'&&JSON.stringify(got.split(/[,،]/).map(x=>x.trim()))===JSON.stringify(addresses.map(a=>sheet[a]?.raw));
+   };
+   checks.push([uses(output,'CONCAT')&&matches(cells)&&matches(changed),'دمج كلمات المجموعة في '+output]);
+   const probe={...cells,[output]:{raw:'نص تجريبي'}};
+   checks.push([uses(length,'LEN')&&typeof evaluate(cells,output)==='string'&&evaluate(cells,length)===Array.from(evaluate(cells,output)).length&&evaluate(probe,length)===9,'حساب الطول في '+length]);
+  }
+  const counts=Array.from({length:9},(_,i)=>'C'+(4+i));
+  checks.push([uses('C13','COUNT')&&evaluate(cells,'C13')===9&&counts.every(a=>evaluate({...cells,[a]:{raw:''}},'C13')===8),'عدّ الخلايا الرقمية في C13']);
+  return result(checks);
+ }
+ if(id==='weekly-study'){
+  const records=Object.values(cells),used=records.filter(c=>c.raw?.trim());
+  const norm=s=>String(s||'').replace(/[أإآ]/g,'ا');
+  const days=['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس'];
+  const dayCount=days.filter(day=>used.some(c=>norm(c.raw).includes(day))).length;
+  const dated=Object.entries(cells).some(([key,c])=>['date','hijri','datetime'].includes(c.numberStyle)&&Number.isFinite(evaluate(cells,key)));
+  return result([[dayCount>=2&&used.length>dayCount,'أيام ومواد دراسية'],[used.some(c=>c.bold||c.font||c.size||c.color),'تنسيق الخط'],[used.length>0&&used.every(c=>c.align||c.vertical),'محاذاة البيانات'],[dated,'تاريخ بتنسيق مناسب'],[records.some(c=>c.icon?.id==='calendar'||c.icon?.id==='clock'),'أيقونة للتاريخ أو الوقت'],[records.some(c=>['tasks','note'].includes(c.icon?.id)),'أيقونة لمهمة'],[named(state)&&norm(state.name).replace(/\.xlsx$/i,'').trim()==='جدول الدراسة الاسبوعي','حفظ الجدول بالاسم المطلوب']]);
+ }
  if(id==='fruit-prices'){
   const apple=evaluate(cells,'B2'),total=evaluate(cells,'B7');
   const changed=Number.isFinite(apple)&&apple>0&&apple!==2.5;

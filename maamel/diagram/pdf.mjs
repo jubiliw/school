@@ -5,7 +5,7 @@ const validText=(v,max)=>typeof v==='string'&&v.length<=max;
 export function projectCopy(p){
  if(!validText(p?.name,160)||!Array.isArray(p.nodes)||!Array.isArray(p.edges)||p.nodes.length>150||p.edges.length>22500)throw Error('بيانات المخطط غير صالحة');
  const nodes=p.nodes.map(n=>{
-  if(!validText(n.id,100)||!n.id||!['terminal','process','decision','document','text'].includes(n.type)||!validText(n.label,200)||!Number.isFinite(n.x)||!Number.isFinite(n.y)||!/^#[a-f0-9]{6}$/i.test(n.color))throw Error('شكل غير صالح');
+  if(!validText(n.id,100)||!n.id||!['terminal','io','process','decision','document','text'].includes(n.type)||!validText(n.label,200)||!Number.isFinite(n.x)||!Number.isFinite(n.y)||!/^#[a-f0-9]{6}$/i.test(n.color))throw Error('شكل غير صالح');
   return {id:n.id,type:n.type,label:n.label,x:Math.min(880,Math.max(80,n.x)),y:Math.min(605,Math.max(35,n.y)),color:n.color,font:['Tahoma','Helvetica','Arial','serif'].includes(n.font)?n.font:'sans-serif',size:[12,14,18,24,32].includes(n.size)?n.size:14,bold:n.bold===true};
  });
  const ids=new Set(nodes.map(n=>n.id));if(ids.size!==nodes.length)throw Error('شكل مكرر');

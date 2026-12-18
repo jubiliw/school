@@ -53,6 +53,13 @@
     {
       "term": 1,
       "unit": "التنسيق المتقدم والدوال",
+      "lesson": "التنسيق المتقدم",
+      "start": 94,
+      "end": 103
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
       "lesson": "الدوال المتقدمة",
       "start": 104,
       "end": 116
@@ -63,6 +70,13 @@
       "lesson": "مشروع الوحدة",
       "start": 117,
       "end": 117
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "ما البرنامج؟",
+      "start": 121,
+      "end": 129
     },
     {
       "term": 1,
@@ -431,6 +445,36 @@
       "program": "word",
       "task": "community-research-merge",
       "page": 89
+    },
+    {
+      "program": "sheets",
+      "task": "weekly-study",
+      "page": 101
+    },
+    {
+      "program": "sheets",
+      "task": "weekly-study",
+      "page": 102
+    },
+    {
+      "program": "sheets",
+      "task": "language-synonyms",
+      "page": 116
+    },
+    {
+      "program": "diagram",
+      "task": "two-number-mean",
+      "page": 127
+    },
+    {
+      "program": "diagram",
+      "task": "three-grade-mean",
+      "page": 128
+    },
+    {
+      "program": "diagram",
+      "task": "km-to-miles",
+      "page": 129
     }
   ]
 }
