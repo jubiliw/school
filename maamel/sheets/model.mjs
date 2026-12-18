@@ -45,6 +45,7 @@ export const tasks=[
  {id:'nutrition-filter',title:'فرز جدول التغذية وتصفيته',page:225,instructions:'استورد G8.S1.1.2_Nutrition_Table.xlsx وحوّل النطاق إلى جدول. جرّب تصفية الأطعمة الخمسة وفرز البوتاسيوم تنازليًا. امسح التصفية ثم افرز حسب الكربوهيدرات ثم الماء، وطبّق شرطي البوتاسيوم أكبر من ٢٠٠ والصوديوم أقل من ١٠٠. يفحص التصحيح آخر حالة للجدول.'},
  {id:'library-records',title:'قاعدة بيانات مكتبة المدرسة',page:227,instructions:'أنشئ جدولًا لبيانات المكتبة يتضمن عناوين الكتب وبيانات الاستعارة باستخدام أسماء تجريبية. جرّب الفرز والتصفية للإجابة عن أسئلتك الخمسة. يراجع المعلم تصميم الجداول والأسئلة والإجابات.'},
  {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
+ {id:'climate-if',title:'مقارنة حرارة الجزائر والبحرين',page:243,instructions:'قارن المتوسط السنوي في O5 وO6 باستخدام IF في B8. اعرض اسم البلد ذي المتوسط الأعلى. في B9 اعرض اسم البلد ذي المتوسط الأعلى للأشهر الثلاثة من H إلى J. جرّب تغيير درجة وشاهد النتيجة.'},
  {id:'grocery-if',title:'قائمة البقالة الشرطية',page:238,instructions:'في E4 استخدم IF لإظهار «مكلفة» إذا تجاوز مجموع الصنف في D4 خمسة ريالات وإلا «رخيصة». عبّئ الصيغة حتى E9.'},
  {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
  {id:'language-synonyms',title:'اختبار اللغة ودوال النص',page:116,instructions:'استخدم جدول النشاط المعاد بناؤه من صورة ص116. ادمج مترادفات كل مجموعة بفواصل باستخدام CONCAT في E4 وE7 وE11، واحسب أطوال النتائج باستخدام LEN في العمود F. استخدم COUNT في C13 لعدّ المترادفات المرقمة.'},
@@ -149,6 +150,13 @@ export function initial(task){
  if(id==='date-parts'){
   ['التاريخ','اليوم','الشهر','السنة'].forEach((raw,i)=>cells['ABCD'[i]+'1']={raw});
   birthDates.forEach((raw,i)=>cells['A'+(i+2)]={raw});
+ }
+ if(id==='climate-if'){
+  const rows=[
+   ['البلد','محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة','متوسط'],
+   ['الجزائر',11.2,11.9,12.8,14.7,17.7,21.3,24.6,25.2,23.2,19.4,15.2,12.1,'=AVERAGE(C5:N5)'],
+   ['البحرين',17.2,18,21.2,25.3,30,32.6,34.1,34.2,32.5,29.3,24.5,19.3,'=AVERAGE(C6:N6)']];
+  rows.forEach((row,i)=>row.forEach((v,j)=>cells['BCDEFGHIJKLMNO'[j]+(i+4)]={raw:String(v)}));
  }
  if(id==='grocery-if'){
   const values=[['لبن',2,19],['خبز',2,1],['عصير البرتقال',1,2.5],['تفاح',2,5],['بطاطس',3,1.95],['طماطم',1,3.95]];
@@ -260,9 +268,18 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
    const tests={'=':left===right,'<>':left!==right,'>':left>right,'<':left<right,'>=':left>=right,'<=':left<=right};
    if(!Object.hasOwn(tests,op)||![',',';'].includes(tokens[pos++]))throw error.value;
    function skip(){let depth=0,start=pos;while(pos<tokens.length){const v=tokens[pos];if(depth===0&&[')',',',';'].includes(v))break;pos++;if(v==='(')depth++;else if(v===')')depth--;}if(pos===start||depth!==0)throw error.value;}
-   let chosen;if(tests[op])chosen=sum();else skip();
+   function branchValue(){
+    const ref=tokens[pos];
+    if(/^[A-Z][1-9]\d{0,3}$/.test(ref)&&[',',';',')'].includes(tokens[pos+1])){
+     pos++;const value=evaluate(cells,ref,stack,cache);
+     if(Object.values(error).includes(value))throw value;
+     return value===''?0:value;
+    }
+    return sum();
+   }
+   let chosen;if(tests[op])chosen=branchValue();else skip();
    if(![',',';'].includes(tokens[pos++]))throw error.value;
-   if(tests[op])skip();else chosen=sum();
+   if(tests[op])skip();else chosen=branchValue();
    if(tokens[pos++]!==')')throw error.value;return chosen;
   }
   if(t==='TODAY'||t==='NOW'){
@@ -589,6 +606,17 @@ export function grade(state,task){
   if(id==='library-records')return result([[!!find(/عنوان|كتاب|كتب/),'حقل الكتاب'],[!!find(/طالب|مستعير|استعار|إعار/),'بيانات الاستعارة'],[data.length>=2,'سجلات بيانات تجريبية'],[data.some(r=>rowVisible(state.body,r))&&data.some(r=>!rowVisible(state.body,r)),'تصفية السجلات للإجابة عن سؤال']]);
   const k=find(/بوتاسيوم/),na=find(/صوديوم/),carb=find(/كربوهيدرات/),water=find(/الماء|ماء/),f=table.filters||{};
   return result([[data.length>1&&!!k&&!!na,'حقول التغذية والسجلات'],[carb&&water&&table.sortLevels?.[0]?.col===carb&&table.sortLevels?.[1]?.col===water,'الفرز حسب الكربوهيدرات ثم الماء'],[k&&f[k]?.operator==='greater'&&f[k].value===200,'شرط البوتاسيوم'],[na&&f[na]?.operator==='less'&&f[na].value===100,'شرط الصوديوم']]);
+ }
+ if(id==='climate-if'){
+  return result([['B8','CDEFGHIJKLMN'],['B9','HIJ']].map(([addr,cols])=>{
+   const matches=(data,expected)=>evaluate(data,addr)===expected;
+   const base={...cells};
+   for(const col of 'CDEFGHIJKLMN'){base[col+'5']={raw:'10'};base[col+'6']={raw:'20'};}
+   const raised={...base,...Object.fromEntries([...cols].map(col=>[col+'5',{raw:'60'}]))};
+   const outside={...base,C5:{raw:'999'}};
+   const ok=/^=\s*IF\s*\(/i.test(cells[addr]?.raw||'')&&matches(base,'البحرين')&&matches(raised,'الجزائر')&&matches(outside,addr==='B8'?'الجزائر':'البحرين');
+   return [ok,'مقارنة درجات الحرارة في '+addr];
+  }));
  }
  if(id==='grocery-if'){
   const rows=[4,5,6,7,8,9];return result(rows.map(r=>{const addr='E'+r;

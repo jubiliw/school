@@ -17,24 +17,39 @@ export function traceTurtle(source){
     for(let k=0;k<Number(m[2]);k++){vars.set(m[1],k);block(i+1,j,depth+1);}i=j-1;continue;
    }
    m=/^(\w+)\.(\w+)\((.*)\)$/.exec(stmt);if(!m||!aliases.has(m[1]))throw Error();
-   commands.push([m[1],m[2],m[3].split(',').map(s=>value(s.trim()))]);
+   commands.push([m[1],m[2],m[3].split(',').map(s=>value(s.trim())),m[3]]);
   }
  }
  try{block(0,lines.length,0);}catch{return null;}
- const actors=new Map(),segments=[],circles=[];
- for(const [id,op,args] of commands){
+ const actors=new Map(),segments=[],circles=[],arcs=[],labels=[];
+ for(const [id,op,args,raw] of commands){
   if(!actors.has(id))actors.set(id,{x:0,y:0,a:0,pen:true});const t=actors.get(id),[n,y]=args;
+  if(op==='write'){
+   const literal=/^\s*(["'])(.*?)\1(?:\s*,|\s*$)/u.exec(raw);
+   if(!literal)return null;
+   labels.push({text:literal[2],x:t.x,y:t.y});continue;
+  }
   if(['shape','shapesize','pencolor','fillcolor','color','pensize','hideturtle','showturtle'].includes(op))continue;
   if(op==='penup'||op==='up'){t.pen=false;continue;}if(op==='pendown'){t.pen=true;continue;}
   if(!Number.isFinite(n)||Math.abs(n)>2000)return null;
   if(['left','lt','right','rt'].includes(op)){t.a+=(op==='left'||op==='lt'?n:-n)*Math.PI/180;continue;}
-  if(op==='circle'&&args.length===1){if(t.pen&&n!==0)circles.push([t.x-n*Math.sin(t.a),t.y+n*Math.cos(t.a),Math.abs(n)]);continue;}
+  if(op==='circle'){
+   const extent=args.length===1?360:y;
+   if(args.length>2||!Number.isFinite(extent)||Math.abs(extent)>3600)return null;
+   const cx=t.x-n*Math.sin(t.a),cy=t.y+n*Math.cos(t.a);
+   if(t.pen&&n!==0){
+    if(Math.abs(extent)===360)circles.push([cx,cy,Math.abs(n)]);
+    else if(extent)arcs.push([cx,cy,Math.abs(n),extent]);
+   }
+   t.a+=Math.sign(n)*extent*Math.PI/180;
+   t.x=cx+n*Math.sin(t.a);t.y=cy-n*Math.cos(t.a);continue;
+  }
   let nx,ny;if(op==='goto'&&Number.isFinite(y)){nx=n;ny=y;}
   else if(['forward','fd','backward','bk'].includes(op)){const d=['fd','forward'].includes(op)?n:-n;nx=t.x+d*Math.cos(t.a);ny=t.y+d*Math.sin(t.a);}else return null;
   if(t.pen&&Math.hypot(t.x-nx,t.y-ny)>.01)segments.push([[t.x,t.y],[nx,ny]]);
   t.x=nx;t.y=ny;
  }
- return {segments,circles};
+ return {segments,circles,arcs,labels};
 }
 export function rectangle(segments){
  if(segments.length!==4)return false;

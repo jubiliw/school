@@ -33,3 +33,14 @@ test('page 156 figures are graded by geometry',()=>{
  assert.equal(grade({source:start+'t.circle(50)'},'circle-50').score,100);
  assert.equal(grade({source:start+'t.circle(25)'},'circle-50').score,50);
 });
+test('page 157 label is anchored in the actual square',()=>{
+ const square='from turtle import *\nt=Turtle()\nfor i in range(4):\n    t.forward(80)\n    t.left(90)\nt.penup()\nt.goto(25,25)\nt.write("هذا مربع",align="center",font=(12,"calibri"))';
+ assert.equal(grade({source:square},'labelled-square').score,100);
+ assert.ok(grade({source:square.replace('25,25','100,100')},'labelled-square').score<100);
+});
+test('page 158 arc updates position and heading for subsequent limbs',()=>{
+ const commands=['circle(70)','up()','goto(-30,80)','pendown()','circle(10)','up()','goto(30,80)','pendown()','circle(10)','up()','goto(-30,60)','pendown()','right(90)','circle(30,180)','up()','goto(0,0)','pendown()','right(180)','forward(250)','up()','goto(0,0)','pendown()','right(45)','forward(100)','up()','goto(0,0)','pendown()','right(270)','forward(100)','up()','goto(0,0)','pendown()','right(45)','forward(250)','right(45)','forward(100)','up()','backward(100)','pendown()','right(270)','forward(100)'];
+ const source='from turtle import *\nt=Turtle()\n'+commands.map(c=>'t.'+c).join('\n');
+ assert.equal(grade({source},'figure-turtle').score,100);
+ assert.ok(grade({source:source.replace('circle(30,180)','circle(30)')},'figure-turtle').score<100);
+});

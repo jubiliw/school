@@ -37,6 +37,8 @@ export const tasks=[
  ['math-mark','متغير درجة الرياضيات',139,'ضع درجة تدريبية في myGrade ثم اطبع قيمتها.'],
  ['day-weather','اليوم ودرجة الحرارة',145,'اقرأ اليوم ودرجة الحرارة باستخدام input ثم اطبعهما في رسالة توضح اليوم ودرجة الحرارة.'],
  ['triathlon-average','متوسط نقاط السباق الثلاثي',148,'اقرأ اسم الرياضي ورقمه ثم نتائج السباحة والدراجات والجري كأعداد عشرية. اطبع اسم الرياضي ومتوسط النتائج الثلاث.'],
+ ['labelled-square','مربع يحمل نصًا',157,'ارسم مربعًا واكتب «هذا مربع» داخله أو عند حدّه كما في صورة الكتاب.'],
+ ['figure-turtle','رسم شخص بالسلحفاة',158,'ارسم الرأس والعينين والفم ثم الجذع والذراعين والساقين كما في الكتاب. استدعِ penup() قبل الانتقال دون رسم.'],
  ['triangle-100','مثلث متطابق الأضلاع',156,'ارسم مثلثًا مغلقًا طول كل ضلع فيه 100 باستخدام السلحفاة.'],
  ['circle-50','دائرة بالسلحفاة',156,'ارسم دائرة واحدة نصف قطرها 50 باستخدام أمر circle.'],
  ['sum-inputs','مجموع عددين',145,'اقرأ عددين صحيحين باستخدام input ثم اطبع مجموعهما.'],
@@ -197,6 +199,33 @@ export function grade(s,id){
    if(consumed===input.length&&JSON.stringify(nums)===JSON.stringify(want)&&(id!=='seven-while'||trace.has('while'))&&(id!=='negative-for'||trace.has('for')))passed++;
   }catch{return {score:Math.round(100*passed/examples.length),feedback:'راجع تشغيل البرنامج. يمكن للمعلم مراجعة حلول تستخدم تراكيب إضافية.'}}
   return {score:Math.round(100*passed/examples.length),feedback:passed===examples.length?'طابقت النتائج تسلسل النشاط.':'راجع قيم الإدخال والحدود وترتيب النتائج.'};
+ }
+ if(id==='labelled-square'||id==='figure-turtle'){
+  const drawing=traceTurtle(s?.source);
+  if(!drawing)return {score:0,feedback:'راجع أوامر الرسم المكتوبة وشغّلها في المعمل.'};
+  const {segments,circles,arcs,labels}=drawing;
+  const length=([a,b])=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+  let checks;
+  if(id==='labelled-square'){
+   const square=rectangle(segments)&&segments.every(side=>Math.abs(length(side)-length(segments[0]))<0.01);
+   const captions=labels.filter(label=>label.text.trim().replace(/\s+/g,' ')==='هذا مربع');
+   const inside=label=>{
+    const crosses=segments.map(([[x,y],[u,v]])=>(u-x)*(label.y-y)-(v-y)*(label.x-x));
+    return crosses.every(c=>c>=-0.01)||crosses.every(c=>c<=0.01);
+   };
+   checks=[square,captions.length>0,square&&captions.some(inside)];
+  }else{
+   const at=(x,y,a,b)=>Math.hypot(x-a,y-b)<0.1;
+   const circleAt=(x,y,r)=>circles.some(([a,b,n])=>at(x,y,a,b)&&Math.abs(n-r)<0.1);
+   const end=100/Math.sqrt(2);
+   const line=(x,y,u,v)=>segments.some(([a,b])=>
+    (at(...a,x,y)&&at(...b,u,v))||(at(...b,x,y)&&at(...a,u,v)));
+   checks=[circleAt(0,70,70),circleAt(-30,90,10)&&circleAt(30,90,10),
+    arcs.some(([x,y,r,e])=>at(x,y,0,60)&&Math.abs(r-30)<0.1&&Math.abs(Math.abs(e)-180)<0.1),
+    line(0,0,0,-250),line(0,0,-end,-end)&&line(0,0,end,-end),
+    line(0,-250,-end,-250-end)&&line(0,-250,end,-250-end)];
+  }
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:id==='labelled-square'?'يُفحص شكل المربع والنص وموضعه.':'تُقارن مواضع أجزاء الجسم وأبعادها بمثال الصفحة 158.'};
  }
  if(id==='circle-50'||id==='triangle-100'){
   const drawing=traceTurtle(s?.source);

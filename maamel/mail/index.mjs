@@ -1,5 +1,5 @@
 import {verifyAttachment} from '../diagram/pdf.mjs';
-import {accounts,draft,deliver,initial} from './model.mjs';
+import {accounts,draft,deliver,initial,contactLists,includeList} from './model.mjs';
 export function mount(host,input,onChange){
  const s=structuredClone(input||initial()),root=document.createElement('section');root.dir='rtl';root.className='training-mail';host.replaceChildren(root);
  let view='البريد',folder='الوارد',active=null,query='';
@@ -21,8 +21,9 @@ export function mount(host,input,onChange){
   const folderName=field(side,'اسم المجلد الجديد','');btn(side,'إنشاء مجلد',()=>{const n=folderName.value.trim();if(n&&!['الوارد','المرسلة',...folders].includes(n))redraw(()=>{(s.folders[who]??=[]).push(n);});});
   if(view==='الأشخاص'){
    const name=field(main,'اسم جهة الاتصال',''),addr=select(main,'العنوان',accounts.filter(a=>a!==who),accounts.find(a=>a!==who),()=>{});
-   btn(main,'حفظ جهة الاتصال',()=>{if(name.value.trim())redraw(()=>{s.contacts[who]=[...contacts.filter(c=>c.address!==addr.value),{name:name.value.trim(),address:addr.value}];});});
-   for(const c of contacts){const p=el(main,'p',c.name+' · '+c.address);btn(p,'رسالة',()=>compose({...draft(),to:c.address}));btn(p,'حذف',()=>redraw(()=>s.contacts[who]=contacts.filter(x=>x!==c)));}return;
+   const group=select(main,'قائمة جهات الاتصال',['بلا قائمة',...contactLists],'بلا قائمة',()=>{});
+   btn(main,'حفظ جهة الاتصال',()=>{if(name.value.trim())redraw(()=>{s.contacts[who]=[...contacts.filter(c=>c.address!==addr.value),{name:name.value.trim(),address:addr.value,list:group.value}];});});
+   for(const c of contacts){const p=el(main,'p',[c.name,c.address,c.list].filter(Boolean).join(' · '));btn(p,'تعديل',()=>{name.value=c.name;addr.value=c.address;group.value=c.list||'بلا قائمة';name.focus();});btn(p,'رسالة',()=>compose({...draft(),to:c.address}));btn(p,'حذف',()=>redraw(()=>s.contacts[who]=contacts.filter(x=>x!==c)));}return;
   }
   if(view==='التقويم'){
    const title=field(main,'عنوان الحدث',''),date=field(main,'اليوم','');date.type='date';
@@ -33,6 +34,9 @@ export function mount(host,input,onChange){
    const d=s.drafts[who]??=draft();
    const possibles=el(main,'details');el(possibles,'summary','عناوين التدريب');el(possibles,'p',accounts.join(' ، '));
    for(const [k,label] of [['to','إلى'],['cc','نسخة'],['bcc','نسخة مخفية'],['subject','الموضوع'],['body','نص الرسالة']])field(main,label,d[k],v=>d[k]=v,k==='body'?'textarea':'input');
+   for(const list of contactLists){
+    if(contacts.some(c=>c.list===list))btn(main,'نسخة مخفية إلى '+list,()=>redraw(()=>includeList(d,contacts,list)));
+   }
    const pdf=el(el(main,'label','إرفاق مخطط PDF من معامل'),'input');pdf.type='file';pdf.accept='.pdf';
    pdf.onchange=async()=>{try{const f=pdf.files[0];if(!f)return;if(f.size>150000)throw Error('حجم المرفق يتجاوز 150 كيلوبايت');const data=new Uint8Array(await f.arrayBuffer());verifyAttachment(data);
     const attachment={name:f.name.slice(0,160),data:btoa(Array.from(data,b=>String.fromCharCode(b)).join(''))};d.attachment=attachment;save();draw();

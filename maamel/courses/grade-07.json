@@ -207,6 +207,21 @@
   ],
   "activities": [
     {
+      "program": "sheets",
+      "task": "climate-if",
+      "page": 243
+    },
+    {
+      "program": "review",
+      "task": "mail-tools",
+      "page": 216
+    },
+    {
+      "program": "review",
+      "task": "turtle-tools",
+      "page": 159
+    },
+    {
       "program": "windows",
       "task": "school-folders",
       "page": 36
@@ -320,6 +335,16 @@
       "program": "python",
       "task": "circle-50",
       "page": 156
+    },
+    {
+      "program": "python",
+      "task": "labelled-square",
+      "page": 157
+    },
+    {
+      "program": "python",
+      "task": "figure-turtle",
+      "page": 158
     },
     {
       "program": "python",

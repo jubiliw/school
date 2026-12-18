@@ -73,4 +73,6 @@ class Turtle:
             self.left(turn)
         self.right(turn / 2)
     def write(self, text, move=False, align="left", font=("Arial", 12)):
+        if isinstance(font[0], (int, float)) and isinstance(font[1], str):
+            font = (font[1], font[0])
         send(["text", self.key, self.x, self.y, str(text), self.ink, align, font[0], font[1]])

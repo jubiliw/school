@@ -83,3 +83,10 @@ test('pie labels and totals may come from nonadjacent rows and respond to edits'
  c.B10.raw='6';assert.deepEqual(chartData(c,'B7:C7;B10:C10').series[0].points,[6,10]);
  assert.throws(()=>chartData(c,'B7:C7,B10:D10'));
 });
+test('annual and three-month climate comparisons track different ranges',()=>{
+ const s=initial('climate-if'),cells=s.body.cells;
+ cells.B8={raw:'=IF(O5>O6,B5,B6)'};
+ cells.B9={raw:'=IF(AVERAGE(H5:J5)>AVERAGE(H6:J6),B5,B6)'};
+ assert.equal(grade(s,'climate-if').score,100);
+ cells.B9={...cells.B8};assert.equal(grade(s,'climate-if').score,50);
+});
