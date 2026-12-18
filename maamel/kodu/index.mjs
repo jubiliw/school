@@ -1,8 +1,8 @@
-import {initial,start,step,size,kinds,actors,directions} from './model.mjs';
+import {initial,start,step,size,kinds,actors,directions,sculpt} from './model.mjs';
 const icons={cycle:'🚲',heart:'♥',ink:'●',rover:'🚙',apple:'🍎',rock:'🪨',fish:'🐟',grass:'🌿',star:'⭐'};
 export function mount(host,input,onChange){
  const world=structuredClone(input||initial()),root=document.createElement('section');root.dir='rtl';host.replaceChildren(root);
- let tool='object',kind='cycle',selected=null,run=null;
+ let radius=0,tool='object',kind='cycle',selected=null,run=null;
  function add(parent,tag,title){const el=document.createElement(tag);if(title)el.textContent=title;parent.append(el);return el;}
  function btn(parent,title,fn){const b=add(parent,'button',title);b.type='button';b.onclick=fn;return b;}
  function save(){onChange(structuredClone(world));}
@@ -24,8 +24,7 @@ export function mount(host,input,onChange){
   if(run)return;cursor={x,y};const tile=world.terrain[y*size+x],obj=world.objects.find(o=>o.x===x&&o.y===y);
   if(tool==='object'&&!obj)world.objects.push({id:crypto.randomUUID(),kind,x,y,rules:[]});
   if(tool==='remove'&&obj)world.objects.splice(world.objects.indexOf(obj),1);
-  if(tool==='up')tile.height=Math.min(4,tile.height+1);
-  if(tool==='down')tile.height=Math.max(-4,tile.height-1);
+  if(tool==='up'||tool==='down')sculpt(world,x,y,tool,radius);
   if(tool==='water')tile.water=!tile.water;
   if(tool==='program')selected=obj?.id;
   save();controls();paint();
@@ -39,6 +38,7 @@ export function mount(host,input,onChange){
   btn(bar,run?'العودة للتحرير':'▶ تشغيل',()=>{run=run?null:start(world);controls();paint();board.focus();});
   if(run){for(const [k,t] of Object.entries({...Object.fromEntries(Object.keys(directions).map(k=>[k,k])),c:'C',' ':'مسافة'}))btn(panel,t,()=>key(k));return;}
   options(bar,'أداة ',{object:'إضافة كائن',up:'رفع التضاريس',down:'خفض التضاريس',water:'ماء',program:'برمجة كائن',remove:'حذف كائن'},tool,v=>{tool=v;controls();});
+  if(tool==='up'||tool==='down')options(bar,'حجم الفرشاة المستديرة ',{0:'خلية',2:'متوسط',4:'كبير'},String(radius),v=>radius=Number(v));
   if(tool==='object')options(bar,'الكائن ',kinds,kind,v=>kind=v);
   if(tool!=='program')return;
   const obj=world.objects.find(o=>o.id===selected);
