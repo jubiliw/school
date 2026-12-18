@@ -1,4 +1,4 @@
-import {initial,start,step,size,kinds,actors,directions,sculpt} from './model.mjs';
+import {initial,start,step,size,kinds,actors,directions,sculpt,toggleWater} from './model.mjs';
 const icons={cycle:'🚲',heart:'♥',ink:'●',rover:'🚙',apple:'🍎',rock:'🪨',fish:'🐟',grass:'🌿',star:'⭐'};
 export function mount(host,input,onChange){
  const world=structuredClone(input||initial()),root=document.createElement('section');root.dir='rtl';host.replaceChildren(root);
@@ -21,11 +21,11 @@ export function mount(host,input,onChange){
   }score.textContent=run?'النقاط '+run.points:'الموضع '+(cursor.x+1)+'، '+(cursor.y+1);
  }
  function edit(x,y){
-  if(run)return;cursor={x,y};const tile=world.terrain[y*size+x],obj=world.objects.find(o=>o.x===x&&o.y===y);
+  if(run)return;cursor={x,y};const obj=world.objects.find(o=>o.x===x&&o.y===y);
   if(tool==='object'&&!obj)world.objects.push({id:crypto.randomUUID(),kind,x,y,rules:[]});
   if(tool==='remove'&&obj)world.objects.splice(world.objects.indexOf(obj),1);
   if(tool==='up'||tool==='down')sculpt(world,x,y,tool,radius);
-  if(tool==='water')tile.water=!tile.water;
+  if(tool==='water')toggleWater(world.terrain,y*size+x);
   if(tool==='program')selected=obj?.id;
   save();controls();paint();
  }

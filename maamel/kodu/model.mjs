@@ -16,24 +16,33 @@ export function sculpt(world,x,y,tool,radius=0){
   }
  }
 }
-export function hasCentralLake(terrain){
- if(terrain.length!==size*size)return false;
- const center=(size-1)/2;
- return terrain.some((tile,i)=>{
-  const x=i%size,y=Math.floor(i/size);
-  if(!tile.water||Math.abs(x-center)>2||Math.abs(y-center)>2)return false;
-  const pending=[i],visited=new Set([i]);
-  for(let n=0;n<pending.length;n++){
-   const j=pending[n],col=j%size,row=Math.floor(j/size);
-   if(col===0||row===0||col===size-1||row===size-1)return false;
-   for(const k of [j-1,j+1,j-size,j+size]){
-    if(visited.has(k)||terrain[k].height>tile.height)continue;
-    visited.add(k);pending.push(k);
-   }
+function basin(terrain,i){
+ const pending=[i],visited=new Set(pending);
+ for(let n=0;n<pending.length;n++){
+  const j=pending[n],col=j%size,row=Math.floor(j/size);
+  if(col===0||row===0||col===size-1||row===size-1)return [];
+  for(const k of [j-1,j+1,j-size,j+size]){
+   if(visited.has(k)||terrain[k].height>terrain[i].height)continue;
+   visited.add(k);pending.push(k);
   }
-  return true;
- });
+ }
+ return pending;
 }
+export function toggleWater(terrain,i){
+ const area=basin(terrain,i),water=!terrain[i].water;
+ for(const cell of area.length?area:[i])terrain[cell].water=water;
+}
+function centralLakeCells(terrain){
+ const cells=new Set();
+ if(terrain.length!==size*size)return cells;
+ const center=(size-1)/2;
+ for(let i=0;i<terrain.length;i++){
+  if(!terrain[i].water||cells.has(i)||Math.abs(i%size-center)>2||Math.abs(Math.floor(i/size)-center)>2)continue;
+  for(const cell of basin(terrain,i))if(terrain[cell].water)cells.add(cell);
+ }
+ return cells;
+}
+export function hasCentralLake(terrain){return centralLakeCells(terrain).size>0;}
 export function start(world){return {world:structuredClone(world),points:0,jumping:new Set(),contacts:new Set()};}
 export const directions={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0],w:[0,-1],s:[0,1],d:[1,0],a:[-1,0]};
 export function step(run,key){
@@ -65,7 +74,11 @@ export function grade(s,task){
   const goals=fish?[['arrows','move'],['star','score',2],['grass','score',-1]]:[['wasd','move'],['arrows','slow'],['c','jump'],['heart','score',1],['ink','score',-1]];
   const matches=rulesets.map(rs=>goals.map(([when,act,points])=>rs.some(r=>r.when===when&&r.act===act&&(points===undefined||r.points===points))));
   checks=matches.sort((a,b)=>b.filter(Boolean).length-a.filter(Boolean).length)[0]||goals.map(()=>false);
-  checks.push(...(fish?[hasCentralLake(terrain),count('grass')===4,count('star')===3]:[count('heart')>0,count('ink')>0]));
+  if(fish){
+   const lake=centralLakeCells(terrain);
+   const inside=o=>Number.isInteger(o.x)&&Number.isInteger(o.y)&&o.x>=0&&o.x<size&&lake.has(o.y*size+o.x);
+   checks.push(lake.size>0,...[['fish',1],['grass',4],['star',3]].map(([kind,n])=>count(kind)===n&&objects.filter(o=>o.kind===kind).every(inside)));
+  }else checks.push(count('heart')>0,count('ink')>0);
  }
  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'تُفحص تضاريس العالم وكائناته وقواعد الشخصية بحسب المهمة.'};
 }
