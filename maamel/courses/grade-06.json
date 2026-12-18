@@ -651,6 +651,16 @@
     },
     {
       "program": "robot",
+      "task": "sense-15",
+      "page": 339
+    },
+    {
+      "program": "robot",
+      "task": "sense-red",
+      "page": 342
+    },
+    {
+      "program": "robot",
       "task": "stop-before-rock",
       "page": 347
     },

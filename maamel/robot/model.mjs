@@ -13,6 +13,8 @@ export const tasks=[
  ['signal-brown','التوقف على الأسود',375,'أضف مساحتين بنية وسوداء إلى الخريطة. برمج الحركة وإضاءة الضوء الأحمر على البني، ثم التوقف على الأسود.'],
  ['green-signal','إشارة مستشعر اللون',362,'برمج الروبوت للتحرك من النقطة A. اجعله يومض بالأخضر عند قراءة سطح أخضر وبالبرتقالي عند قراءة أي لون آخر.'],
 
+ ['sense-15','اختبار مستشعر الموجات فوق الصوتية',339,'قد الروبوت للأمام بسرعة ٣٠٪ وانتظر حتى تصبح قراءة المسافة أقل من ١٥ سم. اعرض قراءات المستشعرات وقارن المسافة قبل الحركة وعند التوقف.'],
+ ['sense-red','اختبار مستشعر اللون',342,'قد الروبوت للأمام بسرعة ٣٠٪ وانتظر حتى يقرأ اللون الأحمر. افتح قراءات المستشعرات وراقب تغيّر اللون على الشرائط.'],
  ['stop-before-rock','توقّف قبل العائق',347,'برمج الروبوت ليتقدم وينتظر حتى تصبح المسافة أمامه أقل من ٢٠ سم ثم أوقف المحركات. حرّك العائق وأعد اختبار البرنامج.'],
  ['stop-on-yellow','توقّف عند اللون الأصفر',347,'حرّك الروبوت للأمام حتى يكتشف المستشعر المساحة الصفراء ثم أوقفه.'],
 
@@ -44,7 +46,7 @@ export const tasks=[
  ['two-circles','دائرتان على خط',299,'تقدم على خط وارسم دائرتين مختلفتي الحجم بلبنتي توجيه، مع تقدم مستقيم بينهما ثم بعدهما.'],
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=(task)=>task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:['stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
+export const initial=(task)=>task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:['sense-15','stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['sense-red','stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
 export function grade(s,id){
  const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
  if(id==='guard'||id==='obstacle-turn'){
@@ -66,6 +68,14 @@ export function grade(s,id){
  if(id==='green-signal'){
   const lights=r.trace.filter(e=>e.op==='evLight'),onGreen=e=>sensors(s.objects,e).color.toLowerCase()==='#00ff00';
   return assess([['تحرك الروبوت',r.valid&&r.frames.length>0],['وميض أخضر على الأخضر',lights.some(e=>onGreen(e)&&e.lamp==='green'&&e.mode==='flash')],['وميض برتقالي في غير ذلك',lights.some(e=>!onGreen(e)&&e.lamp==='orange'&&e.mode==='flash')],['متابعة اللون أثناء الحركة',r.valid&&lights.some(onGreen)&&lights.some(e=>!onGreen(e))&&lights.every(e=>e.mode==='flash'&&e.lamp===(onGreen(e)?'green':'orange'))]]);
+ }
+ if(id==='sense-15'||id==='sense-red'){
+  const distance=id==='sense-15';
+  const index=r.trace.findIndex(e=>e.op===(distance?'waitRange':'waitColor'));
+  const wait=r.trace[index];
+  const drive=r.trace.slice(0,Math.max(0,index)).filter(e=>e.op==='motorsOn'||e.op==='motorsOff').at(-1);
+  const target=distance?wait?.limit===15:wait?.target==='#ff0000';
+  return assess([['القيادة للأمام بسرعة ٣٠٪',drive?.op==='motorsOn'&&drive.speed===30],['ضبط شرط المستشعر',target],['بلوغ الهدف أثناء القيادة',target&&r.valid&&wait.reached&&!wait.startedAtTarget&&Math.hypot(wait.toX-wait.x,wait.toY-wait.y)>0&&r.x===wait.toX&&r.y===wait.toY]]);
  }
  if(['stop-25','stop-red','stop-green','stop-before-rock','stop-on-yellow'].includes(id)){
   const range=['stop-25','stop-before-rock'].includes(id),op=range?'waitRange':'waitColor',idx=r.trace.findIndex(e=>e.op===op),e=r.trace[idx];
