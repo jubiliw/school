@@ -17,6 +17,13 @@
     },
     {
       "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "مشروع الوحدة",
+      "start": 54,
+      "end": 55
+    },
+    {
+      "term": 1,
       "unit": "معالجة النصوص المتقدمة",
       "lesson": "دمج المراسلات",
       "start": 68,
@@ -205,6 +212,16 @@
       "program": "windows",
       "task": "mouse-buttons",
       "page": 48
+    },
+    {
+      "program": "windows",
+      "task": "design-desktop",
+      "page": 55
+    },
+    {
+      "program": "windows",
+      "task": "protect-file",
+      "page": 51
     },
     {
       "program": "windows",

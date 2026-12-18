@@ -26,6 +26,8 @@ export const tasks = [
   {id:'restore-display',title:'تغيير الإعدادات واستعادتها',page:38,instructions:'لاحظ الدقة الأصلية ثم احتفظ بدقة 800×600. استكشف حجم الرموز، واختر يومًا تدريبيًا من تقويم هذا العام وخلفية أخرى، ثم استعد الدقة الأصلية.'},
   {id:'printer-help',title:'البحث عن مساعدة للطباعة',page:28,instructions:'من بدء افتح الحصول على التعليمات. صف مشكلة الطباعة وأكدها ثم اختر موضوع الطابعة واتبع خطواته. تحقق من النتيجة بصفحة اختبار داخل المعمل.'},
   {id:'desktop-order',title:'استعادة ترتيب سطح المكتب',page:50,instructions:'أعد شريط المهام إلى أسفل الشاشة. أظهر أيقونات سطح المكتب، واختر حجمًا متوسطًا ورتبها بالاسم.'},
+  {id:'design-desktop',title:'تصميم واجهة نظام تشغيل',page:55,instructions:'افتح الرسام وارسم شاشة حاسب وصمّم سطح مكتبها وأيقوناتها، ثم احفظ الرسم في المستندات. يتحقق المعمل من حفظ الرسم، ويراجع المعلم تصميمك.'},
+  {id:'protect-file',title:'جعل ملف للقراءة فقط',page:51,instructions:'طبّق إجراء القراءة فقط المذكور في التدريب السادس. أنشئ ملفًا نصيًا في المستندات، ثم افتح خصائصه وفعّل القراءة فقط. افتح الملف وجرّب حفظ تغيير فيه.'},
   {id:'mouse-buttons',title:'استعادة وظيفة زر الفأرة',page:48,instructions:'افحص تعيين الزر الأساسي في إعدادات الفأرة وأعد الاختيار إلى الزر الأيسر، ثم جرّب الزرين في مساحة الاختبار واكتب خطوات الحل.'},
   {id:'pin-apps',title:'تثبيت التطبيقات في بدء وشريط المهام',page:37,instructions:'ثبّت الرسام وMicrosoft Edge وPowerPoint على شريط المهام، وثبّت الحاسبة وWord وExcel في قائمة بدء. افتح خيارات التطبيق لتغيير موضع تثبيته.'},
   {id:'jpeg-preview',title:'معاينة رسم بصيغة JPEG',page:38,instructions:'ارسم شكلًا في الرسام واحفظه باسم تختاره بصيغة JPEG في مجلد الصور. أغلق الرسام وافتح مجلد الصور، ثم فعّل جزء المعاينة وحدد الرسم دون فتحه. افتح خصائصه وسجّل نوع الملف وموقعه وحجمه وتاريخي إنشائه وتعديله.'},
@@ -113,6 +115,7 @@ export function valid(s){
         }
         for(const id of visited)rootOf.set(id,rootOf.get(current.id))
       }
+      if(['hidden','readOnly'].some(key=>n[key]!==undefined&&typeof n[key]!=='boolean'))return false
       const nameKey=JSON.stringify([n.parent,key(n.name)])
       if(n.parent!=='bin'&&names.has(nameKey))return false
       names.add(nameKey)
@@ -192,7 +195,11 @@ export function apply(state,op){
   }else{
     if(!n||core.has(n.id))err('اختر ملفًا أو مجلدًا.')
     if(ancestors(s,n.id).includes('bin')&&!['restore','purge'].includes(type))err('استعد العنصر أولًا.')
-    if(type==='measure'){
+    if(n.readOnly&&['write','draw'].includes(type))err('هذا الملف للقراءة فقط. أزل السمة من خصائصه لحفظ التغييرات.')
+    if(type==='attributes'){
+      if(typeof op.hidden!=='boolean'||typeof op.readOnly!=='boolean'||n.kind==='folder')err('سمات الملف غير صالحة.')
+      n.hidden=op.hidden;n.readOnly=op.readOnly
+    }else if(type==='measure'){
       const entry=n.kind==='archive'&&n.entries.find(e=>e.id===op.entryId)
       if(!entry||!['text','drawing'].includes(entry.kind))err('اختر ملف نص أو رسم مضغوطًا.')
       const {raw,packed,saving}=op.values||{}
@@ -265,7 +272,12 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='mouse-buttons'){
+  if(task==='design-desktop'){
+    add('رسم من عمل الطالب محفوظ في المستندات',s.nodes.some(n=>n.kind==='drawing'&&ancestors(s,n.id).includes('docs')&&n.strokes.some(st=>st.points.length>1)))
+  }else if(task==='protect-file'){
+    add('ملف نصي محفوظ في المستندات',children(s,'docs').some(n=>n.kind==='text'))
+    add('سمة القراءة فقط مفعلة على الملف',children(s,'docs').some(n=>n.kind==='text'&&n.readOnly))
+  }else if(task==='mouse-buttons'){
     add('استعادة الزر الأيسر بوصفه الزر الأساسي',s.settings.primaryButton==='left')
   }else if(task==='pin-apps'){
     for(const [place,ids] of Object.entries({barPins:['paint','web','slides'],startPins:['calc','word','sheets']})){

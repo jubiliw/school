@@ -182,3 +182,15 @@ test('reversed mouse assignment and pupil explanation survive reopening',()=>{
   assert.equal(grade(restored,'mouse-buttons').score,100)
   assert.throws(()=>apply(state,{type:'settings',settings:{primaryButton:'other'}}))
 })
+test('file attributes survive reopening and enforce write protection',()=>{
+  let state=apply(initial('protect-file'),{type:'create',kind:'text',parent:'docs',name:'ملف.txt',content:'أصل'})
+  const id=state.nodes.at(-1).id
+  state=apply(state,{type:'attributes',id,hidden:true,readOnly:true})
+  state=JSON.parse(JSON.stringify(state))
+  assert.equal(state.nodes.at(-1).hidden,true)
+  assert.equal(grade(state,'protect-file').score,100)
+  assert.throws(()=>apply(state,{type:'write',id,content:'تعديل'}),/للقراءة فقط/)
+  assert.equal(state.nodes.at(-1).content,'أصل')
+  state=apply(state,{type:'attributes',id,hidden:false,readOnly:false})
+  assert.equal(apply(state,{type:'write',id,content:'تعديل'}).nodes.at(-1).content,'تعديل')
+})

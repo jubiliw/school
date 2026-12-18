@@ -36,6 +36,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   let view='icons',settingsPane='display',brush='pen',paintFile=false,backStack=[],forwardStack=[]
   const gridNumbers=new Intl.NumberFormat('ar-SA')
   const lookup=id=>state.nodes.find(n=>n.id===id)
+  function visibleChildren(parent){return children(state,parent).filter(n=>!n.hidden||state.settings.showHidden)}
   function report(msg){status.textContent=msg}
   function commit(op){
     try{const next=apply(state,op);state=next;onChange(structuredClone(next));return true}catch(e){report(e.message);return false}
@@ -163,6 +164,15 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         form.append(h('p',label+' · '+values[key]))
         if(record){const field=h('input');field.maxLength=200;field.ariaLabel='سجّل '+label;field.placeholder=field.ariaLabel;field.value=state.propertyRecord?.id===n.id?state.propertyRecord.values[key]:'';form.append(field);inputs[key]=field}
       }
+      if(n.kind!=='folder'&&dir!=='bin'){
+        const fields={}
+        for(const [key,text] of [['hidden','مخفي'],['readOnly','للقراءة فقط']]){
+          const label=h('label',text),box=h('input');box.type='checkbox';box.checked=!!n[key];label.prepend(box);form.append(label);fields[key]=box
+        }
+        form.append(btn('تطبيق السمات',()=>{
+          if(commit({type:'attributes',id:n.id,hidden:fields.hidden.checked,readOnly:fields.readOnly.checked})){selected='';closeModal();render()}
+        }))
+      }
       if(record)form.append(btn('حفظ جدول الخصائص',()=>{const answers=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value]));if(commit({type:'record-properties',id:n.id,values:answers}))closeModal()}))
       close.textContent='إغلاق';form.append(close)
     })
@@ -200,6 +210,9 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     if(taskId==='green-project')top.append(btn('جدول خصائص المشروع',()=>showInventory(dir)))
     const display=h('div',undefined,'wm-tools');display.hidden=true
     for(const [key,label] of [['icons','أيقونات'],['rows','قائمة'],['details','تفاصيل']])display.append(btn(label,()=>{view=key;render()}))
+    const hidden=btn('العناصر المخفية',()=>{
+      if(commit({type:'settings',settings:{showHidden:!state.settings.showHidden}})){selected='';render()}
+    });hidden.setAttribute('aria-pressed',String(!!state.settings.showHidden));display.append(hidden)
     const preview=h('section');preview.setAttribute('aria-label','جزء المعاينة')
     function drawPreview(){
       preview.replaceChildren();preview.hidden=!state.settings.preview
@@ -226,7 +239,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     grid.ondragover=e=>e.preventDefault();grid.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-maamel-node');if(id&&dir!=='bin'&&commit({type:'move',id,parent:dir}))render()}
     function dropInto(el,id){el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.stopPropagation();e.preventDefault();const item=e.dataTransfer.getData('application/x-maamel-node');if(item&&commit(id==='bin'?{type:'trash',id:item}:{type:'move',id:item,parent:id}))render()}}
     ;[...side.children].forEach((el,i)=>dropInto(el,roots[i]))
-    for(const n of children(state,dir)){
+    for(const n of visibleChildren(dir)){
       const tile=btn('',()=>{selected=n.id;grid.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));tile.setAttribute('aria-pressed','true');ribbon.replaceChildren();buttons(cmds(),ribbon);drawPreview()},'wm-tile')
       tile.setAttribute('aria-pressed',String(n.id===selected));tile.append(h('span',icons[n.kind],'wm-ico'),h('span',n.name))
       if(view==='details'){
@@ -240,7 +253,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       if(n.kind==='folder'&&dir!=='bin')dropInto(tile,n.id);grid.append(tile)
     }
     if(!grid.children.length)grid.append(h('p','المجلد فارغ','wm-empty'))
-    split.append(side,grid);body.append(split,preview,h('div',gridNumbers.format(children(state,dir).length)+' عناصر','wm-footer'))
+    split.append(side,grid);body.append(split,preview,h('div',gridNumbers.format(visibleChildren(dir).length)+' عناصر','wm-footer'))
   }
   function saveDrawing(){
     if(!drawing.length){report('ارسم في اللوحة أولًا.');return}
@@ -384,7 +397,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     if(!theme[bg]){const pic=lookup(bg);if(pic?.kind==='drawing'){const c=h('canvas');c.width=800;c.height=440;paintCanvas(c,pic.strokes);desk.style.backgroundImage='url('+c.toDataURL()+')'}}
     const shortcuts=h('div',undefined,'wm-shortcuts')
     for(const [title,action] of [['🗂 مستكشف الملفات',()=>openDir('docs')],['🗑 سلة المحذوفات',()=>openDir('bin')]])shortcuts.append(btn(title,action))
-    for(const n of children(state,'desktop'))shortcuts.append(btn(icons[n.kind]+' '+n.name,()=>{dir='desktop';openFile(n.id)}))
+    for(const n of visibleChildren('desktop'))shortcuts.append(btn(icons[n.kind]+' '+n.name,()=>{dir='desktop';openFile(n.id)}))
     if(taskId==='shortcut-race'){
       shortcuts.append(btn(raceStarted===null?'ابدأ التوقيت':'أعد بدء التوقيت',()=>{
         raceStarted=performance.now();app='';dir='desktop';selected='';backStack=[];forwardStack=[];render();report('افتح ملف الوقت بالطريقة المطلوبة.')
