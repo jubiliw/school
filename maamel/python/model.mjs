@@ -36,13 +36,16 @@ export const tasks=[
  ['turtle-free','رسم هندسي من اختيارك',160,'أنشئ شكلًا خاصًا بك يجمع الحركة والدوران. اجعل الرسم يتضمن خطين على الأقل في اتجاهين مختلفين.'],
  ['math-mark','متغير درجة الرياضيات',139,'ضع درجة تدريبية في myGrade ثم اطبع قيمتها.'],
  ['day-weather','اليوم ودرجة الحرارة',145,'اقرأ اليوم ودرجة الحرارة باستخدام input ثم اطبعهما في رسالة توضح اليوم ودرجة الحرارة.'],
+ ['triathlon-average','متوسط نقاط السباق الثلاثي',148,'اقرأ اسم الرياضي ورقمه ثم نتائج السباحة والدراجات والجري كأعداد عشرية. اطبع اسم الرياضي ومتوسط النتائج الثلاث.'],
+ ['triangle-100','مثلث متطابق الأضلاع',156,'ارسم مثلثًا مغلقًا طول كل ضلع فيه 100 باستخدام السلحفاة.'],
+ ['circle-50','دائرة بالسلحفاة',156,'ارسم دائرة واحدة نصف قطرها 50 باستخدام أمر circle.'],
  ['sum-inputs','مجموع عددين',145,'اقرأ عددين صحيحين باستخدام input ثم اطبع مجموعهما.'],
  ['sales-average','متوسط مبيعات أربعة أيام',151,'اقرأ أربع كميات ثم احسب متوسطها واطبعه.'],
  ['marks-average','متوسط درجات ثلاث مواد',151,'اقرأ ثلاث درجات ثم اطبع المتوسط الحسابي.'],
  ['device-payments','مشروع أقساط الجهاز',161,'اقرأ سعري الجهاز والملحقات، ثم اطبع المجموع والدفعة المقدمة (٣٠٪) وقيمة كل قسط من الأقساط الستة.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const initial=()=>({name:'main.py',source:'',stdin:''});
-const cases={'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
+const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
  if(id==='fruit-order'||id==='number-keys'){
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -195,6 +198,19 @@ export function grade(s,id){
   }catch{return {score:Math.round(100*passed/examples.length),feedback:'راجع تشغيل البرنامج. يمكن للمعلم مراجعة حلول تستخدم تراكيب إضافية.'}}
   return {score:Math.round(100*passed/examples.length),feedback:passed===examples.length?'طابقت النتائج تسلسل النشاط.':'راجع قيم الإدخال والحدود وترتيب النتائج.'};
  }
+ if(id==='circle-50'||id==='triangle-100'){
+  const drawing=traceTurtle(s?.source);
+  if(!drawing)return {score:0,feedback:'راجع برنامج الرسم وشغّله.'};
+  const {segments,circles}=drawing;
+  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  if(id==='circle-50'){
+   const single=segments.length===0&&circles.length===1;
+   return {score:single?(Math.abs(circles[0][2]-50)<0.01?100:50):0,feedback:'يُفحص وجود دائرة واحدة ونصف قطرها.'};
+  }
+  const three=segments.length===3&&circles.length===0;
+  const checks=[three,three&&segments.every(([,end],i)=>distance(end,segments[(i+1)%3][0])<0.01),three&&segments.every(([a,b])=>Math.abs(distance(a,b)-100)<0.01)];
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'تُفحص الأضلاع الثلاثة واتصالها وطول كل ضلع.'};
+ }
  if(id==='turtle-free'||id==='turtle-rectangle'){
   const trace=traceTurtle(s?.source);
   if(!trace)return {score:0,feedback:'شغّل الرسم وراجعه مع المعلم إذا استخدمت أوامر إضافية.'};
@@ -209,6 +225,10 @@ export function grade(s,id){
   const out=lines.flat().join(' '),nums=(out.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number),sum=inputs.reduce((a,b)=>a+b,0);
   let ok=false;
   if(id==='math-mark')ok=typeof vars.get('myGrade')==='number'&&nums.includes(vars.get('myGrade'))&&/\bprint\s*\([^\n#]*\bmyGrade\b/.test(s.source);
+  else if(id==='triathlon-average'){
+   const mean=(inputs[2]+inputs[3]+inputs[4])/3;
+   ok=out.includes(inputs[0])&&nums.some(n=>Math.abs(n-mean)<0.005);
+  }
   else if(id==='day-weather')ok=out.includes(inputs[0])&&nums.includes(inputs[1]);
   else{
    const want=id==='device-payments'?[sum,sum*.3,sum*.7/6]:[id==='sum-inputs'?sum:sum/inputs.length];

@@ -19,3 +19,17 @@ test('grade-nine sequence tasks use mutated data, negative indexes and immutable
  assert.equal(grade({source:tuple},'student-tuple').score,100);
  assert.equal(grade({source:tuple+'\nInfo[0]="تعديل"'},'student-tuple').score,0);
 });
+test('triathlon uses three decimal scores and the athlete name',()=>{
+ const source='name=input()\nnumber=int(input())\na=float(input())\nb=float(input())\nc=float(input())\nprint((a+b+c)/3,name)';
+ assert.equal(grade({source},'triathlon-average').score,100);
+ assert.equal(grade({source:source.replace('(a+b+c)/3','(number+b+c)/3')},'triathlon-average').score,0);
+ assert.equal(grade({source:source.replace('/3,name','/3')},'triathlon-average').score,0);
+});
+test('page 156 figures are graded by geometry',()=>{
+ const start='from turtle import *\nt=Turtle()\n';
+ const triangle=start+'for i in range(3):\n    t.forward(100)\n    t.left(120)';
+ assert.equal(grade({source:triangle},'triangle-100').score,100);
+ assert.ok(grade({source:triangle.replace('120','90')},'triangle-100').score<100);
+ assert.equal(grade({source:start+'t.circle(50)'},'circle-50').score,100);
+ assert.equal(grade({source:start+'t.circle(25)'},'circle-50').score,50);
+});
