@@ -1,3 +1,5 @@
+import {gradeMaze} from './maze.mjs';
+import {gradeRoad,roadScene} from './road.mjs';
 import {parkingChecks,parkingStart} from './parking.mjs';
 import {patternChecks} from './patterns.mjs';
 import {houseChecks} from './house.mjs';
@@ -5,14 +7,18 @@ import {sensors,defaultObjects} from './scene.mjs';
 import {run,assess,near} from '../scratch/runtime.mjs';
 export const tasks=[
  ['obstacle-turn','الانعطاف عند العوائق',376,'ضع العوائق المثلثة والمستطيلة كما في خريطة الكتاب واعرض مسار الروبوت. اجعله يستدير يمينًا ٩٠ درجة عند اكتشاف عائق على مسافة ١٠ سم أو أقل.'],
+ ['exit-maze','الخروج من المتاهة',377,'أنشئ متاهة بعوائق مستطيلة وفتحة في أعلاها. ضع مساحة حمراء داخل المتاهة وأخرى صفراء خارجها، ثم استخدم مستشعري المسافة واللون للخروج والتوقف على الأصفر.'],
  ['guard','مشروع الروبوت الحارس',378,'ارسم طريقًا حول المنزل واختر نقطة الانطلاق. تحرك بسرعة ٣٠٪ مع إضاءة خضراء، واستشعر الشخص في الطريق. أوقف المحركات وأضئ الأحمر عندما تصل المسافة إلى ١٠ سم أو أقل.'],
  ['stop-25','أكمل برنامج مستشعر المسافة',393,'تقدم بالروبوت ثم أوقفه عندما تقل المسافة عن ٢٥ سم.'],
  ['stop-green','أكمل برنامج مستشعر اللون',393,'أكمل البرنامج حتى يتوقف الروبوت على المنطقة الخضراء.'],
+ ['red-route','ترتيب برنامج الطريق إلى الأحمر',394,'قد للأمام بسرعة ٣٠٪ حتى يقرأ مستشعر المسافة ٣٠ سم أو أقل، ثم تقدّم ٢٠ سم بسرعة ٣٠٪ وانعطف يمينًا ٩٠ درجة بسرعة ٣٠٪. استأنف القيادة وانتظر اللون الأحمر.'],
  ['stop-red','ترتيب لبنات التوقف على الأحمر',394,'رتب لبنات الحركة والانتظار والتوقف لكي يتوقف الروبوت على الأحمر.'],
  ['avoid-wall','انعطاف الروبوت عند العائق',362,'تحرك نحو العائق. عند مسافة ٢٥ سم أو أقل أوقف المحرك وانتظر ١٠٠٠ مللي ثانية ثم استدر ١٨٠ درجة.'],
  ['signal-brown','التوقف على الأسود',375,'أضف مساحتين بنية وسوداء إلى الخريطة. برمج الحركة وإضاءة الضوء الأحمر على البني، ثم التوقف على الأسود.'],
  ['green-signal','إشارة مستشعر اللون',362,'برمج الروبوت للتحرك من النقطة A. اجعله يومض بالأخضر عند قراءة سطح أخضر وبالبرتقالي عند قراءة أي لون آخر.'],
 
+ ['road-decisions','قرارات القيادة على الطريق',355,'كرّر القيادة بسرعة ٣٠٪. عند الأبيض انعطف يمينًا ٩٠ درجة بسرعة ١٠٪، وعند الأحمر توقف ثانية. عند عائق على مسافة ١٠ سم أو أقل انعطف يمينًا ١٨٠ درجة بسرعة ٣٠٪.'],
+ ['road-lights','إشارات الروبوت على الطريق',359,'نفّذ قرارات القيادة نفسها: انعطف يمينًا ٩٠ درجة على الأبيض بسرعة ١٠٪ وتوقف ثانية على الأحمر. قد بسرعة ٣٠٪ وانعطف يمينًا ١٨٠ درجة بسرعة ٣٠٪ عند مسافة ٢٠ سم أو أقل. أضئ الأخضر باستمرار على الرمادي واجعل الأحمر يومض خارجه.'],
  ['sense-15','اختبار مستشعر الموجات فوق الصوتية',339,'قد الروبوت للأمام بسرعة ٣٠٪ وانتظر حتى تصبح قراءة المسافة أقل من ١٥ سم. اعرض قراءات المستشعرات وقارن المسافة قبل الحركة وعند التوقف.'],
  ['sense-red','اختبار مستشعر اللون',342,'قد الروبوت للأمام بسرعة ٣٠٪ وانتظر حتى يقرأ اللون الأحمر. افتح قراءات المستشعرات وراقب تغيّر اللون على الشرائط.'],
  ['stop-before-rock','توقّف قبل العائق',347,'برمج الروبوت ليتقدم وينتظر حتى تصبح المسافة أمامه أقل من ٢٠ سم ثم أوقف المحركات. حرّك العائق وأعد اختبار البرنامج.'],
@@ -46,9 +52,11 @@ export const tasks=[
  ['two-circles','دائرتان على خط',299,'تقدم على خط وارسم دائرتين مختلفتي الحجم بلبنتي توجيه، مع تقدم مستقيم بينهما ثم بعدهما.'],
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=(task)=>task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:['sense-15','stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['sense-red','stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
+export const initial=(task)=>task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:task==='red-route'?[{shape:'box',x:110,y:0,color:'#40aeba'},{shape:'area',x:73,y:80,color:'#ff0000'}]:['road-decisions','road-lights'].includes(task)?roadScene():['sense-15','stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['sense-red','stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
 export function grade(s,id){
+ if(id==='road-decisions'||id==='road-lights')return gradeRoad(s,id==='road-lights');
  const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
+ if(id==='exit-maze')return gradeMaze(s,r);
  if(id==='guard'||id==='obstacle-turn'){
   const guard=id==='guard',checks=r.trace.filter(e=>e.op==='ifRange'&&e.condition&&e.limit===10);
   const after=(op,predicate)=>checks.some(c=>r.trace.some(e=>e.op===op&&e.start>=c.start&&e.end<=c.end&&predicate(e)));
@@ -68,6 +76,13 @@ export function grade(s,id){
  if(id==='green-signal'){
   const lights=r.trace.filter(e=>e.op==='evLight'),onGreen=e=>sensors(s.objects,e).color.toLowerCase()==='#00ff00';
   return assess([['تحرك الروبوت',r.valid&&r.frames.length>0],['وميض أخضر على الأخضر',lights.some(e=>onGreen(e)&&e.lamp==='green'&&e.mode==='flash')],['وميض برتقالي في غير ذلك',lights.some(e=>!onGreen(e)&&e.lamp==='orange'&&e.mode==='flash')],['متابعة اللون أثناء الحركة',r.valid&&lights.some(onGreen)&&lights.some(e=>!onGreen(e))&&lights.every(e=>e.mode==='flash'&&e.lamp===(onGreen(e)?'green':'orange'))]]);
+ }
+ if(id==='red-route'){
+  const ops=r.trace.filter(e=>e.op!=='motorsOff');
+  const [drive,range,advance,turn,again,color]=ops;
+  const forward=e=>e?.op==='motorsOn'&&e.speed===30;
+  const sensed=range?.op==='waitRangeAtMost'&&range.limit===30&&range.reached&&!range.startedAtTarget;
+  return assess([['حركة أولى بسرعة ٣٠٪',forward(drive)],['استشعار مسافة ٣٠ سم أو أقل',sensed],['التقدم عشرين سنتيمترًا',advance?.op==='drive'&&advance.direction==='forward'&&advance.distance===20&&advance.left===30],['استدارة يمينًا ٩٠ درجة',turn?.op==='turn'&&turn.direction==='right'&&turn.n===90&&turn.speed===30],['استئناف القيادة بسرعة ٣٠٪',forward(again)],['انتهاء المسار على الأحمر',ops.length===6&&color?.op==='waitColor'&&color.target==='#ff0000'&&color.reached&&!color.startedAtTarget&&r.valid&&r.x===color.toX&&r.y===color.toY]]);
  }
  if(id==='sense-15'||id==='sense-red'){
   const distance=id==='sense-15';

@@ -676,6 +676,16 @@
     },
     {
       "program": "robot",
+      "task": "road-decisions",
+      "page": 355
+    },
+    {
+      "program": "robot",
+      "task": "road-lights",
+      "page": 359
+    },
+    {
+      "program": "robot",
       "task": "avoid-wall",
       "page": 362
     },
@@ -688,6 +698,11 @@
       "program": "robot",
       "task": "obstacle-turn",
       "page": 376
+    },
+    {
+      "program": "robot",
+      "task": "exit-maze",
+      "page": 377
     },
     {
       "program": "robot",
@@ -706,7 +721,7 @@
     },
     {
       "program": "robot",
-      "task": "stop-red",
+      "task": "red-route",
       "page": 394
     },
     {

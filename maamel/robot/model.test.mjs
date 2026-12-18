@@ -17,7 +17,18 @@ const light=lamp=>({op:'evLight',lamp,mode:'flash'});
 const monitor=body=>[{op:'motorsOn',speed:30},{op:'monitor',body}];
 const ring=circle(60,20);
 const diamond=[corner(135),...loop(4,drive(ring.distance/Math.PI/Math.SQRT2),corner(90))];
-const examples={
+const road=lights=>[{op:'monitor',body:[
+ {op:'motorsOn',speed:30},
+ ...(lights?[{op:'ifSurface',target:'#808080',body:[{op:'evLight',lamp:'green',mode:'on'}],otherwise:[light('red')]}]:[]),
+ {op:'ifSurface',target:'#ffffff',body:[{...corner(90),speed:10}]},
+ {op:'ifSurface',target:'#ff0000',body:[{op:'motorsOff'},pause(1000)]},
+ {op:'ifRange',limit:lights?20:10,body:[corner(180)]}
+]}];
+const mazeScene=[
+ ...[[-60,0,6,100],[60,0,6,100],[0,50,120,6],[-40,-50,40,6],[40,-50,40,6]].map(([x,y,width,height])=>({shape:'box',color:'#40aeba',x,y,width,height})),
+ {shape:'area',color:'#ff0000',x:-20,y:0},{shape:'area',color:'#ffff00',x:0,y:-85}
+];
+const examples={'red-route':[{op:'motorsOn',speed:30},{op:'waitRangeAtMost',limit:30},drive(20,30),corner(90),{op:'motorsOn',speed:30},{op:'waitColor',target:'#ff0000'}],'exit-maze':[{op:'motorsOn',speed:30},{op:'waitRange',limit:44},{op:'motorsOff'},left(90),...sense({op:'waitColor',target:'#ffff00'})],'road-decisions':road(false),'road-lights':road(true),
  'nearest-parking':[drive(120),corner(90),drive(80),corner(90),drive(80),corner(90),drive(35)],
  'small-rectangle':loop(2,drive(70),corner(90),drive(40),corner(90)),
  'large-rectangle':loop(2,drive(140),corner(90),drive(80),corner(90)),
@@ -32,7 +43,7 @@ const examples={
  'compare-motors':[drive(20,30),steer(10,30,20)],
  'sense-15':[{op:'motorsOn',speed:30},{op:'waitRange',limit:15}],'sense-red':[{op:'motorsOn',speed:30},{op:'waitColor',target:'#ff0000'}],
  'stop-25':sense({op:'waitRange',limit:25}),'stop-red':sense({op:'waitColor',target:'#ff0000'}),'stop-green':sense({op:'waitColor',target:'#00ff00'}),'obstacle-turn':monitor([{op:'ifRange',limit:10,body:[corner(90)]}]),guard:[light('green'),...monitor([{op:'ifRange',limit:10,body:[{op:'motorsOff'},light('red')]}])],'avoid-wall':monitor([{op:'ifRange',limit:25,body:[{op:'motorsOff'},pause(1000),corner(180)]}]),'signal-brown':monitor([{op:'ifSurface',target:'#a52a2a',body:[light('red')],otherwise:[]},{op:'ifSurface',target:'#000000',body:[{op:'motorsOff'}],otherwise:[]}]),'green-signal':[{op:'motorsOn',speed:30},{op:'monitor',body:[{op:'ifSurface',target:'#00ff00',body:[light('green')],otherwise:[light('orange')]}]}],'stop-before-rock':sense({op:'waitRange',limit:20}),'stop-on-yellow':sense({op:'waitColor',target:'#ffff00'}),'house-tree':house,pentagon:polygon(5,'مضلع خماسي'),octagon:polygon(8,'مضلع ثماني'),cube:[corner(30),...loop(6,drive(40),corner(60),tone),message('اكتمل المضلع السداسي'),pause(2000),{op:'clearLCD'},...loop(2,drive(40),corner(120),drive(40),corner(60),tone),message('اكتمل المكعب')],'wheel-circle':[circle(60,28)],'loop-triangle':loop(3,drive(80),corner(120)),'loop-rectangle':loop(2,drive(100),corner(90),drive(50),corner(90)),'loop-hexagon':loop(6,drive(40),corner(60),{op:'tone',hz:300,ms:100}),return:[drive(100,30),drive(100,30,'back')],speed:[drive(50),drive(50,100)],steering:[drive(80),steer(100,40,68),steer(50,50,80),steer(65,20,50)],circle:[circle(70,20)],'two-circles':[drive(20),circle(90,15),drive(40),circle(70,25),drive(20)],square};
-for(const t of tasks)test('EV3 textbook p'+t.page+' '+t.id,()=>{const s={...initial(t.id),blocks:examples[t.id]};if(t.id.endsWith('-pattern')||['small-rectangle','large-rectangle'].includes(t.id))s.trail=true;if(['guard','obstacle-turn'].includes(t.id)){s.trail=true;s.objects=['box','area','triangle','box'].map((shape,i)=>({shape,color:'#808080',x:90,y:i*30}));}if(t.id==='signal-brown')s.objects=['#a52a2a','#000000'].map((color,i)=>({shape:'area',color,x:40+40*i,y:0}));assert.equal(grade(JSON.parse(JSON.stringify(s)),t.id).score,100);assert.equal(grade(initial(),t.id).score,0);});
+for(const t of tasks)test('EV3 textbook p'+t.page+' '+t.id,()=>{const s={...initial(t.id),blocks:examples[t.id]};if(t.id==='exit-maze')s.objects=mazeScene;if(t.id.endsWith('-pattern')||['small-rectangle','large-rectangle'].includes(t.id))s.trail=true;if(['guard','obstacle-turn'].includes(t.id)){s.trail=true;s.objects=['box','area','triangle','box'].map((shape,i)=>({shape,color:'#808080',x:90,y:i*30}));}if(t.id==='signal-brown')s.objects=['#a52a2a','#000000'].map((color,i)=>({shape:'area',color,x:40+40*i,y:0}));assert.equal(grade(JSON.parse(JSON.stringify(s)),t.id).score,100);assert.equal(grade(initial(),t.id).score,0);});
 test('unequal speeds produce curvature, reverse restores pose, zero speed is stationary',()=>{
  const a=steer(75,25,50);const r=run({...initial(),blocks:[a,{...a,direction:'back'},drive(50,0)]},'robot');assert.ok(r.valid);assert.ok(Math.abs(r.x)+Math.abs(r.y)+Math.abs(r.angle)<1e-6);assert.ok(r.frames.some(f=>Math.abs(f.y)>20));
 });
@@ -54,4 +65,8 @@ test('resized map geometry is shared by range and colour sensors',()=>{
  const pose={x:0,y:0,angle:0};
  const world=[{shape:'disc',x:100,y:0,width:60,height:20,color:'#000000'},{shape:'areaDisc',x:10,y:0,width:40,height:10,color:'#a52a2a'}];
  assert.ok(validObjects(world));assert.equal(sensors(world,pose).range,56);assert.equal(sensors(world,pose).color,'#a52a2a');assert.equal(sensors(world,{...pose,y:12}).color,'#ffffff');
+});
+
+test('road sensors distinguish the two stopping distances',()=>{
+ assert.ok(grade({...initial('road-lights'),blocks:road(false)},'road-lights').score<100);
 });

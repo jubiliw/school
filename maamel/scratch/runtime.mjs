@@ -37,11 +37,11 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
   function execute(list,depth=0) {
     if(!Array.isArray(list)||depth>5||list.length>160) throw Error('limit');
     for(const b of list){
-      if(++visits>1200||frames.length>6000||time>600000) throw Error('limit');
+      if(++visits>(robot?5000:1200)||frames.length>6000||time>600000) throw Error('limit');
       if(!b||typeof b.op!=='string') throw Error('block');
       const n=number(b.n,10,-480,480);
-      if(robot && !['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitColor','waitRange','drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
-      if(!robot && ['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitRange','waitColor','drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(robot && !['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitColor','waitRangeAtMost','waitRange','drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(!robot && ['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitRange','waitRangeAtMost','waitColor','drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
       const e={op:b.op,start:time,x,y,angle,n};
       trace.push(e);
       switch(b.op){
@@ -107,6 +107,7 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
         const end=time+20000;
         while(time<end){
           execute(b.body,depth+1);
+          e.firstCycleEnd??=trace.length;
           if(motorSpeed&&Math.abs(x)<=235&&Math.abs(y)<=175)move(motorSpeed/10,0,100);else time+=100;
         }
         break;
@@ -121,10 +122,10 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       case 'evLight':e.lamp=b.lamp;e.mode=b.mode;break;
       case 'motorsOn':e.speed=motorSpeed=number(b.speed,30,0,100);break;
       case 'motorsOff':motorSpeed=0;break;
-      case 'waitRange':case 'waitColor':{
+      case 'waitRange':case 'waitRangeAtMost':case 'waitColor':{
         if(!validObjects(state.objects))throw Error('scene');
         e.limit=number(b.limit,20,1,200);e.target=String(b.target||'').toLowerCase();
-        const reached=()=>{const reading=sensors(state.objects,{x,y,angle});return b.op==='waitRange'?reading.range!==null&&reading.range<e.limit:reading.color.toLowerCase()===e.target;};
+        const reached=()=>{const reading=sensors(state.objects,{x,y,angle});if(b.op==='waitColor')return reading.color.toLowerCase()===e.target;return reading.range!==null&&(b.op==='waitRangeAtMost'?reading.range<=e.limit:reading.range<e.limit);};
         e.startedAtTarget=reached();
         while(!reached()&&motorSpeed>0&&Math.abs(x)<=240&&Math.abs(y)<=180){
           if(++visits>5000)throw Error('limit');
