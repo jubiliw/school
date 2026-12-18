@@ -691,6 +691,11 @@
     },
     {
       "program": "robot",
+      "task": "junction-map",
+      "page": 374
+    },
+    {
+      "program": "robot",
       "task": "signal-brown",
       "page": 375
     },

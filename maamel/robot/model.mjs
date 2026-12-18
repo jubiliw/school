@@ -1,5 +1,5 @@
 import {gradeMaze} from './maze.mjs';
-import {gradeRoad,roadScene} from './road.mjs';
+import {gradeRoad,roadScene,junctionMap,mapStart} from './road.mjs';
 import {parkingChecks,parkingStart} from './parking.mjs';
 import {patternChecks} from './patterns.mjs';
 import {houseChecks} from './house.mjs';
@@ -9,8 +9,8 @@ export const tasks=[
  ['obstacle-turn','الانعطاف عند العوائق',376,'ضع العوائق المثلثة والمستطيلة كما في خريطة الكتاب واعرض مسار الروبوت. اجعله يستدير يمينًا ٩٠ درجة عند اكتشاف عائق على مسافة ١٠ سم أو أقل.'],
  ['exit-maze','الخروج من المتاهة',377,'أنشئ متاهة بعوائق مستطيلة وفتحة في أعلاها. ضع مساحة حمراء داخل المتاهة وأخرى صفراء خارجها، ثم استخدم مستشعري المسافة واللون للخروج والتوقف على الأصفر.'],
  ['guard','مشروع الروبوت الحارس',378,'ارسم طريقًا حول المنزل واختر نقطة الانطلاق. تحرك بسرعة ٣٠٪ مع إضاءة خضراء، واستشعر الشخص في الطريق. أوقف المحركات وأضئ الأحمر عندما تصل المسافة إلى ١٠ سم أو أقل.'],
- ['stop-25','أكمل برنامج مستشعر المسافة',393,'تقدم بالروبوت ثم أوقفه عندما تقل المسافة عن ٢٥ سم.'],
- ['stop-green','أكمل برنامج مستشعر اللون',393,'أكمل البرنامج حتى يتوقف الروبوت على المنطقة الخضراء.'],
+ ['stop-25','أكمل برنامج مستشعر المسافة',393,'أكمل شرط القالب: واصل القيادة بسرعة ٣٠٪ ما دامت المسافة ٢٥ سم أو أكثر، وإلا فأوقف المحركات.'],
+ ['stop-green','أكمل برنامج مستشعر اللون',393,'اختر اللون الصحيح في لبنة الانتظار حتى تنتهي القيادة على المنطقة الخضراء بسرعة ٣٠٪.'],
  ['red-route','ترتيب برنامج الطريق إلى الأحمر',394,'قد للأمام بسرعة ٣٠٪ حتى يقرأ مستشعر المسافة ٣٠ سم أو أقل، ثم تقدّم ٢٠ سم بسرعة ٣٠٪ وانعطف يمينًا ٩٠ درجة بسرعة ٣٠٪. استأنف القيادة وانتظر اللون الأحمر.'],
  ['stop-red','ترتيب لبنات التوقف على الأحمر',394,'رتب لبنات الحركة والانتظار والتوقف لكي يتوقف الروبوت على الأحمر.'],
  ['avoid-wall','انعطاف الروبوت عند العائق',362,'تحرك نحو العائق. عند مسافة ٢٥ سم أو أقل أوقف المحرك وانتظر ١٠٠٠ مللي ثانية ثم استدر ١٨٠ درجة.'],
@@ -18,6 +18,7 @@ export const tasks=[
  ['green-signal','إشارة مستشعر اللون',362,'برمج الروبوت للتحرك من النقطة A. اجعله يومض بالأخضر عند قراءة سطح أخضر وبالبرتقالي عند قراءة أي لون آخر.'],
 
  ['road-decisions','قرارات القيادة على الطريق',355,'كرّر القيادة بسرعة ٣٠٪. عند الأبيض انعطف يمينًا ٩٠ درجة بسرعة ١٠٪، وعند الأحمر توقف ثانية. عند عائق على مسافة ١٠ سم أو أقل انعطف يمينًا ١٨٠ درجة بسرعة ٣٠٪.'],
+ ['junction-map','تشغيل برنامج الطريق على خريطة التقاطعات',374,'ابدأ من المربع الأخضر واختبر برنامج القيادة ص359 على خريطة التقاطعات. راقب الإشارة على الرمادي، والتوقف على الأحمر والانعطاف عند العوائق. يمكنك تغيير عناصر الخريطة وإعادة التشغيل.'],
  ['road-lights','إشارات الروبوت على الطريق',359,'نفّذ قرارات القيادة نفسها: انعطف يمينًا ٩٠ درجة على الأبيض بسرعة ١٠٪ وتوقف ثانية على الأحمر. قد بسرعة ٣٠٪ وانعطف يمينًا ١٨٠ درجة بسرعة ٣٠٪ عند مسافة ٢٠ سم أو أقل. أضئ الأخضر باستمرار على الرمادي واجعل الأحمر يومض خارجه.'],
  ['sense-15','اختبار مستشعر الموجات فوق الصوتية',339,'قد الروبوت للأمام بسرعة ٣٠٪ وانتظر حتى تصبح قراءة المسافة أقل من ١٥ سم. اعرض قراءات المستشعرات وقارن المسافة قبل الحركة وعند التوقف.'],
  ['sense-red','اختبار مستشعر اللون',342,'قد الروبوت للأمام بسرعة ٣٠٪ وانتظر حتى يقرأ اللون الأحمر. افتح قراءات المستشعرات وراقب تغيّر اللون على الشرائط.'],
@@ -52,8 +53,14 @@ export const tasks=[
  ['two-circles','دائرتان على خط',299,'تقدم على خط وارسم دائرتين مختلفتي الحجم بلبنتي توجيه، مع تقدم مستقيم بينهما ثم بعدهما.'],
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=(task)=>task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:task==='red-route'?[{shape:'box',x:110,y:0,color:'#40aeba'},{shape:'area',x:73,y:80,color:'#ff0000'}]:['road-decisions','road-lights'].includes(task)?roadScene():['sense-15','stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['sense-red','stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:[]});
+function starterBlocks(task){
+ if(task==='stop-25')return [{op:'monitor',body:[{op:'ifRangeAtLeast',limit:10,body:[{op:'motorsOn',speed:30}],otherwise:[{op:'motorsOff'}]}]}];
+ if(task==='stop-green')return [{op:'motorsOn',speed:30},{op:'waitColor',target:'#ff0000'}];
+ return [];
+}
+export const initial=(task)=>task==='junction-map'?{v:1,title:'خريطة التقاطعات',...mapStart,scene:'grid',objects:junctionMap(),blocks:[]}:task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:task==='red-route'?[{shape:'box',x:110,y:0,color:'#40aeba'},{shape:'area',x:73,y:80,color:'#ff0000'}]:['road-decisions','road-lights'].includes(task)?roadScene():['sense-15','stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['sense-red','stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:starterBlocks(task)});
 export function grade(s,id){
+ if(id==='junction-map')return gradeRoad(s,true,true);
  if(id==='road-decisions'||id==='road-lights')return gradeRoad(s,id==='road-lights');
  const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
  if(id==='exit-maze')return gradeMaze(s,r);
@@ -84,15 +91,21 @@ export function grade(s,id){
   const sensed=range?.op==='waitRangeAtMost'&&range.limit===30&&range.reached&&!range.startedAtTarget;
   return assess([['حركة أولى بسرعة ٣٠٪',forward(drive)],['استشعار مسافة ٣٠ سم أو أقل',sensed],['التقدم عشرين سنتيمترًا',advance?.op==='drive'&&advance.direction==='forward'&&advance.distance===20&&advance.left===30],['استدارة يمينًا ٩٠ درجة',turn?.op==='turn'&&turn.direction==='right'&&turn.n===90&&turn.speed===30],['استئناف القيادة بسرعة ٣٠٪',forward(again)],['انتهاء المسار على الأحمر',ops.length===6&&color?.op==='waitColor'&&color.target==='#ff0000'&&color.reached&&!color.startedAtTarget&&r.valid&&r.x===color.toX&&r.y===color.toY]]);
  }
- if(id==='sense-15'||id==='sense-red'){
+ if(id==='stop-25'&&r.trace.some(e=>e.op==='ifRangeAtLeast')){
+  const checks=r.trace.filter(e=>e.op==='ifRangeAtLeast'&&e.limit===25);
+  const motors=r.trace.filter(e=>e.op==='motorsOn'||e.op==='motorsOff');
+  const last=motors.at(-1),range=sensors(s.objects,r).range;
+  return assess([['تكرار فحص المسافة',checks.length>1],['قيادة بسرعة ٣٠٪ قبل العائق',checks.some(e=>e.condition)&&motors.some(e=>e.op==='motorsOn'&&e.speed===30)&&r.frames.length>0],['التوقف تحت ٢٥ سم',r.valid&&checks.some(e=>!e.condition)&&last?.op==='motorsOff'&&range!==null&&range<25&&range>0]]);
+ }
+ if(['sense-15','sense-red','stop-green'].includes(id)){
   const distance=id==='sense-15';
   const index=r.trace.findIndex(e=>e.op===(distance?'waitRange':'waitColor'));
   const wait=r.trace[index];
   const drive=r.trace.slice(0,Math.max(0,index)).filter(e=>e.op==='motorsOn'||e.op==='motorsOff').at(-1);
-  const target=distance?wait?.limit===15:wait?.target==='#ff0000';
+  const target=distance?wait?.limit===15:wait?.target===(id==='stop-green'?'#00ff00':'#ff0000');
   return assess([['القيادة للأمام بسرعة ٣٠٪',drive?.op==='motorsOn'&&drive.speed===30],['ضبط شرط المستشعر',target],['بلوغ الهدف أثناء القيادة',target&&r.valid&&wait.reached&&!wait.startedAtTarget&&Math.hypot(wait.toX-wait.x,wait.toY-wait.y)>0&&r.x===wait.toX&&r.y===wait.toY]]);
  }
- if(['stop-25','stop-red','stop-green','stop-before-rock','stop-on-yellow'].includes(id)){
+ if(['stop-25','stop-red','stop-before-rock','stop-on-yellow'].includes(id)){
   const range=['stop-25','stop-before-rock'].includes(id),op=range?'waitRange':'waitColor',idx=r.trace.findIndex(e=>e.op===op),e=r.trace[idx];
   return assess([['قيادة مستمرة قبل الانتظار',idx>0&&r.trace.slice(0,idx).some(b=>b.op==='motorsOn')],['ضبط شرط المستشعر',!!e&&(range?e.limit===(id==='stop-25'?25:20):e.target===({'stop-red':'#ff0000','stop-green':'#00ff00','stop-on-yellow':'#ffff00'}[id]))],['اكتشاف الهدف بعد الحركة',r.valid&&e?.reached&&!e.startedAtTarget&&Math.hypot(e.toX-e.x,e.toY-e.y)>0],['إيقاف الروبوت عند الهدف',r.valid&&e?.reached&&r.trace[idx+1]?.op==='motorsOff'&&r.x===e.toX&&r.y===e.toY]]);
  }

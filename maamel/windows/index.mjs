@@ -1,7 +1,7 @@
 import {isScan,scanner} from './scanner.mjs'
 import {inventoryForm} from './inventory.mjs'
 import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
-import {raceRoutes,projectImages,resolutions} from './model.mjs'
+import {raceRoutes,projectImages,resolutions,properties} from './model.mjs'
 import {exercises} from './exercises.mjs'
 import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 
@@ -152,10 +152,23 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       form.append(btn('استخراج الكل',()=>extract(n.entries)),dismiss)
     })
   }
+  function showProperties(){
+    const n=lookup(selected);if(!n)return
+    const values=properties(state,n),labels={kind:'نوع الملف',location:'الموقع',size:'الحجم بالبايت',created:'تاريخ الإنشاء (UTC)',modified:'تاريخ التعديل (UTC)'}
+    dialog('خصائص '+n.name,(form,close)=>{
+      const inputs={},record=taskId==='jpeg-preview'&&n.kind==='image'
+      for(const [key,label] of Object.entries(labels)){
+        form.append(h('p',label+' · '+values[key]))
+        if(record){const field=h('input');field.maxLength=200;field.ariaLabel='سجّل '+label;field.placeholder=field.ariaLabel;field.value=state.propertyRecord?.id===n.id?state.propertyRecord.values[key]:'';form.append(field);inputs[key]=field}
+      }
+      if(record)form.append(btn('حفظ جدول الخصائص',()=>{const answers=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.value]));if(commit({type:'record-properties',id:n.id,values:answers}))closeModal()}))
+      close.textContent='إغلاق';form.append(close)
+    })
+  }
   function cmds(){
     const gone=dir==='bin',none=!selected
     if(gone)return [['استعادة',()=>take('restore'),none],['حذف نهائي',()=>dialog('حذف العنصر نهائيًا من سلة المعمل؟',(form,cancel)=>form.append(btn('تأكيد الحذف',()=>{if(commit({type:'purge',id:selected})){selected='';closeModal();render()}}),cancel)),none]]
-    return [['مجلد جديد',()=>create('folder')],['ملف نصي',()=>create('text')],['فتح',()=>openFile(selected),none],['ضغط إلى مجلد مضغوط',()=>compress(selected),none||lookup(selected)?.kind==='archive'],['إعادة تسمية',rename,none],['قص',()=>clipboard('move'),none],['نسخ',()=>clipboard('copy'),none],['لصق',paste,!clip],['إنشاء اختصار',()=>shortcut(dir),none],['إرسال إلى سطح المكتب (إنشاء اختصار)',()=>shortcut('desktop'),none],['حذف',()=>take('trash'),none]]
+    return [['مجلد جديد',()=>create('folder')],['ملف نصي',()=>create('text')],['فتح',()=>openFile(selected),none],['خصائص',showProperties,none],['ضغط إلى مجلد مضغوط',()=>compress(selected),none||lookup(selected)?.kind==='archive'],['إعادة تسمية',rename,none],['قص',()=>clipboard('move'),none],['نسخ',()=>clipboard('copy'),none],['لصق',paste,!clip],['إنشاء اختصار',()=>shortcut(dir),none],['إرسال إلى سطح المكتب (إنشاء اختصار)',()=>shortcut('desktop'),none],['حذف',()=>take('trash'),none]]
   }
   function popup(e,items){
     e.preventDefault();closeMenu();const panel=h('div',undefined,'wm-context');menu=panel;panel.setAttribute('role','menu')
@@ -185,6 +198,24 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     if(taskId==='green-project')top.append(btn('جدول خصائص المشروع',()=>showInventory(dir)))
     const display=h('div',undefined,'wm-tools');display.hidden=true
     for(const [key,label] of [['icons','أيقونات'],['rows','قائمة'],['details','تفاصيل']])display.append(btn(label,()=>{view=key;render()}))
+    const preview=h('section');preview.setAttribute('aria-label','جزء المعاينة')
+    function drawPreview(){
+      preview.replaceChildren();preview.hidden=!state.settings.preview
+      if(preview.hidden)return
+      const n=children(state,dir).find(file=>file.id===selected)
+      if(!n){preview.append(h('p','حدّد ملفًا لمعاينته'));return}
+      preview.append(h('strong',n.name))
+      if(n.kind==='image'&&isScan(n.asset)){
+        const img=h('img');img.src=n.asset;img.alt=n.name;img.style.cssText='display:block;max-width:100%;max-height:170px';preview.append(img)
+        if(state.previewed!==n.id)commit({type:'preview',id:n.id})
+      }else if(n.kind==='drawing'){
+        const canvas=h('canvas');canvas.width=300;canvas.height=160;paintCanvas(canvas,n.strokes);preview.append(canvas)
+      }else if(n.kind==='text'){preview.append(h('pre',n.content.slice(0,2000)))}
+      else if(n.kind==='image'){preview.append(h('p',(animals.find(a=>a.id===n.asset)??projectImages[n.asset])?.symbol))}
+      else preview.append(h('p','لا تتوفر معاينة لهذا النوع.'))
+    }
+    const toggle=btn('جزء المعاينة',()=>{if(commit({type:'settings',settings:{preview:!state.settings.preview}})){toggle.setAttribute('aria-pressed',String(!!state.settings.preview));drawPreview()}})
+    toggle.setAttribute('aria-pressed',String(!!state.settings.preview));display.append(toggle);drawPreview()
     body.append(ribbon,display,top)
     const split=h('div',undefined,'wm-split'),side=h('nav');side.setAttribute('aria-label','أماكن الملفات')
     for(const id of roots){const b=btn(lookup(id).name,()=>openDir(id));if(dir===id)b.className='current';side.append(b)}
@@ -194,7 +225,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     function dropInto(el,id){el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.stopPropagation();e.preventDefault();const item=e.dataTransfer.getData('application/x-maamel-node');if(item&&commit(id==='bin'?{type:'trash',id:item}:{type:'move',id:item,parent:id}))render()}}
     ;[...side.children].forEach((el,i)=>dropInto(el,roots[i]))
     for(const n of children(state,dir)){
-      const tile=btn('',()=>{selected=n.id;grid.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));tile.setAttribute('aria-pressed','true');ribbon.replaceChildren();buttons(cmds(),ribbon)},'wm-tile')
+      const tile=btn('',()=>{selected=n.id;grid.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));tile.setAttribute('aria-pressed','true');ribbon.replaceChildren();buttons(cmds(),ribbon);drawPreview()},'wm-tile')
       tile.setAttribute('aria-pressed',String(n.id===selected));tile.append(h('span',icons[n.kind],'wm-ico'),h('span',n.name))
       if(view==='details'){
         const kinds={text:'مستند نصي',drawing:'رسم',image:'صورة',archive:'مجلد مضغوط',folder:'مجلد',shortcut:'اختصار'}
@@ -207,7 +238,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       if(n.kind==='folder'&&dir!=='bin')dropInto(tile,n.id);grid.append(tile)
     }
     if(!grid.children.length)grid.append(h('p','المجلد فارغ','wm-empty'))
-    split.append(side,grid);body.append(split,h('div',gridNumbers.format(children(state,dir).length)+' عناصر','wm-footer'))
+    split.append(side,grid);body.append(split,preview,h('div',gridNumbers.format(children(state,dir).length)+' عناصر','wm-footer'))
   }
   function saveDrawing(){
     if(!drawing.length){report('ارسم في اللوحة أولًا.');return}
@@ -216,7 +247,15 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     dialog('حفظ الرسم',(f,dismiss)=>{
       const inp=h('input');inp.value='أجزاء الحاسب.png';inp.setAttribute('aria-label','اسم ملف الرسم');const sel=h('select');sel.setAttribute('aria-label','حفظ في')
       for(const n of folders){const o=h('option',pathOf(state,n.id));o.value=n.id;sel.append(o)}sel.value=dir==='bin'?'desktop':dir
-      const error=h('span');f.append(inp,sel,error,btn('حفظ',()=>{if(commit({type:'create',kind:'drawing',name:inp.value,parent:sel.value,strokes:drawing})){drawId=state.nodes.at(-1).id;closeModal();report('حُفظ الرسم.')}else error.textContent=status.textContent}),dismiss)
+      const format=h('select');format.ariaLabel='صيغة الرسم';format.append(new Option('رسم قابل للتحرير','drawing'),new Option('صورة JPEG','jpeg'))
+      format.onchange=()=>{inp.value=inp.value.replace(/[.](png|jpe?g)$/i,'')+(format.value==='jpeg'?'.jpg':'.png')}
+      const error=h('span');f.append(inp,sel,format,error,btn('حفظ',()=>{
+        let operation={type:'create',kind:'drawing',name:inp.value,parent:sel.value,strokes:drawing}
+        if(format.value==='jpeg'){
+          const canvas=h('canvas');canvas.width=480;canvas.height=260;paintCanvas(canvas,drawing)
+          operation={type:'export-jpeg',name:inp.value,parent:sel.value,asset:canvas.toDataURL('image/jpeg',0.75)}
+        }
+        if(commit(operation)){if(format.value==='drawing')drawId=state.nodes.at(-1).id;closeModal();report('حُفظ الرسم.')}else error.textContent=status.textContent}),dismiss)
       f.onsubmit=e=>e.preventDefault()
     })
   }

@@ -57,6 +57,7 @@ const surfaceColor=choice('target','السطح','#00ff00',[['#00ff00','أخضر'
 export const robotTools=[
  ['monitor','التحكم','كرر مراقبة المشهد · معاينة ٢٠ ثانية'],
  ['ifRange','التحكم','إذا كانت المسافة أقل من أو تساوي',n('limit','سم',25,1,200)],
+ ['ifRangeAtLeast','التحكم','إذا كانت المسافة أكبر من أو تساوي · وإلا',n('limit','سم',10,1,200)],
  ['ifSurface','التحكم','إذا كان لون السطح · وإلا',surfaceColor],
  ['evLight','الحدث','ضوء الروبوت',choice('lamp','اللون','green',[['green','أخضر'],['orange','برتقالي'],['red','أحمر']]),choice('mode','النمط','flash',[['flash','وميض'],['on','مستمر']])],
 
@@ -76,4 +77,4 @@ export const robotTools=[
  ['turn','الحدث','استدارة · Turn',choice('direction','الاتجاه','right',[['right','يمين'],['left','يسار']]),speed,degree]
 ];
 export const scenes={scratch:[['drawing','خلفيتي المرسومة'],['hen-maze','متاهة الدجاجة'],['tunnel','نفق اللعبة'],['blue-sky','سماء زرقاء'],['xy','شبكة الإحداثيات'],['rays','أشعة صفراء · Rays'],['plain','بيضاء'],['space','الفضاء'],['spaceship','سفينة الفضاء'],['night-city','مدينة ليلية · Night City'],['football','كرة القدم'],['basketball','ملعب السلة'],['grass','العشب'],['farm','المزرعة'],['sea','قاع البحر'],['light','ضوء · Light'],['castle','القلعة']],robot:[['parking','خريطة المواقف'],['grid','شبكة القياس'],['plain','لوحة الرسم']]};
-export function newBlock(def){const block={op:def[0]};if(['monitor','ifRange','ifSurface','ifCondition','untilVar','untilComparison','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(['ifElseCondition','ifColorElse','compareValues','ifElseText','ifSurface'].includes(block.op)){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}
+export function newBlock(def){const block={op:def[0]};if(['monitor','ifRange','ifRangeAtLeast','ifSurface','ifCondition','untilVar','untilComparison','repeat','untilCondition','untilKey','ifAnswer','ifTextAnswer','forever','ifTouch','ifColor','ifColorPair'].includes(block.op))block.body=[];if(['ifElseCondition','ifColorElse','compareValues','ifElseText','ifSurface','ifRangeAtLeast'].includes(block.op)){block.body=[];block.otherwise=[];}for(const field of def.slice(3))block[field.key]=field.value;return block;}

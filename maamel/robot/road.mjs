@@ -10,7 +10,22 @@ export function roadScene(){
  ];
 }
 
-export function gradeRoad(state,lights){
+export const mapStart={x:-162,y:-84};
+export function junctionMap(){
+ const area=(x,y,width,height,color='#808080')=>({shape:'area',x,y,width,height,color});
+ const corners=[[144,-84],[144,96],[-108,96],[-108,12],[12,12]];
+ return [
+  area(-9,-84,330,22),area(144,6,22,202),area(18,96,274,22),
+  area(-108,54,22,106),area(-48,12,142,22),area(12,-30,22,130),
+  area(-162,-84,24,24,'#00ff00'),
+  ...corners.map(([x,y])=>area(x,y,4,4,'#ffffff')),
+  area(-3,-84,4,20,'#ff0000'),area(27,-84,4,20,'#ff0000'),
+  area(12,-69,20,4,'#ff0000'),area(12,30,20,4,'#ff0000'),
+  {shape:'triangle',color:'#99552e',x:12,y:65,width:24,height:28}
+ ];
+}
+
+export function gradeRoad(state,lights,checkMap=false){
  const limit=lights?20:10;
  function probe(color,range){
   const objects=[{shape:'area',color,x:0,y:0}];
@@ -33,6 +48,11 @@ export function gradeRoad(state,lights){
  if(lights){
   const lamp=trace=>trace.filter(e=>e.op==='evLight').at(-1);
   checks.push(['الضوء الأخضر المستمر على الرمادي',lamp(grey)?.lamp==='green'&&lamp(grey).mode==='on'],['الوميض الأحمر خارج الرمادي',[red,white].every(t=>lamp(t)?.lamp==='red'&&lamp(t).mode==='flash')]);
+ }
+ if(checkMap){
+  const world=run(state,'robot');
+  const hasStart=state.objects?.some(o=>o.shape==='area'&&o.color==='#00ff00'&&Math.abs(o.x-state.x)<=o.width/2&&Math.abs(o.y-state.y)<=o.height/2);
+  checks.push(['الانطلاق من المربع الأخضر',hasStart&&world.frames.length>0],['السير على الطريق والتوقف عند التقاطع',world.valid&&world.trace.some(e=>e.op==='evLight'&&e.lamp==='green')&&world.trace.some(e=>e.op==='motorsOff'&&e.x>world.origin.x+20)]);
  }
  return assess(checks);
 }

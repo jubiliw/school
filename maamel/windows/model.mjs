@@ -1,3 +1,4 @@
+import {fileBytes} from './archive.mjs'
 import {isScan} from './scanner.mjs'
 import {recordRow,tableComplete} from './inventory.mjs'
 import {printerStep} from './help.mjs'
@@ -23,6 +24,7 @@ export const tasks = [
   {id:'restore-display',title:'تغيير الإعدادات واستعادتها',page:38,instructions:'لاحظ الدقة الأصلية ثم احتفظ بدقة 800×600. استكشف حجم الرموز، واختر يومًا تدريبيًا من تقويم هذا العام وخلفية أخرى، ثم استعد الدقة الأصلية.'},
   {id:'printer-help',title:'البحث عن مساعدة للطباعة',page:28,instructions:'من بدء افتح الحصول على التعليمات. صف مشكلة الطباعة وأكدها ثم اختر موضوع الطابعة واتبع خطواته. تحقق من النتيجة بصفحة اختبار داخل المعمل.'},
   {id:'desktop-order',title:'استعادة ترتيب سطح المكتب',page:50,instructions:'أعد شريط المهام إلى أسفل الشاشة. أظهر أيقونات سطح المكتب، واختر حجمًا متوسطًا ورتبها بالاسم.'},
+  {id:'jpeg-preview',title:'معاينة رسم بصيغة JPEG',page:38,instructions:'ارسم شكلًا في الرسام واحفظه باسم تختاره بصيغة JPEG في مجلد الصور. أغلق الرسام وافتح مجلد الصور، ثم فعّل جزء المعاينة وحدد الرسم دون فتحه. افتح خصائصه وسجّل نوع الملف وموقعه وحجمه وتاريخي إنشائه وتعديله.'},
   {id:'school-folders',title:'تنظيم مجلدات الدراسة',page:36,instructions:'أنشئ في المستندات مجلدًا باسم تختاره. أضف فيه برامج واختبارات وتمارين. اجعل وورد وإكسل داخل برامج. قسّم الاختبارات والتمارين إلى نظرية وعملية كما في مخطط الكتاب.'},
   {id:'world-folders',title:'قارات العالم ودول آسيا',page:39,instructions:'أنشئ قارات العالم داخل المستندات، ثم المجلدات السبعة للقارات كما في الكتاب. داخل آسيا أضف المملكة العربية السعودية والإمارات العربية المتحدة وأوزبكستان ونيبال.'},
   {id:'storage-project',title:'مشروع أجهزة التخزين',page:'٥٥',instructions:'ابحث عن صور أجهزة التخزين. تتوفر رموز تدريبية أصلية في المستندات. أنشئ مجلدين على سطح المكتب باسم «أجهزة التخزين السابقة» و«أجهزة التخزين المستقبلية». ضع الصور المناسبة في كل مجلد، واضغط الأول. أنشئ اختصارًا للثاني ثم احذفه وافتح السلة وأفرغها.'},
@@ -43,7 +45,7 @@ export function initial(task='animals'){
   const time=Date.now()
   return {version:1,task:tasks.some(t=>t.id===task)?task:'animals',answers:{},nodes:[
     folder('desktop',null,'سطح المكتب'),folder('docs',null,'المستندات'),folder('bin',null,'سلة المحذوفات'),
-    ...(task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
+    ...(task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
       {id:'plan',kind:'text',name:'G5.S1.1.3_Green_Riyadh_project.txt',content:'يسهم التشجير في تحسين بيئة المدينة وتظليل الطرق.',parent:'docs'},
       {id:'species',kind:'text',name:'G5.S1.1.3_Tree_Types.txt',content:'تختار الأشجار المحلية الملائمة للمناخ.',parent:'docs'},
       ...[['trees','الأشجار','🌳'],['park','الحديقة','🌿']].map(([id,name])=>({id,kind:'image',asset:id,parent:'docs',name:name+'.png'}))
@@ -65,6 +67,13 @@ function ancestors(s,id){
   return path
 }
 export function pathOf(s,id){return ancestors(s,id).map(k=>node(s,k).name).join(' / ')}
+export function properties(s,n){
+  const jpeg=n.kind==='image'&&isScan(n.asset)&&n.asset.startsWith('data:image/jpeg;')
+  const data=n.kind==='image'&&isScan(n.asset)?n.asset.split(',')[1]:null
+  const bytes=data?Math.floor(data.length*3/4)-(data.match(/=*$/)[0].length):fileBytes(n)
+  const stamp=t=>Number.isFinite(t)?new Date(t).toISOString().replace('T',' ').slice(0,19):'غير مسجل'
+  return {kind:jpeg?'JPEG':({folder:'مجلد',text:'مستند نصي',image:'صورة',drawing:'رسم',archive:'ملف مضغوط',shortcut:'اختصار'})[n.kind],location:n.parent?pathOf(s,n.parent):'—',size:bytes===null?'—':String(bytes),created:stamp(n.createdAt),modified:stamp(n.modifiedAt)}
+}
 function dest(s,id){
   const n=node(s,id);if(!n||n.kind!=='folder'||ancestors(s,id).includes('bin'))err('اختر مجلدًا متاحًا.')
 }
@@ -134,7 +143,17 @@ export function valid(s){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='scan'){
+  if(type==='export-jpeg'){
+    dest(s,op.parent);unique(s,op.parent,op.name)
+    if(!isScan(op.asset)||!op.asset.startsWith('data:image/jpeg;base64,/9j/')||!/[.]jpe?g$/i.test(op.name))err('اختر صورة JPEG صالحة.')
+    s.nodes.push({id:generate(),kind:'image',parent:op.parent,name:op.name,asset:op.asset})
+  }else if(type==='record-properties'){
+    if(n?.kind!=='image')err('اختر ملف الصورة.')
+    s.propertyRecord={id:n.id,values:Object.fromEntries(Object.keys(properties(s,n)).map(k=>[k,String(op.values?.[k]??'').trim().slice(0,200)]))}
+  }else if(type==='preview'){
+    if(!s.settings.preview||!n||n.kind!=='image')err('حدد صورة في جزء المعاينة.')
+    s.previewed=n.id
+  }else if(type==='scan'){
     if(!isScan(op.asset))err('تعذر حفظ الصورة.');unique(s,'docs',op.name);s.nodes.push({id:generate(),kind:'image',parent:'docs',name:op.name,asset:op.asset})
   }else if(type==='inventory'){recordRow(s,op)}else if(type==='printer-help'){s.printerHelp=printerStep(s.printerHelp,op.event)}else if(type==='race-open'){
     const route=raceRoute(s,n)
@@ -228,7 +247,14 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='photo-scan'){
+  if(task==='jpeg-preview'){
+    const images=children(s,'pictures').filter(n=>n.kind==='image'&&n.asset.startsWith('data:image/jpeg;base64,/9j/')&&/[.]jpe?g$/i.test(n.name))
+    add('صورة JPEG محفوظة داخل مجلد الصور',images.length)
+    add('عرض الصورة المحفوظة في جزء المعاينة',images.some(n=>n.id===s.previewed))
+    const n=images.find(n=>n.id===s.propertyRecord?.id),expected=n&&properties(s,n)
+    for(const [key,label] of Object.entries({kind:'نوع الملف',location:'موقع الصورة',size:'حجم الصورة',created:'تاريخ الإنشاء',modified:'تاريخ التعديل'}))add(label,expected&&s.propertyRecord.values?.[key]===expected[key])
+
+  }else if(task==='photo-scan'){
     const photos=s.nodes.filter(n=>n.parent==='docs'&&isScan(n.asset));add('حفظ صورة ممسوحة في المستندات',photos.length);add('تطابق محتوى JPEG مع امتداد الاسم',photos.some(n=>n.asset.startsWith('data:image/jpeg;')&&/\.jpe?g$/i.test(n.name)))
   }else if(task==='camera-transfer'){
     const folders=children(s,'docs').filter(n=>n.kind==='folder')

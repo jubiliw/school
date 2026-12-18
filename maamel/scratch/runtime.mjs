@@ -40,8 +40,8 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
       if(++visits>(robot?5000:1200)||frames.length>6000||time>600000) throw Error('limit');
       if(!b||typeof b.op!=='string') throw Error('block');
       const n=number(b.n,10,-480,480);
-      if(robot && !['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitColor','waitRangeAtMost','waitRange','drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
-      if(!robot && ['monitor','ifRange','ifSurface','evLight','motorsOn','motorsOff','waitRange','waitRangeAtMost','waitColor','drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(robot && !['monitor','ifRange','ifRangeAtLeast','ifSurface','evLight','motorsOn','motorsOff','waitColor','waitRangeAtMost','waitRange','drive','steer','turn','repeat','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
+      if(!robot && ['monitor','ifRange','ifRangeAtLeast','ifSurface','evLight','motorsOn','motorsOff','waitRange','waitRangeAtMost','waitColor','drive','steer','turn','tone','pauseMs','lcd','clearLCD'].includes(b.op)) throw Error('unknown');
       const e={op:b.op,start:time,x,y,angle,n};
       trace.push(e);
       switch(b.op){
@@ -112,11 +112,12 @@ export function run(state, kind, answers=[],event='flag',pose=null) {
         }
         break;
       }
-      case 'ifRange':case 'ifSurface':{
+      case 'ifRange':case 'ifRangeAtLeast':case 'ifSurface':{
         if(!validObjects(state.objects))throw Error('scene');
         const reading=sensors(state.objects,{x,y,angle});
         e.limit=b.limit;
-        e.condition=b.op==='ifRange'?reading.range!==null&&reading.range<=number(b.limit,25,1,200):reading.color.toLowerCase()===String(b.target).toLowerCase();
+        if(b.op==='ifRangeAtLeast')e.condition=(reading.range??Infinity)>=number(b.limit,10,1,200);
+        else e.condition=b.op==='ifRange'?reading.range!==null&&reading.range<=number(b.limit,25,1,200):reading.color.toLowerCase()===String(b.target).toLowerCase();
         execute(e.condition?b.body:b.otherwise||[],depth+1);break;
       }
       case 'evLight':e.lamp=b.lamp;e.mode=b.mode;break;

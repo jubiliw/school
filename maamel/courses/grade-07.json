@@ -178,6 +178,11 @@
     },
     {
       "program": "windows",
+      "task": "jpeg-preview",
+      "page": 38
+    },
+    {
+      "program": "windows",
       "task": "world-folders",
       "page": 39
     },
