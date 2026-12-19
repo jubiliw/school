@@ -270,6 +270,11 @@
     },
     {
       "program": "canva",
+      "task": "custom-canvas",
+      "page": 90
+    },
+    {
+      "program": "canva",
       "task": "zakat",
       "page": 89
     },
