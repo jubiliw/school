@@ -43,7 +43,7 @@ export function mount(host,input,onChange){
   for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
   const last=trace.at(-1),[x,y]=last?.to||(state.field==='maze'?mazeStart:state.field==='encoded'?[-700,-900]:state.field==='disk'?[0,-800]:[origin,origin]),angle=last?.angle||0;
   ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();
-  out.textContent='X '+Math.round(x)+' مم · Y '+Math.round(y)+' مم · '+angle+'° '+message;
+  out.textContent='X '+Math.round(x)+' مم · Y '+Math.round(y)+' مم · المواجهة '+(last?.heading??0)+'° · الدوران '+(last?.rotation??0)+'° '+message;
  }
  function play(){
   stop();const token=version,r=execute(state);let i=0;

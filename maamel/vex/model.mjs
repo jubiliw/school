@@ -22,6 +22,7 @@ export const tasks=[
  ['square-diagonal','مشروع المربع والقطر',343,'ارسم على قماش الفن مربعًا طول ضلعه ٤٠٠ مم بأربعة ألوان. اطبع رسالة في كل دورة. اخفض سرعة القيادة والانعطاف ثم اقسم الشكل بقطر يصل زاويتين متقابلتين مستخدمًا مستشعر الموضع. اطبع رسالة النهاية.'],
  ['octagon','مثمن بلونين',331,'اختر قماش الفن وانتقل إلى (٠، ٣٠٠). ارسم ثمانية أضلاع متساوية، نصف كل ضلع بالأحمر والنصف الآخر بالأزرق.'],
  ['center','الوصول إلى منتصف الساحة',342,'ابدأ من (−٩٠٠، −٩٠٠) على شبكة الخريطة واستخدم مستشعر الموضع وزاوية الروبوت للوصول إلى (٠، ٠).'],
+ ['gyro-square','المربع بإعادة ضبط زاوية المواجهة',340,'اختر شبكة الخريطة واضبط سرعتي القيادة والانعطاف على ٣٠٪. كرر أربع مرات: عندما تكون قراءة المواجهة صفرًا تقدم ٤٠٠ مم وانعطف يمينًا ٩٠ درجة ثم أعد ضبط قراءة المواجهة إلى صفر. انتظر ثانية بين الدورات وراقب دوران الروبوت.'],
  ['rectangle','رسم مستطيل على قماش الفن',342,'اختر قماش الفن وأنزل القلم وارسم مستطيلاً. تأكد من أن كل ضلعين متقابلين متساويان.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const commands={
@@ -32,7 +33,7 @@ export const commands={
  define:['تعريف لبنتي'],finish:['نهاية التعريف'],call:['استدعِ لبنتي',0],
  speed:['اضبط سرعة القيادة ٪',50],turnSpeed:['اضبط سرعة الانعطاف ٪',50],
  drive:['قد للأمام (مم)',200],back:['قد للخلف (مم)',200],left:['انعطف يسارًا (درجة)',90],right:['انعطف يمينًا (درجة)',90],
- untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['اضبط زاوية المواجهة',0],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
+ untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['استدر إلى الاتجاه المطلق',0],resetHeading:['اضبط قراءة زاوية المواجهة إلى (درجة)',0],resetRotation:['اضبط قراءة دوران القيادة إلى (درجة)',0],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
  ifX:['إذا كان موضع X يساوي (مم)',0],ifY:['إذا كان موضع Y يساوي (مم)',0],ifAngle:['إذا كانت زاوية المواجهة تساوي (درجة)',0],endif:['نهاية الشرط'],
  print:['اطبع في وحدة العرض',''],repeat:['كرر',4],end:['نهاية التكرار']
 };
@@ -40,6 +41,8 @@ export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
  const start=s?.field==='art'?0:-900;
  let [x,y]=s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:s?.field==='disk'?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
+ let headingOffset=0,rotationOffset=0;
+ const headingReading=()=>((angle+headingOffset)%360+360)%360;
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
  const readings=[],trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
  if(!Array.isArray(blocks)||blocks.length>160)return {error:'برنامج غير صالح',trace:[],messages:[]};
@@ -94,14 +97,18 @@ export function execute(s){
   if(op==='speed'||op==='turnSpeed'){if(v<=0||v>100){error='السرعة بين ١ و١٠٠';break}if(op==='speed')speed=v;else turnSpeed=v;}
   if(op==='penDown'||op==='penUp')pen=op==='penDown';
   if(op==='color'&&/^#[a-f0-9]{6}$/i.test(value))color=value;
+  if(op==='resetHeading')headingOffset=v-angle;
+  if(op==='resetRotation')rotationOffset=v-angle;
   if(['ifX','ifY','ifAngle'].includes(op)){
-   const observed=op==='ifX'?x:op==='ifY'?y:(angle%360+360)%360;
+   const observed=op==='ifX'?x:op==='ifY'?y:headingReading();
+   if(op==='ifAngle')readings.push({op,observed,hit:close(observed,v),step:trace.length});
    if(!close(observed,v))pc=ends.get(pc-1)+1;
   }
   if(op==='print')messages.push(String(value).slice(0,120));
   if(op==='repeat'){if(!Number.isInteger(v)||v<0||v>100){error='عدد التكرارات بين ٠ و١٠٠';break}if(v===0)pc=ends.get(pc-1)+1;else loops.push({pc,n:v});}
   if(op==='end'){const loop=loops.at(-1);if(--loop.n)pc=loop.pc;else loops.pop()}
-  if(op==='wait'){if(v<0||v>10){error='مدة الانتظار من صفر إلى عشر ثوانٍ';break;}trace.push({op,v,from:[x,y],to:[x,y],angle,speed,turnSpeed,ink:null});}
+  if(op==='resetHeading'||op==='resetRotation')trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});
+  if(op==='wait'){if(v<0||v>10){error='مدة الانتظار من صفر إلى عشر ثوانٍ';break;}trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});}
   if(['untilDisk','driveContact','drive','back','left','right','heading','untilX','untilY'].includes(op)){
    const from=[x,y],a=angle*Math.PI/180;
    bumper=false;
@@ -134,7 +141,7 @@ export function execute(s){
    else angle=op==='heading'?v:angle+(op==='right'?v:-v);
    if(Math.max(Math.abs(x),Math.abs(y))>1000.01){error='وصل الروبوت إلى حدود الساحة';break}
    if(s.field==='maze'&&['drive','back','untilX','untilY'].includes(op)&&crossesWall(from,[x,y])){[x,y]=from;error='يصطدم المسار بجدار المتاهة';break;}
-   trace.push({op,v,from,to:[x,y],angle,speed,turnSpeed,ink:pen?color:null});
+   trace.push({op,v,from,to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:pen?color:null});
   }
  }
  return {trace,messages,readings,error,x,y,angle,variables:Object.fromEntries(variables)};
@@ -221,6 +228,13 @@ export function grade(s,task){
  }
  if(id==='accelerate')return result([[moves.length===4,'أربع حركات'],[moves.length===4&&moves.every(m=>m.op==='drive'&&m.v===400),'٤٠٠ مم للأمام كل مرة'],[moves.length===4&&moves.every((m,i)=>m.speed===25*(i+1)),'تدرّج سرعات القيادة']]);
  if(id==='reverse')return result([[moves[0]?.op==='drive'&&moves[0].v===1000&&moves[0].speed===20,'التقدم خمسة مربعات بسرعة ٢٠٪'],[turns.length===1&&turns[0].op==='left'&&turns[0].v===90&&turns[0].turnSpeed===50,'الانعطاف يسارًا بسرعة ٥٠٪'],[trace.length===3&&trace[1]===turns[0]&&moves[1]?.op==='back'&&moves[1].v===1000&&moves[1].speed===20,'الرجوع خمسة مربعات بعد الانعطاف']]);
+ if(id==='gyro-square'){
+  const motion=trace.filter(m=>['drive','right','resetHeading','wait'].includes(m.op));
+  const sides=Array.from({length:4},(_,i)=>motion.slice(i*4,i*4+4));
+  const sequence=motion.length===16&&trace.length===16&&sides.every(([m,t,r,w])=>m.op==='drive'&&m.v===400&&t.op==='right'&&t.v===90&&r.op==='resetHeading'&&r.heading===0&&w.op==='wait'&&w.v===1);
+  const closed=moves.length===4&&moves.at(-1).to.every(n=>close(n,-900));
+  return result([[s.field==='grid'&&sequence&&closed,'أربع دورات تعيد الروبوت إلى بدايته'],[moves.length===4&&turns.length===4&&moves.every(m=>m.speed===30)&&turns.every(m=>m.turnSpeed===30),'سرعتا القيادة والانعطاف ٣٠٪'],[sequence&&sides.every(([m])=>readings.some(r=>r.op==='ifAngle'&&r.hit&&r.observed===0&&r.step===trace.indexOf(m))),'اختبار قراءة المواجهة عند بداية كل ضلع']]);
+ }
  if(id==='center'){
   const end=trace.at(-1);
   return result([[s.field==='grid'&&moves.length>0,'الحركة على شبكة الخريطة'],[moves.some(m=>['untilX','untilY'].includes(m.op)),'استخدام مستشعر الموضع'],[s.field==='grid'&&end&&end.to.every(n=>close(n,0)),'وصول الروبوت إلى المركز']]);

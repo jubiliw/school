@@ -422,6 +422,11 @@
     },
     {
       "program": "vex",
+      "task": "gyro-square",
+      "page": 340
+    },
+    {
+      "program": "vex",
       "task": "rectangle",
       "page": 342
     },

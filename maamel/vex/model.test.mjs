@@ -34,3 +34,14 @@ test('numeric variables, arithmetic, parity and parameterized motion',()=>{
   s.blocks[2].name=s.blocks[10].name='square';s.blocks[10].param='side';assert.equal(grade(s,id).score,100);
  }
 });
+test('gyro reference resets preserve physical direction around the grid square',()=>{
+ const blocks=[['speed',30],['turnSpeed',30],['repeat',4],['ifAngle',0],['drive',400],['right',90],['resetHeading',0],['endif'],['wait',1],['end']];
+ const s=program('grid',blocks),run=execute(s);
+ assert.equal(grade(s,'gyro-square').score,100);
+ assert.equal(run.trace.at(-1).rotation,360);
+ assert.equal(run.trace.at(-1).heading,0);
+ s.blocks[6].op='heading';
+ assert.ok(grade(s,'gyro-square').score<100);
+ const reset=execute(program('grid',[['right',90],['resetRotation',0],['drive',400]])).trace.at(-1);
+ assert.deepEqual([reset.heading,reset.rotation,Math.round(reset.to[0])],[90,0,-500]);
+});
