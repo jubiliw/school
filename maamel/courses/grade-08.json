@@ -270,6 +270,16 @@
     },
     {
       "program": "canva",
+      "task": "peripheral-graphics",
+      "page": 97
+    },
+    {
+      "program": "review",
+      "task": "design-commands",
+      "page": 102
+    },
+    {
+      "program": "canva",
       "task": "custom-canvas",
       "page": 90
     },
@@ -307,6 +317,11 @@
       "program": "canva",
       "task": "team",
       "page": 104
+    },
+    {
+      "program": "python",
+      "task": "logic-results",
+      "page": 120
     },
     {
       "program": "python",

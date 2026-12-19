@@ -1,3 +1,4 @@
+import {peripherals,drawPeripheral} from './peripherals.mjs';
 import {initial} from './model.mjs';
 import {designPdf} from './pdf.mjs';
 import {el,field,select,button} from '../office-common/ui.mjs';
@@ -43,10 +44,21 @@ export function mount(host,input,change){
  header.append(field('العرض بالبكسل',width),field('الارتفاع بالبكسل',height),applySize);
  header.append(field('اسم التصميم',name),button('تنزيل PDF',()=>download(false)),button('طباعة',()=>download(true)));
  side.append(field('القوالب',picker),field('الخلفية',color),button('إضافة عنوان',()=>add('title')),button('إضافة نص',()=>add('text')),button('إضافة مصدر',()=>add('source')),button('إضافة مستطيل',()=>add('shape',{w:250,h:100})),button('إضافة دائرة',()=>add('shape',{w:120,h:120,round:true})),button('تحميل صورة',()=>upload.click()),upload);
+ const search=el('input'),results=el('div');search.type='search';
+ function listSymbols(){
+  const matches=peripherals.filter(([,name])=>name.includes(search.value.trim()));
+  results.replaceChildren(...matches.map(([symbol,name])=>button(name,()=>add('graphic',{symbol,w:110,h:90,color:'#24495a'}))));
+  if(!matches.length)results.textContent='لا توجد رسومات مطابقة';
+ }
+ search.oninput=listSymbols;side.append(field('البحث في رسومات الأجهزة',search),results);listSymbols();
+ const marks=el('input');marks.type='checkbox';marks.checked=!!s.cropMarks;
+ marks.onchange=()=>{s.cropMarks=marks.checked;save()};
+ header.append(field('علامات القص وتجاوز الهوامش',marks));
  function paint(target,editor){
   const ctx=target.getContext('2d');ctx.fillStyle=s.background;ctx.fillRect(0,0,target.width,target.height);ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='top';
   s.items.forEach((o,i)=>{ctx.save();ctx.globalAlpha=o.opacity/100;ctx.fillStyle=o.color;
-   if(o.kind==='shape'){if(o.round){ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,2*Math.PI);ctx.fill()}else ctx.fillRect(o.x,o.y,o.w,o.h)}
+   if(o.kind==='graphic')drawPeripheral(ctx,o);
+   else if(o.kind==='shape'){if(o.round){ctx.beginPath();ctx.ellipse(o.x+o.w/2,o.y+o.h/2,o.w/2,o.h/2,0,0,2*Math.PI);ctx.fill()}else ctx.fillRect(o.x,o.y,o.w,o.h)}
    else if(o.kind==='image'){let img=cache.get(o.src);if(!img){img=new Image();cache.set(o.src,img);img.onload=()=>{if(!dead)draw()};img.src=o.src}if(img.complete&&img.naturalWidth)ctx.drawImage(img,o.x,o.y,o.w,o.h)}
    else{ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);ctx.clip();ctx.font=(o.kind==='title'?'bold ':'')+o.size+'px sans-serif';let y=o.y;
     for(const paragraph of (o.text||(editor?'اكتب هنا':'')).split('\n')){let line='';for(const word of paragraph.split(/\s+/)){const next=line?line+' '+word:word;if(line&&ctx.measureText(next).width>o.w){ctx.fillText(line,o.x+o.w,y,o.w);y+=o.size*1.35;line=word}else line=next}ctx.fillText(line,o.x+o.w,y,o.w);y+=o.size*1.35}
@@ -59,18 +71,18 @@ export function mount(host,input,change){
   let tab=print?window.open('','_blank'):null;
   try{await Promise.all([...cache.values()].map(img=>img.decode()));if(dead){tab?.close();return}
    const c=el('canvas');c.width=canvas.width;c.height=canvas.height;paint(c,false);const jpeg=new Uint8Array(await (await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.94))).arrayBuffer());
-   const url=URL.createObjectURL(designPdf(jpeg,c.width,c.height));
+   const url=URL.createObjectURL(designPdf(jpeg,c.width,c.height,!!s.cropMarks));
    if(print&&tab){tab.location.replace(url);msg.textContent='طباعة التصميم من عارض PDF'}else{const a=el('a');a.href=url;a.download=(s.name||'تصميمي')+'.pdf';a.click()}
    setTimeout(()=>URL.revokeObjectURL(url),60000);s.pdfRevision=s.revision;change(structuredClone(s));
   }catch{tab?.close();msg.textContent='تعذر تصدير التصميم'}
  }
  function render(){
   tools.replaceChildren();const o=s.items[selected];
-  if(s.items.length){const list=select('العنصر',s.items.map((n,i)=>[i,(i+1)+' · '+({title:'عنوان',text:'نص',source:'مصدر',image:'صورة',shape:'شكل'}[n.kind])]),v=>{selected=Number(v);render()});list.value=String(selected);tools.append(list)}
+  if(s.items.length){const list=select('العنصر',s.items.map((n,i)=>[i,(i+1)+' · '+({title:'عنوان',text:'نص',source:'مصدر',image:'صورة',shape:'شكل',graphic:'رسم جهاز'}[n.kind])]),v=>{selected=Number(v);render()});list.value=String(selected);tools.append(list)}
   if(o){
    if(['title','text','source'].includes(o.kind)){const t=el('textarea');t.value=o.text;t.maxLength=1200;t.oninput=()=>{o.text=t.value;save();draw()};tools.append(field('النص',t))}
    const specs=[['x','أفقي',0,canvas.width-1],['y','رأسي',0,canvas.height-1],['w','العرض',12,canvas.width],['h','الارتفاع',12,canvas.height],['opacity','الشفافية · نسبة الظهور',0,100]];
-   if(!['image','shape'].includes(o.kind))specs.push(['size','حجم الخط',10,120]);
+   if(!['image','shape','graphic'].includes(o.kind))specs.push(['size','حجم الخط',10,120]);
    for(const [key,title,min,max] of specs){const n=el('input');n.type='number';n.min=min;n.max=max;n.value=Math.round(o[key]);n.style.width='4em';n.onchange=()=>{o[key]=Math.min(max,Math.max(min,n.valueAsNumber||min));n.value=o[key];save();draw()};tools.append(field(title,n))}
    const ink=el('input');ink.type='color';ink.value=o.color;ink.oninput=()=>{o.color=ink.value;save();draw()};if(o.kind!=='image')tools.append(field('لون العنصر',ink));
    tools.append(button('حذف العنصر',()=>{s.items.splice(selected,1);selected=Math.min(selected,s.items.length-1);save();render()}));

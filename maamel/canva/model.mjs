@@ -1,5 +1,7 @@
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['peripheral-graphics','رسومات الأجهزة الملحقة بالحاسب',97,'ابحث في مكتبة الرسومات وأضف لوحة المفاتيح والفأرة والشاشة والطابعة إلى مخطط الأجهزة. رتب الرسومات بجانب الفئات المناسبة كما في المثال.'],
+
  ['custom-canvas','إنشاء تصميم بمقاس مخصص',90,'ابدأ بتصميم فارغ واضبط عرضه على ١٠٢٤ بكسل وارتفاعه على ٧٦٨ بكسل كما في مثال الكتاب.'],
  ['vision-brief','مخطط معلومات عن مشروع من رؤية ٢٠٣٠',457,'نظّم خلاصة بحثك في مخطط يتناول أهداف المشروع وجدوله الزمني وفوائده للمملكة والتحديات المحتملة. يراجع المعلم دقة المعلومات.'],
  ['ewaste-poster','ملصق النفايات الرقمية',153,'صمّم ملصقًا لحملة مدرستك عن التلوث الناجم عن النفايات الرقمية. أدرج صورة مناسبة، وأضف رسمًا من تصميمك.'],
@@ -14,6 +16,7 @@ export const tasks=[
 export const initial=()=>({name:'تصميمي',template:'',background:'#ffffff',items:[],revision:0,pdfRevision:null});
 export function grade(s,task){
  const id=taskId(task),items=Array.isArray(s?.items)?s.items:[],texts=items.filter(o=>['title','text','source'].includes(o.kind)&&typeof o.text==='string'&&o.text.trim()),words=texts.map(o=>o.text).join(' ');
+ if(id==='peripheral-graphics')return result([['keyboard','لوحة المفاتيح'],['mouse','الفأرة'],['display','الشاشة'],['printer','الطابعة']].map(([symbol,title])=>[items.some(o=>o.kind==='graphic'&&o.symbol===symbol&&o.opacity>0&&o.x<(s.width||720)&&o.y<(s.height||1080)),title]));
  if(id==='custom-canvas')return result([[!s?.template,'البدء دون قالب جاهز'],[s?.width===1024,'العرض ١٠٢٤ بكسل'],[s?.height===768,'الارتفاع ٧٦٨ بكسل']]);
  if(id==='vision-brief')return result([[texts.some(o=>o.kind==='title'&&o.text.trim().length>2),'اسم المشروع'],[/هدف|أهداف|اهداف/.test(words),'الأهداف'],[/زمني|المرحلة|عام|سنة|موعد/.test(words)&&/[0-9٠-٩]/.test(words),'الجدول الزمني'],[/فائدة|فوائد|منفع|وظائف|فرص/.test(words),'الفوائد'],[/تحد|عقبة|صعوب/.test(words),'التحديات']]);
  if(id==='ewaste-poster')return result([[/نفايات|مخلفات/.test(words)&&/رقمي|إلكترون|الكترون/.test(words),'موضوع الملصق'],[items.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/')),'صورة'],[items.some(o=>o.kind==='shape'),'رسم تعبيري']]);

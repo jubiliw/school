@@ -27,6 +27,7 @@ export const tasks=[
  ['max-function','دالة العدد الأكبر',171,'عرّف دالة بثلاثة معاملات تعيد أكبر قيمة. يختبر المصحح الدالة بمدخلات مختلفة.'],
  ['weather-branch','تصنيف حرارة اليوم',137,'بعد رسم المخطط الانسيابي اكتب برنامجًا يقرأ درجة الحرارة ويطبع طقس بارد لما دون ١٥، وطقس حار لما فوق ٣٠، وطقس معتدل فيما بينهما شاملًا الطرفين. يراجع المعلم الرسم.'],
  ['largest-three','أكبر ثلاثة أعداد',128,'اختبر المقطع الشرطي في الكتاب بالمدخلات ٥، ١٢، ٩، ثم غيّر موضع العدد الأكبر وتحقق من الناتج. اشرح وظيفة المقطع للمعلم.'],
+ ['logic-results','نتائج المعاملات المنطقية',120,'اقرأ a ثم b ثم c. جرب القيم 2 و5 و10. احسب واطبع بالترتيب: x = a>b and b>c، ثم y = (a+b)<c or (b+c)<a، ثم z = not(a>0 or b<0).'],
  ['three-operations','الجمع والطرح والضرب',121,'اقرأ عددين واطبع مجموعهما ثم فرق الأول عن الثاني ثم حاصل ضربهما.'],
  ['negative-for','عرض الأعداد السالبة',152,'اعرض الأعداد الصحيحة من −١٠ إلى −١ باستخدام حلقة for.'],
  ['descending-five','العد التنازلي بالخمسات',152,'اطبع الأعداد من ١٠٠ إلى صفر بفاصل خمسة.'],
@@ -49,6 +50,17 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(id==='logic-results'){
+  const checks=[true,true,true];
+  for(const inputs of [[2,5,10],[9,4,1],[-1,2,0],[1,-3,-4]]){
+   const [a,b,c]=inputs,expected=[a>b&&b>c,a+b<c||b+c<a,!(a>0||b<0)];
+   try{
+    const run=replay(s?.source,inputs),out=run.lines.flat();
+    expected.forEach((v,i)=>{checks[i]&&=run.consumed===3&&out.length===3&&out[i]===v});
+   }catch{checks.fill(false);break}
+  }
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:checks.every(Boolean)?'صحت النتائج مع عدة مجموعات.':'راجع قيم '+['x','y','z'].filter((_,i)=>!checks[i]).join('، ')};
+ }
  if(id==='fruit-order'||id==='number-keys'){
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   try{

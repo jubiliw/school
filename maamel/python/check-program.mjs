@@ -93,7 +93,14 @@ export function replay(source,inputs){
     ok=ok&&(op==='<'?left<right:op==='>'?left>right:op==='<='?left<=right:op==='>='?left>=right:op==='=='?left===right:left!==right);left=right;
    }return found?ok:left;
   }
-  function conjunction(){let v=compare();while(tokens[i]==='and'){i++;const r=compare();v=v&&r}return v}
+  function negation(){
+   if(tokens[i]!=='not')return compare();
+   i++;const value=negation();
+   if(Array.isArray(value)||typeof value==='string')return value.length===0;
+   if(value instanceof Map)return value.size===0;
+   return !value;
+  }
+  function conjunction(){let v=negation();while(tokens[i]==='and'){i++;const r=negation();v=v&&r}return v}
   function expr(){let v=conjunction();while(tokens[i]==='or'){i++;const r=conjunction();v=v||r}return v}
 
   if(mode==='expr'){const value=expr();if(i!==tokens.length)fail();return value}

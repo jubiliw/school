@@ -44,3 +44,8 @@ test('page 158 arc updates position and heading for subsequent limbs',()=>{
  assert.equal(grade({source},'figure-turtle').score,100);
  assert.ok(grade({source:source.replace('circle(30,180)','circle(30)')},'figure-turtle').score<100);
 });
+test('grade-eight comparisons use Python not precedence',()=>{
+ const source='a=int(input())\nb=int(input())\nc=int(input())\nx=a>b and b>c\ny=(a+b)<c or (b+c)<a\nz=not(a>0 or b<0)\nprint(x,y,z)';
+ assert.equal(grade({source},'logic-results').score,100);
+ assert.equal(grade({source:source.replace('not(a>0 or b<0)','a>0 or b<0')},'logic-results').score,67);
+});
