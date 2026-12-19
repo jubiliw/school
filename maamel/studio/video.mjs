@@ -1,3 +1,4 @@
+import {positionAt,editFrame} from './title-motion.mjs';
 import {emptyBoard,showBoard} from './storyboard.mjs';
 import {audioLevel,drawOverlay} from './film-effects.mjs';
 import {colorFrame} from './film-color.mjs';
@@ -17,7 +18,7 @@ function metadata(url){
  return new Promise((resolve,reject)=>{const probe=document.createElement('video');probe.preload='metadata';probe.onloadedmetadata=()=>{const duration=probe.duration;probe.removeAttribute('src');probe.load();Number.isFinite(duration)&&duration>.05?resolve(duration):reject(Error('مدة غير مدعومة'))};probe.onerror=()=>reject(Error('تعذر قراءة صيغة الفيديو'));probe.src=url});
 }
 export function mount(host,state,change){
- host.innerHTML='<section class="cut-studio"><header><label>اسم المشروع <input data-name maxlength="80"></label><button data-save>حفظ في المستندات</button><label>المستندات <select data-projects></select></label><button data-open>فتح المشروع</button><button data-import>فتح صور وملفات فيديو</button><input hidden type="file" multiple accept="video/*,image/png,image/jpeg,image/webp"><button data-export>تصدير الفيلم</button></header><details><summary>السيناريو ومخطط القصة</summary><div data-board></div></details><div class="cut-panels"><section><h3>قائمة التشغيل</h3><div data-bin></div></section><section><h3>المصدر</h3><canvas data-preview width="640" height="360" style="width:100%" aria-label="معاينة المرشحات"></canvas><video controls playsinline style="width:100%;height:4rem"></video></section></div><h3>المخطط الزمني</h3><div class="track"></div><div class="cut-controls"><label>من <input data-start type="number" step=".01" min="0"></label><label>إلى <input data-end type="number" step=".01"></label><button data-trim>قص</button><button data-before>تقديم</button><button data-after>تأخير</button><button data-remove>إزالة</button></div><fieldset data-filters><legend>مرشحات الفيديو</legend></fieldset><fieldset data-titles><legend>النص والحركة</legend><label>النص <input data-caption maxlength="120"></label><label><input type="checkbox" data-motion>تحريك من اليمين إلى اليسار</label><label><input type="checkbox" data-slide>انتقال انزلاق للداخل</label><input data-position type="range" min="0" max="100" value="0" aria-label="موضع معاينة الحركة"></fieldset><fieldset><legend>مسار الصوت</legend><button data-import-audio>إضافة صوت</button><input hidden type="file" data-audio-file accept="audio/*"><audio controls data-audio></audio><label>مستوى الصوت <input type="range" min="0" max="100" data-volume></label><label>تلاشٍ للداخل (ث) <input type="number" min="0" max="30" data-fade-in></label><label>تلاشٍ للخارج (ث) <input type="number" min="0" max="30" data-fade-out></label><button data-clear-audio>إزالة الصوت</button></fieldset><label>اسم الفيلم عند التصدير <input data-export-name maxlength="80"></label><output role="status"></output></section>';
+ host.innerHTML='<section class="cut-studio"><header><label>اسم المشروع <input data-name maxlength="80"></label><button data-save>حفظ في المستندات</button><label>المستندات <select data-projects></select></label><button data-open>فتح المشروع</button><button data-import>فتح صور وملفات فيديو</button><input hidden type="file" multiple accept="video/*,image/png,image/jpeg,image/webp"><button data-export>تصدير الفيلم</button></header><details><summary>السيناريو ومخطط القصة</summary><div data-board></div></details><div class="cut-panels"><section><h3>قائمة التشغيل</h3><div data-bin></div></section><section><h3>المصدر</h3><canvas data-preview width="640" height="360" style="width:100%" aria-label="معاينة المرشحات"></canvas><video controls playsinline style="width:100%;height:4rem"></video></section></div><h3>المخطط الزمني</h3><div class="track"></div><div class="cut-controls"><label>من <input data-start type="number" step=".01" min="0"></label><label>إلى <input data-end type="number" step=".01"></label><button data-trim>قص</button><button data-before>تقديم</button><button data-after>تأخير</button><button data-remove>إزالة</button></div><fieldset data-filters><legend>مرشحات الفيديو</legend></fieldset><fieldset data-titles><legend>النص والحركة</legend><label>النص <input data-caption maxlength="120"></label><label><input type="checkbox" data-motion>تحريك من اليمين إلى اليسار</label><label><input type="checkbox" data-slide>انتقال انزلاق للداخل</label><input data-position type="range" min="0" max="100" value="0" aria-label="موضع معاينة الحركة"><label>موضع النص الأفقي <input type="range" min="0" max="100" data-title-x></label><label>موضع النص الرأسي <input type="range" min="0" max="100" data-title-y></label><label><input type="checkbox" data-smooth>حركة سلسة حتى الإطار التالي</label><button data-add-frame>حفظ الإطار المفتاحي عند المؤشر</button><button data-remove-frame>حذف الإطار الحالي</button><span data-frame-list></span></fieldset><fieldset><legend>مسار الصوت</legend><button data-import-audio>إضافة صوت</button><input hidden type="file" data-audio-file accept="audio/*"><audio controls data-audio></audio><label>مستوى الصوت <input type="range" min="0" max="100" data-volume></label><label>تلاشٍ للداخل (ث) <input type="number" min="0" max="30" data-fade-in></label><label>تلاشٍ للخارج (ث) <input type="number" min="0" max="30" data-fade-out></label><button data-clear-audio>إزالة الصوت</button></fieldset><label>اسم الفيلم عند التصدير <input data-export-name maxlength="80"></label><output role="status"></output></section>';
  state.files??=state.clips.map(c=>({...c}));
  const $=s=>host.querySelector(s),player=$('video'),file=$('[type=file]'),note=$('output');
  let dead=false,busy=false,epoch=0,cancelExport;
@@ -71,9 +72,25 @@ export function mount(host,state,change){
  $('[data-clear-audio]').onclick=()=>{state.audio=null;save();syncAudio()};
  syncAudio();
  for(const [key,selector] of [['caption','caption'],['motion','motion'],['slideIn','slide']]){
-  const n=$('[data-'+selector+']');n.oninput=()=>{const c=selected();if(c){c[key]=key==='caption'?n.value:n.checked;save();previewTick()}}
+  const n=$('[data-'+selector+']');n.oninput=()=>{const c=selected();if(c){c[key]=key==='caption'?n.value:n.checked;if(key==='motion'){delete c.titleFrames;syncFrame(c)}save();previewTick()}}
  }
- $('[data-position]').oninput=e=>{const c=selected();if(!c)return;previewTime=(c.end-c.start)*e.target.value/100;if(c.kind!=='image'&&player.readyState)player.currentTime=c.start+previewTime;previewTick()};
+ function syncFrame(c){
+  const t=Number($('[data-position]').value),pos=positionAt(c,t),frames=c?.titleFrames||[];
+  $('[data-title-x]').value=pos.x;$('[data-title-y]').value=pos.y;
+  $('[data-smooth]').checked=frames.find(f=>f.at===t)?.smooth||false;
+  $('[data-remove-frame]').disabled=!frames.some(f=>f.at===t);
+  $('[data-frame-list]').textContent=frames.map(f=>f.at+'٪').join(' · ');
+ }
+ $('[data-add-frame]').onclick=()=>{
+  const c=selected();if(!c)return;
+  editFrame(c,{at:Number($('[data-position]').value),x:Number($('[data-title-x]').value),y:Number($('[data-title-y]').value),smooth:$('[data-smooth]').checked});
+  syncFrame(c);save();previewTick();
+ };
+ $('[data-remove-frame]').onclick=()=>{
+  const c=selected();if(!c)return;c.titleFrames=c.titleFrames.filter(f=>f.at!==Number($('[data-position]').value));
+  syncFrame(c);save();previewTick();
+ };
+ $('[data-position]').oninput=e=>{const c=selected();if(!c)return;syncFrame(c);previewTime=(c.end-c.start)*e.target.value/100;if(c.kind!=='image'&&player.readyState)player.currentTime=c.start+previewTime;previewTick()};
 
  function paint(ctx,source,c,time=0,previous=null){
   const w=ctx.canvas.width,h=ctx.canvas.height;ctx.fillStyle='black';ctx.fillRect(0,0,w,h);
@@ -115,7 +132,7 @@ export function mount(host,state,change){
   for(const op of ['trim','before','after','remove','export'])$('[data-'+op+']').disabled=!c;
   $('[data-before]').disabled=index<1;$('[data-after]').disabled=!c||index===state.clips.length-1;
   $('[data-start]').value=c?.start??0;$('[data-end]').value=c?.end??0;
-  player.pause();still=null;previewTime=0;$('[data-position]').value=0;$('[data-titles]').disabled=!c;
+  player.pause();still=null;previewTime=0;$('[data-position]').value=0;syncFrame(c);$('[data-titles]').disabled=!c;
   $('[data-caption]').value=c?.caption||'';$('[data-motion]').checked=!!c?.motion;$('[data-slide]').checked=!!c?.slideIn;player.hidden=c?.kind==='image';$('[data-filters]').disabled=!c;
   for(const slider of host.querySelectorAll('[data-color]'))slider.value=c?.colors?.[slider.dataset.color]||0;
   paint(previewCtx,null);if(!c){player.removeAttribute('src');player.load();return}

@@ -5,7 +5,13 @@ export function mount(host,input,change){
  const s=structuredClone(input||initial()),root=el('section'),header=el('header'),side=el('aside'),body=el('div'),area=el('section'),tools=el('div'),canvas=el('canvas'),msg=el('output');
  root.dir='rtl';body.style.cssText='display:flex;flex-wrap:wrap;align-items:flex-start;gap:1rem';side.style.cssText='display:grid;gap:.5rem;flex:1 1 11rem';area.style.flex='3 1 18rem';
  canvas.width=720;canvas.height=1080;canvas.style.cssText='width:min(100%,520px);border:1px solid #8fa2ad;touch-action:none';canvas.setAttribute('aria-label','لوحة التصميم');canvas.tabIndex=0;
- body.append(side,area);area.append(tools,canvas);root.append(header,body,msg);host.replaceChildren(root);
+ const viewport=el('div');viewport.style.cssText='overflow:auto;max-width:100%';area.style.minWidth='0';viewport.append(canvas);
+ const zoom=select('تكبير مساحة العمل',[[50,'٥٠٪'],[75,'٧٥٪'],[100,'١٠٠٪'],[150,'١٥٠٪'],[200,'٢٠٠٪']],value=>{
+  const factor=Number(value)/100;canvas.style.width='min('+Number(value)+'%, '+520*factor+'px)';
+ });
+ zoom.value='100';
+ const notes=el('textarea');notes.maxLength=1800;notes.value=s.notes||'';notes.oninput=()=>{s.notes=notes.value;change(structuredClone(s))};
+ body.append(side,area);area.append(tools,field('تكبير مساحة العمل',zoom),viewport,field('ملاحظات التصميم',notes));root.append(header,body,msg);host.replaceChildren(root);
  const cache=new Map();let selected=-1,dead=false;
  const name=el('input');name.value=s.name;name.maxLength=64;name.oninput=()=>{s.name=name.value;save()};
  const color=el('input');color.type='color';color.value=s.background;color.oninput=()=>{s.background=color.value;save();draw()};

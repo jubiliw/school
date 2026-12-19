@@ -214,6 +214,16 @@
   ],
   "activities": [
     {
+      "program": "review",
+      "task": "film-tools",
+      "page": 43
+    },
+    {
+      "program": "review",
+      "task": "film-effects",
+      "page": 62
+    },
+    {
       "program": "video",
       "task": "story-script",
       "page": 44
@@ -252,6 +262,11 @@
       "program": "video",
       "task": "school-film",
       "page": 64
+    },
+    {
+      "program": "review",
+      "task": "infographic-tools",
+      "page": 88
     },
     {
       "program": "canva",

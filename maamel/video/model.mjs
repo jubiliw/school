@@ -1,3 +1,4 @@
+import {titleMoves} from '../studio/title-motion.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export {initial} from '../studio/video.mjs';
 export const tasks=[
@@ -25,7 +26,7 @@ export function grade(state,task){
  }
  if(['wildlife-effects','hobby-effects','school-film'].includes(id)){
   const a=state?.audio,exported=state?.lastExport,matched=exported&&JSON.stringify(exported.clips)===JSON.stringify(clips)&&JSON.stringify(exported.audio)===JSON.stringify(a);
-  const sound=typeof a?.id==='string'&&a.duration>0,caption=clips.some(c=>typeof c.caption==='string'&&c.caption.trim()&&(id!=='wildlife-effects'||c.caption.trim()==='الحياة البرية')&&(id==='school-film'||c.motion===true));
+  const sound=typeof a?.id==='string'&&a.duration>0,caption=clips.some(c=>typeof c.caption==='string'&&c.caption.trim()&&(id!=='wildlife-effects'||c.caption.trim()==='الحياة البرية')&&(id==='school-film'||titleMoves(c,id==='wildlife-effects')));
   const checks=[[valid&&clips.length>=2,'تسلسل من لقطتين على الأقل'],[valid&&caption,'النص المطلوب وحركته'],[valid&&clips.slice(1).some(c=>c.slideIn===true),'انتقال بين لقطتين'],[sound,'مسار صوتي مدرج']];
   if(id!=='school-film')checks.push([sound&&a.volume>=0&&a.volume<100&&a.fadeIn>0&&a.fadeOut>0,'تعديل مستوى الصوت وتلاشي البداية والنهاية']);
   if(id==='school-film')checks.push([valid&&clips.some(c=>Object.values(c.colors||{}).some(n=>Number.isFinite(n)&&n!==0)),'تحرير ألوان اللقطات'],[valid&&matched,'تصدير النسخة الحالية']);
