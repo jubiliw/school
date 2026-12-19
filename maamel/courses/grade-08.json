@@ -320,6 +320,56 @@
     },
     {
       "program": "python",
+      "task": "nutrition-scale",
+      "page": 180
+    },
+    {
+      "program": "python",
+      "task": "milk-energy",
+      "page": 176
+    },
+    {
+      "program": "python",
+      "task": "milk-row",
+      "page": 177
+    },
+    {
+      "program": "python",
+      "task": "energy-column",
+      "page": 178
+    },
+    {
+      "program": "python",
+      "task": "three-food-rows",
+      "page": 181
+    },
+    {
+      "program": "python",
+      "task": "nutrition-headings",
+      "page": 182
+    },
+    {
+      "program": "python",
+      "task": "default-message",
+      "page": 166
+    },
+    {
+      "program": "python",
+      "task": "five-times",
+      "page": 166
+    },
+    {
+      "program": "python",
+      "task": "local-parameter",
+      "page": 167
+    },
+    {
+      "program": "python",
+      "task": "global-variable",
+      "page": 168
+    },
+    {
+      "program": "python",
       "task": "profile-parameters",
       "page": 164
     },

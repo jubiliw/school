@@ -41,6 +41,6 @@ self.onmessage=async({data})=>{
  },inputfun:prompt=>{self.postMessage({text:String(prompt||'')});if(!lines.length)throw Error('أدخل قيم input في حقل المدخلات ثم شغّل البرنامج.');return lines.shift()},
  read:path=>{const file=Sk.builtinFiles.files[path];if(file===undefined)throw Error('Module unavailable: '+path);return file}});
  try{const fsModule=await Sk.misceval.asyncToPromise(()=>Sk.importModule('_maamel_files',false,true));Sk.builtins.open=fsModule.$d.open;
- await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));self.postMessage({done:true,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books}:{}),...(events.length?{drawing:events}:{})})}
+ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));self.postMessage({done:true,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books,savedBooks:[...changed]}:{}),...(events.length?{drawing:events}:{})})}
  catch(error){self.postMessage({error:String(error),done:true})}
 };

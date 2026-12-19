@@ -11,6 +11,17 @@ const loopExamples={
  'break-pairs':[[1,0],[2,0],[2,1]]
 };
 export const tasks=[
+ ["milk-energy", "قراءة طاقة الحليب", 176, "استورد nutrition.xlsx واقرأ قيمة C3 من الورقة arabic باستخدام openpyxl ثم اطبع القيمة وحدها."],
+ ["milk-row", "حقائق الحليب الغذائية", 177, "اطبع قيم C3 إلى K3 بالترتيب باستخدام iter_rows. يمكنك وضع عنوان قبل القيم كما في الكتاب."],
+ ["energy-column", "طاقة جميع المكونات", 178, "استخدم iter_cols لقراءة C3 إلى C12. اطبع قيم الطاقة بالترتيب من أعلى إلى أسفل."],
+ ["three-food-rows", "قراءة ثلاثة صفوف من المصنف", 181, "اطبع قيم الصفوف 3 إلى 5 من ورقة arabic، من A إلى K، في ثلاثة أسطر كما في التدريب."],
+ ["nutrition-headings", "عناوين أعمدة التغذية", 182, "اقرأ من ورقة arabic عناوين أعمدة الجدول من A2 إلى K2 واطبعها بالترتيب."],
+
+ ["default-message", "رسالة الدالة الافتراضية", 166, "عرّف helloFunction بمعامل message قيمته الافتراضية «مرحبًا». اطبع الرسالة داخل الدالة، ثم استدعها دون وسيط ومرة أخرى بالوسيط المسمى message وقيمته «مرحبًا من بايثون!»."],
+ ["five-times", "دالة الضرب في خمسة", 166, "عرّف f(x) لتعيد خمسة أمثال x. اطبع ناتج استدعائها بالقيم 2 و5 و6 على الترتيب."],
+ ["local-parameter", "تغيير معامل محلي", 167, "ابدأ بـ x=50. مرّره إلى func(x) واطبع قيمته داخلها قبل تغييره إلى 2 وبعده. بعد الاستدعاء اطبع قيمة x في البرنامج الرئيس."],
+ ["global-variable", "تغيير قيمة عامة", 168, "ابدأ بـ x=50. عرّف func() مستخدمًا global x، واطبع القيمة داخل الدالة قبل تغييرها إلى 2 وبعده. استدع الدالة ثم اطبع قيمة x في البرنامج الرئيس."],
+
  ["profile-parameters", "وسائط الاسم والعمر", 164, "عرّف profileMessage(age,name) لتطبع الاسم والعمر، ثم استدعها بالعمر 15 والاسم ريم. يختبر المصحح نفس الدالة باسم وعمر آخرين."],
  ["maximum-return", "الإرجاع عند تساوي العددين", 165, "اكتب maximum(x,y) لتعيد العدد الأكبر، أو عبارة «الأرقام متساوية» عند التساوي. اطبع نتيجة استدعائها بالقيمتين 2 و3."],
  ["square-return", "إرجاع مربع العدد", 165, "عرّف squareRoot كما سُمّيت في الكتاب. أعد حاصل ضرب العدد في نفسه ثم اطبع نتيجة استدعائها بالقيمة 5."],
@@ -38,6 +49,7 @@ export const tasks=[
  ['grade-files','مشروع حساب الدرجات',215,'أنشئ ملفات math.txt وscience.txt وsocial.txt. اكتب ثلاث درجات تدريبية في كل ملف واقرأها في قوائم ثم اجمعها في قائمة متداخلة. اطبع المتوسط وعدد تكرارات الدرجة 19 واسم المادة ذات أعلى درجة.'],
  ['subject-list','تعديل قائمة المواد',147,'أنشئ Subject بالقيم Arabic وMath وSocial وBiology. اطبع العنصر الثالث ثم غيّره إلى English. عيّن العنصر الرابع إلى قيمة يكتبها المستخدم ثم اطبع القائمة.'],
  ['student-tuple','صف البيانات Info',147,'أنشئ صف بيانات Info من أربعة عناصر تمثل اسمًا تجريبيًا وصفًا وعمرًا ودرجة. اطبع الصف كاملًا ثم اطبع عناصره بالتتابع باستخدام for.'],
+ ['nutrition-scale','تحويل القيم إلى حصة 30 جرامًا',180,'استورد nutrition.xlsx بقيم الحصة الأصلية 100 جرام. اضرب كل قيمة من B3 إلى K12 في 30/100 واحفظ المصنف بالاسم نفسه.'],
  ['nutrition-cell','تعديل قيمة خلية التغذية',179,'استورد مصنف التغذية المرافق للدرس. حمّله في بايثون واختر ورقة arabic ثم غيّر قيمة B1 إلى 30 جرام واحفظ المصنف داخل مساحة المعمل.'],
  ['nutrition-low','قراءة القيم المنخفضة',182,'استورد nutrition.xlsx، ثم اطبع جميع القيم الغذائية العددية الأصغر من ٢٥ في الجدول. استخدم نطاق بيانات الأغذية في الورقة arabic.'],
  ['nutrition-column','تصفية الأغذية حسب العمود الخامس',182,'استورد nutrition.xlsx واختر الورقة arabic. مرّ على الصفوف ٣ إلى ١٢ واطبع اسم الغذاء في العمود الأول عندما تقل قيمة العمود الخامس عن ٢.'],
@@ -78,6 +90,34 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['default-message','five-times','local-parameter','global-variable'].includes(id)){
+  try{
+   const source=s.source,base=replay(source,[]);
+   const messages=lines=>lines.map(parts=>parts.join(' ').trim().replace(/[\u064b-\u065f]/g,'').replace(/！/g,'!'));
+   const numbers=lines=>lines.map(parts=>parts.join(' ').match(/-?\d+(?:\.\d+)?/g)?.map(Number)).map(values=>values?.length===1?values[0]:null);
+   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+   const run=extra=>replay(source+'\n'+extra,[]);
+   let checks;
+   if(id==='default-message'){
+    const output=messages(base.lines);
+    checks=[base.trace.has('call:helloFunction')&&same(output,['مرحبا','مرحبا من بايثون!']),
+     messages(run('helloFunction()').lines).at(-1)==='مرحبا',
+     messages(run('helloFunction(message="رسالة اختبار")').lines).at(-1)==='رسالة اختبار',
+     messages(run('helloFunction("رسالة ثانية")').lines).at(-1)==='رسالة ثانية'];
+   }else if(id==='five-times'){
+    checks=[base.trace.has('call:f')&&same(numbers(base.lines),[10,25,30]),
+     ...[-3,0,2.5].map(n=>run('print(f('+n+'))').lines.at(-1)?.[0]===5*n)];
+   }else{
+    const local=id==='local-parameter',call=local?'func(x)':'func()';
+    checks=[base.trace.has('call:func')&&same(numbers(base.lines),[50,2,local?50:2]),
+     ...[17,-6,0].map(n=>{
+      const probe=run('x='+n+'\n'+call+'\nprint(x)');
+      return same(numbers(probe.lines.slice(base.lines.length)),[n,2,local?n:2])&&probe.vars.get('x')===(local?n:2);
+     })];
+   }
+   return {score:25*checks.filter(Boolean).length,feedback:'تُفحص مخرجات المثال، ثم تُستدعى الدالة بقيم إضافية للتحقق من سلوكها.'};
+  }catch{return {score:0,feedback:'راجع تعريف الدالة ووسائطها ونطاق المتغير ثم أعد التشغيل.'};}
+ }
  if(['profile-parameters','maximum-return','square-return','local-total'].includes(id)){
   const trials=id==='maximum-return'?[[2,3,3],[7,2,7],[-1,-1,'الأرقام متساوية']]:
    id==='square-return'?[[5,25],[-3,9],[0,0]]:
@@ -232,12 +272,43 @@ export function grade(s,id){
   }catch{return {score:0,feedback:'تحقق من الفهارس والإدخال وصيغة القائمة أو صف البيانات.'};}
   return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:checks.every(Boolean)?'طابقت البيانات والمخرجات المطلوب.':'راجع نوع البيانات وترتيب المخرجات.'};
  }
- if(['nutrition-cell','nutrition-low','nutrition-column'].includes(id)){
+ const nutritionRanges={
+  'milk-energy':[3,3,'C'],'milk-row':[3,3,'CDEFGHIJK'],'energy-column':[3,12,'C'],
+  'three-food-rows':[3,5,'ABCDEFGHIJK'],'nutrition-headings':[2,2,'ABCDEFGHIJK']
+ };
+ if(Object.hasOwn(nutritionRanges,id)||['nutrition-scale','nutrition-cell','nutrition-low','nutrition-column'].includes(id)){
   const rows=s?.books?.['nutrition.xlsx'],cells=Array.isArray(rows)?rows.find(row=>row?.[0]==='arabic')?.[1]:null;
   if(!cells)return {score:0,feedback:'استورد ملف التغذية الأصلي nutrition.xlsx وراجع وجود ورقة arabic.'};
   const ran=s?.bookRun?.source===s?.source&&/\bimport\s+openpyxl\b|\bfrom\s+openpyxl\b/.test(s?.source);
   const normal=v=>String(v??'').trim().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/\s+/g,' ');
   let ok=false;
+  if(id==='nutrition-scale'){
+   const original=s.nutritionOriginal;
+   if(!original)return {score:0,feedback:'أعد استيراد المصنف الأصلي حتى يمكن مقارنة القيم قبل التحويل وبعده.'};
+   const saved=ran&&s.bookRun?.savedBooks?.includes('nutrition.xlsx');
+   let matches=0;
+   for(let row=3;row<=12;row++)for(const col of 'BCDEFGHIJK'){
+    const key=col+row,before=original[key],after=cells[key],target=Number(before)*0.3;
+    if(before!=null&&String(before).trim()!==''&&Number.isFinite(target)&&typeof after==='number'&&Math.abs(after-target)<=1e-8*Math.max(1,Math.abs(target)))matches++;
+   }
+   return {score:saved?matches:0,feedback:saved?'طابقت '+matches+' من 100 خلية قيمة الحصة الجديدة.':'احفظ المصنف من البرنامج ثم شغّله قبل التسليم.'};
+  }
+  if(Object.hasOwn(nutritionRanges,id)){
+   const [first,last,columns]=nutritionRanges[id],expected=[];
+   for(let row=first;row<=last;row++)expected.push([...columns].map(col=>cells[col+row]));
+   const output=String(s.bookRun?.output??'').trim();
+   let checks=[];
+   if(id==='three-food-rows'||id==='nutrition-headings'){
+    const actual=id==='three-food-rows'?output.split(/\r?\n/):[output];
+    checks=expected.map((row,i)=>row.every(value=>value!=null)&&actual.length===expected.length&&normal(actual[i])===normal(row.join(' ')));
+   }else{
+    const numbers=normal(output).match(/[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/g)?.map(Number)??[];
+    const values=expected.flat();
+    checks=values.map((v,i)=>v!=null&&String(v).trim()!==''&&numbers.length===values.length&&numbers[i]===Number(v));
+   }
+   return {score:ran?Math.round(100*checks.filter(Boolean).length/checks.length):0,
+    feedback:'يقارن المصحح مخرجات التشغيل بخلايا الورقة العربية المستوردة وترتيبها.'};
+  }
   if(id==='nutrition-cell')ok=/^30\s*جرام$/.test(normal(cells.B1))&&/\.save\s*\(/.test(s.source);
   else{
    const want=[];for(let r=3;r<=12;r++){

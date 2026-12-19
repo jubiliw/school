@@ -24,7 +24,12 @@ export function mount(host,state,change,lang){
   function refresh(){listed.replaceChildren();for(const [name,sheets] of Object.entries(state.books||{})){const b=document.createElement('button');b.type='button';b.textContent='تنزيل نسخة بيانات '+name;b.onclick=async()=>{const {downloadWorkbook}=await import('./workbook-write.mjs');downloadWorkbook(name,sheets,{formulas:true})};listed.append(b)}}
   book.refreshList=refresh;
   book.onchange=async()=>{const f=book.files[0];if(!f)return;try{const {readWorkbook}=await import('./workbook-read.mjs');const sheets=await readWorkbook(f);if(!host.isConnected)return;
-    const next={...state.books,[f.name]:sheets};if(JSON.stringify(next).length>240000)throw Error('تجاوزت المصنفات مساحة النشاط');state.books=next;delete state.bookRun;sync();refresh();
+    const next={...state.books,[f.name]:sheets};if(JSON.stringify(next).length>240000)throw Error('تجاوزت المصنفات مساحة النشاط');state.books=next;
+    if(f.name==='nutrition.xlsx'){
+     const cells=sheets.find(([title])=>title==='arabic')?.[1]??{};
+     state.nutritionOriginal=Object.fromEntries(Object.entries(cells).filter(([key])=>/^[B-K](?:[3-9]|1[0-2])$/.test(key)));
+    }
+    delete state.bookRun;sync();refresh();
    }catch(e){output.textContent=e.message}finally{book.value=''}};refresh();
   const textPanel=document.createElement('details'),summary=document.createElement('summary');summary.textContent='ملفات النصوص في المشروع';textPanel.append(summary);result.append(textPanel);
   const nameBox=document.createElement('input'),body=document.createElement('textarea'),writeText=document.createElement('button');
@@ -62,7 +67,7 @@ export function mount(host,state,change,lang){
      if(data.filesRead?.length||data.textFiles){state.fileRun={source:runSource,read:data.filesRead,output:output.textContent.slice(0,16000)};sync();}
     }
     if(data.done){
-     if(!data.error&&Object.keys(state.books||{}).length&&runSource===source.value){state.bookRun={source:runSource,output:output.textContent.slice(0,16000)};sync()}
+     if(!data.error&&Object.keys(state.books||{}).length&&runSource===source.value){state.bookRun={source:runSource,savedBooks:data.savedBooks??[],output:output.textContent.slice(0,16000)};sync()}
      stop();
     }
    };

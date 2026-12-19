@@ -3,7 +3,13 @@ const fail=()=>{throw Error('unsupported');};
 const scalar=value=>['string','number','boolean'].includes(typeof value);
 export function replay(source,inputs){
  if(typeof source!=='string'||source.length>12000)fail();
- let vars=new Map(),operations=0,calls=0;
+ const globals=new Map();
+ let vars=globals,frame=null,operations=0,calls=0;
+ function scope(name){
+  return frame&&frame.locals.has(name)&&!frame.globals.has(name)?vars:globals;
+ }
+ function read(name){const ns=scope(name);if(!ns.has(name))fail();return ns.get(name);}
+ function write(name,value){scope(name).set(name,value);}
  const functions=new Map(),lines=[],trace=new Set(),values=[...inputs],returned=Symbol();
  let output='';
  const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|==|!=|<=|>=|[{}:;<>=()\[\]+\-*/%,.]/gy;
@@ -40,6 +46,26 @@ export function replay(source,inputs){
    if(t==='True'||t==='False')return t==='True';
    if(/^\d/.test(t))return Number(t);
    if(tokens[i]==='('){
+    if(functions.has(t)){
+     const fn=functions.get(t),bound=new Map(),prior=frame,previous=vars;
+     if(calls>=12)fail();
+     eat('(');let positional=0,named=false;
+     while(tokens[i]!==')'){
+      let key;
+      if(tokens[i+1]==='='){key=tokens[i++];i++;named=true;}
+      else{if(named)fail();key=fn.names[positional++];}
+      if(!fn.names.includes(key)||bound.has(key))fail();
+      bound.set(key,expr());if(tokens[i]!==',')break;i++;
+     }
+     eat(')');
+     for(const key of fn.names)if(!bound.has(key)){
+      if(!fn.defaults.has(key))fail();bound.set(key,fn.defaults.get(key));
+     }
+     trace.add('call:'+t);frame=fn;vars=bound;calls++;
+     try{block(fn.start,fn.end,fn.indent,0)}catch(e){if(e?.tag===returned)return e.value;throw e}
+     finally{vars=previous;frame=prior;calls--}
+     return null;
+    }
     const args=argumentsList();
     if(t==='input'&&args.length<=1&&values.length)return String(values.shift());
     const v=args[0];
@@ -59,16 +85,9 @@ export function replay(source,inputs){
      return t==='int'?Math.trunc(Number(v)):Number(v);
     }
     if((t==='max'||t==='min')&&args.length&&args.every(n=>typeof n==='number'))return Math[t](...args);
-    if(functions.has(t)){
-     trace.add('call:'+t);
-     const fn=functions.get(t);if(args.length!==fn.params.length||calls>=12)fail();
-     const previous=vars;vars=new Map(previous);fn.params.forEach((k,j)=>vars.set(k,args[j]));calls++;
-     try{block(fn.start,fn.end,fn.indent,0)}catch(e){if(e?.tag===returned)return e.value;throw e}finally{vars=previous;calls--}
-     return null;
-    }
     fail();
    }
-   if(!vars.has(t))fail();let value=vars.get(t);
+   let value=read(t);
    while(tokens[i]==='['){if(value instanceof Map){eat('[');const key=expr();eat(']');if(!value.has(key))fail();value=value.get(key);}else value=value[subscript(value)];}
    if(value instanceof Map&&tokens[i]==='.'){
     eat('.');const method=tokens[i++],args=argumentsList();
@@ -105,6 +124,16 @@ export function replay(source,inputs){
   function conjunction(){let v=negation();while(tokens[i]==='and'){i++;const r=negation();v=v&&r}return v}
   function expr(){let v=conjunction();while(tokens[i]==='or'){i++;const r=conjunction();v=v||r}return v}
 
+  if(mode==='parameters'){
+   eat('(');const names=[],defaults=new Map();
+   while(tokens[i]!==')'){
+    const name=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(name)||names.includes(name))fail();
+    names.push(name);
+    if(tokens[i]==='='){i++;defaults.set(name,expr());}else if(defaults.size)fail();
+    if(tokens[i]!==',')break;i++;
+   }
+   eat(')');if(i!==tokens.length)fail();return {names,defaults};
+  }
   if(mode==='expr'){const value=expr();if(i!==tokens.length)fail();return value}
   if(mode==='range'){const args=argumentsList();if(i!==tokens.length||args.length<1||args.length>3||args.some(n=>!Number.isSafeInteger(n)))fail();return args}
   if(tokens[0]==='print'){
@@ -118,7 +147,7 @@ export function replay(source,inputs){
   else if(tokens[0]==='return'){if(!calls)fail();i++;const value=expr();if(i!==tokens.length)fail();throw {tag:returned,value}}
   else if(tokens[1]==='('){expr();}
   else if(tokens[1]==='['||tokens[1]==='.'){
-   const seq=vars.get(tokens[i++]);if(seq instanceof Map){
+   const seq=read(tokens[i++]);if(seq instanceof Map){
     if(tokens[i]==='['){eat('[');const key=expr();eat(']');eat('=');const value=expr();if(!scalar(key)||!scalar(value)||seq.size>=200)fail();seq.set(key,value);}
     else{eat('.');eat('clear');if(argumentsList().length)fail();seq.clear();}
    }
@@ -134,7 +163,7 @@ export function replay(source,inputs){
    }
   }
 
-  else{const key=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(key))fail();eat('=');vars.set(key,expr());}
+  else{const key=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(key))fail();eat('=');write(key,expr());}
   if(i!==tokens.length)fail();
  }
  const stopLoop=Symbol('break');
@@ -149,11 +178,24 @@ export function replay(source,inputs){
    const row=program[k];if(row.indent!==indent)fail();
    const def=/^def\s+([A-Za-z_]\w*)\s*\(([^()]*)\)\s*:\s*(?:#.*)?$/.exec(row.line);
    if(def){
-    if(depth||calls)fail();const params=def[2].trim()?def[2].split(',').map(v=>v.trim()):[];
-    if(params.some(v=>!/^\w+$/.test(v))||new Set(params).size!==params.length)fail();
-    let next=k+1;while(next<end&&program[next].indent>indent)next++;if(next===k+1)fail();
-    functions.set(def[1],{params,start:k+1,end:next,indent:program[k+1].indent});k=next;continue;
+    if(depth||calls)fail();
+    const signature=statement('('+def[2]+')','parameters');
+    const locals=new Set(signature.names),globalNames=new Set();
+    let next=k+1;
+    for(;next<end&&program[next].indent>indent;next++){
+     const line=program[next].line;
+     const declaration=/^global\s+([A-Za-z_]\w*)\s*(?:#.*)?$/.exec(line);
+     if(declaration){
+      if(signature.names.includes(declaration[1]))fail();
+      globalNames.add(declaration[1]);continue;
+     }
+     const binding=/^(?:for\s+([A-Za-z_]\w*)\s+in\b|([A-Za-z_]\w*)\s*[+*\-]?=(?!=))/.exec(line);
+     if(binding)locals.add(binding[1]||binding[2]);
+    }
+    if(next===k+1)fail();
+    functions.set(def[1],{...signature,locals,globals:globalNames,start:k+1,end:next,indent:program[k+1].indent});k=next;continue;
    }
+   if(frame&&/^global\s+[A-Za-z_]\w*\s*(?:#.*)?$/.test(row.line)){k++;continue;}
    const header=/^(for|while|if)\s+(.+?):\s*(?:#.*)?$/.exec(row.line);
    if(!header){
     if(/^break\s*(?:#.*)?$/.test(row.line)){if(!inLoop)fail();trace.add('break');throw stopLoop;}
@@ -168,10 +210,10 @@ export function replay(source,inputs){
    function iterate(){try{body();return true}catch(error){if(error===stopLoop)return false;throw error}}
    if(type==='for'){
     const iterable=/^([A-Za-z_]\w*)\s+in\s+([A-Za-z_]\w*)$/.exec(test);
-    if(iterable){const seq=vars.get(iterable[2]);if(!Array.isArray(seq))fail();for(const value of seq){vars.set(iterable[1],value);if(!iterate())break;}k=next;continue;}
+    if(iterable){const seq=read(iterable[2]);if(!Array.isArray(seq))fail();for(const value of seq){write(iterable[1],value);if(!iterate())break;}k=next;continue;}
     const range=/^([A-Za-z_]\w*)\s+in\s+range\s*(\(.*\))$/.exec(test);if(!range)fail();
     const args=statement(range[2],'range'),from=args.length===1?0:args[0],to=args.length===1?args[0]:args[1],step=args[2]??1;if(!step)fail();
-    for(let n=from;step>0?n<to:n>to;n+=step){vars.set(range[1],n);if(!iterate())break;}
+    for(let n=from;step>0?n<to:n>to;n+=step){write(range[1],n);if(!iterate())break;}
    }else if(type==='while'){while(statement(test,'expr')){if(!iterate())break}}
    else{
     let matched=Boolean(statement(test,'expr'));if(matched)body();

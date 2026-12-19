@@ -86,3 +86,37 @@ test('function examples re-run with unseen arguments and preserve the global tot
  for(const [id,source] of Object.entries(programs))assert.equal(grade({source},id).score,100,id);
  assert.ok(grade({source:programs['square-return'].replace('a*a','25')},'square-return').score<100);
 });
+test('grade eight functions distinguish default, keyword, local and global values',()=>{
+ const programs={
+  'default-message':'def helloFunction(message="مرحبًا"):\n print(message)\nhelloFunction()\nhelloFunction(message="مرحبًا من بايثون!")',
+  'five-times':'def f(x):\n return 5*x\nprint(f(2))\nprint(f(5))\nprint(f(6))',
+  'local-parameter':'x=50\ndef func(x):\n print(x)\n x=2\n print(x)\nfunc(x)\nprint(x)',
+  'global-variable':'x=50\ndef func():\n global x\n print(x)\n x=2\n print(x)\nfunc()\nprint(x)'
+ };
+ for(const [id,source] of Object.entries(programs))assert.equal(grade({source},id).score,100,id);
+ assert.equal(grade({source:programs['global-variable'].replace(' global x\n','')},'global-variable').score,0);
+ assert.ok(grade({source:programs['default-message'].replace('print(message)','print("مرحبا")')},'default-message').score<100);
+});
+test('workbook reading is graded against imported cells, row order and latest source',()=>{
+ const cells={},cols=[...'ABCDEFGHIJK'];
+ for(let row=2;row<=12;row++)cols.forEach((col,i)=>{cells[col+row]=row===2?'عنوان '+col:col==='A'?'غذاء '+row:row*10+i;});
+ const source='import openpyxl',books={'nutrition.xlsx':[['arabic',cells]]};
+ const outputs={'milk-energy':'32','milk-row':'حقائق الحليب: '+cols.slice(2).map(col=>cells[col+3]).join(' '),
+  'energy-column':Array.from({length:10},(_,i)=>cells['C'+(i+3)]).join('\n'),
+  'three-food-rows':[3,4,5].map(n=>cols.map(col=>cells[col+n]).join(' ')).join('\n'),
+  'nutrition-headings':cols.map(col=>cells[col+2]).join('\n')};
+ for(const [id,output] of Object.entries(outputs)){
+  const state={books,source,bookRun:{source,output}};
+  assert.equal(grade(state,id).score,100,id);
+  assert.equal(grade({...state,source:source+'\nprint(1)'},id).score,0,id);
+  assert.ok(grade({...state,bookRun:{source,output:'0'}},id).score<100,id);
+ }
+});
+test('serving conversion requires an observed save and checks all hundred cells',()=>{
+ const nutritionOriginal={},cells={};
+ for(let r=3;r<=12;r++)for(const col of 'BCDEFGHIJK'){nutritionOriginal[col+r]=r;cells[col+r]=0.3*r;}
+ const source='import openpyxl',state={source,nutritionOriginal,books:{'nutrition.xlsx':[['arabic',cells]]},bookRun:{source,savedBooks:['nutrition.xlsx']}};
+ assert.equal(grade(state,'nutrition-scale').score,100);
+ cells.C7=7;assert.equal(grade(state,'nutrition-scale').score,99);
+ state.bookRun.savedBooks=[];assert.equal(grade(state,'nutrition-scale').score,0);
+});
