@@ -726,6 +726,11 @@
     },
     {
       "program": "robot",
+      "task": "stop-red",
+      "page": 394
+    },
+    {
+      "program": "robot",
       "task": "red-route",
       "page": 394
     },

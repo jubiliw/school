@@ -25,6 +25,7 @@ const selectors=['title','h1','h2','h3','h4','h5','h6','p','ul li a','form input
 const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
+ if(!source.trim())return found;
  if(typeof HTMLRewriter==='function'){
   let parser=new HTMLRewriter();
   for(const selector of selectors){

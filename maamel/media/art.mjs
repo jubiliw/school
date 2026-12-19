@@ -37,7 +37,7 @@ function repair(image,repairs){
  }
  return layer;
 }
-export function render(canvas,id,e,raw=false,image=null){const g=canvas.getContext('2d'),a=image?repair(image,e.repairs):artwork(id,e);let [x,y,w,h]=raw?[0,0,1,1]:e.crop;
+export function render(canvas,id,e,raw=false,sourceImage=null){const g=canvas.getContext('2d'),a=sourceImage?repair(sourceImage,e.repairs):artwork(id,e);let [x,y,w,h]=raw?[0,0,1,1]:e.crop;
  let sw=Math.max(1,w*a.width),sh=Math.max(1,h*a.height),rot=raw?0:e.rotation;canvas.width=Math.round(rot%2?sh:sw);canvas.height=Math.round(rot%2?sw:sh);g.save();g.translate(canvas.width/2,canvas.height/2);g.rotate(rot*Math.PI/2);g.drawImage(a,x*a.width,y*a.height,sw,sh,-sw/2,-sh/2,sw,sh);g.restore();
  if(raw)return;const image=g.getImageData(0,0,canvas.width,canvas.height),v=image.data;
  for(let i=0;i<v.length;i+=4){const lum=.299*v[i]+.587*v[i+1]+.114*v[i+2];for(let j=0;j<3;j++){let k=e.filter==='vanilla'?0:e.color/100, t=lum+(v[i+j]-lum)*k;if(e.filter==='desert')t*=[1.12,1.02,.79][j];else if(e.filter==='arctic')t*=[.85,1.02,1.16][j];v[i+j]=t*e.light/100;}}g.putImageData(image,0,0);}
