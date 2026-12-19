@@ -422,6 +422,26 @@
     },
     {
       "program": "vex",
+      "task": "triangle-messages",
+      "page": 330
+    },
+    {
+      "program": "review",
+      "task": "virtual-robots",
+      "page": 317
+    },
+    {
+      "program": "review",
+      "task": "robot-coordinates",
+      "page": 330
+    },
+    {
+      "program": "review",
+      "task": "gyro-tools",
+      "page": 341
+    },
+    {
+      "program": "vex",
       "task": "gyro-square",
       "page": 340
     },

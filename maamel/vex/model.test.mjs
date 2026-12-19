@@ -45,3 +45,9 @@ test('gyro reference resets preserve physical direction around the grid square',
  const reset=execute(program('grid',[['right',90],['resetRotation',0],['drive',400]])).trace.at(-1);
  assert.deepEqual([reset.heading,reset.rotation,Math.round(reset.to[0])],[90,0,-500]);
 });
+test('triangle closes before the completion message',()=>{
+ const blocks=[['print','بداية المقطع البرمجي'],['penDown'],['heading',45],['drive',200],['right',90],['drive',200],['heading',270],['drive',Math.sqrt(2)*200],['print','تم إكمال المثلث']];
+ assert.equal(grade(program('grid',blocks),'triangle-messages').score,100);
+ blocks.unshift(blocks.pop());
+ assert.ok(grade(program('grid',blocks),'triangle-messages').score<100);
+});

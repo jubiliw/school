@@ -18,6 +18,7 @@ export const tasks=[
  ['four-squares','مربعات بمعامل',389,'أضف معامل طول الضلع إلى تعريف لبنتك واستخدمه لرسم أربعة مربعات متتابعة على قطر شبكة الخريطة بطول ٤٠٠ مم للضلع.'],
  ['accelerate','التسارع على أربع مراحل',318,'قد الروبوت أربع مرات لمسافة ٤٠٠ مم، بسرعات ٢٥ ثم ٥٠ ثم ٧٥ ثم ١٠٠ بالمئة.'],
  ['reverse','حركة الروبوت على الشبكة',318,'اضبط سرعة القيادة على ٢٠٪، وتقدّم خمسة مربعات. اضبط سرعة الانعطاف على ٥٠٪، وانعطف يسارًا ٩٠ درجة ثم ارجع خمسة مربعات. طول المربع ٢٠٠ مم.'],
+ ['triangle-messages','رسم مثلث وعرض رسالتيه',330,'اطبع «بداية المقطع البرمجي»، ثم ارسم مثلثًا على شبكة الخريطة وأغلقه عند نقطة البداية. اطبع «تم إكمال المثلث» بعد اكتمال الرسم.'],
  ['circles','دوائر بأحجام مختلفة',331,'ارسم الدائرتين الحمراء والخضراء كما في الدرس، وأضف دائرة أصغر من الحمراء ودائرة أكبر من الخضراء. استخدم التكرار لضبط الحركة والانعطاف.'],
  ['square-diagonal','مشروع المربع والقطر',343,'ارسم على قماش الفن مربعًا طول ضلعه ٤٠٠ مم بأربعة ألوان. اطبع رسالة في كل دورة. اخفض سرعة القيادة والانعطاف ثم اقسم الشكل بقطر يصل زاويتين متقابلتين مستخدمًا مستشعر الموضع. اطبع رسالة النهاية.'],
  ['octagon','مثمن بلونين',331,'اختر قماش الفن وانتقل إلى (٠، ٣٠٠). ارسم ثمانية أضلاع متساوية، نصف كل ضلع بالأحمر والنصف الآخر بالأزرق.'],
@@ -104,7 +105,7 @@ export function execute(s){
    if(op==='ifAngle')readings.push({op,observed,hit:close(observed,v),step:trace.length});
    if(!close(observed,v))pc=ends.get(pc-1)+1;
   }
-  if(op==='print')messages.push(String(value).slice(0,120));
+  if(op==='print'){const message=String(value).slice(0,120);messages.push(message);readings.push({op,message,step:trace.length});}
   if(op==='repeat'){if(!Number.isInteger(v)||v<0||v>100){error='عدد التكرارات بين ٠ و١٠٠';break}if(v===0)pc=ends.get(pc-1)+1;else loops.push({pc,n:v});}
   if(op==='end'){const loop=loops.at(-1);if(--loop.n)pc=loop.pc;else loops.pop()}
   if(op==='resetHeading'||op==='resetRotation')trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});
@@ -238,6 +239,14 @@ export function grade(s,task){
  if(id==='center'){
   const end=trace.at(-1);
   return result([[s.field==='grid'&&moves.length>0,'الحركة على شبكة الخريطة'],[moves.some(m=>['untilX','untilY'].includes(m.op)),'استخدام مستشعر الموضع'],[s.field==='grid'&&end&&end.to.every(n=>close(n,0)),'وصول الروبوت إلى المركز']]);
+ }
+ if(id==='triangle-messages'){
+  const sides=moves.filter(m=>m.ink);
+  const connected=sides.length===3&&sides.every((m,i)=>m.to.every((v,j)=>close(v,sides[(i+1)%3].from[j])));
+  const [a,b,c]=sides.map(m=>m.from);
+  const triangle=connected&&Math.abs((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))>1;
+  const printed=readings.filter(r=>r.op==='print');
+  return result([[s.field==='grid'&&triangle,'ثلاثة أضلاع متصلة تشكل مثلثًا على الشبكة'],[sides.length>0&&printed.some(r=>r.message.trim()==='بداية المقطع البرمجي'&&r.step<=trace.indexOf(sides[0])),'رسالة البداية قبل الرسم'],[triangle&&printed.some(r=>r.message.trim()==='تم إكمال المثلث'&&r.step>trace.indexOf(sides[2])),'رسالة الإكمال بعد إغلاق المثلث']]);
  }
  if(id==='circles'){
   const rings=[];let path=[];
