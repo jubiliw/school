@@ -320,6 +320,66 @@
     },
     {
       "program": "python",
+      "task": "profile-parameters",
+      "page": 164
+    },
+    {
+      "program": "python",
+      "task": "maximum-return",
+      "page": 165
+    },
+    {
+      "program": "python",
+      "task": "square-return",
+      "page": 165
+    },
+    {
+      "program": "python",
+      "task": "local-total",
+      "page": 169
+    },
+    {
+      "program": "python",
+      "task": "outer-increment",
+      "page": 154
+    },
+    {
+      "program": "python",
+      "task": "inner-increment",
+      "page": 155
+    },
+    {
+      "program": "python",
+      "task": "repeat-row",
+      "page": 158
+    },
+    {
+      "program": "python",
+      "task": "ascending-row",
+      "page": 158
+    },
+    {
+      "program": "python",
+      "task": "star-rows",
+      "page": 159
+    },
+    {
+      "program": "python",
+      "task": "trace-counters",
+      "page": 160
+    },
+    {
+      "program": "python",
+      "task": "count-pairs",
+      "page": 160
+    },
+    {
+      "program": "python",
+      "task": "break-pairs",
+      "page": 161
+    },
+    {
+      "program": "python",
       "task": "grade-band",
       "page": 134
     },

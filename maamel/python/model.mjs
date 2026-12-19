@@ -1,6 +1,30 @@
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
+const loopExamples={
+ 'outer-increment':Array.from({length:9},(_,i)=>[4+3*Math.floor(i/3),i%3]),
+ 'inner-increment':[[4,0],[7,1],[10,2]],
+ 'repeat-row':Array.from({length:5},(_,i)=>Array(i+1).fill(i+1)),
+ 'ascending-row':Array.from({length:5},(_,i)=>Array.from({length:i+1},(_,j)=>j+1)),
+ 'star-rows':Array.from({length:5},(_,i)=>Array(i+1).fill('*')),
+ 'trace-counters':[[7,5],[9,8],[11,11],[11,2],[7,14],[9,17],[11,20],[20,-1]],
+ 'count-pairs':Array.from({length:32},(_,i)=>[Math.floor(i/8),i%8]),
+ 'break-pairs':[[1,0],[2,0],[2,1]]
+};
 export const tasks=[
+ ["profile-parameters", "وسائط الاسم والعمر", 164, "عرّف profileMessage(age,name) لتطبع الاسم والعمر، ثم استدعها بالعمر 15 والاسم ريم. يختبر المصحح نفس الدالة باسم وعمر آخرين."],
+ ["maximum-return", "الإرجاع عند تساوي العددين", 165, "اكتب maximum(x,y) لتعيد العدد الأكبر، أو عبارة «الأرقام متساوية» عند التساوي. اطبع نتيجة استدعائها بالقيمتين 2 و3."],
+ ["square-return", "إرجاع مربع العدد", 165, "عرّف squareRoot كما سُمّيت في الكتاب. أعد حاصل ضرب العدد في نفسه ثم اطبع نتيجة استدعائها بالقيمة 5."],
+ ["local-total", "المجموع داخل الدالة وخارجها", 169, "ابدأ بـ total=0. عرّف sum بمعاملين يجمعان داخل المتغير المحلي total، واطبع المجموع وأعده. استدعها بالقيمتين 10 و20 ثم اطبع total خارجها."],
+
+ ["outer-increment", "تغيير العداد بعد الحلقة الداخلية", 154, "ابدأ بقيمة a=4. كرر ما دامت a لا تتجاوز 12. داخل for اطبع a ثم i للقيم 0 و1 و2. زد a بثلاثة بعد اكتمال الحلقة الداخلية."],
+ ["inner-increment", "أثر المسافة البادئة", 155, "انقل زيادة a بثلاثة إلى داخل for بعد طباعة a وi، ثم شغّل المثال وقارن الأزواج الناتجة بمثال الصفحة السابقة."],
+ ["repeat-row", "تكرار رقم الصف", 158, "استخدم حلقتي for لطباعة خمسة صفوف. اطبع رقم كل صف بعدد مرات يساوي رقمه، بدءًا من 1، وافصل الأرقام بمسافات."],
+ ["ascending-row", "زيادة أعمدة النمط", 158, "اطبع خمسة صفوف بحلقتي for. ابدأ كل صف بالعدد 1 وانتهِ برقمه مع ترك مسافة بين الأعداد."],
+ ["star-rows", "مثلث النجوم", 159, "استخدم حلقتي for لطباعة نجمة واحدة في الصف الأول، ثم زد نجمة في كل صف حتى الصف الخامس."],
+ ["trace-counters", "تتبّع قيم العدادات", 160, "ابدأ بـ x=2 وc=5. ما دام c موجبًا كرر i من 7 إلى 11 بخطوة 2، وزد x بثلاثة واطبع i وx. بعد الحلقة الداخلية أنقص c بثلاثة واطبع x وc كما في الكتاب."],
+ ["count-pairs", "عدد الصفوف المطبوعة", 160, "استخدم حلقتي for لطباعة جميع الأزواج i وj. ابدأ العد من صفر وكرّر الحلقة الخارجية أربع مرات والداخلية ثماني مرات. تحقّق من عدد الصفوف الناتجة."],
+ ["break-pairs", "التوقف عند تساوي العدّادين", 161, "كرّر i وj من صفر إلى اثنين بحلقتي for. أوقف الحلقة الداخلية عند تساويهما باستخدام break واطبع الزوج في الحالات السابقة للتساوي."],
+
  ['fruit-order','ترتيب قائمة الفواكه',224,'ابدأ بـ apple وorange وbanana واطبع القائمة. احذف apple وأضف cherry واطبعها، ثم اطبعها بعد الفرز ومرة أخرى بعد عكس الترتيب.'],
  ['number-keys','مفاتيح قاموس الأعداد',226,'اربط الأعداد 1 و2 و3 بالكلمات One وTwo وThree. اطبع القاموس ومفاتيحه وقيمه، ثم أفرغه واطبعه.'],
  ['name-dict','قاموس الاسم',193,'خزّن الاسم الأول واسم العائلة في قاموس واطبعه. استخدم اسمًا تدريبيًا.'],
@@ -54,6 +78,46 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['profile-parameters','maximum-return','square-return','local-total'].includes(id)){
+  const trials=id==='maximum-return'?[[2,3,3],[7,2,7],[-1,-1,'الأرقام متساوية']]:
+   id==='square-return'?[[5,25],[-3,9],[0,0]]:
+   id==='local-total'?[[10,20,30],[-4,2,-2],[0,8,8]]:[[15,'ريم'],[12,'سالم'],[17,'نورة']];
+  const name={'maximum-return':'maximum','square-return':'squareRoot','local-total':'sum','profile-parameters':'profileMessage'}[id];
+  try{
+   const baseline=replay(s.source,[]);
+   const shows=(args,value)=>args?.some(v=>String(v).split(/[^\p{L}\p{N}-]+/u).includes(String(value)));
+   const demo=baseline.trace.has('call:'+name)&&(id==='local-total'?shows(baseline.lines.at(-2),30)&&shows(baseline.lines.at(-1),0):
+    id==='profile-parameters'?shows(baseline.lines.at(-1),'ريم')&&shows(baseline.lines.at(-1),15):
+    shows(baseline.lines.at(-1),id==='square-return'?25:3));
+   let passed=0;
+   for(const trial of trials){
+    const args=id==='profile-parameters'?trial:trial.slice(0,-1);
+    const invoke=name+'('+args.map(v=>JSON.stringify(v)).join(',')+')';
+    const run=replay(s.source+'\n'+(id==='profile-parameters'?invoke:'print('+invoke+')'),[]);
+    const result=run.lines.at(-1);
+    if(id==='profile-parameters'?run.lines.length>baseline.lines.length&&args.every(v=>shows(result,v)):
+     result?.length===1&&String(result[0]).replace(/[.。]$/,'')===String(trial.at(-1))&&
+     (id!=='local-total'||run.vars.get('total')===0&&shows(run.lines.at(-2),trial.at(-1))))passed++;
+   }
+   return {score:25*(Number(demo)+passed),feedback:'تُفحص نتيجة المثال ثم تُستدعى الدالة بوسائط مختلفة للتحقق من سلوكها.'};
+  }catch{return {score:0,feedback:'تحقق من اسم الدالة وعدد معاملاتها وشغّل المثال مجددًا.'};}
+ }
+ if(Object.hasOwn(loopExamples,id)){
+  const expected=loopExamples[id];
+  try{
+   const run=replay(s?.source,[]);
+   const rows=run.output.trim().split(/\r?\n/).map(line=>{
+    let value=line.trim();
+    if(id==='outer-increment'||id==='inner-increment')value=value.replace(/^a\s*=\s*/,'').replace(/\s+i\s*=\s*/,' ');
+    if(id==='star-rows')return [...value.replace(/\s/g,'')];
+    return value.split(/\s+/);
+   });
+   const matched=expected.filter((row,i)=>row.join(' ')===rows[i]?.join(' ')).length;
+   const structure=run.trace.has('nested-for')&&(id!=='break-pairs'||run.trace.has('break'));
+   return {score:Math.round(100*matched/Math.max(rows.length,expected.length)*(structure?1:0.5)),
+    feedback:'طابقت '+matched+' من '+expected.length+' صفوف متوقعة. '+(structure?'':'راجع تركيب الحلقتين والأمر المطلوب.')};
+  }catch{return {score:0,feedback:'راجع المسافات البادئة وحدود الحلقات ثم شغّل البرنامج.'};}
+ }
  if(['grade-band','zero-loop','validate-mark'].includes(id)){
   const trials=id==='grade-band'?[-1,0,4,5,7,8,10,11].map(n=>[n]):
    id==='zero-loop'?[[0],[-2,0],[5,6,10,0]]:[[0],[20],[67,18],[-1,21,7]];

@@ -64,3 +64,25 @@ test('grade boundaries and sentinel loops follow textbook examples',()=>{
   assert.equal(grade({source},id).score,100);assert.ok(grade({source:wrong},id).score<100);
  }
 });
+test('nested loop examples grade computed rows and preserved indentation',()=>{
+ const outer='a=4\nwhile a<=12:\n for i in range(3):\n  print("a= ",a,"i= ",i)\n a+=3';
+ const pair='for i in range(3):\n for j in range(3):\n  if j==i:\n   break\n  print(i,j)';
+ const trace='x=2\nc=5\nwhile c>0:\n for i in range(7,12,2):\n  x+=3\n  print(i,x)\n c-=3\n print(x,c)';
+ const triangle='for i in range(1,6):\n for j in range(1,i+1):\n  print(i,end=" ")\n print()';
+ for(const [id,source] of [['outer-increment',outer],['inner-increment',outer.replace(' a+=3','  a+=3')],['trace-counters',trace],['break-pairs',pair],['repeat-row',triangle],['ascending-row',triangle.replace('print(i,','print(j,')],['star-rows',triangle.replace('print(i,','print("*",')],['count-pairs','for i in range(4):\n for j in range(8):\n  print(i,j)']]){
+  assert.equal(grade({source},id).score,100,id);
+  assert.ok(grade({source:source+'\nprint(99)'},id).score<100,id);
+ }
+ assert.ok(grade({source:outer},'inner-increment').score<100);
+ assert.ok(grade({source:'print(1,0)\nprint(2,0)\nprint(2,1)'},'break-pairs').score<100);
+});
+test('function examples re-run with unseen arguments and preserve the global total',()=>{
+ const programs={
+  'profile-parameters':'def profileMessage(age,name):\n print("اسمي",name,"عمري",age)\nprofileMessage(15,"ريم")',
+  'maximum-return':'def maximum(x,y):\n if x==y:\n  return "الأرقام متساوية."\n return max(x,y)\nprint(maximum(2,3))',
+  'square-return':'def squareRoot(a):\n return a*a\nprint(squareRoot(5))',
+  'local-total':'total=0;\ndef sum(arg1,arg2):\n total=arg1+arg2;\n print("المجموع داخل الدالة:",total)\n return total;\nsum(10,20);\nprint("المجموع خارج الدالة:",total)'
+ };
+ for(const [id,source] of Object.entries(programs))assert.equal(grade({source},id).score,100,id);
+ assert.ok(grade({source:programs['square-return'].replace('a*a','25')},'square-return').score<100);
+});

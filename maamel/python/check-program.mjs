@@ -6,11 +6,12 @@ export function replay(source,inputs){
  let vars=new Map(),operations=0,calls=0;
  const functions=new Map(),lines=[],trace=new Set(),values=[...inputs],returned=Symbol();
  let output='';
- const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|==|!=|<=|>=|[{}:<>=()\[\]+\-*/%,.]/gy;
+ const token=/\s+|#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\d+(?:\.\d*)?|\*\*|\/\/|[A-Za-z_]\w*|==|!=|<=|>=|[{}:;<>=()\[\]+\-*/%,.]/gy;
  function statement(line,mode='statement'){
   if(++operations>30000)fail();
   const tokens=[];token.lastIndex=0;
   while(token.lastIndex<line.length){const m=token.exec(line);if(!m)fail();if(!/^\s|^#/.test(m[0]))tokens.push(m[0]);if(++operations>5000)fail();}
+  if(tokens.at(-1)===';')tokens.pop();
   if(!tokens.length)return;
   let i=0;
   function eat(t){if(tokens[i++]!==t)fail();}
@@ -160,6 +161,7 @@ export function replay(source,inputs){
     statement(aug?aug[1]+'='+aug[1]+aug[2]+'('+aug[3]+')':row.line);k++;continue;
    }
    const [,type,test]=header;trace.add(type);
+   if(inLoop&&type==='for')trace.add('nested-for');
    let next=k+1;while(next<end&&program[next].indent>indent)next++;
    if(next===k+1)fail();
    function body(){if(++operations>30000)fail();block(k+1,next,program[k+1].indent,depth+1,inLoop||type!=='if')}
