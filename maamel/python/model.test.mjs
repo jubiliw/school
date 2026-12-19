@@ -49,3 +49,18 @@ test('grade-eight comparisons use Python not precedence',()=>{
  assert.equal(grade({source},'logic-results').score,100);
  assert.equal(grade({source:source.replace('not(a>0 or b<0)','a>0 or b<0')},'logic-results').score,67);
 });
+test('stop word ends the loop immediately and preserves significant spaces',()=>{
+ const source='while True:\n    word=input()\n    if word=="إيقاف":\n        print("لقد استخدمت عبارة الإيقاف.")\n        break\n    print("اكتب كلمة مختلفة")';
+ assert.equal(grade({source},'stop-word').score,100);
+ assert.equal(grade({source:source.replace('        break','        word=input()')},'stop-word').score,0);
+ const nested=source.replace('    word=input()', '    for i in range(2):\n        break\n    word=input()');
+ assert.equal(grade({source:nested},'stop-word').score,100);
+});
+test('grade boundaries and sentinel loops follow textbook examples',()=>{
+ const band='g=int(input())\nif g<0 or g>10:\n print("درجة غير صالحة")\nelif g>=8:\n print("ممتاز")\nelif g>=5:\n print("جيد جدًا")\nelse:\n print("اجتهد أكثر")';
+ const zero='x=int(input())\nwhile x!=0:\n print(x)\n x=int(input())\nprint("نهاية الحلقة.")';
+ const mark='g=int(input())\nwhile g<0 or g>20:\n print("درجة غير صالحة، أدخل درجة من 0-20.")\n g=int(input())\nprint("درجتك هي:",g)';
+ for(const [id,source,wrong] of [['grade-band',band,band.replace('>=8','>8')],['zero-loop',zero,zero.replace('!=0','>0')],['validate-mark',mark,mark.replace('>20','>=20')]]){
+  assert.equal(grade({source},id).score,100);assert.ok(grade({source:wrong},id).score<100);
+ }
+});

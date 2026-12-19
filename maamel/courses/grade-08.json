@@ -320,6 +320,26 @@
     },
     {
       "program": "python",
+      "task": "grade-band",
+      "page": 134
+    },
+    {
+      "program": "python",
+      "task": "zero-loop",
+      "page": 147
+    },
+    {
+      "program": "python",
+      "task": "validate-mark",
+      "page": 148
+    },
+    {
+      "program": "python",
+      "task": "stop-word",
+      "page": 150
+    },
+    {
+      "program": "python",
       "task": "logic-results",
       "page": 120
     },

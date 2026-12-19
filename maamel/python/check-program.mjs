@@ -36,6 +36,7 @@ export function replay(source,inputs){
     return t==='('?Object.freeze(items):items;
    }
    if(/^["']/.test(t))return t.slice(1,-1).replace(/\\([ntr\\"'])/g,(_,ch)=>({n:'\n',t:'\t',r:'\r'}[ch]??ch));
+   if(t==='True'||t==='False')return t==='True';
    if(/^\d/.test(t))return Number(t);
    if(tokens[i]==='('){
     const args=argumentsList();
@@ -135,12 +136,13 @@ export function replay(source,inputs){
   else{const key=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(key))fail();eat('=');vars.set(key,expr());}
   if(i!==tokens.length)fail();
  }
+ const stopLoop=Symbol('break');
  const program=[];
  for(const raw of source.replace(/\r/g,'').split('\n')){
   const line=raw.trim();if(!line||line.startsWith('#'))continue;
   program.push({line,indent:raw.match(/^\s*/)[0].replace(/\t/g,'        ').length});
  }
- function block(start,end,indent,depth){
+ function block(start,end,indent,depth,inLoop=false){
   if(depth>12)fail();
   for(let k=start;k<end;){
    const row=program[k];if(row.indent!==indent)fail();
@@ -153,26 +155,28 @@ export function replay(source,inputs){
    }
    const header=/^(for|while|if)\s+(.+?):\s*(?:#.*)?$/.exec(row.line);
    if(!header){
+    if(/^break\s*(?:#.*)?$/.test(row.line)){if(!inLoop)fail();trace.add('break');throw stopLoop;}
     const aug=/^([A-Za-z_]\w*)\s*([+*-])=\s*(.+)$/.exec(row.line);
     statement(aug?aug[1]+'='+aug[1]+aug[2]+'('+aug[3]+')':row.line);k++;continue;
    }
    const [,type,test]=header;trace.add(type);
    let next=k+1;while(next<end&&program[next].indent>indent)next++;
    if(next===k+1)fail();
-   function body(){if(++operations>30000)fail();block(k+1,next,program[k+1].indent,depth+1)}
+   function body(){if(++operations>30000)fail();block(k+1,next,program[k+1].indent,depth+1,inLoop||type!=='if')}
+   function iterate(){try{body();return true}catch(error){if(error===stopLoop)return false;throw error}}
    if(type==='for'){
     const iterable=/^([A-Za-z_]\w*)\s+in\s+([A-Za-z_]\w*)$/.exec(test);
-    if(iterable){const seq=vars.get(iterable[2]);if(!Array.isArray(seq))fail();for(const value of seq){vars.set(iterable[1],value);body();}k=next;continue;}
+    if(iterable){const seq=vars.get(iterable[2]);if(!Array.isArray(seq))fail();for(const value of seq){vars.set(iterable[1],value);if(!iterate())break;}k=next;continue;}
     const range=/^([A-Za-z_]\w*)\s+in\s+range\s*(\(.*\))$/.exec(test);if(!range)fail();
     const args=statement(range[2],'range'),from=args.length===1?0:args[0],to=args.length===1?args[0]:args[1],step=args[2]??1;if(!step)fail();
-    for(let n=from;step>0?n<to:n>to;n+=step){vars.set(range[1],n);body()}
-   }else if(type==='while'){while(statement(test,'expr'))body()}
+    for(let n=from;step>0?n<to:n>to;n+=step){vars.set(range[1],n);if(!iterate())break;}
+   }else if(type==='while'){while(statement(test,'expr')){if(!iterate())break}}
    else{
     let matched=Boolean(statement(test,'expr'));if(matched)body();
     while(next<end&&program[next].indent===indent){
      const alternative=/^(?:elif\s+(.+?)|else)\s*:\s*(?:#.*)?$/.exec(program[next].line);if(!alternative)break;
      const first=next+1;next=first;while(next<end&&program[next].indent>indent)next++;
-     if(first===next)fail();if(!matched&&(!alternative[1]||statement(alternative[1],'expr'))){block(first,next,program[first].indent,depth+1);matched=true}
+     if(first===next)fail();if(!matched&&(!alternative[1]||statement(alternative[1],'expr'))){block(first,next,program[first].indent,depth+1,inLoop);matched=true}
      if(!alternative[1])break;
     }
    }

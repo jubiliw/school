@@ -27,6 +27,10 @@ export const tasks=[
  ['max-function','دالة العدد الأكبر',171,'عرّف دالة بثلاثة معاملات تعيد أكبر قيمة. يختبر المصحح الدالة بمدخلات مختلفة.'],
  ['weather-branch','تصنيف حرارة اليوم',137,'بعد رسم المخطط الانسيابي اكتب برنامجًا يقرأ درجة الحرارة ويطبع طقس بارد لما دون ١٥، وطقس حار لما فوق ٣٠، وطقس معتدل فيما بينهما شاملًا الطرفين. يراجع المعلم الرسم.'],
  ['largest-three','أكبر ثلاثة أعداد',128,'اختبر المقطع الشرطي في الكتاب بالمدخلات ٥، ١٢، ٩، ثم غيّر موضع العدد الأكبر وتحقق من الناتج. اشرح وظيفة المقطع للمعلم.'],
+ ['grade-band','تصنيف درجة من عشر',134,'اقرأ درجة صحيحة. اطبع «درجة غير صالحة» خارج 0–10، و«ممتاز» من 8، و«جيد جدًا» من 5 إلى 7، و«اجتهد أكثر» فيما دون ذلك ضمن المجال.'],
+ ['zero-loop','قراءة الأعداد حتى الصفر',147,'اقرأ أعدادًا صحيحة بحلقة while واطبع كل عدد حتى يصل صفر. عند الصفر اطبع «نهاية الحلقة» واخرج دون طباعة الصفر.'],
+ ['validate-mark','التحقق من درجة الطالب',148,'اقرأ درجة صحيحة. كرر الطلب بحلقة while مع رسالة «درجة غير صالحة» لكل قيمة خارج 0–20. اطبع «درجتك هي» والدرجة المقبولة.'],
+ ['stop-word','إيقاف الحلقة بكلمة',150,'اقرأ كلمات داخل حلقة while. اطبع «اكتب كلمة مختلفة» بعد كل كلمة، وعند إدخال «إيقاف» اطبع «لقد استخدمت عبارة الإيقاف» وأنهِ الحلقة باستخدام break.'],
  ['logic-results','نتائج المعاملات المنطقية',120,'اقرأ a ثم b ثم c. جرب القيم 2 و5 و10. احسب واطبع بالترتيب: x = a>b and b>c، ثم y = (a+b)<c or (b+c)<a، ثم z = not(a>0 or b<0).'],
  ['three-operations','الجمع والطرح والضرب',121,'اقرأ عددين واطبع مجموعهما ثم فرق الأول عن الثاني ثم حاصل ضربهما.'],
  ['negative-for','عرض الأعداد السالبة',152,'اعرض الأعداد الصحيحة من −١٠ إلى −١ باستخدام حلقة for.'],
@@ -50,6 +54,38 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['grade-band','zero-loop','validate-mark'].includes(id)){
+  const trials=id==='grade-band'?[-1,0,4,5,7,8,10,11].map(n=>[n]):
+   id==='zero-loop'?[[0],[-2,0],[5,6,10,0]]:[[0],[20],[67,18],[-1,21,7]];
+  const normalize=value=>String(value).normalize('NFKC').replace(/[\u064b-\u065f]/g,'').replace(/[.:،!]+$/,'').trim();
+  const passed=trials.filter(inputs=>{
+   try{
+    const run=replay(s?.source,[...inputs,99]);
+    if(run.consumed!==inputs.length)return false;
+    const lines=run.lines.map(parts=>normalize(parts.join(' ')));
+    const last=inputs.at(-1);
+    if(id==='grade-band')return run.trace.has('if')&&lines.at(-1)===(last<0||last>10?'درجة غير صالحة':last>=8?'ممتاز':last>=5?'جيد جدا':'اجتهد أكثر');
+    if(!run.trace.has('while')||lines.length!==inputs.length)return false;
+    if(id==='zero-loop')return lines.at(-1)==='نهاية الحلقة'&&inputs.slice(0,-1).every((v,i)=>lines[i]===String(v));
+    return lines.slice(0,-1).every(v=>v.includes('درجة غير صالحة'))&&
+     lines.at(-1).replace(/[:\s]+/g,' ')==='درجتك هي '+last;
+   }catch{return false}
+  });
+  return {score:Math.round(100*passed.length/trials.length),feedback:'تُفحص الرسالة والقيم المطبوعة عند حدود المجال ومع مدخلات متتابعة.'};
+ }
+ if(id==='stop-word'){
+  const trials=[[],['سيارة'],['دراجة','إيقاف ','طائرة']];
+  const passed=trials.filter(words=>{
+   try{
+    const run=replay(s?.source,[...words,'إيقاف','اختبار ما بعد الإيقاف']);
+    const printed=run.lines.map(parts=>parts.join(' ').trim().replace(/[.!؟]$/,'').trim());
+    return run.trace.has('while')&&run.trace.has('break')&&run.consumed===words.length+1&&
+     printed.length===words.length+1&&printed.slice(0,-1).every(line=>line==='اكتب كلمة مختلفة')&&
+     printed.at(-1)==='لقد استخدمت عبارة الإيقاف';
+   }catch{return false}
+  });
+  return {score:Math.round(100*passed.length/trials.length),feedback:'يتحقق المصحح من الرسائل وتوقف الحلقة فور إدخال كلمة الإيقاف المطابقة.'};
+ }
  if(id==='logic-results'){
   const checks=[true,true,true];
   for(const inputs of [[2,5,10],[9,4,1],[-1,2,0],[1,-3,-4]]){
