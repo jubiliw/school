@@ -1,3 +1,4 @@
+import {seedGradebook,gradebookChecks} from './gradebook-seven.mjs';
 import {worksheets} from './workbook.mjs';
 import {forecast} from './forecast.mjs';
 import {sparkValues} from './cell-charts.mjs';
@@ -45,6 +46,10 @@ export const tasks=[
  {id:'nutrition-filter',title:'فرز جدول التغذية وتصفيته',page:225,instructions:'استورد G8.S1.1.2_Nutrition_Table.xlsx وحوّل النطاق إلى جدول. جرّب تصفية الأطعمة الخمسة وفرز البوتاسيوم تنازليًا. امسح التصفية ثم افرز حسب الكربوهيدرات ثم الماء، وطبّق شرطي البوتاسيوم أكبر من ٢٠٠ والصوديوم أقل من ١٠٠. يفحص التصحيح آخر حالة للجدول.'},
  {id:'library-records',title:'قاعدة بيانات مكتبة المدرسة',page:227,instructions:'أنشئ جدولًا لبيانات المكتبة يتضمن عناوين الكتب وبيانات الاستعارة باستخدام أسماء تجريبية. جرّب الفرز والتصفية للإجابة عن أسئلتك الخمسة. يراجع المعلم تصميم الجداول والأسئلة والإجابات.'},
  {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
+ {id:'city-population-plan',title:'جدول التحضير لعرض المدن',page:269,instructions:'اختر خمس مدن من الرياض وجدة ومكة والمدينة المنورة والدمام وتبوك وأبها وبريدة. اكتب أسماءها في A2:A6 وتعداد كل مدينة في B2:B6 بعد البحث، ثم استخدم الجدول عند إعداد العرض ص270. يراجع المعلم مصادر الأرقام.'},
+ {id:'exam-line',title:'مخطط درجات الاختبارين',page:245,instructions:'حدد A1:C5 ثم أدرج مخططًا خطيًا بدرجات الاختبارين. سمّه الدرجات ثم عدّل تصميمه لإظهار قيم الدرجات كما في ص247.'},
+ {id:'exam-pie',title:'نسب الطلبة في المخطط الدائري',page:248,instructions:'حدد A6:B7 وأنشئ مخططًا دائريًا بعنوان الدرجات، واعرض النسبة المئوية لكل فئة.'},
+ {id:'class-grades-if',title:'درجات الصف والتقدير الشرطي',page:242,instructions:'أكمل الجدول الظاهر في الكتاب. احسب الحدين لكل مادة في H وI، ثم معدل كل طالب وأدنى درجاته وأعلاها في الصفوف 8–10. استخدم IF في الصف 11 لإظهار أ عندما يبلغ المعدل 90 أو أكثر، وإلا فأظهر ب.'},
  {id:'climate-if',title:'مقارنة حرارة الجزائر والبحرين',page:243,instructions:'قارن المتوسط السنوي في O5 وO6 باستخدام IF في B8. اعرض اسم البلد ذي المتوسط الأعلى. في B9 اعرض اسم البلد ذي المتوسط الأعلى للأشهر الثلاثة من H إلى J. جرّب تغيير درجة وشاهد النتيجة.'},
  {id:'grocery-if',title:'قائمة البقالة الشرطية',page:238,instructions:'في E4 استخدم IF لإظهار «مكلفة» إذا تجاوز مجموع الصنف في D4 خمسة ريالات وإلا «رخيصة». عبّئ الصيغة حتى E9.'},
  {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
@@ -151,6 +156,14 @@ export function initial(task){
   ['التاريخ','اليوم','الشهر','السنة'].forEach((raw,i)=>cells['ABCD'[i]+'1']={raw});
   birthDates.forEach((raw,i)=>cells['A'+(i+2)]={raw});
  }
+ if(id==='city-population-plan'){
+  cells.A1={raw:'اسم المدينة'};cells.B1={raw:'التعداد السكاني'};
+ }
+ if(id==='exam-line'||id==='exam-pie'){
+  const table=[['الاسم','الاختبار1','الاختبار2','الدرجة'],['محمد',48,44,'أ'],['سعد',44,45,'ب'],['سلمان',35,40,'ب'],['ريان',50,50,'أ'],['الطلبة المتفوقون',2],['الطلبة غير المتفوقين',2]];
+  table.forEach((row,i)=>row.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:String(v)}));
+ }
+ if(id==='class-grades-if')seedGradebook(cells);
  if(id==='climate-if'){
   const rows=[
    ['البلد','محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة','متوسط'],
@@ -607,6 +620,23 @@ export function grade(state,task){
   const k=find(/بوتاسيوم/),na=find(/صوديوم/),carb=find(/كربوهيدرات/),water=find(/الماء|ماء/),f=table.filters||{};
   return result([[data.length>1&&!!k&&!!na,'حقول التغذية والسجلات'],[carb&&water&&table.sortLevels?.[0]?.col===carb&&table.sortLevels?.[1]?.col===water,'الفرز حسب الكربوهيدرات ثم الماء'],[k&&f[k]?.operator==='greater'&&f[k].value===200,'شرط البوتاسيوم'],[na&&f[na]?.operator==='less'&&f[na].value===100,'شرط الصوديوم']]);
  }
+ if(id==='city-population-plan'){
+  const normalize=v=>String(v||'').trim().replace(/[أإآ]/g,'ا');
+  const options=['الرياض','جدة','مكة','المدينة المنورة','الدمام','تبوك','أبها','بريدة'].map(normalize);
+  const seen=new Set();
+  return result([2,3,4,5,6].flatMap(row=>{
+   const city=normalize(evaluate(cells,'A'+row)),value=evaluate(cells,'B'+row);
+   const unique=options.includes(city)&&!seen.has(city);seen.add(city);
+   return [[unique,'مدينة مختلفة في الصف '+row],[unique&&Number.isSafeInteger(value)&&value>0,'تعداد سكاني عددي في الصف '+row]];
+  }));
+ }
+ if(id==='exam-line'||id==='exam-pie'){
+  const line=id==='exam-line',source=line?'A1:C5':'A6:B7';
+  const charts=(state.body.charts||[]).filter(c=>c.source===source&&c.kind===(line?'line':'pie'));
+  const best=charts.sort((a,b)=>Number(b.labels)+Number(b.title==='الدرجات')-Number(a.labels)-Number(a.title==='الدرجات'))[0];
+  return result([[!!best,'نوع المخطط ونطاق بياناته'],[best?.title==='الدرجات','عنوان المخطط'],[best?.labels,'تسميات البيانات']]);
+ }
+ if(id==='class-grades-if')return result(gradebookChecks(cells,evaluate));
  if(id==='climate-if'){
   return result([['B8','CDEFGHIJKLMN'],['B9','HIJ']].map(([addr,cols])=>{
    const matches=(data,expected)=>evaluate(data,addr)===expected;

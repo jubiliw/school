@@ -321,8 +321,10 @@ export function mount(host,input,onChange,task){
   seriesColor.oninput=()=>{changedColor=true;};
   const width=el('input');width.type='number';width.min=240;width.max=1200;width.value=existing?.width||540;
   const labels=el('input');labels.type='checkbox';labels.checked=Boolean(existing?.labels);
-  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('رقم سلسلة البيانات',seriesIndex),field('تعبئة السلسلة',seriesColor),field('عرض المخطط بالبكسل',width),field('عرض النسب على المخطط الدائري',labels),msg],[['تطبيق',()=>{
-   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,width:Math.min(1200,Math.max(240,width.valueAsNumber||540)),labels:labels.checked};
+  const xTitle=el('input'),yTitle=el('input');
+  xTitle.maxLength=yTitle.maxLength=80;xTitle.value=existing?.xTitle||'';yTitle.value=existing?.yTitle||'';
+  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('رقم سلسلة البيانات',seriesIndex),field('تعبئة السلسلة',seriesColor),field('عرض المخطط بالبكسل',width),field('تسميات البيانات (قيم أو نسب مئوية)',labels),field('عنوان المحور الأفقي',xTitle),field('عنوان المحور الرأسي',yTitle),msg],[['تطبيق',()=>{
+   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,width:Math.min(1200,Math.max(240,width.valueAsNumber||540)),labels:labels.checked,xTitle:xTitle.value.trim(),yTitle:yTitle.value.trim()};
    try{const d=chartData(state.body.cells,chart.source);if(!d.series.some(s=>s.points.some(Number.isFinite)))throw Error('اختر نطاقًا يحتوي على قيم رقمية.')}catch(err){msg.textContent=err.message;return false;}
    if(changedColor){
     const n=seriesIndex.valueAsNumber,count=chartData(state.body.cells,chart.source).series.length;

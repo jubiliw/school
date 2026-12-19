@@ -2,6 +2,7 @@ import {verifyAttachment} from '../diagram/pdf.mjs';
 import {grade as gradeDiagram} from '../diagram/model.mjs';
 export const accounts=['student','team1','team2','team3','team4','teacher'].map(k=>k+'@class.test');
 export const tasks=[
+ {id:'environment-invite',title:'دعوة لمشاهدة الملصق البيئي',page:228,instructions:'اعمل ضمن فريق التواصل الإلكتروني. اكتب دعوة تذكر موضوع ملصق فريقك ووقت عرضه أو مكانه. أرسلها إلى أحد زملائك داخل بريد المعمل. يناقش الصف بعد العرض الفرق بين التواصل الإلكتروني والورقي.'},
  {id:'send-analysis',title:'إرسال مخطط تحليل التطبيق',page:109,instructions:'أرفق ملف PDF الذي صدّرته من معمل المخططات وأرسل الرسالة إلى teacher@class.test في بريد التدريب.'},
  {id:'places-album',title:'ألبوم الأماكن المفضلة',page:206,instructions:'أدرج ثلاث صور لأماكنك المفضلة مع شرح. أرسل داخل المعمل إلى team1 مع نسخة إلى بقية الزملاء ونسخة مخفية للمعلم، بعنوان الأماكن المفضلة.'},
  {id:'security-team',title:'رسالة فريق الأمن الرقمي',page:207,instructions:'نظّم رسالة فيها تحية وموضوع وتوقيع. اطلب معلومات عن الأمن الرقمي وأضف مجموعة الفريق في النسخة والمعلم في النسخة المخفية. افتح رد الفريق ثم اشكرهم.'},
@@ -25,6 +26,14 @@ export function deliver(s,d,id){
 }
 export function grade(s,id){
  const owner=accounts[0],mail=Array.isArray(s?.mail)?s.mail:[],sent=mail.filter(m=>m.owner===owner&&m.from===owner&&Array.isArray(m.bcc));
+ if((id?.id||id)==='environment-invite'){
+  const scores=sent.map(m=>{
+   const recipients=[...(m.to||[]),...(m.cc||[]),...(m.bcc||[])];
+   const delivered=accounts.slice(1,5).some(a=>recipients.includes(a)&&mail.some(copy=>copy.owner===a&&copy.id===m.id&&copy.from===owner));
+   return delivered?(m.subject.trim()&&m.body.trim()?100:50):0;
+  });
+  return {score:Math.max(0,...scores),feedback:'تُفحص الدعوة ووصولها لصندوق زميل. يراجع المعلم موضوعها وتفاصيل العرض.'};
+ }
  if((id?.id||id)==='send-analysis'){
   let best=0;for(const m of sent){
    if(!m.to?.includes(accounts[5])||!m.attachment)continue;

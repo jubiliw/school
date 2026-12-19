@@ -7,6 +7,7 @@ import {mergedPages,envelopeSize} from './mail-merge.mjs';
 import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[...fourthTasks,
+ {id:'environment-poster',title:'ملصق حول مشكلة بيئية',page:227,instructions:'اختر مع مجموعتك مشكلة بيئية وابحث عنها عبر الإنترنت أو في مكتبة المدرسة. اصنع ملصقًا بعنوان وفقرات قصيرة تشرح المشكلة والحلول، وأدرج صورة مناسبة من جهازك. احفظ الملصق واعرضه للمناقشة مع الصف.'},
  {id:'page-ornament',page:61,title:'إطار مزخرف للصفحة',instructions:'اكتب نصًا قصيرًا ثم افتح تخطيط ← حدود الصفحة. اختر نقشًا واضبط لونه وعرضه. تحقق من الإطار في معاينة الطباعة.'},
  {id:'green-riyadh-format',page:67,title:'تنسيق مشروع الرياض الخضراء',instructions:'اكتب عنوان مشروع الرياض الخضراء وفقراته الثلاث بالرجوع إلى نموذج ص67. وسّط العنوان وظلله بالبرتقالي، ثم ظلّل الفقرات بالأخضر الفاتح وأضف حدودها. راجع مواضع تمييز الكلمات وناقش خيارات التنسيق مع معلمك.'},
  {id:'colored-underline',page:62,title:'تسطير مزدوج بلون مستقل',instructions:'حدّد كلمة أو عبارة وافتح تنسيق التسطير في مجموعة خط. اختر النمط المزدوج ولونًا أحمر داكنًا للتسطير.'},
@@ -60,6 +61,11 @@ function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
  const fourth=assess(state,id);if(fourth)return fourth;
+ if(id==='environment-poster'){
+  const written=lines.filter(Boolean);
+  const assessment=result([[written.length>=3,'عنوان وفقرتان للمشكلة والحلول'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&safeSource(r.src))),'صورة مضمّنة في الملصق'],[named(state),'حفظ الملصق باسم']]);
+  return {...assessment,feedback:assessment.feedback+' يراجع المعلم دقة المعلومات والحلول والعرض الجماعي.'};
+ }
  if(id==='page-ornament')return result([[lines.some(Boolean),'وجود نص في الصفحة'],[validPageBorder(state.body.page?.border)&&state.body.page.border.pattern!=='double','إطار بنقش على مستوى الصفحة']]);
  if(id==='green-riyadh-format'){
   const paragraphs=ps.filter(p=>plain(p).trim()),[title,...body]=paragraphs;

@@ -61,7 +61,10 @@ export function drawChart(container,chart,data){
  const ticked=unit>0&&Number.isFinite(unit)&&(maximum-minimum)/unit<=40;
  const lo=ticked?Math.floor(minimum/unit)*unit:minimum,hi=ticked?Math.ceil(maximum/unit)*unit:maximum,step=(w-58)/labels.length;
  const y=v=>12+(hi-v)/(hi-lo||1)*141,x=i=>42+(i+.5)*step;
- const svg=svgNode('svg',{viewBox:'0 0 '+w+' '+h,width:w,height:h,role:'img','aria-label':chart.title});
+ const left=chart.yTitle?24:0;
+ const svg=svgNode('svg',{viewBox:[-left,0,w+left,h].join(' '),width:w+left,height:h,role:'img','aria-label':chart.title});
+ if(chart.xTitle)svg.append(svgNode('text',{x:w/2,y:200,'text-anchor':'middle','font-size':13},chart.xTitle));
+ if(chart.yTitle)svg.append(svgNode('text',{transform:'translate(-8 83) rotate(-90)','text-anchor':'middle','font-size':13},chart.yTitle));
  svg.append(svgNode('line',{x1:40,x2:w-14,y1:y(0),y2:y(0),stroke:'#73838d'}));
  const ticks=ticked?Array.from({length:Math.round((hi-lo)/unit)+1},(_,i)=>Number((lo+i*unit).toPrecision(12))):new Set([lo,hi]);
  for(const value of ticks)svg.append(svgNode('text',{x:34,y:y(value)+4,'text-anchor':'end','font-size':11},String(value)));
@@ -76,6 +79,7 @@ export function drawChart(container,chart,data){
     last={x:x(i),y:y(v)};mark=svgNode('circle',{cx:x(i),cy:y(v),r:3,fill:color});
    }else mark=svgNode('rect',{x:x(i)-.37*step+j*bw,y:Math.min(y(v),y(0)),width:bw,height:Math.max(1,Math.abs(y(0)-y(v))),fill:color});
    mark.append(svgNode('title',{},s.name+' · '+labels[i]+': '+v));svg.append(mark);
+   if(chart.labels)svg.append(svgNode('text',{x:chart.kind==='line'?x(i):x(i)-.37*step+(j+.5)*bw,y:y(v)+(v<0?12:-4),'text-anchor':'middle','font-size':10},String(v)));
   });
  });
  container.append(legend,svg);

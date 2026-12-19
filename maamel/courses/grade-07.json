@@ -129,10 +129,24 @@
     },
     {
       "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 227,
+      "end": 228
+    },
+    {
+      "term": 2,
       "unit": "الدوال المنطقية والمخططات",
       "lesson": "الدوال المنطقية",
       "start": 235,
       "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "تنسيق المخططات",
+      "start": 245,
+      "end": 251
     },
     {
       "term": 2,
@@ -515,6 +529,36 @@
       "program": "diagram",
       "task": "km-to-miles",
       "page": 129
+    },
+    {
+      "program": "word",
+      "task": "environment-poster",
+      "page": 227
+    },
+    {
+      "program": "mail",
+      "task": "environment-invite",
+      "page": 228
+    },
+    {
+      "program": "sheets",
+      "task": "class-grades-if",
+      "page": 242
+    },
+    {
+      "program": "sheets",
+      "task": "exam-line",
+      "page": 245
+    },
+    {
+      "program": "sheets",
+      "task": "exam-pie",
+      "page": 248
+    },
+    {
+      "program": "sheets",
+      "task": "city-population-plan",
+      "page": 269
     }
   ]
 }
