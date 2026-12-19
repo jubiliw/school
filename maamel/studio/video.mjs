@@ -1,3 +1,4 @@
+import {emptyBoard,showBoard} from './storyboard.mjs';
 import {audioLevel,drawOverlay} from './film-effects.mjs';
 import {colorFrame} from './film-color.mjs';
 export function initial(){return {files:[],clips:[],selected:null}}
@@ -16,7 +17,7 @@ function metadata(url){
  return new Promise((resolve,reject)=>{const probe=document.createElement('video');probe.preload='metadata';probe.onloadedmetadata=()=>{const duration=probe.duration;probe.removeAttribute('src');probe.load();Number.isFinite(duration)&&duration>.05?resolve(duration):reject(Error('مدة غير مدعومة'))};probe.onerror=()=>reject(Error('تعذر قراءة صيغة الفيديو'));probe.src=url});
 }
 export function mount(host,state,change){
- host.innerHTML='<section class="cut-studio"><header><label>اسم المشروع <input data-name maxlength="80"></label><button data-save>حفظ في المستندات</button><label>المستندات <select data-projects></select></label><button data-open>فتح المشروع</button><button data-import>فتح صور وملفات فيديو</button><input hidden type="file" multiple accept="video/*,image/png,image/jpeg,image/webp"><button data-export>تصدير الفيلم</button></header><div class="cut-panels"><section><h3>قائمة التشغيل</h3><div data-bin></div></section><section><h3>المصدر</h3><canvas data-preview width="640" height="360" style="width:100%" aria-label="معاينة المرشحات"></canvas><video controls playsinline style="width:100%;height:4rem"></video></section></div><h3>المخطط الزمني</h3><div class="track"></div><div class="cut-controls"><label>من <input data-start type="number" step=".01" min="0"></label><label>إلى <input data-end type="number" step=".01"></label><button data-trim>قص</button><button data-before>تقديم</button><button data-after>تأخير</button><button data-remove>إزالة</button></div><fieldset data-filters><legend>مرشحات الفيديو</legend></fieldset><fieldset data-titles><legend>النص والحركة</legend><label>النص <input data-caption maxlength="120"></label><label><input type="checkbox" data-motion>تحريك من اليمين إلى اليسار</label><label><input type="checkbox" data-slide>انتقال انزلاق للداخل</label><input data-position type="range" min="0" max="100" value="0" aria-label="موضع معاينة الحركة"></fieldset><fieldset><legend>مسار الصوت</legend><button data-import-audio>إضافة صوت</button><input hidden type="file" data-audio-file accept="audio/*"><audio controls data-audio></audio><label>مستوى الصوت <input type="range" min="0" max="100" data-volume></label><label>تلاشٍ للداخل (ث) <input type="number" min="0" max="30" data-fade-in></label><label>تلاشٍ للخارج (ث) <input type="number" min="0" max="30" data-fade-out></label><button data-clear-audio>إزالة الصوت</button></fieldset><label>اسم الفيلم عند التصدير <input data-export-name maxlength="80"></label><output role="status"></output></section>';
+ host.innerHTML='<section class="cut-studio"><header><label>اسم المشروع <input data-name maxlength="80"></label><button data-save>حفظ في المستندات</button><label>المستندات <select data-projects></select></label><button data-open>فتح المشروع</button><button data-import>فتح صور وملفات فيديو</button><input hidden type="file" multiple accept="video/*,image/png,image/jpeg,image/webp"><button data-export>تصدير الفيلم</button></header><details><summary>السيناريو ومخطط القصة</summary><div data-board></div></details><div class="cut-panels"><section><h3>قائمة التشغيل</h3><div data-bin></div></section><section><h3>المصدر</h3><canvas data-preview width="640" height="360" style="width:100%" aria-label="معاينة المرشحات"></canvas><video controls playsinline style="width:100%;height:4rem"></video></section></div><h3>المخطط الزمني</h3><div class="track"></div><div class="cut-controls"><label>من <input data-start type="number" step=".01" min="0"></label><label>إلى <input data-end type="number" step=".01"></label><button data-trim>قص</button><button data-before>تقديم</button><button data-after>تأخير</button><button data-remove>إزالة</button></div><fieldset data-filters><legend>مرشحات الفيديو</legend></fieldset><fieldset data-titles><legend>النص والحركة</legend><label>النص <input data-caption maxlength="120"></label><label><input type="checkbox" data-motion>تحريك من اليمين إلى اليسار</label><label><input type="checkbox" data-slide>انتقال انزلاق للداخل</label><input data-position type="range" min="0" max="100" value="0" aria-label="موضع معاينة الحركة"></fieldset><fieldset><legend>مسار الصوت</legend><button data-import-audio>إضافة صوت</button><input hidden type="file" data-audio-file accept="audio/*"><audio controls data-audio></audio><label>مستوى الصوت <input type="range" min="0" max="100" data-volume></label><label>تلاشٍ للداخل (ث) <input type="number" min="0" max="30" data-fade-in></label><label>تلاشٍ للخارج (ث) <input type="number" min="0" max="30" data-fade-out></label><button data-clear-audio>إزالة الصوت</button></fieldset><label>اسم الفيلم عند التصدير <input data-export-name maxlength="80"></label><output role="status"></output></section>';
  state.files??=state.clips.map(c=>({...c}));
  const $=s=>host.querySelector(s),player=$('video'),file=$('[type=file]'),note=$('output');
  let dead=false,busy=false,epoch=0,cancelExport;
@@ -30,19 +31,22 @@ export function mount(host,state,change){
   const name=$('[data-name]').value.trim();if(!name){message('أدخل اسمًا للمشروع');return}
   const existing=state.projects.find(p=>p.name===name);
   if(!existing&&state.projects.length>=8){message('يمكن حفظ ثمانية مشاريع في مساحة العمل');return}
-  const copy={name,clips:structuredClone(state.clips),files:structuredClone(state.files),audio:structuredClone(state.audio||null)};
+  const copy={name,clips:structuredClone(state.clips),files:structuredClone(state.files),audio:structuredClone(state.audio||null),storyboard:structuredClone(state.storyboard)};
   if(existing)Object.assign(existing,copy);else state.projects.push(copy);
   state.projectName=name;save();listProjects();message('حُفظ المشروع في المستندات')
  };
  $('[data-open]').onclick=()=>{
   const p=state.projects[Number($('[data-projects]').value)];if(!p)return;
   state.clips=structuredClone(p.clips);state.files=structuredClone(p.files);state.selected=state.clips[0]?.id??null;
-  state.audio=structuredClone(p.audio||null);syncAudio();state.projectName=p.name;$('[data-name]').value=p.name;save();draw();
+  state.storyboard=structuredClone(p.storyboard||emptyBoard());renderBoard();state.audio=structuredClone(p.audio||null);syncAudio();state.projectName=p.name;$('[data-name]').value=p.name;save();draw();
  };
  listProjects();
  const selected=()=>state.clips.find(c=>c.id===state.selected);
  const message=e=>{if(!dead)note.textContent=e.message||e};
  const save=()=>change(structuredClone(state));
+ state.storyboard??=emptyBoard();
+ function renderBoard(){showBoard($('[data-board]'),state.storyboard,save)}
+ renderBoard();
  async function urlFor(id){if(!urls.has(id)){const file=await media(id);if(!file)throw Error('ملف الفيديو غير موجود على الجهاز');if(dead)throw Error('أُغلق المشروع');if(!urls.has(id))urls.set(id,URL.createObjectURL(file))}return urls.get(id)}
  const preview=$('[data-preview]'),previewCtx=preview.getContext('2d',{willReadFrequently:true});
  let still=null,previewFrame,previewTime=0;

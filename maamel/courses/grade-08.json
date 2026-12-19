@@ -215,6 +215,21 @@
   "activities": [
     {
       "program": "video",
+      "task": "story-script",
+      "page": 44
+    },
+    {
+      "program": "video",
+      "task": "shot-list",
+      "page": 45
+    },
+    {
+      "program": "video",
+      "task": "storyboard",
+      "page": 46
+    },
+    {
+      "program": "video",
       "task": "hobby-film",
       "page": 47
     },
