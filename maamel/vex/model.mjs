@@ -18,7 +18,10 @@ export const tasks=[
  ['four-squares','مربعات بمعامل',389,'أضف معامل طول الضلع إلى تعريف لبنتك واستخدمه لرسم أربعة مربعات متتابعة على قطر شبكة الخريطة بطول ٤٠٠ مم للضلع.'],
  ['accelerate','التسارع على أربع مراحل',318,'قد الروبوت أربع مرات لمسافة ٤٠٠ مم، بسرعات ٢٥ ثم ٥٠ ثم ٧٥ ثم ١٠٠ بالمئة.'],
  ['reverse','حركة الروبوت على الشبكة',318,'اضبط سرعة القيادة على ٢٠٪، وتقدّم خمسة مربعات. اضبط سرعة الانعطاف على ٥٠٪، وانعطف يسارًا ٩٠ درجة ثم ارجع خمسة مربعات. طول المربع ٢٠٠ مم.'],
+ ['pen-gap','خطان يفصل بينهما فراغ',328,'على قماش الفن ارسم من المركز خطًا أسود حتى Y=150. ارفع القلم واترك فراغًا حتى Y=250 كما في اللبنات أو 255 كما في نص النشاط. أكمل بالأخضر حتى Y=400.'],
+ ['two-color-square','مربع بالأسود والأحمر',328,'ارسم على قماش الفن مربعًا طول ضلعه ٤٠٠ مم. ابدأ من المركز، تقدم ثم انعطف يمينًا. اجعل أول ضلعين بالأسود والضلعين التاليين بالأحمر.'],
  ['triangle-messages','رسم مثلث وعرض رسالتيه',330,'اطبع «بداية المقطع البرمجي»، ثم ارسم مثلثًا على شبكة الخريطة وأغلقه عند نقطة البداية. اطبع «تم إكمال المثلث» بعد اكتمال الرسم.'],
+ ['two-rings','رسم دائرتين',329,'على قماش الفن كرر الحركة ٣٦ مرة لكل دائرة، مع انعطاف يمين ١٠ درجات. طول الخطوة الحمراء ٥٠ مم والخضراء ٦٠ مم. ارفع القلم وانتقل ٥٧ مم إلى اليسار بين الدائرتين.'],
  ['circles','دوائر بأحجام مختلفة',331,'ارسم الدائرتين الحمراء والخضراء كما في الدرس، وأضف دائرة أصغر من الحمراء ودائرة أكبر من الخضراء. استخدم التكرار لضبط الحركة والانعطاف.'],
  ['square-diagonal','مشروع المربع والقطر',343,'ارسم على قماش الفن مربعًا طول ضلعه ٤٠٠ مم بأربعة ألوان. اطبع رسالة في كل دورة. اخفض سرعة القيادة والانعطاف ثم اقسم الشكل بقطر يصل زاويتين متقابلتين مستخدمًا مستشعر الموضع. اطبع رسالة النهاية.'],
  ['octagon','مثمن بلونين',331,'اختر قماش الفن وانتقل إلى (٠، ٣٠٠). ارسم ثمانية أضلاع متساوية، نصف كل ضلع بالأحمر والنصف الآخر بالأزرق.'],
@@ -240,6 +243,32 @@ export function grade(s,task){
   const end=trace.at(-1);
   return result([[s.field==='grid'&&moves.length>0,'الحركة على شبكة الخريطة'],[moves.some(m=>['untilX','untilY'].includes(m.op)),'استخدام مستشعر الموضع'],[s.field==='grid'&&end&&end.to.every(n=>close(n,0)),'وصول الروبوت إلى المركز']]);
  }
+ if(id==='pen-gap'||id==='two-color-square'){
+  const ink=m=>m.ink?.toLowerCase();
+  const black=m=>['#000000','#262626'].includes(ink(m));
+  const dominant=(m,i)=>{
+   if(!m.ink)return false;
+   const rgb=[1,3,5].map(k=>parseInt(m.ink.slice(k,k+2),16));
+   return rgb.every((n,j)=>i===j||n<rgb[i]);
+  };
+  if(id==='pen-gap'){
+   const runs=[];
+   for(const m of moves){
+    if(!close(m.from[0],0)||!close(m.to[0],0)||m.to[1]<m.from[1])return result([[false,'التزم بالمسار المستقيم على محور Y']]);
+    if(close(m.from[1],m.to[1]))continue;
+    const last=runs.at(-1);
+    if(last&&last.ink===m.ink)last.to=m.to;
+    else runs.push({...m});
+   }
+   const [a,b,c]=runs,art=s.field==='art';
+   return result([[art&&a&&black(a)&&close(a.from[1],0)&&close(a.to[1],150),'الخط الأسود حتى ١٥٠'],[art&&b&&!b.ink&&close(b.from[1],150)&&[250,255].some(y=>close(b.to[1],y)),'انتقال بالقلم المرفوع'],[art&&runs.length===3&&dominant(c,1)&&close(c.to[1],400),'اكتمال الخط الأخضر عند ٤٠٠']]);
+  }
+  const expected=[[0,0],[0,400],[400,400],[400,0],[0,0]],lines=moves.filter(m=>m.ink);
+  return result(expected.slice(0,4).map((point,i)=>{
+   const m=lines[i];
+   return [s.field==='art'&&lines.length===4&&point.every((v,j)=>close(m.from[j],v)&&close(m.to[j],expected[i+1][j]))&&(i<2?black(m):dominant(m,0)),'موضع ولون الضلع '+(i+1)];
+  }));
+ }
  if(id==='triangle-messages'){
   const sides=moves.filter(m=>m.ink);
   const connected=sides.length===3&&sides.every((m,i)=>m.to.every((v,j)=>close(v,sides[(i+1)%3].from[j])));
@@ -248,7 +277,7 @@ export function grade(s,task){
   const printed=readings.filter(r=>r.op==='print');
   return result([[s.field==='grid'&&triangle,'ثلاثة أضلاع متصلة تشكل مثلثًا على الشبكة'],[sides.length>0&&printed.some(r=>r.message.trim()==='بداية المقطع البرمجي'&&r.step<=trace.indexOf(sides[0])),'رسالة البداية قبل الرسم'],[triangle&&printed.some(r=>r.message.trim()==='تم إكمال المثلث'&&r.step>trace.indexOf(sides[2])),'رسالة الإكمال بعد إغلاق المثلث']]);
  }
- if(id==='circles'){
+ if(id==='circles'||id==='two-rings'){
   const rings=[];let path=[];
   for(const m of moves){
    if(!m.ink||path[0]?.ink!==m.ink)path=[];
@@ -258,11 +287,17 @@ export function grade(s,task){
     const origin=path[0].from,lengths=path.map(p=>Math.hypot(p.to[0]-p.from[0],p.to[1]-p.from[1]));
     const directions=path.map(p=>Math.atan2(p.to[1]-p.from[1],p.to[0]-p.from[0]));
     const turns=directions.map((v,i)=>Math.atan2(Math.sin(directions[(i+1)%path.length]-v),Math.cos(directions[(i+1)%path.length]-v)));
-    if(lengths[0]>0&&lengths.every(v=>close(v,lengths[0]))&&turns.every(v=>close(v,turns[0]))&&close(Math.abs(turns[0])*path.length,Math.PI*2))rings.push({ink:m.ink,size:Math.max(...path.map(p=>Math.hypot(p.to[0]-origin[0],p.to[1]-origin[1])))});
+    if(lengths[0]>0&&lengths.every(v=>close(v,lengths[0]))&&turns.every(v=>close(v,turns[0]))&&close(Math.abs(turns[0])*path.length,Math.PI*2))rings.push({ink:m.ink,origin,step:lengths[0],count:path.length,turn:turns[0],size:Math.max(...path.map(p=>Math.hypot(p.to[0]-origin[0],p.to[1]-origin[1])))});
     path=[];
    }
   }
   const dominant=(hex,i)=>{const rgb=[1,3,5].map(k=>parseInt(hex.slice(k,k+2),16));return rgb.every((v,j)=>i===j||v<rgb[i])};
+  if(id==='two-rings'){
+   const [red,green]=rings;
+   const matches=(ring,i,step)=>ring&&dominant(ring.ink,i)&&ring.count===36&&close(ring.step,step)&&close(ring.turn,-Math.PI/18);
+   const ink=moves.filter(m=>m.ink);
+   return result([[s.field==='art'&&matches(red,0,50)&&red.origin.every(v=>close(v,0)),'الدائرة الحمراء من المركز بخطوة ٥٠ مم'],[s.field==='art'&&matches(green,1,60)&&close(green.origin[0],-57)&&close(green.origin[1],0),'الدائرة الخضراء من موضعها بخطوة ٦٠ مم'],[rings.length===2&&ink.length===72&&moves.some(m=>!m.ink&&close(m.from[0],0)&&close(m.to[0],-57)),'النقل بين الدائرتين دون رسم']]);
+  }
   const ordered=rings.sort((a,b)=>a.size-b.size);
   return result([[s.field==='art'&&rings.length>=4,'أربع دوائر مكتملة على قماش الفن'],[ordered.some((r,i)=>i>0&&dominant(r.ink,0)&&ordered[0].size<r.size),'دائرة أصغر من الحمراء'],[ordered.some((r,i)=>i<ordered.length-1&&dominant(r.ink,1)&&ordered.at(-1).size>r.size),'دائرة أكبر من الخضراء']]);
  }

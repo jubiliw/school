@@ -422,6 +422,21 @@
     },
     {
       "program": "vex",
+      "task": "two-rings",
+      "page": 329
+    },
+    {
+      "program": "vex",
+      "task": "pen-gap",
+      "page": 328
+    },
+    {
+      "program": "vex",
+      "task": "two-color-square",
+      "page": 328
+    },
+    {
+      "program": "vex",
       "task": "triangle-messages",
       "page": 330
     },

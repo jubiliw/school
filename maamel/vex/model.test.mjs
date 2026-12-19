@@ -51,3 +51,23 @@ test('triangle closes before the completion message',()=>{
  blocks.unshift(blocks.pop());
  assert.ok(grade(program('grid',blocks),'triangle-messages').score<100);
 });
+test('both versions of the textbook pen gap and the two-colour square',()=>{
+ for(const gap of [100,105]){
+  const blocks=[['penDown'],['drive',150],['penUp'],['drive',gap],['color','#008000'],['penDown'],['untilY',400]];
+  assert.equal(grade(program('art',blocks),'pen-gap').score,100);
+  blocks.splice(2,1);
+  assert.ok(grade(program('art',blocks),'pen-gap').score<100);
+ }
+ const pair=[['repeat',2],['drive',400],['right',90],['end']];
+ const blocks=[['penDown'],...pair,['color','#ff0000'],...pair];
+ assert.equal(grade(program('art',blocks),'two-color-square').score,100);
+ blocks[5]=['color','#0000ff'];
+ assert.ok(grade(program('art',blocks),'two-color-square').score<100);
+});
+test('page 329 rings retain lengths and the pen-up relocation',()=>{
+ const ring=step=>[['repeat',36],['drive',step],['right',10],['end']];
+ const s=program('art',[['color','#ff0000'],['penDown'],...ring(50),['penUp'],['left',90],['drive',57],['right',90],['color','#008000'],['penDown'],...ring(60)]);
+ assert.equal(grade(s,'two-rings').score,100);
+ s.blocks[8].value=50;
+ assert.ok(grade(s,'two-rings').score<100);
+});

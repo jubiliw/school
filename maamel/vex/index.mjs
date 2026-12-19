@@ -1,10 +1,17 @@
+import {drawCamera} from './camera.mjs';
 import {drawEncoded} from './sensors.mjs';
 import {mazeStart,drawMaze} from './maze.mjs';
 import {initial,commands,execute} from './model.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 export function mount(host,input,onChange){
  const state=structuredClone(input||initial()),root=el('section'),bar=el('div'),panels=el('div'),palette=el('aside'),script=el('section'),board=el('section'),canvas=el('canvas'),out=el('output');
- let timer,version=0;
+ let timer,version=0,lastTrace=[],lastMessage='';
+ const scene=el('canvas'),oriented=el('canvas');
+ scene.width=scene.height=500;oriented.width=oriented.height=1000;
+ const camera=select('الكاميرا',[['top','الكاميرا العلوية'],['chase','كاميرا التتبع'],['first','كاميرا الشخص الأول']],mode=>{
+  state.camera=mode;onChange(structuredClone(state));draw(lastTrace,lastMessage);
+ });
+ camera.value=state.camera||'top';
  root.dir='rtl';panels.style.cssText='display:flex;flex-wrap:wrap;gap:1rem';palette.style.cssText='display:grid;align-content:start;gap:.25rem;flex:1 1 9rem';
  script.style.flex='2 1 16rem';board.style.flex='2 1 17rem';canvas.width=500;canvas.height=500;canvas.style.width='100%';canvas.setAttribute('aria-label','ساحة الروبوت');
  root.append(bar,panels);panels.append(palette,script,board);board.append(canvas,out);host.replaceChildren(root);
@@ -12,7 +19,7 @@ export function mount(host,input,onChange){
  function save(){stop();onChange(structuredClone(state));draw([])}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
  const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
- bar.append(field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([])}));
+ bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([])}));
  function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
  for(const [op,[title]] of Object.entries(commands)){
   const b=button(title,()=>insert(op,state.blocks.length));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',op);palette.append(b);
@@ -34,7 +41,8 @@ export function mount(host,input,onChange){
   });
  }
  function draw(trace,message=''){
-  const ctx=canvas.getContext('2d'),px=n=>250+n/4,py=n=>250-n/4,origin=state.field==='grid'?-900:0;
+  lastTrace=trace;lastMessage=message;
+  const ctx=scene.getContext('2d'),px=n=>250+n/4,py=n=>250-n/4,origin=state.field==='grid'?-900:0;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);ctx.strokeStyle='#ccd4d9';ctx.lineWidth=1;ctx.strokeRect(0,0,500,500);
   if(state.field==='grid')for(let i=0;i<=500;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,500);ctx.moveTo(0,i);ctx.lineTo(500,i);ctx.stroke()}
   if(state.field==='disk'){ctx.fillStyle='#17743e';ctx.beginPath();ctx.arc(px(0),py(200),15,0,2*Math.PI);ctx.fill();}
@@ -42,7 +50,10 @@ export function mount(host,input,onChange){
   if(state.field==='maze')drawMaze(ctx,px,py);
   for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
   const last=trace.at(-1),[x,y]=last?.to||(state.field==='maze'?mazeStart:state.field==='encoded'?[-700,-900]:state.field==='disk'?[0,-800]:[origin,origin]),angle=last?.angle||0;
-  ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();
+  if(camera.value!=='first'){ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();}
+  const display=canvas.getContext('2d');
+  if(camera.value==='top')display.drawImage(scene,0,0);
+  else drawCamera(display,scene,oriented,camera.value,px(x),py(y),angle);
   out.textContent='X '+Math.round(x)+' مم · Y '+Math.round(y)+' مم · المواجهة '+(last?.heading??0)+'° · الدوران '+(last?.rotation??0)+'° '+message;
  }
  function play(){
