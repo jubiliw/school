@@ -1,0 +1,43 @@
+export const tasks=[
+ ['plan','تخطيط متجر الكتب المستعملة',245,'حدد اسم المتجر ومجاله المحلي وهدفه، وصمم نموذجًا أوليًا لصفحته الرئيسة.'],
+ ['gift','واجهة متجر الهدايا',260,'غيّر الصورة الرئيسة لمتجر My Giftshop وأضف فقرة توضح هدفه ثم حدّث الصفحة.'],
+ ['pages','صفحات متجر الكتب',260,'سمّ متجر الكتب وصمّم الصفحة الرئيسة وصفحة إضافية مثل «اتصل بنا». حدّث الصفحات وعاينها.'],
+ ['books','تصنيف الكتب المعروضة',275,'أضف تصنيفات للكتب ثم أضف كتبًا بصورها وأسعارها إلى التصنيفات المناسبة.'],
+ ['store-project','مشروع متجر إلكتروني',276,'أنشئ متجرًا وأضف صفحات وصورًا وتصنيفات ومنتجات. اختبر الطلب داخل المعمل وصدّر نسخة من مشروعك.']
+].map(([id,title,page,instructions])=>({id,title,page,instructions}));
+export function initial(task){
+ return {name:task==='gift'?'My Giftshop':'',domain:'',goal:'',pages:[{title:'الرئيسة',body:'',image:''}],categories:[],products:[],cart:[],orders:[]};
+}
+export function placeOrder(store){
+ const lines=store.products.flatMap(p=>{
+  const quantity=store.cart.filter(id=>id===p.id).length;
+  return quantity?[{name:p.name,price:p.price,quantity}]:[];
+ });
+ if(!lines.length)return false;
+ store.orders.push({lines,total:Math.round(lines.reduce((n,p)=>n+p.price*p.quantity,0)*100)/100});
+ store.cart=[];return true;
+}
+const image=v=>typeof v==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v);
+export function grade(s,id){
+ const home=s?.pages?.[0],named=!!s?.name?.trim(),domain=/^[a-z0-9]+(?:-[a-z0-9]+)*\.local$/i.test(s?.domain||'');
+ const pages=!!home?.body?.trim()&&s.pages.slice(1).some(p=>p.title?.trim()&&p.body?.trim());
+ const goods=s?.products||[],cats=s?.categories||[];
+ const listed=goods.length>=2&&goods.every(p=>p.name?.trim()&&p.price>0&&cats.includes(p.category)&&image(p.image));
+ const checks={plan:[named,domain,!!s?.goal?.trim(),!!home?.body?.trim()],gift:[image(home?.image),!!home?.body?.trim()],pages:[named,!!home?.body?.trim(),pages],books:[cats.length>=2,goods.length>=2,listed],'store-project':[named&&domain,pages,image(home?.image),listed,goods.length>0&&goods.every(p=>p.description?.trim()),!!s?.orders?.some(o=>o.lines?.length&&o.total>0)]}[id]||[false];
+ return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'تُراجع صفحات المتجر وبيانات المنتجات والطلبات المحفوظة. يراجع المعلم محتوى الصور وملف التصدير.'};
+}
+export function readProject(text){
+ if(typeof text!=='string'||text.length>400000)throw Error('حجم الملف غير مدعوم.');
+ const s=JSON.parse(text);
+ const str=(v,max)=>typeof v==='string'&&v.length<=max;
+ const list=(v,max,check)=>Array.isArray(v)&&v.length<=max&&v.every(check);
+ const photo=v=>v===''||(str(v,100000)&&image(v));
+ if(!s||!str(s.name,100)||!str(s.domain,100)||!str(s.goal,2400)||
+  !list(s.pages,12,p=>p&&str(p.title,100)&&str(p.body,2400)&&photo(p.image))||!s.pages.length||
+  !list(s.categories,32,c=>str(c,100))||
+  !list(s.products,12,p=>p&&str(p.id,100)&&str(p.name,100)&&str(p.description,2400)&&Number.isFinite(p.price)&&p.price>0&&s.categories.includes(p.category)&&photo(p.image))||
+  new Set(s.products.map(p=>p.id)).size!==s.products.length||
+  !list(s.cart,99,id=>s.products.some(p=>p.id===id))||
+  !list(s.orders,100,o=>o&&Number.isFinite(o.total)&&list(o.lines,99,l=>l&&str(l.name,100)&&Number.isFinite(l.price)&&Number.isInteger(l.quantity)&&l.quantity>0)))throw Error('ملف مشروع المتجر غير صالح.');
+ return Object.fromEntries(Object.keys(initial()).map(key=>[key,s[key]]));
+}

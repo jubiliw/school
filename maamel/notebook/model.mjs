@@ -1,0 +1,26 @@
+export const tasks=[
+ {id:'devices-book',page:104,title:'دفتر عن أجهزة الحاسب',instructions:'أنشئ دفترًا للأجهزة. ضع التخزين والطابعات وأجهزة الالتقاط وأجهزة التفاعل في أقسام مستقلة. خصّص صفحة لكل جهاز، واكتب معلوماته ثم احفظ الدفتر.'},
+ {id:'holiday-book',page:105,title:'وجهات العطلات',instructions:'سمّ الدفتر «وجهات العطلات». أنشئ قسمًا للمدينة المقترحة وثلاث صفحات على الأقل تتناول جوانب مختلفة من الرحلة، وأدرج صورة مناسبة.'},
+ {id:'school-project',page:103,title:'توزيع مهمات مشروع مدرسي',instructions:'نظّم مشروعك في دفتر، وحدد أدوار فريقك ومهامه. استخدم قائمة المهام لتسجيل المسؤول عن كل مهمة ومتابعة إنجازها.'}
+];
+export const initial=()=>({name:'',sections:[],saved:null});
+export function validBook(b){
+ return b&&typeof b.name==='string'&&b.name.length<=100&&Array.isArray(b.sections)&&b.sections.length<=40&&b.sections.every(s=>s&&typeof s.title==='string'&&s.title.length<=100&&Array.isArray(s.pages)&&s.pages.length<=80&&s.pages.every(p=>p&&typeof p.title==='string'&&p.title.length<=100&&typeof p.text==='string'&&p.text.length<=6000&&Array.isArray(p.jobs)&&p.jobs.length<=60&&p.jobs.every(j=>j&&typeof j.task==='string'&&typeof j.owner==='string'&&typeof j.done==='boolean')&&(!p.image||/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.image))));
+}
+const norm=s=>String(s||'').trim().replace(/[إأآ]/g,'ا').replace(/ـ/g,'');
+export function grade(book,id){
+ if(!validBook(book))return {score:0,feedback:'تعذرت قراءة دفتر الملاحظات.'};
+ const pages=book.sections.flatMap(s=>s.pages),named=p=>p.title.trim()&&p.text.trim();
+ const saved=book.name.trim()&&book.saved===JSON.stringify([book.name,book.sections]);
+ let marks=[];
+ if(id==='devices-book'){
+  for(const rx of [/تخزين/,/طابع/,/التقاط/,/تفاعل/])marks.push(book.sections.some(s=>rx.test(norm(s.title))&&s.pages.some(named)));
+  marks.push(saved);
+ }else if(id==='holiday-book'){
+  marks=[norm(book.name)==='وجهات العطلات',book.sections.some(s=>s.title.trim()&&new Set(s.pages.filter(named).map(p=>norm(p.title))).size>=3),pages.some(p=>p.image),saved];
+ }else{
+  const jobs=pages.flatMap(p=>p.jobs).filter(j=>j.task.trim()&&j.owner.trim());
+  marks=[book.name.trim(),pages.some(named),new Set(jobs.map(j=>norm(j.owner))).size>=2,new Set(jobs.map(j=>norm(j.task))).size>=2,saved];
+ }
+ return {score:Math.round(100*marks.filter(Boolean).length/marks.length),feedback:'تُفحص بنية الدفتر ومحتوياته المحفوظة. يراجع المعلم دقة المعلومات وتوزيع العمل.'};
+}

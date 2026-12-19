@@ -1,0 +1,170 @@
+{
+  "grade": 12,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "جدولة المهام",
+      "start": 35,
+      "end": 36
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "إدارة المهام والموارد",
+      "start": 50,
+      "end": 51
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "مشروع الوحدة",
+      "start": 52,
+      "end": 52
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "إنشاء المخططات",
+      "start": 75,
+      "end": 88
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "مشروع الوحدة",
+      "start": 109,
+      "end": 109
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "تصميم واجهة المستخدم",
+      "start": 120,
+      "end": 138
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "برمجة التطبيق",
+      "start": 139,
+      "end": 159
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "مشروع الوحدة",
+      "start": 160,
+      "end": 160
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "إنشاء مساعد صوتي",
+      "start": 161,
+      "end": 171
+    }
+  ],
+  "activities": [
+    {
+      "program": "gantt",
+      "task": "robot-plan",
+      "page": 35
+    },
+    {
+      "program": "gantt",
+      "task": "website-plan",
+      "page": 36
+    },
+    {
+      "program": "gantt",
+      "task": "recycling-plan",
+      "page": 36
+    },
+    {
+      "program": "gantt",
+      "task": "infrastructure",
+      "page": 52
+    },
+    {
+      "program": "gantt",
+      "task": "robot-finish",
+      "page": 50
+    },
+    {
+      "program": "gantt",
+      "task": "recycling-team",
+      "page": 51
+    },
+    {
+      "program": "diagram",
+      "task": "farm-flow",
+      "page": 88
+    },
+    {
+      "program": "diagram",
+      "task": "nutrition-analysis",
+      "page": 109
+    },
+    {
+      "program": "diagram",
+      "task": "format-shape",
+      "page": 80
+    },
+    {
+      "program": "mail",
+      "task": "send-analysis",
+      "page": 109
+    },
+    {
+      "program": "inventor",
+      "task": "visit-design",
+      "page": 138
+    },
+    {
+      "program": "inventor",
+      "task": "visit-picker",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "sports",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "food-groups",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "quiz",
+      "page": 160
+    },
+    {
+      "program": "inventor",
+      "task": "voice-assistant",
+      "page": 171
+    },
+    {
+      "program": "inventor",
+      "task": "name-row",
+      "page": 167
+    },
+    {
+      "program": "inventor",
+      "task": "food-variable",
+      "page": 145
+    },
+    {
+      "program": "inventor",
+      "task": "tips-screen",
+      "page": 132
+    },
+    {
+      "program": "inventor",
+      "task": "food-image",
+      "page": 148
+    }
+  ]
+}

@@ -1,0 +1,433 @@
+{
+  "grade": 9,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "مقدمة في الأمن السيبراني",
+      "start": 13,
+      "end": 24
+    },
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "حماية جهاز الحاسب الشخصي",
+      "start": 25,
+      "end": 40
+    },
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "مشروع الوحدة",
+      "start": 41,
+      "end": 41
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "إنشاء قواعد البيانات",
+      "start": 45,
+      "end": 75
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "الاستعلام في قاعدة البيانات",
+      "start": 76,
+      "end": 84
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "التقارير في قواعد البيانات",
+      "start": 85,
+      "end": 94
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 95,
+      "end": 95
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "مقدمة في التجارة الإلكترونية",
+      "start": 99,
+      "end": 110
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "التعاملات عبر الإنترنت",
+      "start": 111,
+      "end": 126
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "مشروع الوحدة",
+      "start": 127,
+      "end": 127
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القوائم وصفوف البيانات",
+      "start": 133,
+      "end": 147
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المكتبات البرمجية",
+      "start": 148,
+      "end": 170
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "بناء الواجهات الرسومية بلغة بايثون",
+      "start": 171,
+      "end": 182
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القواميس",
+      "start": 183,
+      "end": 194
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القوائم المتداخلة",
+      "start": 195,
+      "end": 200
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الملفات",
+      "start": 201,
+      "end": 214
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 215,
+      "end": 215
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "التقويم الختامي",
+      "start": 218,
+      "end": 227
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "إنشاء المتجر الإلكتروني",
+      "start": 233,
+      "end": 245
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "تصميم المتجر الإلكتروني",
+      "start": 246,
+      "end": 260
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "إدارة المتجر الإلكتروني",
+      "start": 261,
+      "end": 275
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "مشروع الوحدة",
+      "start": 276,
+      "end": 276
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "صيانة أجهزة الحاسب",
+      "start": 279,
+      "end": 292
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "التخزين السحابي",
+      "start": 293,
+      "end": 308
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "مشروع الوحدة",
+      "start": 309,
+      "end": 309
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مهارات متقدمة في مايكروسوفت وورد",
+      "start": 315,
+      "end": 331
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مهارات متقدمة في مايكروسوفت إكسل",
+      "start": 332,
+      "end": 352
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مهارات متقدمة في مايكروسوفت باوربوينت",
+      "start": 353,
+      "end": 367
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مشروع الوحدة",
+      "start": 368,
+      "end": 368
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات المسافة",
+      "start": 375,
+      "end": 393
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات العين",
+      "start": 394,
+      "end": 408
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات الاصطدام",
+      "start": 409,
+      "end": 422
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مشروع الوحدة",
+      "start": 423,
+      "end": 423
+    }
+  ],
+  "activities": [
+    {
+      "program": "slides",
+      "task": "safe-online",
+      "page": 41
+    },
+    {
+      "program": "access",
+      "task": "olympic-schema",
+      "page": 74
+    },
+    {
+      "program": "access",
+      "task": "olympic-forms",
+      "page": 75
+    },
+    {
+      "program": "access",
+      "task": "olympic-queries",
+      "page": 84
+    },
+    {
+      "program": "access",
+      "task": "swim-report",
+      "page": 94
+    },
+    {
+      "program": "access",
+      "task": "hospital",
+      "page": 95
+    },
+    {
+      "program": "web",
+      "task": "shop-cart",
+      "page": 106
+    },
+    {
+      "program": "web",
+      "task": "shop-order",
+      "page": 122
+    },
+    {
+      "program": "word",
+      "task": "store-review",
+      "page": 127
+    },
+    {
+      "program": "python",
+      "task": "subject-list",
+      "page": 147
+    },
+    {
+      "program": "python",
+      "task": "student-tuple",
+      "page": 147
+    },
+    {
+      "program": "python",
+      "task": "riyadh-file",
+      "page": 213
+    },
+    {
+      "program": "python",
+      "task": "profile-file",
+      "page": 213
+    },
+    {
+      "program": "python",
+      "task": "weekly-temperature",
+      "page": 214
+    },
+    {
+      "program": "python",
+      "task": "grade-files",
+      "page": 215
+    },
+    {
+      "program": "python",
+      "task": "name-dict",
+      "page": 193
+    },
+    {
+      "program": "python",
+      "task": "contact-dict",
+      "page": 193
+    },
+    {
+      "program": "python",
+      "task": "friends-dict",
+      "page": 194
+    },
+    {
+      "program": "python",
+      "task": "marks-dict",
+      "page": 194
+    },
+    {
+      "program": "python",
+      "task": "families-list",
+      "page": 200
+    },
+    {
+      "program": "python",
+      "task": "fruit-order",
+      "page": 224
+    },
+    {
+      "program": "python",
+      "task": "number-keys",
+      "page": 226
+    },
+    {
+      "program": "localwp",
+      "task": "plan",
+      "page": 245
+    },
+    {
+      "program": "localwp",
+      "task": "gift",
+      "page": 260
+    },
+    {
+      "program": "localwp",
+      "task": "pages",
+      "page": 260
+    },
+    {
+      "program": "localwp",
+      "task": "books",
+      "page": 275
+    },
+    {
+      "program": "localwp",
+      "task": "store-project",
+      "page": 276
+    },
+    {
+      "program": "gdrive",
+      "task": "park",
+      "page": 308
+    },
+    {
+      "program": "gdrive",
+      "task": "network",
+      "page": 309
+    },
+    {
+      "program": "word",
+      "task": "sustainability",
+      "page": 331
+    },
+    {
+      "program": "word",
+      "task": "group-survey",
+      "page": 368
+    },
+    {
+      "program": "sheets",
+      "task": "world-statistics",
+      "page": 352
+    },
+    {
+      "program": "sheets",
+      "task": "survey-results",
+      "page": 368
+    },
+    {
+      "program": "slides",
+      "task": "riyadh-art",
+      "page": 367
+    },
+    {
+      "program": "slides",
+      "task": "research-findings",
+      "page": 368
+    },
+    {
+      "program": "vex",
+      "task": "wall-outline",
+      "page": 393
+    },
+    {
+      "program": "vex",
+      "task": "read-bits",
+      "page": 408
+    },
+    {
+      "program": "vex",
+      "task": "bumper-two",
+      "page": 419
+    },
+    {
+      "program": "vex",
+      "task": "green-disk",
+      "page": 407
+    }
+  ]
+}

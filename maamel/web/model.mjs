@@ -1,0 +1,128 @@
+import {translatorResult} from './translator.mjs';
+import {totals} from './shop.mjs';
+import {calculate,exercises,vocabulary} from './search-tools.mjs';
+export const HOME='https://بحث.test/';
+export const parkURL='https://حدائق.test/مشروع-حديقة-الملك-سلمان';
+export const ienURL='https://www.ien.edu.sa/';
+export const pages=[
+ {url:'https://موسوعة.test/الروبوتات',title:'الروبوتات',publisher:'موسوعة معامل التعليمية',text:'الروبوت آلة تنفذ سلسلة أوامر. تستقبل المستشعرات معلومات عن البيئة وتستخدم المحركات للتحرك.'},
+ {url:'https://معرفة.test/الأمن-الرقمي',title:'الأمن الرقمي',publisher:'مكتبة معامل التعليمية',text:'الأمن الرقمي هو حماية الأجهزة والحسابات والملفات. نستخدم كلمات مرور قوية ونستعين بشخص بالغ عند تلقي رسالة مريبة.'},
+ {url:'https://معرفة.test/الخصوصية',title:'الخصوصية',publisher:'مكتبة معامل التعليمية',text:'الخصوصية هي حق الإنسان في التحكم في معلوماته الشخصية وتحديد من يمكنه الاطلاع عليها.'},
+ {url:'https://معرفة.test/الصلاة',title:'الصلاة',publisher:'مكتبة معامل التعليمية',text:'الصلاة ركن من أركان الإسلام. يؤدي المسلم الصلوات الخمس في أوقاتها.'},
+ {url:'https://دليل.test/الدرعية',title:'معالم الدرعية',publisher:'دليل معامل التعليمي',text:'تقع الدرعية على ضفاف وادي حنيفة. يعرض حي الطريف نماذج من العمارة النجدية.',links:[5]},
+ {url:'https://دليل.test/الطريف',title:'حي الطريف',publisher:'دليل معامل التعليمي',text:'تتميز مباني حي الطريف بجدرانها الطينية وأفنيتها الداخلية. يمكن للزائر ملاحظة تفاصيل العمارة النجدية.',links:[4]},
+ {url:'https://مدونة.test/معالم',title:'معالم أعجبتني',publisher:'تدوينة بلا اسم أو مراجع',text:'أعجبني لون المباني القديمة. هذه ملاحظة شخصية من رحلة.'},
+ {url:'https://www.vision2030.gov.sa/ar',title:'رؤية المملكة العربية السعودية 2030',publisher:'صفحة تدريب على التنقل',text:'تعرّف إلى محاور الرؤية، ثم اتبع الرابط لقراءة البطاقة التالية.',links:[8]},
+ {url:'https://رؤية.test/المحاور',title:'محاور الرؤية',publisher:'صفحة تدريب على التنقل',text:'مجتمع حيوي، اقتصاد مزدهر، وطن طموح.'},
+ {url:'https://www.neom.com/ar-sa',title:'نيوم',publisher:'صفحة تدريب على التنقل',text:'تعرّف إلى موقع نيوم شمال غرب المملكة العربية السعودية.'},
+ {url:'https://معرفة.test/السلامة',title:'السلامة في المختبر',publisher:'مكتبة معامل التعليمية',text:'نستخدم أدوات المختبر وفق إرشادات المعلم.'},
+ {url:'https://معرفة.test/عبور',title:'السلامة المرورية عند العبور',publisher:'مكتبة معامل التعليمية',text:'ننتظر عند ممر المشاة ونتأكد من توقف المركبات.'},
+ {url:'https://معرفة.test/المرور',title:'السلامة المرورية في المملكة العربية السعودية',publisher:'مكتبة معامل التعليمية',text:'تجمع هذه البطاقة التدريبية أمثلة على سلامة المشاة والركاب وقراءة الإشارات.'},
+ {url:parkURL,title:'مشروع حديقة الملك سلمان',publisher:'بطاقة تدريب محلية',text:'تدرّب على العثور على صفحة المشروع باستخدام اسمه ضمن نتائج البحث.'},
+ {url:ienURL,title:'بوابة عين التعليمية',publisher:'بطاقة تدريب محلية',text:'صفحة تعليمية للتدرب على حفظ عنوان بوابة عين والعودة إليه من المفضلة.'}
+];
+export const safety=[
+ {question:'أي اسم تختار لحسابك التدريبي؟',options:['رقمي الشخصي','اسم شخصية خيالية','عنوان منزلي'],correct:1},
+ {question:'وصلتك رسالة مزعجة تكررت. كيف تتصرف؟',options:['أنشرها للجميع','أرسل معلوماتي','أخبر شخصًا بالغًا أثق به'],correct:2},
+ {question:'كيف تحافظ على فعالية برنامج مكافحة الفيروسات؟',options:['أحدّثه دوريًا','أغلقه عند الاتصال','أحذفه بعد تثبيته'],correct:0}
+];
+export function favorites(state){
+ const urls=Array.isArray(state?.favorites)?state.favorites:[];
+ return [...new Set(urls.filter(url=>pages.some(page=>page.url===url)))];
+}
+export function toggleFavorite(state,url){
+ const saved=favorites(state);
+ if(!pages.some(page=>page.url===url))return state;
+ return {...state,favorites:saved.includes(url)?saved.filter(item=>item!==url):[...saved,url]};
+}
+export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
+export const tasks=[
+ {id:'park-search',title:'البحث عن مشروع حديقة الملك سلمان',page:246,instructions:'ابحث عن مشروع حديقة الملك سلمان. افتح بطاقة المشروع ثم أدرج عنوانها في حقل المصدر.'},
+ {id:'ien-favorite',title:'حفظ بوابة عين في المفضلة',page:249,instructions:'اكتب www.ien.edu.sa في شريط العنوان. أضف الصفحة إلى المفضلة واختر اسمًا يسهل تذكّره.'},
+ {id:'translator-phrase',title:'ترجمة عبارة',page:250,instructions:'افتح المترجم التدريبي. اختر العربية أو الكشف التلقائي لغةً للمصدر والإنجليزية للترجمة، ثم اكتب «المخدرات طريق إلى الموت».'},
+ {id:'keyword-counts',title:'تضييق البحث بالكلمات الأساسية',page:98,instructions:'سجّل توقعك لعدد النتائج لكل عبارة، ثم ابحث عنها في مكتبة التدريب المحلية وسجّل العدد الظاهر. ناقش أثر الكلمات الإضافية.'},
+ {id:'neom-visit',title:'استكشاف موقع نيوم',page:93,instructions:'انتقل إلى https://www.neom.com/ar-sa في المتصفح التدريبي. سجّل عنوان الصفحة ووصفًا لها ورأيك مع السبب، ثم احفظ مستندك.'},
+ {id:'shop-cart',title:'اختيار منتج وإضافته إلى السلة',page:106,instructions:'افتح المتجر التدريبي ثم اذهب للتسوق. اختر منتجًا وأضفه إلى السلة. اعرض السلة واضبط الكمية وراجع الإجمالي.'},
+ {id:'shop-order',title:'إتمام طلب تدريبي',page:122,instructions:'أضف منتجًا ثم حدّث عنوان الشحن التجريبي في السلة. تقدم لإتمام الطلب واختر اسمًا تدريبيًا والدفع نقدًا عند الاستلام ثم أكّد الطلب.'},
+ {id:'search-math',title:'الحساب في محرك البحث',page:254,instructions:'اكتب كل معادلة في البحث، ثم سجّل ناتجها في الجدول.'},
+ {id:'search-translation',title:'ترجمة الكلمات',page:254,instructions:'ابحث عن الكلمات الخمس وسجّل ترجمتها الإنجليزية في الجدول.'},
+ {id:'three-favorites',title:'مواقعي المفضلة',page:254,instructions:'اختر ثلاثة مواقع مختلفة من مكتبة التدريب. افتح كل صفحة وأضفها إلى المفضلة، ثم افتح إحداها من قائمة المفضلة.'},
+ {id:'safety',title:'السلامة عند استخدام الإنترنت',instructions:'اقرأ مواقف التواصل الرقمي واختر التصرف المناسب في كل موقف، ثم احفظ إجاباتك.',page:112},
+ {id:'robot',title:'البحث عن الروبوتات',instructions:'ابحث عن الروبوتات. افتح بطاقة الموسوعة وسجّل عنوان الصفحة في حقل المصدر.',page:97,target:0},
+ {id:'privacy',title:'مستند عن الخصوصية',instructions:'ابحث عن الخصوصية وانقل تعريفها إلى مستند. اذكر عنوان المصدر، واختر اسمًا للملف ثم احفظه.',page:106,target:2},
+ {id:'security',title:'مستند عن الأمن الرقمي',instructions:'ابحث عن الأمن الرقمي وانقل تعريفه إلى مستند. سجّل عنوان المصدر واحفظ الملف باسم مناسب.',page:105,target:1},
+ {id:'prayer',title:'مصدر عن الصلاة',instructions:'ابحث عن الصلاة، وانقل معلومة عنها، ثم دوّن عنوان المصدر واحفظ المستند.',page:104,target:3},
+ {id:'landmark',title:'مشروع معلم من بلادي',instructions:'ابحث عن معالم الدرعية، واختر مصدرًا تعليميًا. اكتب معلومة منه في مستند باسم من اختيارك وسجّل عنوان المصدر.',page:114,target:4},
+ {id:'vision',title:'زيارة موقع الرؤية',instructions:'اكتب https://www.vision2030.gov.sa/ar في شريط العنوان، وافتح ارتباط المحاور. سجّل عنوان الصفحة الجديدة وموضوعها في مستندك.',page:92,target:8}
+];
+export function initial(){return {history:[HOME],cursor:0,filename:'',source:'',note:'',saved:null};}
+const norm=s=>String(s??'').replace(/[ًٌٍَُِّْ]/g,'').replace(/[أإآ]/g,'ا').trim().toLowerCase();
+export function search(q){
+ const terms=[...norm(q).matchAll(/"([^"]+)"|“([^”]+)”|«([^»]+)»|([^\s]+)/g)].map(m=>m[1]||m[2]||m[3]||m[4]);
+ return terms.length?pages.filter(p=>terms.every(term=>norm(p.title+' '+p.text+' '+p.publisher).includes(term))):[];
+}
+export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
+export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
+export function grade(s,id){
+ if(id==='park-search')return {score:s?.source===parkURL?100:0,feedback:'أدرج عنوان صفحة مشروع الحديقة في حقل المصدر.'};
+ if(id==='ien-favorite'){
+  const saved=favorites(s).includes(ienURL);
+  return {score:saved?(s.favoriteNames?.[ienURL]?.trim()?100:50):0,feedback:'يُفحص عنوان بوابة عين والاسم المحفوظ في المفضلة.'};
+ }
+ if(id==='translator-phrase'){
+  const draft=s?.translator??{};
+  const ok=translatorResult(draft)==='Drugs are the way to death.';
+  return {score:ok?100:0,feedback:'تحقق من نص العبارة ومن اختيار الإنجليزية لغة للنتيجة.'};
+ }
+ if(id==='keyword-counts'){
+  const number=v=>String(v??'').trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+  const marks=trafficQueries.flatMap((q,i)=>{const row=s.traffic?.[i]||{},observed=number(row.observed);return [/^\d+$/.test(number(row.predicted)),/^\d+$/.test(observed)&&Number(observed)===search(q).length];});
+  return {score:Math.round(100*marks.filter(Boolean).length/marks.length),feedback:'يُقارن العدد المسجّل بنتائج العبارة في مكتبة التدريب. يُقبل أي توقع عددي.'};
+ }
+ if(id==='neom-visit'){
+  const saved=s.saved||{},url=pages.find(p=>p.title==='نيوم').url;
+  const marks=[saved.source===url,!!saved.filename?.trim(),saved.note?.trim().length>=15&&/نيوم/.test(saved.note)];
+  return {score:Math.round(100*marks.filter(Boolean).length/3),feedback:'يراجع المعلم وصف الموقع والرأي وسببه في المستند المحفوظ.'};
+ }
+ if(id==='shop-cart'){const basket=totals(s?.shop?.cart);return {score:basket.lines.length&&basket.total>0?100:0,feedback:basket.lines.length?'السلة تحتوي على منتجات وكميات.':'أضف منتجًا إلى السلة.'};}
+ if(id==='shop-order'){
+  const r=s?.shop?.receipt,lines=Array.isArray(r?.lines)?r.lines:[],calculated=totals(Object.fromEntries(lines.map(l=>[l.id,l.qty])));
+  const checks=[calculated.total>0&&r?.total===calculated.total,['training-1','training-2'].includes(r?.address),['customer-1','customer-2'].includes(r?.customer)&&r?.payment==='cash'];
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:checks.every(Boolean)?'تضمّن الإيصال إجمالي السلة والشحن والدفع عند الاستلام.':'راجع السلة والعنوان وخيار الدفع ثم أكّد الطلب.'};
+ }
+ if(['search-math','search-translation'].includes(id)){
+  const expected=id==='search-math'?exercises.map(calculate):vocabulary.map(pair=>pair[1]);
+  const count=expected.filter((answer,i)=>{
+   const input=String(s?.responses?.[i]??'').trim().toLowerCase();
+   if(typeof answer==='string')return input===answer||(answer==='image'&&input==='picture');
+   return !!input&&Number(input.replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace('٫','.'))===answer;
+  }).length;
+  return {score:Math.round(100*count/expected.length),feedback:'عدد النتائج الصحيحة '+count+' من '+expected.length};
+ }
+ if(id==='three-favorites'){
+  const sites=new Set(favorites(s).map(url=>new URL(url).hostname));
+  return {score:Math.round(Math.min(3,sites.size)*100/3),feedback:sites.size>=3?'حفظت ثلاثة مواقع مختلفة.':'احفظ صفحات من ثلاثة مواقع مختلفة.'};
+ }
+if(id==='safety'){const count=safety.filter((q,i)=>s?.safetyAnswers?.[i]===q.correct).length;return {score:Math.round(100*count/safety.length),feedback:count===safety.length?'تعاملك مع المواقف يحمي خصوصيتك.':'راجع الاسم المستعار، وطريقة طلب المساعدة، وتحديث الحماية.'};}const t=tasks.find(x=>x.id===id)||tasks.find(x=>x.id==='robot'), p=pages[t.target], doc=t.id==='robot'?s:s?.saved;
+ const src=doc?.source?.trim()===p.url; const correctNote=typeof doc?.note==='string'&&doc.note.trim().length>=10&&norm(p.text+' '+p.title).includes(norm(doc.note).replace(/[.،]+$/,''));
+ const checks=t.id==='robot'?[src]:[src,correctNote,Boolean(doc?.filename?.trim())];
+ return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:checks.every(Boolean)?'استوفيت معايير النشاط.':!src?'راجع عنوان المصدر المحدد في النشاط.':!correctNote?'انقل عبارة ذات معنى من البطاقة التعليمية.':'اختر اسمًا للمستند ثم احفظه.'};}
+
+// Existing saved drafts store the active tab's history directly on the root.
+export function tabAction(state, action, target) {
+ const tabs = [...(state.tabs ?? [null])];
+ let selected = state.tabIndex ?? 0;
+ tabs[selected] = { history:[...state.history], cursor:state.cursor };
+ if(action==='add'){
+   if(tabs.length>=8)return state;
+   tabs.push({history:[HOME],cursor:0});
+   selected=tabs.length-1;
+ } else if(action==='close'){
+   if(tabs.length===1)return state;
+   tabs.splice(selected,1);
+   selected=Math.min(selected,tabs.length-1);
+ } else if(action==='select' && Number.isInteger(target) && target>=0 && target<tabs.length){
+   selected=target;
+ } else return state;
+ return {...state,tabs,tabIndex:selected,...tabs[selected]};
+}
