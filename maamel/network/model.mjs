@@ -1,6 +1,8 @@
+import {gradePackets} from './packets.mjs';
+import {gradeSpeeds} from './speeds.mjs';
 import {gradeDsl} from './dsl.mjs';
-export const tasks=[{id:'dsl-lan',page:395,title:'إنشاء اتصال إنترنت DSL',instructions:'اربط الموزع بالموجّه، ثم بالمودم والسحابة والخادم. اضبط مزوّد DSL، ومنافذ Modem4 وEthernet6، وخدمتي DHCP وDNS، وفعّل العنونة التلقائية للحواسيب والطابعة. اختبر زيارة cisco.com من حاسب الشبكة.'},{id:'wired-lan',page:380,title:'بناء شبكة محلية',instructions:'اربط ثلاثة حواسيب وطابعة بموزع، وسمّ الأجهزة. اضبط عناوين الحواسيب 169.254.151.22 و169.254.72.209 و169.254.231.56 والطابعة 169.254.3.59 بقناع 255.255.0.0. اختبر الاتصال من الحاسب الأول إلى الطابعة.'}];
-export const initial=()=>({devices:[],probe:null});
+export const tasks=[{id:"packet-mail",page:276,title:"كيف تصل الرسالة في حزم؟",instructions:"اكتب رسالة بريد تدريبية، واختر بروتوكول البريد. أرسلها في أكثر من حزمة، ثم رتّب الحزم بحسب أرقامها وأعد تجميع الرسالة."},{id:'compare-speeds',page:283,title:'مقارنة سرعتي اتصال',instructions:'قس سرعة التنزيل والرفع واكتب النتيجتين. أدخل قراءتي زميلك وقارن الاتجاهين، ثم فسّر الفرق المحتمل.'},{id:'dsl-lan',page:395,title:'إنشاء اتصال إنترنت DSL',instructions:'اربط الموزع بالموجّه، ثم بالمودم والسحابة والخادم. اضبط مزوّد DSL، ومنافذ Modem4 وEthernet6، وخدمتي DHCP وDNS، وفعّل العنونة التلقائية للحواسيب والطابعة. اختبر زيارة cisco.com من حاسب الشبكة.'},{id:'wired-lan',page:380,title:'بناء شبكة محلية',instructions:'اربط ثلاثة حواسيب وطابعة بموزع، وسمّ الأجهزة. اضبط عناوين الحواسيب 169.254.151.22 و169.254.72.209 و169.254.231.56 والطابعة 169.254.3.59 بقناع 255.255.0.0. اختبر الاتصال من الحاسب الأول إلى الطابعة.'}];
+export const initial=task=>({devices:[],probe:null,...((task?.id||task)==='packet-mail'?{packetTask:true}:{}),...((task?.id||task)==='compare-speeds'?{speedTask:true}:{})});
 const addresses=['169.254.151.22','169.254.72.209','169.254.231.56','169.254.3.59'];
 function ipv4(value){
  if(typeof value!=='string'||!/^\d{1,3}(\.\d{1,3}){3}$/.test(value))return null;
@@ -16,6 +18,8 @@ export function reachable(devices,a,b){
  return [ip,peer].every(address=>devices.filter(d=>d.hub===x.hub&&ipv4(d.ip)===address).length===1);
 }
 export function grade(s,id){
+ if((id?.id||id)==='packet-mail')return gradePackets(s?.packet);
+ if((id?.id||id)==='compare-speeds')return gradeSpeeds(s?.speeds);
  if((id?.id||id)==='dsl-lan')return gradeDsl(s||initial());
  const ds=Array.isArray(s?.devices)?s.devices.filter(d=>d&&typeof d.id==='string'):[],hosts=ds.filter(d=>['pc','printer'].includes(d.type));
  const match=addresses.map((ip,i)=>hosts.find(d=>d.ip===ip&&d.type===(i===3?'printer':'pc')&&d.mask==='255.255.0.0'));

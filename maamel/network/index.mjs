@@ -1,3 +1,5 @@
+import {packetPanel} from './packets.mjs';
+import {speedPanel} from './speeds.mjs';
 import {button,el,field,select} from '../office-common/ui.mjs';
 import {initial,reachable} from './model.mjs';
 import {equipment} from './dsl.mjs';
@@ -6,6 +8,8 @@ const labels={...equipment,hub:'موزع',pc:'حاسب',printer:'طابعة'};
 export function mount(host,input,change){
  const state=structuredClone(input||initial()),root=el('section'),bar=el('nav'),list=el('div'),test=el('fieldset');
  root.dir='rtl';root.append(el('h2','مساحة الشبكة المحلية'),bar,list,test);host.replaceChildren(root);
+ const packets=packetPanel(state,change);if(state.packetTask)root.prepend(packets);else root.append(packets);
+ const speeds=speedPanel(state,change);if(state.speedTask)root.prepend(speeds);else root.append(speeds);
  function save(){state.visit=null;state.probe=null;change(structuredClone(state));draw();}
  function options(ds){return ds.map(d=>[d.id,d.name||labels[d.type]]);}
  for(const type of Object.keys(labels))bar.append(button('إضافة '+labels[type],()=>{

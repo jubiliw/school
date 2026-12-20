@@ -82,5 +82,5 @@ export function drawChart(container,chart,data){
    if(chart.labels)svg.append(svgNode('text',{x:chart.kind==='line'?x(i):x(i)-.37*step+(j+.5)*bw,y:y(v)+(v<0?12:-4),'text-anchor':'middle','font-size':10},String(v)));
   });
  });
- container.append(legend,svg);
+ if(chart.layout==='values')container.append(svg,legend);else container.append(legend,svg);
 }

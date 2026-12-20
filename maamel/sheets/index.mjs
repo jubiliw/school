@@ -97,7 +97,7 @@ export function mount(host,input,onChange,task){
       }else if(!record.fill&&row%2===0)td.style.backgroundColor='#e4f2e9';
      }
      if(matchesRule(record.between,value))td.style.backgroundColor=record.between.color;
-     if(record.spark)drawSpark(td,sparkValues(state.body.cells,row,record.spark.columns,(cells,key)=>evaluate(cells,key,new Set(),cache)),record.spark.markers);
+     if(record.spark)drawSpark(td,sparkValues(state.body.cells,row,record.spark.columns,(cells,key)=>evaluate(cells,key,new Set(),cache)),record.spark.markers,record.spark.lineColor,record.spark.markerColor);
      if(a===active&&record.choices?.length){const picker=select('اختيار قيمة '+a,[['','اختر'],...record.choices.map(v=>[v,v])],v=>write(v));picker.value=record.raw||'';picker.disabled=!!(state.body.protected&&record.locked);picker.onclick=e=>e.stopPropagation();td.append(picker);}
      td.onclick=e=>{if(extendByTouch){extendByTouch=false;rangeButton.setAttribute('aria-pressed','false');choose(a,true);}else if(e.shiftKey||active!==a)choose(a,e.shiftKey);else editCell(a);};td.ondblclick=()=>editCell(a);
      td.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const dir=state.body.dir==='rtl'?-1:1;
@@ -339,7 +339,10 @@ export function mount(host,input,onChange,task){
   if(!chartHost)return;chartHost.replaceChildren();drawDiagrams(chartHost,ui,state.body,paintCharts);
   for(const chart of state.body.charts||[]){
    const section=el('section'),plot=el('div',null,'sheet-chart');
-   section.append(el('h3',chart.title),plot,button('تعديل المخطط',()=>chartDialog(chart)),button('حذف المخطط',()=>{state.body.charts.splice(state.body.charts.indexOf(chart),1);ui.touch();paintCharts()}));
+   const heading=el('h3',chart.title);
+   if(chart.titleEffect==='shadow'){heading.style.color='#205e80';heading.style.textShadow='1px 2px 2px #a0b9c9';}
+   if(chart.style==='accent'){section.style.background='linear-gradient(#eff5f9,#fff)';section.style.border='1px solid #aac1d0';section.style.padding='10px';}
+   section.append(heading,plot,button('تعديل المخطط',()=>chartDialog(chart)),button('حذف المخطط',()=>{state.body.charts.splice(state.body.charts.indexOf(chart),1);ui.touch();paintCharts()}));
    chartHost.append(section);try{drawChart(plot,chart,chartData(state.body.cells,chart.source));const svg=plot.querySelector('svg');if(svg&&chart.width){svg.style.width=chart.width+'px';svg.style.maxWidth='100%';svg.style.height='auto';}}catch(err){plot.textContent='راجع نطاق بيانات المخطط.';}
   }
  }
@@ -353,9 +356,12 @@ export function mount(host,input,onChange,task){
  }
  function sparkDialog(){
   const source=el('input'),markers=el('input'),msg=el('output');source.dir='ltr';source.placeholder='B:C';markers.type='checkbox';
-  ui.dialog('مخططات مصغرة للخلايا المحددة',[field('أعمدة البيانات في كل صف',source),field('تمييز نقاط البيانات',markers),msg],[['إدراج',()=>{
+  const old=cell().spark||{},line=el('input'),dots=el('input');line.type=dots.type='color';
+  line.value=old.lineColor||'#156481';dots.value=old.markerColor||'#912f46';
+  source.value=old.columns||'';markers.checked=!!old.markers;
+  ui.dialog('مخططات مصغرة للخلايا المحددة',[field('أعمدة البيانات في كل صف',source),field('لون الخط',line),field('تمييز نقاط البيانات',markers),field('لون العلامات',dots),msg],[['إدراج',()=>{
    const columns=sparkColumns(source.value);if(!columns.length||range().some(a=>columns.includes(a[0]))){msg.textContent='حدد عمود الإخراج خارج أعمدة البيانات وأدخل نطاقًا مثل B:C.';return false;}
-   format('spark',{columns:columns[0]+':'+columns.at(-1),markers:markers.checked});
+   format('spark',{columns:columns[0]+':'+columns.at(-1),markers:markers.checked,lineColor:line.value,markerColor:dots.value});
   }],['إزالة المخطط',()=>format('spark',null)]]);
  }
  function chartDialog(existing){
@@ -368,10 +374,13 @@ export function mount(host,input,onChange,task){
   seriesColor.oninput=()=>{changedColor=true;};
   const width=el('input');width.type='number';width.min=240;width.max=1200;width.value=existing?.width||540;
   const labels=el('input');labels.type='checkbox';labels.checked=Boolean(existing?.labels);
+  const style=select('نمط المخطط',[['plain','بسيط'],['accent','إطار وتدرج']],()=>{});style.value=existing?.style||'plain';
+  const layout=select('التخطيط السريع',[['normal','عادي'],['values','قيم البيانات ومفتاح أسفل الرسم']],v=>{labels.checked=v==='values'});layout.value=existing?.layout||'normal';
+  const titleEffect=select('نمط نص العنوان',[['plain','عادي'],['shadow','عنوان بارز بظل']],()=>{});titleEffect.value=existing?.titleEffect||'plain';
   const xTitle=el('input'),yTitle=el('input');
   xTitle.maxLength=yTitle.maxLength=80;xTitle.value=existing?.xTitle||'';yTitle.value=existing?.yTitle||'';
-  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('رقم سلسلة البيانات',seriesIndex),field('تعبئة السلسلة',seriesColor),field('عرض المخطط بالبكسل',width),field('تسميات البيانات (قيم أو نسب مئوية)',labels),field('عنوان المحور الأفقي',xTitle),field('عنوان المحور الرأسي',yTitle),msg],[['تطبيق',()=>{
-   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,width:Math.min(1200,Math.max(240,width.valueAsNumber||540)),labels:labels.checked,xTitle:xTitle.value.trim(),yTitle:yTitle.value.trim()};
+  ui.dialog(existing?'تعديل المخطط':'إدراج مخطط',[field('عنوان المخطط',title),field('نطاق البيانات',source),type,field('نمط المخطط',style),field('التخطيط السريع',layout),field('نمط نص العنوان',titleEffect),field('رقم سلسلة البيانات',seriesIndex),field('تعبئة السلسلة',seriesColor),field('عرض المخطط بالبكسل',width),field('تسميات البيانات (قيم أو نسب مئوية)',labels),field('عنوان المحور الأفقي',xTitle),field('عنوان المحور الرأسي',yTitle),msg],[['تطبيق',()=>{
+   const chart={title:title.value.trim()||'مخطط البيانات',source:source.value.trim().toUpperCase(),kind:type.value,style:style.value,layout:layout.value,titleEffect:titleEffect.value,width:Math.min(1200,Math.max(240,width.valueAsNumber||540)),labels:labels.checked,xTitle:xTitle.value.trim(),yTitle:yTitle.value.trim()};
    try{const d=chartData(state.body.cells,chart.source);if(!d.series.some(s=>s.points.some(Number.isFinite)))throw Error('اختر نطاقًا يحتوي على قيم رقمية.')}catch(err){msg.textContent=err.message;return false;}
    if(changedColor){
     const n=seriesIndex.valueAsNumber,count=chartData(state.body.cells,chart.source).series.length;

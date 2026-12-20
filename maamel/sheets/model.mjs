@@ -41,6 +41,9 @@ export const tasks=[
  {id:'after-school-chart',title:'ساعات الأنشطة بعد المدرسة',page:318,instructions:'استورد G8.3.1.1_After_school_activities.xlsx. قارن بيانات A2:G8 بمخطط أعمدة. أدخل ساعات الأنشطة الأسبوعية واجمعها ثم ارسم الإجماليات بمخطط دائري. في نطاق المخطط أدخل نطاق العناوين B7:G7 ثم فاصلة ثم نطاق القيم B10:G10.'},
  {id:'research-graphs',title:'مشروع تحليل الإحصاءات',page:332,instructions:'اختر مع مجموعتك إحصاءات النفايات أو السياحة خلال خمس سنوات أو ميداليات الدول خلال عشر سنوات. وثّق المصادر في خلايا الورقة. حدّد البيانات واعرضها بمخطط من التحليل السريع ومخططات مصغّرة. نفّذ قاعدة التنسيق التي يحددها المعلم، واكتب أبرز النتائج في SmartArt وعدّل ألوانه ونمطه. يراجع المعلم صحة البيانات والاستنتاجات.'},
  {id:'invoice-diagram',title:'تحرير مخططات الفواتير',page:331,instructions:'افتح مصنف الفواتير. اعرض اتجاه التكلفة بالمخططات المصغّرة في D1:D14 وقارن استهلاك الماء والكهرباء بمخططين من التحليل السريع. عدّل حجم المخططين ثم أدرج SmartArt يلخص الإجمالي. غيّر لونه ونمطه واحفظ عملك.'},
+ {id:'grades-columns',page:302,title:'مقارنة درجات الاختبارين',instructions:'أنشئ مخطط أعمدة من A1:C6 وأعطه عنوان درجات الطلبة في مادة تقنية المعلومات. طبّق نمط الإطار والتدرج والتخطيط السريع الذي يعرض القيم، ثم لوّن سلسلة الاختبار الثاني بالأخضر وأبرز العنوان بالظل كما في ص304–310.'},
+ {id:'store-sparks',page:311,title:'اتجاه مبيعات الأجهزة',instructions:'أنشئ مخططًا مصغرًا لكل جهاز في G3:G6 من أعمدة مبيعات يناير إلى مايو B:F. غيّر لون الخط إلى الأخضر وميّز نقاط البيانات بعلامات حمراء كما في ص312–313.'},
+ {id:'store-highlight',page:314,title:'تمييز المبيعات ضمن نطاق',instructions:'حدد B3:F6 ثم طبّق قاعدة تنسيق شرطي تبرز قيم المبيعات الواقعة بين 2000 و3000، بما فيها القيمتان الحدّيتان.'},
  {id:'utility-bills',title:'تحليل فواتير الكهرباء والماء',page:319,instructions:'استورد مصنف G8.3.1.1_Invoice.xlsx. أنشئ مخطط أعمدة لمقارنة فواتير ثمانية أشهر ومخططًا خطيًا للإجمالي وقارن النتائج. حدّد E3:E14 وأدرج مخططات مصغرة من عمودَي التكلفة وميّز نقاطها، ثم طبّق تعبئة شرطية حمراء على القيم من ٥٠ إلى ٦٠ واحفظ المصنف.'},
  {id:'store-sales',title:'مبيعات المتجر الإلكتروني',page:266,instructions:'استورد ورقة المبيعات من G8.S2.1.2_sample.xlsx. احسب إيراد الكاميرا لكل شهر في F10:F21 ثم عبّئ أعمدة الأجهزة التالية. احسب الضريبة السنوية لكل جهاز في F23:I23 من إيراداته ونسبته في المصنف. يفحص المعمل ترابط الصيغ عند التعبئة، ويراجع المعلم تطابق الإيرادات والضرائب مع الملف الأصلي.'},
  {id:'park-budget',title:'تحليل ميزانية الحديقة',page:241,instructions:'اختر خمسة عناصر من دليل G:I واكتب أسماءها وكمياتها في A2:B6. احسب المساحات ونسبها والتكاليف، ومساحة الحديقة في C7 وتكلفتها في E7. قارن النتائج بالميزانية ٥٧٠٠٠ ريال وبالمساحة المطلوبة. لدراسة إمكانية تحقيق الشرطين احسب في E9 أقل تكلفة نظرية لتغطية الحديقة باستخدام أقل سعر للمتر.'},
@@ -48,6 +51,7 @@ export const tasks=[
  {id:'absolute-tax',page:256,title:'تثبيت معامل الضريبة',instructions:'في B2 اقسم السعر الشامل في C2 على معامل الضريبة في F2. ثبّت عمود المعامل وصفه ثم عبّئ الأسعار حتى B6.'},
  {id:'fixed-row',page:258,title:'تثبيت صف نسبة التخفيض',instructions:'في C2 اضرب سعر المنتج في B2 بالنسبة الموجودة في B7 كما في الكتاب. ثبّت صف النسبة فقط ثم عبّئ الصيغة حتى C5.'},
  {id:'fixed-column',page:260,title:'تثبيت عمود نسبة التخفيض',instructions:'في B3 اضرب سعر الحذاء في B2 بالنسبة الموجودة في G2. ثبّت عمود النسبة فقط، ثم عبّئ الصف أفقيًا حتى E3.'},
+ {id:'repair-formulas',page:262,title:'تصحيح أخطاء المصنف',instructions:'راجع الأخطاء في C2:C5. استخدم A وB في الصف نفسه لحساب مجموع الصف 2، وحاصل ضرب الصف 3، وفرق الصف 4، وناتج القسمة في الصف 5. في A3 استبدل الكلمة بالعدد 6، وفي B5 ضع 2 بدل الصفر.'},
  {id:'mixed-copy',title:'نسخ صيغ المراجع',page:264,instructions:'انسخ D2 إلى D3، ثم C4 إلى B4، ثم E2 إلى E3. لاحظ ما يبقى ثابتًا في الصيغة والنتيجة.'},
  {id:'equipment-order',title:'طلب أجهزة لمعمل الحاسب',page:268,instructions:'اجمع أسعار الأجهزة وملحقاتها. أدخل المنتجات والمتاجر وتواريخ انتهاء الضمان. اجعل الخصم مبلغًا بالريال لكل قطعة. احسب السعر النهائي بعد الخصم وإجمالي الكمية بالصيغ، وافصل اليوم والشهر والسنة من تاريخ الضمان المكتوب بصيغة DD/MM/YYYY.'},
  {id:'numeric-order',title:'الأقواس وأولوية الحساب',page:232,instructions:'اكتب وصف الحساب في A1. في A2 ربّع 2000 واقسم الناتج على 2000، ثم اطرح 1999 وارفع الفرق كله إلى الأس 2000. استخدم الأقواس كما في ص233.'},
@@ -130,6 +134,16 @@ export function initial(task){
    id==='powers-table'?{A1:'الأساس',B1:'الأس',C1:'النتيجة'}:{A1:'الرقم أ',B1:'الرقم ب',C1:'الرقم ج',D1:'الرقم د',A6:'حساب الصيغة باستخدام مراجع الخلية'};
   for(const [address,raw] of Object.entries(labels))cells[address]={raw};
  }
+ if(id==='grades-columns'){
+  const rows=[['درجات الطلبة في مادة تقنية المعلومات'],['الاسم','الاختبار 1','الاختبار 2'],['أحمد',98,94],['علي',76,85],['خالد',65,70],['فهد',90,98]];
+  rows.forEach((row,i)=>row.forEach((v,j)=>cells['ABC'[j]+(i+1)]={raw:String(v)}));
+ }
+ if(id==='store-sparks'||id==='store-highlight'){
+  const rows=[['مبيعات المتجر'],['الجهاز','يناير','فبراير','مارس','أبريل','مايو','اتجاه الربح'],
+   ['جهاز حاسب',2949,2849,3000,2749,2649],['جهاز لوحي',629,700,729,750,739],
+   ['هاتف جوال',1799,1999,1899,1699,2000],['حاسب محمول',2229,2429,2329,2529,2629]];
+  rows.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEFG'[j]+(i+1)]={raw:String(v)}));
+ }
  if(id==='density-data'){
   ['المقياس','القيمة','التصنيف'].forEach((label,i)=>cells['ABC'[i]+'1']={raw:label});
   ['عدد السكان','المساحة (كم²)','عدد السكان لكل كم²','المساحة للفرد (م²)'].forEach((label,i)=>cells['A'+(i+2)]={raw:label});
@@ -173,6 +187,10 @@ export function initial(task){
   parkItems.forEach((item,i)=>item.forEach((v,j)=>cells['GHI'[j]+(i+2)]={raw:String(v)}));
  }
  if(Object.hasOwn(priceReferences,id))seedPrices(cells,id);
+ if(id==='repair-formulas'){
+  const exercise=[['القيمة الأولى','القيمة الثانية','الناتج'],[8,3,'=SMU(A2:B2)'],['ستة',4,'=A3*B3'],[9,5,'=A4-#REF!'],[12,0,'=A5/B5']];
+  exercise.forEach((row,i)=>row.forEach((v,j)=>cells['ABC'[j]+(i+1)]={raw:String(v)}));
+ }
  if(id==='mixed-copy'){
   for(const [a,raw] of Object.entries({B2:'10',C2:'12',B3:'14',C3:'2',D2:'=B2+C2',C4:'=C2+$C$3',E2:'=$B2+$C$2'}))cells[a]={raw};
  }
@@ -255,7 +273,7 @@ export function initial(task){
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
  return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
-const error={cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
+const error={name:'#NAME?',cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
 export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  if(cache.has(address))return cache.get(address);
@@ -396,6 +414,7 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
    if(typeof v!=='number')throw Object.values(error).includes(v)?v:error.value;
    return v;
   }
+  if(typeof t==='string'&&/^[A-Z]+$/.test(t))throw error.name;
   throw /^[A-Z]+\d+$/.test(t)?error.ref:error.value;
  }
  function percent(){let n=atom();while(tokens[pos]==='%'){pos++;n/=100;}return n;}
@@ -431,6 +450,33 @@ export function grade(state,task){
  }
  if(id==='powers-table')return result([[[2,3,4].every((r,i)=>evaluate(cells,'A'+r)===[12,3,5][i]&&evaluate(cells,'B'+r)===[2,5,2][i]),'القيم الأصلية'],
   ...[2,3,4].map(r=>[formulaWorks(cells,'C'+r,['A'+r,'B'+r],([a,b])=>a**b),'قوة مرتبطة بخلايا الصف '+r])]);
+ if(id==='grades-columns'){
+  const charts=state?.body?.charts||[];
+  const grades=charts.filter(c=>c.kind==='column'&&c.source==='A1:C6').map(c=>{
+   const color=c.seriesColors?.[1]||'',rgb=/^#[0-9a-f]{6}$/i.test(color)?color.slice(1).match(/../g).map(v=>parseInt(v,16)):[0,0,0];
+   return result([[true,'مخطط أعمدة لنطاق الدرجات'],[c.title==='درجات الطلبة في مادة تقنية المعلومات','عنوان المخطط'],
+    [c.style==='accent','نمط المخطط'],[c.layout==='values'&&c.labels,'تخطيط يعرض القيم'],[rgb[1]>Math.max(rgb[0],rgb[2]),'لون الاختبار الثاني'],[c.titleEffect==='shadow','نمط نص العنوان']]);
+  });
+  return grades.sort((a,b)=>b.score-a.score)[0]||result([[false,'أدرج مخطط أعمدة لجدول الدرجات']]);
+ }
+ if(id==='store-sparks'||id==='store-highlight'){
+  const checks=[];
+  for(let row=3;row<=6;row++){
+   if(id==='store-highlight'){
+    checks.push([[...'BCDEF'].every(c=>{const rule=cells[c+row]?.between;return rule?.min===2000&&rule.max===3000&&!!rule.color;}),'قاعدة النطاق للصف '+row]);
+   }else{
+    const spark=cells['G'+row]?.spark,linked=spark?.columns==='B:F';
+    const channel=(color,index)=>{
+     if(!/^#[a-f0-9]{6}$/i.test(color))return false;
+     const rgb=color.slice(1).match(/../g).map(hex=>parseInt(hex,16));
+     return rgb[index]>Math.max(...rgb.filter((_,i)=>i!==index));
+    };
+    checks.push([linked,'مخطط G'+row],[linked&&channel(spark.lineColor,1),'الخط الأخضر في G'+row],
+     [linked&&spark.markers&&channel(spark.markerColor,0),'العلامات الحمراء في G'+row]);
+   }
+  }
+  return result(checks);
+ }
  if(id==='density-data'){
   const inputs=['B2','B3'];
   return result([[evaluate(cells,'B2')===11004000&&evaluate(cells,'B3')===131000,'قِيَم الكتاب'],
@@ -673,6 +719,14 @@ export function grade(state,task){
    [formulaWorks(cells,'E9',['C7'],([area])=>area*20),'أرخص تغطية تبلغ ٢٠ ريالًا للمتر، فتتجاوز الميزانية عند تغطية الحديقة كاملة']]);
  }
  if(Object.hasOwn(priceReferences,id))return gradePrices(cells,id,formulaWorks);
+ if(id==='repair-formulas'){
+  const ops=[([a,b])=>a+b,([a,b])=>a*b,([a,b])=>a-b,([a,b])=>a/b];
+  return result(ops.map((op,i)=>{
+   const r=i+2,inputs=['A'+r,'B'+r];
+   const original=[[8,3],[6,4],[9,5],[12,2]][i];
+   return [inputs.every((a,j)=>evaluate(cells,a)===original[j])&&formulaWorks(cells,'C'+r,inputs,op),'إصلاح الخطأ في C'+r];
+  }));
+ }
  if(id==='mixed-copy'){
   const expected={D3:['=B3+C3',16],B4:['=B2+$C$3',12],E3:['=$B3+$C$2',26]};
   return result(Object.entries(expected).map(([a,[raw,n]])=>[cells[a]?.raw?.replace(/\s/g,'').toUpperCase()===raw&&evaluate(cells,a)===n,'الصيغة المنسوخة في '+a]));

@@ -707,6 +707,16 @@
     },
     {
       "program": "sheets",
+      "task": "repair-formulas",
+      "page": 262
+    },
+    {
+      "program": "review",
+      "task": "error-messages",
+      "page": 267
+    },
+    {
+      "program": "sheets",
       "task": "equipment-order",
       "page": 268
     },
@@ -714,6 +724,36 @@
       "program": "sheets",
       "task": "park-budget",
       "page": 241
+    },
+    {
+      "program": "network",
+      "task": "packet-mail",
+      "page": 276
+    },
+    {
+      "program": "review",
+      "task": "network-basics",
+      "page": 280
+    },
+    {
+      "program": "review",
+      "task": "connection-types",
+      "page": 282
+    },
+    {
+      "program": "review",
+      "task": "network-scope-eight",
+      "page": 283
+    },
+    {
+      "program": "review",
+      "task": "digital-etiquette-eight",
+      "page": 294
+    },
+    {
+      "program": "network",
+      "task": "compare-speeds",
+      "page": 283
     },
     {
       "program": "word",
@@ -724,6 +764,21 @@
       "program": "sheets",
       "task": "store-sales",
       "page": 266
+    },
+    {
+      "program": "sheets",
+      "task": "grades-columns",
+      "page": 302
+    },
+    {
+      "program": "sheets",
+      "task": "store-sparks",
+      "page": 311
+    },
+    {
+      "program": "sheets",
+      "task": "store-highlight",
+      "page": 314
     },
     {
       "program": "sheets",
