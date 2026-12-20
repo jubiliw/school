@@ -40,8 +40,11 @@ export const tasks=[
  {id:'survey-results',title:'تجميع نتائج الاستبانة',page:368,instructions:'نظّم نتائج استبانة المجموعة في ورقة عمل. استخدم قائمة للتحقق من صحة الإجابات وأمّن الخلايا التي ينبغي حمايتها من التعديل.'},
  {id:'after-school-chart',title:'ساعات الأنشطة بعد المدرسة',page:318,instructions:'استورد G8.3.1.1_After_school_activities.xlsx. قارن بيانات A2:G8 بمخطط أعمدة. أدخل ساعات الأنشطة الأسبوعية واجمعها ثم ارسم الإجماليات بمخطط دائري. في نطاق المخطط أدخل نطاق العناوين B7:G7 ثم فاصلة ثم نطاق القيم B10:G10.'},
  {id:'research-graphs',title:'مشروع تحليل الإحصاءات',page:332,instructions:'اختر مع مجموعتك إحصاءات النفايات أو السياحة خلال خمس سنوات أو ميداليات الدول خلال عشر سنوات. وثّق المصادر في خلايا الورقة. حدّد البيانات واعرضها بمخطط من التحليل السريع ومخططات مصغّرة. نفّذ قاعدة التنسيق التي يحددها المعلم، واكتب أبرز النتائج في SmartArt وعدّل ألوانه ونمطه. يراجع المعلم صحة البيانات والاستنتاجات.'},
+ {id:'top-three-diagram',page:326,title:'لوحة الطلبة الثلاثة الأوائل',instructions:'أنشئ قائمة مربعات عمودية في SmartArt. ضع في كل شكل اسم الطالب ومجموعه بالترتيب: أسامة سعود 399، أحمد وليد 398، طلال عبدالرزاق 397. غيّر الألوان والنمط كما في ص328–329.'},
  {id:'invoice-diagram',title:'تحرير مخططات الفواتير',page:331,instructions:'افتح مصنف الفواتير. اعرض اتجاه التكلفة بالمخططات المصغّرة في D1:D14 وقارن استهلاك الماء والكهرباء بمخططين من التحليل السريع. عدّل حجم المخططين ثم أدرج SmartArt يلخص الإجمالي. غيّر لونه ونمطه واحفظ عملك.'},
  {id:'grades-columns',page:302,title:'مقارنة درجات الاختبارين',instructions:'أنشئ مخطط أعمدة من A1:C6 وأعطه عنوان درجات الطلبة في مادة تقنية المعلومات. طبّق نمط الإطار والتدرج والتخطيط السريع الذي يعرض القيم، ثم لوّن سلسلة الاختبار الثاني بالأخضر وأبرز العنوان بالظل كما في ص304–310.'},
+ {id:'store-columns',page:320,title:'مقارنة مبيعات الأجهزة',instructions:'من التحليل السريع اختر مخطط أعمدة لجدول A2:F6. اجعل الأجهزة سلاسل من الصفوف والأشهر على المحور الأفقي.'},
+ {id:'store-extend',page:323,title:'إضافة مبيعات التلفاز',instructions:'أضف تلفازًا في A7 ومبيعاته من يناير إلى مايو: 1399، 1599، 1799، 1899، 2000. عدّل مصدر المخطط ليشمل الصف الجديد.'},
  {id:'store-sparks',page:311,title:'اتجاه مبيعات الأجهزة',instructions:'أنشئ مخططًا مصغرًا لكل جهاز في G3:G6 من أعمدة مبيعات يناير إلى مايو B:F. غيّر لون الخط إلى الأخضر وميّز نقاط البيانات بعلامات حمراء كما في ص312–313.'},
  {id:'store-highlight',page:314,title:'تمييز المبيعات ضمن نطاق',instructions:'حدد B3:F6 ثم طبّق قاعدة تنسيق شرطي تبرز قيم المبيعات الواقعة بين 2000 و3000، بما فيها القيمتان الحدّيتان.'},
  {id:'utility-bills',title:'تحليل فواتير الكهرباء والماء',page:319,instructions:'استورد مصنف G8.3.1.1_Invoice.xlsx. أنشئ مخطط أعمدة لمقارنة فواتير ثمانية أشهر ومخططًا خطيًا للإجمالي وقارن النتائج. حدّد E3:E14 وأدرج مخططات مصغرة من عمودَي التكلفة وميّز نقاطها، ثم طبّق تعبئة شرطية حمراء على القيم من ٥٠ إلى ٦٠ واحفظ المصنف.'},
@@ -138,7 +141,7 @@ export function initial(task){
   const rows=[['درجات الطلبة في مادة تقنية المعلومات'],['الاسم','الاختبار 1','الاختبار 2'],['أحمد',98,94],['علي',76,85],['خالد',65,70],['فهد',90,98]];
   rows.forEach((row,i)=>row.forEach((v,j)=>cells['ABC'[j]+(i+1)]={raw:String(v)}));
  }
- if(id==='store-sparks'||id==='store-highlight'){
+ if(['store-sparks','store-highlight','store-columns','store-extend'].includes(id)){
   const rows=[['مبيعات المتجر'],['الجهاز','يناير','فبراير','مارس','أبريل','مايو','اتجاه الربح'],
    ['جهاز حاسب',2949,2849,3000,2749,2649],['جهاز لوحي',629,700,729,750,739],
    ['هاتف جوال',1799,1999,1899,1699,2000],['حاسب محمول',2229,2429,2329,2529,2629]];
@@ -271,7 +274,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='store-extend'?{charts:[{kind:'column',source:'A2:F6',title:'مبيعات المتجر',byRows:true}]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={name:'#NAME?',cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -459,6 +462,26 @@ export function grade(state,task){
   });
   return grades.sort((a,b)=>b.score-a.score)[0]||result([[false,'أدرج مخطط أعمدة لجدول الدرجات']]);
  }
+ if(id==='top-three-diagram'){
+  const drawings=state.body.diagrams||[];
+  const scores=drawings.map(d=>{
+   const rows=d.items.map(v=>arabicDigits(v).replace(/\s+/g,''));
+   return result([[d.layout==='vertical','قائمة عمودية'],[rows.length===3,'ثلاثة أشكال'],
+    ...[['أسامةسعود','399'],['أحمدوليد','398'],['طلالعبدالرزاق','397']].map(([name,total],i)=>
+     [rows[i]?.includes(name)&&rows[i]?.match(/[0-9]+/g)?.includes(total),'صاحب المركز '+(i+1)+' ومجموعه']),
+    [d.tone!=='green','تغيير ألوان الرسم'],[d.style!=='flat','تطبيق نمط على الرسم']]);
+  });
+  return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'أدرج الرسم في ورقة العمل']]);
+ }
+ if(id==='store-columns'||id==='store-extend'){
+  const extend=id==='store-extend',charts=state.body.charts||[];
+  const chart=charts.find(c=>c.kind==='column'&&c.byRows&&
+   (extend?['A1:F7','A2:F7']:['A2:F6']).includes(c.source));
+  const checks=[[!!chart,'مخطط أعمدة بسلسلة لكل جهاز ونطاق البيانات المطلوب']];
+  if(extend)checks.push([String(evaluate(cells,'A7')).trim()==='تلفاز','اسم الجهاز في الصف السابع'],
+   [[1399,1599,1799,1899,2000].every((n,i)=>evaluate(cells,'BCDEF'[i]+'7')===n),'مبيعات الجهاز في الأشهر الخمسة']);
+  return result(checks);
+ }
  if(id==='store-sparks'||id==='store-highlight'){
   const checks=[];
   for(let row=3;row<=6;row++){
@@ -585,12 +608,12 @@ export function grade(state,task){
  }
  if(id==='after-school-chart'){
   const charts=state.body.charts||[];
-  const bar=charts.some(ch=>ch.kind==='column'&&ch.source==='A2:G8'&&chartData(cells,ch.source).series.every(s=>s.points.filter(Number.isFinite).length>=5));
-  const pie=charts.some(ch=>{if(ch.kind!=='pie'||!/^B7:G7\s*[,;]\s*B10:G10$/i.test(ch.source))return false;const d=chartData(cells,ch.source);return d.labels.every(Boolean)&&d.series[0].points.every(n=>Number.isFinite(n)&&n>=0)&&d.series[0].points.some(n=>n>0);});
+  const bar=charts.some(ch=>ch.kind==='column'&&ch.source==='A2:G8'&&chartData(cells,ch.source,ch.byRows).series.every(s=>s.points.filter(Number.isFinite).length>=5));
+  const pie=charts.some(ch=>{if(ch.kind!=='pie'||!/^B7:G7\s*[,;]\s*B10:G10$/i.test(ch.source))return false;const d=chartData(cells,ch.source,ch.byRows);return d.labels.every(Boolean)&&d.series[0].points.every(n=>Number.isFinite(n)&&n>=0)&&d.series[0].points.some(n=>n>0);});
   return result([[bar,'أعمدة لساعات الأنشطة'],[[...'BCDEFG'].every(c=>cells[c+'10']?.raw?.startsWith('=')&&Number.isFinite(evaluate(cells,c+'10'))),'صيغ الإجماليات في الصف العاشر'],[pie,'مخطط دائري بالعناوين والقيم من النطاقين المطلوبين']]);
  }
  if(['research-graphs','invoice-diagram'].includes(id)){
-  const body=state.body,charts=(body.charts||[]).filter(ch=>{try{return chartData(cells,ch.source).series.some(s=>s.points.filter(Number.isFinite).length>=2);}catch{return false;}});
+  const body=state.body,charts=(body.charts||[]).filter(ch=>{try{return chartData(cells,ch.source,ch.byRows).series.some(s=>s.points.filter(Number.isFinite).length>=2);}catch{return false;}});
   const sparkCells=Object.entries(cells).filter(([a,c])=>c.spark&&sparkValues(cells,+a.slice(1),c.spark.columns,evaluate).filter(Number.isFinite).length>=2);
   const diagram=(body.diagrams||[]).some(d=>d.items?.some(t=>t.trim().length>=5)&&d.tone!=='green'&&d.style==='raised');
   if(id==='invoice-diagram')return result([[sparkCells.filter(([a])=>/^D(?:[1-9]|1[0-4])$/.test(a)).length>=2,'مخططات مصغرة لبيانات الفواتير'],[new Set(charts.map(ch=>ch.source)).size>=2,'مخططان بنطاقين مختلفين'],[charts.filter(ch=>ch.width&&ch.width!==540).length>=2,'تعديل أحجام المخططين'],[diagram,'رسم ملخص مع تعديل اللون والنمط'],[named(state),'حفظ التغييرات']]);
@@ -625,7 +648,7 @@ export function grade(state,task){
   const chosen=['القراءة','التمرين','التنشئة الاجتماعية','النوم','الطبخ','التنظيف','أخرى'].map(normalize);
   let best=result([[false,'أضف ورقة لتحليل بيانات المصدر']]);
   for(const page of pages){
-   const plots=(page.charts||[]).flatMap(ch=>{try{const d=chartData(page.cells,ch.source);return d.series.some(s=>s.points.every(Number.isFinite))?[d]:[];}catch{return [];}});
+   const plots=(page.charts||[]).flatMap(ch=>{try{const d=chartData(page.cells,ch.source,ch.byRows);return d.series.some(s=>s.points.every(Number.isFinite))?[d]:[];}catch{return [];}});
    const selected=plots.find(d=>d.labels.length===7&&chosen.every(n=>d.labels.map(normalize).includes(n)));
    const whole=plots.find(d=>d.labels.length>7&&chosen.every(n=>d.labels.map(normalize).includes(n)));
    const copied=pages.some(p=>{
@@ -686,7 +709,7 @@ export function grade(state,task){
   return result([[valid&&cells.D1?.raw?.trim()==='مجموع أصوات الطلبة','عنوان العمود وبيانات التصويت'],[valid&&rows.every(r=>formulaWorks(cells,'D'+r,['B'+r,'C'+r],sum)),'حساب مجموع كل رياضة'],...['B','C'].map(c=>[valid&&formulaWorks(cells,c+'8',rows.map(r=>c+r),sum),'مجموع الفصل في '+c+'8']),[valid&&rows.some((r,i)=>votes[i]===Math.max(...votes)&&cells.E8?.raw?.trim()===cells['A'+r]?.raw?.trim()),'تحديد الرياضة الأعلى تصويتًا']]);
  }
  if(id==='utility-bills'){
-  const series=(state.body.charts||[]).flatMap(ch=>{try{return [{...ch,data:chartData(cells,ch.source)}];}catch{return [];}});
+  const series=(state.body.charts||[]).flatMap(ch=>{try{return [{...ch,data:chartData(cells,ch.source,ch.byRows)}];}catch{return [];}});
   const months=series.some(ch=>ch.kind==='column'&&ch.data.series.filter(s=>s.points.filter(Number.isFinite).length>=8).length>=2);
   const line=series.some(ch=>ch.kind==='line'&&ch.data.series.some(s=>s.points.filter(Number.isFinite).length>=8));
   const sparks=Array.from({length:12},(_,i)=>cells['E'+(i+3)]?.spark);

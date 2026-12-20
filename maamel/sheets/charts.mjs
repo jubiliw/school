@@ -1,5 +1,5 @@
 import {evaluate} from './model.mjs';
-export function chartData(cells,source){
+export function chartData(cells,source,byRows=false){
  const pair=/^([A-Z])([1-9]\d*):([A-Z])\2\s*[,;]\s*\1([1-9]\d*):\3\4$/i.exec(source.trim());
  if(pair){
   const [,first,labelRow,last,valueRow]=pair,left=first.toUpperCase().charCodeAt(0),right=last.toUpperCase().charCodeAt(0);
@@ -23,6 +23,7 @@ export function chartData(cells,source){
   labels.push(cols.length>1?String(value(cols[0],r)):String(r));
   keys.forEach((col,i)=>{const v=value(col,r);series[i].points.push(Number.isFinite(v)?v:null)});
  }
+ if(byRows)return {labels:series.map(s=>s.name),series:labels.map((name,i)=>({name,points:series.map(s=>s.points[i])}))};
  return {series,labels};
 }
 const colors=['#246b94','#b05623','#278057','#774da0','#a13c63','#596f24','#327a85','#675930'];

@@ -787,6 +787,21 @@
     },
     {
       "program": "sheets",
+      "task": "store-columns",
+      "page": 320
+    },
+    {
+      "program": "sheets",
+      "task": "store-extend",
+      "page": 323
+    },
+    {
+      "program": "sheets",
+      "task": "top-three-diagram",
+      "page": 326
+    },
+    {
+      "program": "sheets",
       "task": "invoice-diagram",
       "page": 331
     },
