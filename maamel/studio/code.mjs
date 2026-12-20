@@ -1,3 +1,4 @@
+import {showTk} from './tk-view.mjs';
 import {projectTools,previewPage} from './html-project.mjs';
 import {showTurtle} from './turtle-view.mjs';
 export function initial(lang){return {name:lang==='html'?'index.html':'main.py',source:'',stdin:''}}
@@ -60,9 +61,10 @@ export function mount(host,state,change,lang){
     if(current!==generation)return;
     if(typeof data.text==='string')output.append(document.createTextNode(data.text));
     if(data.error)output.append(document.createTextNode('\n'+data.error));
-    if(Array.isArray(data.drawing)){canvas.hidden=false;showTurtle(canvas,data.drawing);}
+    if(Array.isArray(data.drawing)){canvas.width=600;canvas.height=400;canvas.hidden=false;showTurtle(canvas,data.drawing);}
     if(data.books&&data.done&&!data.error&&JSON.stringify(data.books).length<=240000){state.books=data.books;sync();result.querySelector('input[type=file]').refreshList()}
     if(data.done&&!data.error&&runSource===source.value){
+     if(data.tkEvents){canvas.hidden=false;showTk(canvas,data.tkEvents);state.tkRun={source:runSource,events:data.tkEvents};sync();}
      if(data.textFiles){state.textFiles=data.textFiles;refreshTexts();}
      if(data.filesRead?.length||data.textFiles){state.fileRun={source:runSource,read:data.filesRead,output:output.textContent.slice(0,16000)};sync();}
     }

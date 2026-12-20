@@ -1,3 +1,5 @@
+import {tkTasks,gradeTk} from './tk-tasks.mjs';
+import {ninthSequences,gradeSequence} from './ninth-sequences.mjs';
 import {traceTurtle,rectangle} from './turtle-check.mjs';
 import {replay} from './check-program.mjs';
 const loopExamples={
@@ -11,6 +13,8 @@ const loopExamples={
  'break-pairs':[[1,0],[2,0],[2,1]]
 };
 export const tasks=[
+ ...tkTasks,
+ ...ninthSequences.map(t=>[t.id,t.title,t.page,t.instructions]),
  ["trace-six-three", "إكمال مقطع جدول التتبّع", 190, "أكمل فراغات المقطع في ص190. شغّله بالقيمتين 6 و3، وتحقق من سطري المخرجات ومن قيم x وy وz النهائية."],
  ["branch-diagram", "تنفيذ مخطط المقارنة", 191, "حوّل أسهم مخطط ص191 إلى شروط تقارن x وy والفرق بينهما. اقرأ العددين ثم اطبع x وy بعد التعديل. جرّب 5 و12 ثم اعكس الترتيب."],
  ["five-trace", "تتبّع خمسة مدخلات", 192, "اقرأ خمسة أعداد بحلقة تبدأ من 1 واجمعها. عند التكرار الخامس اطبع المجموع وآخر قيمة والمتوسط بهذا الترتيب. استخدم == للمقارنة في شرط باقي القسمة. جرّب 15 في كل إدخال."],
@@ -97,6 +101,8 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ const tk=gradeTk(s,id);if(tk)return tk;
+ const sequence=ninthSequences.find(t=>t.id===id);if(sequence)return gradeSequence(s?.source,sequence);
  if(['trace-six-three','branch-diagram','five-trace','sequence-diagram'].includes(id)){
   const cases=id==='trace-six-three'?[[[6,3],[[9,3,6],[3,0,3]]]]:
    id==='branch-diagram'?[[5,12],[12,5],[6,1],[1,6],[4,4]].map(([x,y])=>{

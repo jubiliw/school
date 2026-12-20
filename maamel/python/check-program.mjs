@@ -3,7 +3,7 @@ const fail=()=>{throw Error('unsupported');};
 const scalar=value=>['string','number','boolean'].includes(typeof value);
 export function replay(source,inputs){
  if(typeof source!=='string'||source.length>12000)fail();
- const globals=new Map();
+ const globals=new Map(),mathModule=Symbol('math');
  let vars=globals,frame=null,operations=0,calls=0;
  function scope(name){
   return frame&&frame.locals.has(name)&&!frame.globals.has(name)?vars:globals;
@@ -45,6 +45,17 @@ export function replay(source,inputs){
    if(/^["']/.test(t))return t.slice(1,-1).replace(/\\([ntr\\"'])/g,(_,ch)=>({n:'\n',t:'\t',r:'\r'}[ch]??ch));
    if(t==='True'||t==='False')return t==='True';
    if(/^\d/.test(t))return Number(t);
+   if(tokens[i]==='.'&&scope(t).get(t)===mathModule){
+    i++;const member=tokens[i++];trace.add('math.'+member);
+    if(member==='pi')return Math.PI;
+    if(member==='e')return Math.E;
+    const args=argumentsList();
+    if(args.some(v=>typeof v!=='number')||args.length!==(member==='pow'?2:1))fail();
+    if(member==='degrees')return args[0]*180/Math.PI;
+    if(member==='radians')return args[0]*Math.PI/180;
+    if(!['sin','cos','tan','log','log10','pow','sqrt','floor','ceil'].includes(member))fail();
+    const result=Math[member](...args);if(!Number.isFinite(result))fail();return result;
+   }
    if(tokens[i]==='('){
     if(functions.has(t)){
      const fn=functions.get(t),bound=new Map(),prior=frame,previous=vars;
@@ -70,6 +81,7 @@ export function replay(source,inputs){
     if(t==='input'&&args.length<=1&&values.length)return String(values.shift());
     const v=args[0];
     if(args.length===1&&Array.isArray(v)){
+     if(['len','sum','min','max'].includes(t))trace.add(t);
      if(t==='len')return v.length;
      if(v.length&&v.every(n=>typeof n==='number')){
       if(t==='min'||t==='max')return Math[t](...v);
@@ -101,7 +113,7 @@ export function replay(source,inputs){
    return value;
   }
   function subscript(seq){
-   if(!Array.isArray(seq))fail();eat('[');let n=expr();eat(']');if(n<0)n+=seq.length;
+   if(!Array.isArray(seq))fail();eat('[');let n=expr();eat(']');trace.add(Object.isFrozen(seq)?'tuple-index':'index');if(n<0){trace.add('index-negative');n+=seq.length;}
    if(!Number.isInteger(n)||n<0||n>=seq.length)fail();return n;
   }
   function unary(){if(tokens[i]==='+'||tokens[i]==='-'){const sign=tokens[i++],v=unary();if(typeof v!=='number')fail();return sign==='-'?-v:v;}const v=atom();if(tokens[i]==='**'){i++;return v**unary();}return v;}
@@ -140,7 +152,11 @@ export function replay(source,inputs){
   }
   if(mode==='expr'){const value=expr();if(i!==tokens.length)fail();return value}
   if(mode==='range'){const args=argumentsList();if(i!==tokens.length||args.length<1||args.length>3||args.some(n=>!Number.isSafeInteger(n)))fail();return args}
-  if(tokens[0]==='print'){
+  if(tokens[0]==='import'&&tokens[1]==='math'){
+   i=2;let name='math';if(tokens[i]==='as'){i++;name=tokens[i++];if(!/^[A-Za-z_]\w*$/.test(name))fail();}
+   write(name,mathModule);
+  }
+  else if(tokens[0]==='print'){
    i++;eat('(');const args=[];let end='\n',sep=' ';
    while(tokens[i]!==')'){
     if(['end','sep'].includes(tokens[i])&&tokens[i+1]==='='){const key=tokens[i];i+=2;const value=expr();if(typeof value!=='string')fail();if(key==='end')end=value;else sep=value}
@@ -156,7 +172,7 @@ export function replay(source,inputs){
     else{eat('.');eat('clear');if(argumentsList().length)fail();seq.clear();}
    }
    else if(!Array.isArray(seq)||Object.isFrozen(seq))fail();
-   else if(tokens[i]==='['){const n=subscript(seq);eat('=');const v=expr();if(Array.isArray(v))fail();seq[n]=v;}
+   else if(tokens[i]==='['){const n=subscript(seq);eat('=');const v=expr();if(Array.isArray(v))fail();seq[n]=v;trace.add('set-index');}
    else {
     eat('.');const method=tokens[i++],args=argumentsList();
     if(method==='append'&&args.length===1&&scalar(args[0])&&seq.length<200)seq.push(args[0]);

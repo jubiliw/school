@@ -8,6 +8,21 @@ self.onmessage=async({data})=>{
  Sk.builtinFiles.files['src/lib/turtle.js']=undefined;
  Sk.builtinFiles.files['src/lib/turtle.py']=maamelTurtle;
  Sk.builtinFiles.files['src/lib/_maamel_plot.js']=`var $builtinmodule=function(){return {send:new Sk.builtin.func(function(event){self.maamelPlot(Sk.ffi.remapToJs(event));})};};`;
+ const tkEvents=[];
+ if(typeof maamelTk!=='undefined'){
+  Sk.builtinFiles.files['src/lib/tkinter.py']=maamelTk;
+  Sk.builtinFiles.files['src/lib/_maamel_tk.js']='var $builtinmodule=function(){return {send:new Sk.builtin.func(function(item){self.maamelTkEvent(Sk.ffi.remapToJs(item));return Sk.builtin.none.none$;})}};';
+  self.maamelTkEvent=event=>{
+   const [kind,points,fill,outline,width,dash]=event;
+   const validNumber=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=100000;
+   const color=s=>typeof s==='string'&&s.length<=64;
+   const valid=kind==='title'?color(points):kind==='canvas'?[points,fill].every(n=>Number.isInteger(n)&&n>0&&n<=1600)&&color(outline):
+    ['line','rectangle','oval','polygon'].includes(kind)&&Array.isArray(points)&&points.length<=256&&points.every(validNumber)&&color(fill)&&color(outline)&&validNumber(width)&&width>=0&&(Array.isArray(dash)?dash:[dash]).every(n=>validNumber(n)&&n>=0);
+   bytes+=JSON.stringify(event).length;
+   if(!valid||tkEvents.length>=1000||bytes>240000)throw new Sk.builtin.ValueError('Unsupported Canvas settings');
+   tkEvents.push(event);
+  };
+ }
  const books=Object.assign(Object.create(null),data.books||{}),changed=new Set();
  Sk.builtinFiles.files['src/lib/openpyxl.py']=maamelWorkbook;
  self.maamelBookRead=()=>JSON.parse(JSON.stringify(books));
@@ -41,6 +56,6 @@ self.onmessage=async({data})=>{
  },inputfun:prompt=>{self.postMessage({text:String(prompt||'')});if(!lines.length)throw Error('أدخل قيم input في حقل المدخلات ثم شغّل البرنامج.');return lines.shift()},
  read:path=>{const file=Sk.builtinFiles.files[path];if(file===undefined)throw Error('Module unavailable: '+path);return file}});
  try{const fsModule=await Sk.misceval.asyncToPromise(()=>Sk.importModule('_maamel_files',false,true));Sk.builtins.open=fsModule.$d.open;
- await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));self.postMessage({done:true,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books,savedBooks:[...changed]}:{}),...(events.length?{drawing:events}:{})})}
+ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));self.postMessage({done:true,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books,savedBooks:[...changed]}:{}),...(tkEvents.length?{tkEvents}:{}),...(events.length?{drawing:events}:{})})}
  catch(error){self.postMessage({error:String(error),done:true})}
 };

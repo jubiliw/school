@@ -16,11 +16,17 @@ test('Trimming preserves the source duration and rejects inverted ranges',()=>{
 });
 test('Python interpreter executes functions, loops, input and standard library',async()=>{
  const messages=[];const context=vm.createContext({setTimeout,clearTimeout,setImmediate,clearImmediate,console,postMessage:m=>messages.push(m)});
- for(const [name,file] of Object.entries({maamelTurtle:'turtle.py',maamelWorkbook:'openpyxl.py',maamelTextFiles:'textfiles.py'})){
+ for(const [name,file] of Object.entries({maamelTk:'tkinter.py',maamelTurtle:'turtle.py',maamelWorkbook:'openpyxl.py',maamelTextFiles:'textfiles.py'})){
   context[name]=readFileSync(new URL('../studio/'+file,import.meta.url),'utf8');
  }
  vm.runInContext('self=this;window=this',context);
  for(const f of ['vendor/skulpt/skulpt.min.js','vendor/skulpt/skulpt-stdlib.js','studio/python-engine.js'])vm.runInContext(readFileSync(new URL('../'+f,import.meta.url),'utf8'),context);
  await context.onmessage({data:{source:'import math\ndef square(x):\n    return x*x\nprint(sum(square(i) for i in range(int(input()))))\nprint(math.sqrt(25))',stdin:'4'}});
  assert.equal(messages.filter(m=>m.error).length,0,JSON.stringify(messages));assert.match(messages.map(m=>m.text??'').join(''),/14\n5/);
+ messages.length=0;
+ const source="from tkinter import *\nw=Tk()\nw.title('Drawing')\nc=Canvas(w,width=600,height=400,bg='teal')\nc.pack()\nc.create_rectangle(100,150,400,250,fill='white',outline='coral',width=3)\nw.mainloop()";
+ await context.onmessage({data:{source,stdin:''}});
+ assert.equal(messages.at(-1).error,undefined,JSON.stringify(messages));
+ const {gradeTk}=await import('../python/tk-tasks.mjs');
+ assert.equal(gradeTk({source,tkRun:{source,events:messages.at(-1).tkEvents}},'canvas-rectangle').score,100);
 });

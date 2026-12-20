@@ -523,6 +523,86 @@
       "program": "python",
       "task": "grades-clear",
       "page": 141
+    },
+    {
+      "program": "python",
+      "task": "fruit-indices",
+      "page": 136
+    },
+    {
+      "program": "python",
+      "task": "grade-statistics",
+      "page": 137
+    },
+    {
+      "program": "python",
+      "task": "grades-extend",
+      "page": 139
+    },
+    {
+      "program": "python",
+      "task": "fruit-tuple-indices",
+      "page": 143
+    },
+    {
+      "program": "python",
+      "task": "math-constants",
+      "page": 158
+    },
+    {
+      "program": "python",
+      "task": "math-trig",
+      "page": 159
+    },
+    {
+      "program": "python",
+      "task": "math-powers",
+      "page": 159
+    },
+    {
+      "program": "python",
+      "task": "math-rounding",
+      "page": 160
+    },
+    {
+      "program": "python",
+      "task": "canvas-triangle",
+      "page": 177
+    },
+    {
+      "program": "python",
+      "task": "canvas-rectangle",
+      "page": 178
+    },
+    {
+      "program": "python",
+      "task": "canvas-hexagon",
+      "page": 180
+    },
+    {
+      "program": "python",
+      "task": "canvas-oval",
+      "page": 179
+    },
+    {
+      "program": "python",
+      "task": "canvas-explain-rectangle",
+      "page": 181
+    },
+    {
+      "program": "python",
+      "task": "canvas-start",
+      "page": 171
+    },
+    {
+      "program": "python",
+      "task": "canvas-cross",
+      "page": 174
+    },
+    {
+      "program": "python",
+      "task": "canvas-dashes",
+      "page": 175
     }
   ]
 }
