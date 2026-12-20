@@ -1,6 +1,10 @@
 import {queryRows} from './query.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'school-under95',page:80,title:'استعلام الدرجات الأقل من 95',instructions:'في قاعدة التدريب أنشئ استعلامًا يعرض اسم الطالب واسم المادة والدرجة النهائية من الجداول المرتبطة. حدّد معيار الدرجة أقل من 95 ثم احفظ الاستعلام وشغّله.'},
+ {id:'school-tables',page:50,title:'تصميم قاعدة درجات المدرسة',instructions:'أنشئ قاعدة بيانات وجداول بيانات الطلبة والمواد الدراسية ودرجات الطلبة. عرّف حقلي رقم الطالب ورقم المادة كمفتاحين أساسيين في جدولي الطلبة والمواد، واضبط الاسم ليكون نصًا مطلوبًا.'},
+ {id:'school-links',page:62,title:'ربط الدرجة بالطالب والمادة',instructions:'في أدوات العلاقات اربط رقم الطالب ورقم المادة من جدولي الطلبة والمواد بنظيريهما في درجات الطلبة وفعّل التكامل المرجعي للعلاقتين.'},
+ {id:'school-form',page:67,title:'إدخال بيانات طالب بنموذج',instructions:'أنشئ بمعالج النماذج نموذجًا لبيانات الطلبة يشمل جميع الحقول. افتحه وأدخل سجلين باسمين تجريبيين مختلفين ثم تنقّل بينهما.'},
  {id:'olympic-queries',page:84,title:'استعلامات نتائج السباحة',instructions:'استخدم قاعدة التدريب ذات السجلات الاصطناعية. أنشئ استعلام ٥٠ متر رجال يعرض الاسم واللقب والجنسية والوقت مرتّبًا تصاعديًا. أنشئ استعلام اللاعبين السعوديين بعرض الحدث والاسم والعائلة وفرزها تصاعديًا.'},
  {id:'swim-report',page:94,title:'تقرير السباحة',instructions:'أنشئ تقرير السباحة بالتخطيط المفصّل يعرض الأسماء والجنسية والوقت للحدثين. جمّع حسب اسم الحدث وافرز داخل المجموعة بالوقت.'},
  {id:'hospital',page:95,title:'قاعدة بيانات المستشفى',instructions:'باستخدام بيانات تجريبية، صمّم جداول المريض والطبيب وطاقم العمل والتشخيص والفاتورة. عيّن المفاتيح والعلاقات. أنشئ نموذجًا لكل جدول وأدخل سجلات، ثم صمّم تقريرًا واستعلامًا يعرض المرضى أبجديًا مع الطبيب والتشخيص والفاتورة.'},
@@ -16,6 +20,25 @@ const definitions=[
 export function initial(task){
  const db={name:'',tables:[],relationships:[],forms:[],queries:[],reports:[]};
  const id=taskId(task);
+ if(['school-links','school-form','school-under95'].includes(id)){
+  db.name='درجات المدرسة';
+  for(const [name,key,textFields,numbers] of [
+   ['بيانات الطلبة','رقم الطالب',['الاسم','اسم العائلة','الصف الدراسي'],['رقم الفصل']],
+   ['المواد الدراسية','رقم المادة',['اسم المادة'],[]],
+   ['درجات الطلبة','رقم الدرجة',[],['رقم الطالب','رقم المادة','درجة الفصل الدراسي الأول','درجة الفصل الدراسي الثاني']]]){
+   db.tables.push({name,records:[],nextId:1,fields:[{name:key,type:'ترقيم تلقائي',pk:true},
+    ...textFields.map(n=>({name:n,type:'نص مختصر',size:255,required:n==='الاسم'||n==='اسم المادة'})),
+    ...numbers.map(n=>({name:n,type:'رقم'}))]});
+  }
+  if(id==='school-under95'){
+   const [students,subjects,grades]=db.tables;
+   grades.fields.push({name:'الدرجة النهائية',type:'رقم'});
+   const data=[[[1,'سلمى','أ','الثالث',1],[2,'خالد','ب','الثالث',1],[3,'نورة','ج','الثالث',1]],[[1,'العلوم'],[2,'الرياضيات']],[[1,1,1,91,93,92],[2,2,2,94,96,95],[3,3,1,82,88,85]]];
+   db.tables.forEach((t,i)=>{t.records=data[i].map(row=>Object.fromEntries(t.fields.map((f,j)=>[f.name,row[j]])));t.nextId=t.records.length+1;});
+   db.relationships=[students,subjects].map(t=>({parent:t.name,parentField:t.fields[0].name,child:grades.name,childField:t.fields[0].name,integrity:true}));
+  }
+  return db;
+ }
  if(!['olympic-forms','olympic-queries','swim-report'].includes(id))return db;
  db.name='الألعاب_الأولمبية';
  for(const [name,names,rows] of definitions){
@@ -32,6 +55,25 @@ export function grade(s,task){
  const id=taskId(task);
  const runs=(spec,min=1)=>{try{return queryRows(s,spec).length>=min;}catch{return false;}};
  const hasColumns=(q,cols)=>cols.every(col=>q.fields?.some(([,f])=>normalize(f)===normalize(col)));
+ if(id==='school-tables'||id==='school-links'||id==='school-form'){
+  const pupils=find('بيانات الطلبة'),subjects=find('المواد الدراسية'),marks=find('درجات الطلبة');
+  const field=(table,name)=>table?.fields?.find(f=>normalize(f.name)===normalize(name));
+  if(id==='school-links')return result([[pupils,'رقم الطالب'],[subjects,'رقم المادة']].map(([t,k])=>[
+   t&&marks&&links.some(r=>r.parent===t.name&&r.child===marks.name&&r.parentField===k&&r.childField===k&&r.integrity===true),'علاقة مع تكامل مرجعي عبر '+k]));
+  if(id==='school-form'){
+   const all=pupils&&forms.some(f=>f.table===pupils.name&&pupils.fields.every(col=>f.fields?.includes(col.name)));
+   const names=new Set((pupils?.records||[]).filter(r=>pupils.fields.every(f=>String(r[f.name]??'').trim())).map(r=>String(r['الاسم']).trim()));
+   return result([[all,'نموذج بجميع حقول الطلبة'],[names.size>=2,'سجلان مكتملان لطالبين مختلفين']]);
+  }
+  return result([[Boolean(s.name?.trim())&&pupils&&subjects&&marks,'القاعدة وجداولها الثلاثة'],
+   [field(pupils,'رقم الطالب')?.pk&&field(subjects,'رقم المادة')?.pk,'مفتاحا الطالب والمادة'],
+   [field(pupils,'الاسم')?.type==='نص مختصر'&&field(pupils,'الاسم')?.required,'الاسم حقل نصي مطلوب'],
+   [['رقم الطالب','رقم المادة','درجة الفصل الدراسي الأول','درجة الفصل الدراسي الثاني'].every(k=>field(marks,k)?.type==='رقم'),'حقول ربط الدرجات وقيم الفصلين']]);
+ }
+ if(id==='school-under95'){
+  const good=(s.queries||[]).some(q=>q.operator==='lt'&&Number(q.value)===95&&q.filter?.join('/')==='درجات الطلبة/الدرجة النهائية'&&[['بيانات الطلبة','الاسم'],['المواد الدراسية','اسم المادة'],['درجات الطلبة','الدرجة النهائية']].every(pair=>q.fields?.some(f=>f[0]===pair[0]&&f[1]===pair[1]))&&runs(q));
+  return result([[good,'استعلام يجمع الاسم والمادة والدرجة ويطبّق الحد الأعلى']]);
+ }
  if(id==='olympic-queries'){
   const expressions=s.queries||[];
   const race=expressions.some(q=>hasColumns(q,['اسم_العائلة','الاسم_الأول','الجنسية','الوقت'])&&q.filter?.[1]==='اسم_الحدث'&&/[٥5][٠0]/.test(q.value)&&q.sort?.[0]?.[1]==='الوقت'&&runs(q,2));

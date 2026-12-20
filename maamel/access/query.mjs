@@ -26,8 +26,13 @@ export function queryRows(db,spec){
   }
  }
  const val=(r,[t,f])=>String(r.get(t)?.[f]??'');
- if(spec.filter)rows=rows.filter(r=>val(r,spec.filter).trim()===String(spec.value).trim());
+ if(spec.filter){
+  const value=String(spec.value).trim(),op=spec.operator||'eq';
+  if(op!=='eq'&&(!['lt','gt'].includes(op)||!value||!Number.isFinite(Number(value))))throw Error('أدخل عددًا صالحًا للمقارنة');
+  rows=rows.filter(r=>{const actual=val(r,spec.filter).trim();if(op==='eq')return actual===value;
+   return actual!==''&&Number.isFinite(Number(actual))&&(op==='lt'?Number(actual)<Number(value):Number(actual)>Number(value));});
+ }
  const order=[spec.group,...(spec.sort||[])].filter(Boolean);
- rows.sort((a,b)=>{for(const key of order){const x=val(a,key),y=val(b,key);const numeric=x.trim()&&y.trim()&&Number.isFinite(+x)&&Number.isFinite(+y);const diff=numeric?+x-+y:x.localeCompare(y,'ar',{numeric:true});if(diff)return diff;}return 0;});
+ rows.sort((a,b)=>{for(const key of order){const x=val(a,key),y=val(b,key);const numeric=x.trim()&&y.trim()&&Number.isFinite(+x)&&Number.isFinite(+y);const diff=numeric?+x-+y:x.localeCompare(y,'ar',{numeric:true});if(diff)return key!==spec.group&&spec.descending?.includes(JSON.stringify(key))?-diff:diff;}return 0;});
  return rows.map(row=>({group:spec.group?val(row,spec.group):'',values:spec.fields.map(f=>val(row,f))}));
 }

@@ -33,7 +33,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   if(taskId==='alarm')app='alarm'
   if(['display','restore-display'].includes(taskId))app='settings'
   let questionSet=Object.hasOwn(exercises,taskId)?taskId:'hardware',timer=0,unmounted=false,audioContext=null,lastAlarm=''
-  let view='icons',settingsPane='display',brush='pen',paintFile=false,backStack=[],forwardStack=[]
+  let securityStep=0,view='icons',settingsPane='display',brush='pen',paintFile=false,backStack=[],forwardStack=[]
   const gridNumbers=new Intl.NumberFormat('ar-SA')
   const lookup=id=>state.nodes.find(n=>n.id===id)
   function visibleChildren(parent){return children(state,parent).filter(n=>!n.hidden||state.settings.showHidden)}
@@ -293,12 +293,22 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function settings(body){
     const panel=h('div',undefined,'wm-settings-frame'),nav=h('nav'),form=h('div',undefined,'wm-settings')
-    const sections={mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
+    const sections={security:'التحديث والأمان',mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
     nav.setAttribute('aria-label','أقسام الإعدادات')
-    for(const [key,text] of Object.entries(sections)){const b=btn(text,()=>{settingsPane=key;render()});if(key===settingsPane)b.setAttribute('aria-current','page');nav.append(b)}
+    for(const [key,text] of Object.entries(sections)){const b=btn(text,()=>{securityStep=0;settingsPane=key;render()});if(key===settingsPane)b.setAttribute('aria-current','page');nav.append(b)}
     form.append(h('h3',sections[settingsPane]));panel.append(nav,form);body.append(panel)
     function choice(label,opts,current,change){const l=h('label',label),s=h('select');for(const [value,text] of opts){const o=h('option',text);o.value=value;s.append(o)}s.value=current;s.onchange=()=>change(s.value);l.append(s);form.append(l)}
     function set(settings){if(commit({type:'settings',settings})){render();report('حُفظ الإعداد.')}}
+    if(settingsPane==='security'){
+      const path=['أمن Windows','التحكم في التطبيقات والمستعرض','إعدادات الحماية حسب السمعة']
+      if(securityStep>0)form.append(btn('رجوع',()=>{securityStep--;render()}),h('h4',path[securityStep-1]))
+      if(securityStep<path.length)form.append(btn(path[securityStep],()=>{securityStep++;render()}))
+      else{
+        const label=h('label','SmartScreen لـ Microsoft Edge'),toggle=h('input');toggle.type='checkbox';toggle.checked=state.settings.edgeSmartScreen===true
+        toggle.onchange=()=>set({edgeSmartScreen:toggle.checked});label.prepend(toggle);form.append(label)
+        const test=h('output');form.append(btn('اختبار عنوان تدريبي منخفض السمعة',()=>{test.textContent=toggle.checked?'حُظر الانتقال إلى العنوان التدريبي.':'لم يظهر تحذير في المحاكاة.'}),test)
+      }
+    }
     if(settingsPane==='mouse'){
       const primary=state.settings.primaryButton??'left'
       choice('اختيار الزر الأساسي',[['left','الأيسر'],['right','الأيمن']],primary,v=>set({primaryButton:v}))

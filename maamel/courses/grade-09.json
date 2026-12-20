@@ -235,6 +235,46 @@
   ],
   "activities": [
     {
+      "program": "access",
+      "task": "school-under95",
+      "page": 80
+    },
+    {
+      "program": "review",
+      "task": "device-protection",
+      "page": 38
+    },
+    {
+      "program": "review",
+      "task": "database-records-nine",
+      "page": 71
+    },
+    {
+      "program": "review",
+      "task": "database-tools-nine",
+      "page": 73
+    },
+    {
+      "program": "windows",
+      "task": "edge-smartscreen",
+      "page": 34
+    },
+    {
+      "program": "access",
+      "task": "school-tables",
+      "page": 50
+    },
+    {
+      "program": "access",
+      "task": "school-links",
+      "page": 62
+    },
+    {
+      "program": "access",
+      "task": "school-form",
+      "page": 67
+    },
+    {
       "program": "web",
       "task": "browser-clear",
       "page": 30

@@ -12,10 +12,10 @@ function objectWizard(type,existing){
  const options=chosen=>'<option value="">—</option>'+refs.map((r,i)=>'<option value="'+i+'" '+(key(r)===key(chosen)?'selected':'')+'>'+label(i)+'</option>').join('');
  const pick=(title,id,chosen)=>'<label class="field">'+title+'<select id="'+id+'">'+options(chosen)+'</select></label>';
  const title=type==='queries'?'معالج الاستعلام':'معالج التقارير';
- const content='<label class="field">الاسم<input id="qname" maxlength="80" value="'+esc(existing?.name||'')+'"></label><fieldset><legend>الحقول المعروضة</legend>'+refs.map((r,i)=>'<label><input type="checkbox" class="qfield" value="'+i+'" '+(existing?.fields.some(f=>key(f)===key(r))?'checked':'')+'>'+label(i)+'</label>').join(' ')+'</fieldset><div class="grid">'+pick('حقل معيار التصفية','qfilter',existing?.filter)+'<label class="field">يساوي<input id="qvalue" value="'+esc(existing?.value||'')+'"></label>'+[0,1,2].map(i=>pick('ترتيب تصاعدي '+(i+1),'qsort'+i,existing?.sort?.[i])).join('')+(type==='reports'?pick('تجميع حسب','qgroup',existing?.group)+'<label class="field">تخطيط التقرير<select id="qlayout"><option value="table">جدولي</option><option value="outline">مفصل</option></select></label>':'')+'</div><output id="qerror"></output>';
+ const content='<label class="field">الاسم<input id="qname" maxlength="80" value="'+esc(existing?.name||'')+'"></label><fieldset><legend>الحقول المعروضة</legend>'+refs.map((r,i)=>'<label><input type="checkbox" class="qfield" value="'+i+'" '+(existing?.fields.some(f=>key(f)===key(r))?'checked':'')+'>'+label(i)+'</label>').join(' ')+'</fieldset><div class="grid">'+pick('حقل معيار التصفية','qfilter',existing?.filter)+'<label class="field">المقارنة<select id="qop"><option value="eq">يساوي</option><option value="lt">أقل من</option><option value="gt">أكبر من</option></select></label><label class="field">قيمة المعيار<input id="qvalue" value="'+esc(existing?.value||'')+'"></label>'+[0,1,2].map(i=>pick('ترتيب '+(i+1),'qsort'+i,existing?.sort?.[i])+'<label><input type="checkbox" id="qdesc'+i+'" '+(existing?.descending?.includes(key(existing.sort?.[i]))?'checked':'')+'>تنازلي</label>').join('')+(type==='reports'?pick('تجميع حسب','qgroup',existing?.group)+'<label class="field">تخطيط التقرير<select id="qlayout"><option value="table">جدولي</option><option value="outline">مفصل</option></select></label>':'')+'</div><output id="qerror"></output>';
  modal(title,content,'حفظ وتشغيل',()=>{
   const selected=id=>$(id).value===''?null:refs[Number($(id).value)];
-  const spec={name:$('qname').value.trim(),fields:[...document.querySelectorAll('.qfield:checked')].map(n=>refs[+n.value]),filter:selected('qfilter'),value:$('qvalue').value,sort:[0,1,2].map(i=>selected('qsort'+i)).filter(Boolean),group:type==='reports'?selected('qgroup'):null,layout:$('qlayout')?.value};
+  const spec={name:$('qname').value.trim(),fields:[...document.querySelectorAll('.qfield:checked')].map(n=>refs[+n.value]),filter:selected('qfilter'),value:$('qvalue').value,operator:$('qop').value,descending:[0,1,2].filter(i=>$('qdesc'+i).checked&&selected('qsort'+i)).map(i=>key(selected('qsort'+i))),sort:[0,1,2].map(i=>selected('qsort'+i)).filter(Boolean),group:type==='reports'?selected('qgroup'):null,layout:$('qlayout')?.value};
   try{
    if(!spec.name)throw Error('اكتب اسمًا');const items=db[type]||=[];
    if(items.some(o=>o!==existing&&o.name===spec.name))throw Error('الاسم مستخدم');
@@ -24,6 +24,7 @@ function objectWizard(type,existing){
    save();closeModal();renderObjects();showResult(type,spec);
   }catch(e){$('qerror').textContent=e.message;}
  });
+ $('qop').value=existing?.operator||'eq';
  if($('qlayout'))$('qlayout').value=existing?.layout||'table';
 }
 function showResult(type,spec){
