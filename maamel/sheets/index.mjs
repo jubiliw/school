@@ -153,15 +153,34 @@ export function mount(host,input,onChange,task){
   const prior=t.filters?.[col],allowed=Array.isArray(prior)?prior:[prior];
   choice.multiple=true;choice.size=Math.min(8,values.length+1);
   for(const opt of choice.options)opt.selected=opt.value==='all'?prior==null:allowed.includes(values[Number(opt.value)]);
-  const min=el('input');min.type='number';min.step='any';if(prior?.operator)min.value=prior.value;
-  const op=select('المقارنة العددية',[['atLeast','أكبر من أو يساوي'],['greater','أكبر من'],['less','أصغر من']],()=>{});op.value=prior?.operator||'atLeast';
+  const comparisons=[['contains','يحتوي على'],['atLeast','أكبر من أو يساوي'],['greater','أكبر من'],['less','أصغر من']];
+  function ruleEditor(rule){
+   const value=el('input');
+   const op=select('نوع المقارنة',comparisons,()=>update());
+   op.value=rule?.operator||'contains';
+   function update(){value.type=op.value==='contains'?'text':'number';value.step='any';}
+   update();value.value=rule?.value??'';
+   return {fields:[field('الشرط',op),field('قيمة المقارنة',value)],read(){
+    if(value.validity.badInput)throw Error('أدخل قيمة عددية صالحة.');
+    const raw=value.value.trim();
+    return raw?{operator:op.value,value:op.value==='contains'?raw:Number(raw)}:null;
+   }};
+  }
+  const first=ruleEditor(prior?.rules?.[0]??prior),next=ruleEditor(prior?.rules?.[1]);
+  const join=select('العلاقة بين الشرطين',[['and','و'],['or','أو']],()=>{});join.value=prior?.join??'and';
+  const custom=el('details');custom.open=!!(prior?.operator||prior?.rules);
+  custom.append(el('summary','تصفية مخصصة'),...first.fields,field('العلاقة بين الشرطين',join),...next.fields);
+  choice.onchange=()=>{custom.open=false};
+  const error=el('output');
   const cols=Array.from({length:b.right.charCodeAt(0)-b.left.charCodeAt(0)+1},(_,i)=>String.fromCharCode(b.left.charCodeAt(0)+i)).filter(c=>c!==col);
   const second=select('ثم حسب',[['','بدون مستوى ثانٍ'],...cols.map(c=>[c,String(evaluate(state.body.cells,c+b.top)||c)])],()=>{});
   const direction=select('ترتيب المستوى الثاني',[['asc','تصاعدي'],['desc','تنازلي']],()=>{});
   function sort(desc){if(blocked())return;sortRecords(state.body,col,desc,second.value?{col:second.value,descending:direction.value==='desc'}:null);ui.touch();drawGrid();}
-  ui.dialog('فرز وتصفية',[choice,field('شرط رقمي',op),field('قيمة المقارنة (اختياري)',min),field('ثم حسب',second),field('ترتيب المستوى الثاني',direction)],[['فرز تصاعدي',()=>sort(false)],['فرز تنازلي',()=>sort(true)],['تطبيق التصفية',()=>{
+  ui.dialog('فرز وتصفية',[choice,custom,error,field('ثم حسب',second),field('ترتيب المستوى الثاني',direction)],[['فرز تصاعدي',()=>sort(false)],['فرز تنازلي',()=>sort(true)],['تطبيق التصفية',()=>{
    t.filters||={};const picks=[...choice.selectedOptions].map(o=>o.value);
-   if(min.value!==''&&min.validity.valid)t.filters[col]={operator:op.value,value:Number(min.value)};
+   let rules=[];
+   if(custom.open){try{rules=[first.read(),next.read()].filter(Boolean)}catch(e){error.textContent=e.message;return false;}}
+   if(rules.length)t.filters[col]=rules.length===1?rules[0]:{join:join.value,rules};
    else if(!picks.length||picks.includes('all')){
     if(col==='A'&&['animal-habitats','produce-types'].includes(task?.id||task))completedLookup(state.body);
     delete t.filters[col];

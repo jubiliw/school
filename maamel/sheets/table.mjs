@@ -17,16 +17,24 @@ export function expandTable(body,address,value){
  else return;
  body.table.source=b.left+b.top+':'+b.right+b.bottom;
 }
+function matches(value,rule){
+ if(rule?.operator==='contains')return String(value).toLocaleLowerCase().includes(String(rule.value).toLocaleLowerCase());
+ if(rule?.operator==='greater')return typeof value==='number'&&value>rule.value;
+ if(rule?.operator==='less')return typeof value==='number'&&value<rule.value;
+ if(rule?.operator==='atLeast')return typeof value==='number'&&value>=rule.value;
+ return String(value)===rule;
+}
 export function rowVisible(body,row){
  const t=body.table,b=bounds(t?.source);
  if(!b||row<=b.top||row>b.bottom)return true;
  return Object.entries(t.filters||{}).every(([col,criterion])=>{
   const v=evaluate(body.cells,col+row);
   if(Array.isArray(criterion))return criterion.includes(String(v));
-  if(criterion?.operator==='greater')return typeof v==='number'&&v>criterion.value;
-  if(criterion?.operator==='less')return typeof v==='number'&&v<criterion.value;
-  if(criterion?.operator==='atLeast')return typeof v==='number'&&v>=criterion.value;
-  return String(v)===criterion;
+  if(criterion?.rules?.length===2){
+   const [first,second]=criterion.rules;
+   return criterion.join==='or'?matches(v,first)||matches(v,second):matches(v,first)&&matches(v,second);
+  }
+  return matches(v,criterion);
  });
 }
 export function sortRecords(body,col,descending,secondary){

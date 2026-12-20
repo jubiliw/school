@@ -602,6 +602,26 @@
     },
     {
       "program": "sheets",
+      "task": "density-data",
+      "page": 216
+    },
+    {
+      "program": "sheets",
+      "task": "survey-sort",
+      "page": 221
+    },
+    {
+      "program": "sheets",
+      "task": "survey-contains",
+      "page": 222
+    },
+    {
+      "program": "review",
+      "task": "sort-filter-review",
+      "page": 224
+    },
+    {
+      "program": "sheets",
       "task": "nutrition-filter",
       "page": 225
     },

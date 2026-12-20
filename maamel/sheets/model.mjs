@@ -6,6 +6,8 @@ import {chartData} from './charts.mjs';
 import {copyFormula} from './structure.mjs';
 import {headers as rosterHeaders,rows as rosterRows,bounds,rowVisible} from './table.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
+const surveyRecords=[['نورة أحمد',14],['بدر فهد',13],['أحمد سالم',14],['ريم علي',13],['مها خالد',15]];
+const surveyTask=id=>['survey-sort','survey-contains'].includes(id);
 const marks=[
  ['درجات سعد'],['المواد الدراسية','الاختبار الأول','الاختبار الثاني','الاختبار الثالث','الاختبار النهائي','مجموع الدرجات'],
  ['القرآن الكريم والدراسات الإسلامية',100,98,100,100],['اللغة العربية',98,96,97,97],['اللغة الإنجليزية',90,95,92,92],
@@ -43,6 +45,9 @@ export const tasks=[
  {id:'equipment-order',title:'طلب أجهزة لمعمل الحاسب',page:268,instructions:'اجمع أسعار الأجهزة وملحقاتها. أدخل المنتجات والمتاجر وتواريخ انتهاء الضمان. اجعل الخصم مبلغًا بالريال لكل قطعة. احسب السعر النهائي بعد الخصم وإجمالي الكمية بالصيغ، وافصل اليوم والشهر والسنة من تاريخ الضمان المكتوب بصيغة DD/MM/YYYY.'},
  {id:'subject-votes',title:'استبيان المادة المفضلة',page:240,instructions:'أدخل أعداد الأصوات للرياضيات والفيزياء والأدب والتاريخ واللغة العربية بالترتيب: 192، 100، 52، 178، 100. احسب المجموع في H3 وحصة كل مادة في B4:F4 ونسّقها كنسب مئوية.'},
  {id:'date-parts',title:'استخراج أجزاء التاريخ',page:263,instructions:'استخرج اليوم والشهر والسنة من تواريخ العمود A بالدوال النصية. ابدأ في B2:D2 ثم استخدم التعبئة لأسفل حتى الصف 10.'},
+ {id:'density-data',title:'من بيانات السكان إلى معلومات',page:216,instructions:'أدخل في B2 عدد السكان 11004000 وفي B3 المساحة 131000 كم². احسب بصيغتين الكثافة في B4 والمساحة بالمتر المربع للفرد في B5. صنّف كل قيمة في C2:C5 بكتابة بيانات أو معلومات.'},
+ {id:'survey-sort',title:'فرز الردود على مستويين',page:221,instructions:'في جدول الردود التدريبي، اختر العمر للفرز تصاعديًا ثم الاسم بالكامل من أ إلى ي عند تساوي العمر. تأكد من بقاء كل اسم مع عمره.'},
+ {id:'survey-contains',title:'تصفية الأسماء التي تحتوي على أحمد',page:222,instructions:'افتح سهم حقل الاسم بالكامل واختر تصفية مخصصة. استخدم «يحتوي على» لعرض كل سجل يرد فيه الاسم أحمد في أي موضع.'},
  {id:'nutrition-filter',title:'فرز جدول التغذية وتصفيته',page:225,instructions:'استورد G8.S1.1.2_Nutrition_Table.xlsx وحوّل النطاق إلى جدول. جرّب تصفية الأطعمة الخمسة وفرز البوتاسيوم تنازليًا. امسح التصفية ثم افرز حسب الكربوهيدرات ثم الماء، وطبّق شرطي البوتاسيوم أكبر من ٢٠٠ والصوديوم أقل من ١٠٠. يفحص التصحيح آخر حالة للجدول.'},
  {id:'library-records',title:'قاعدة بيانات مكتبة المدرسة',page:227,instructions:'أنشئ جدولًا لبيانات المكتبة يتضمن عناوين الكتب وبيانات الاستعارة باستخدام أسماء تجريبية. جرّب الفرز والتصفية للإجابة عن أسئلتك الخمسة. يراجع المعلم تصميم الجداول والأسئلة والإجابات.'},
  {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
@@ -105,6 +110,10 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='density-data'){
+  ['المقياس','القيمة','التصنيف'].forEach((label,i)=>cells['ABC'[i]+'1']={raw:label});
+  ['عدد السكان','المساحة (كم²)','عدد السكان لكل كم²','المساحة للفرد (م²)'].forEach((label,i)=>cells['A'+(i+2)]={raw:label});
+ }
  if(id==='language-synonyms'){
   const put=(address,raw)=>cells[address]={raw:String(raw)};
   put('A2','اختبار اللغة');
@@ -181,6 +190,9 @@ export function initial(task){
    [['قائمة التسوق'],['','حصة المنتج من التكلفة الإجمالية'],...shares.map((v,i)=>[groceries[i+2][0],'='+v+'%'])];
   chartRows.forEach((r,i)=>r.forEach((v,j)=>{cells['ABCD'[j]+(i+1)]={raw:String(v)};}));
  }
+ if(surveyTask(id)){
+  [['الاسم بالكامل','العمر'],...surveyRecords].forEach((r,i)=>r.forEach((v,j)=>cells['AB'[j]+(i+1)]={raw:String(v)}));
+ }
  if(id==='friends-sort'){
   const records=[['الاسم','البريد الإلكتروني','رقم الهاتف','العمر','الهواية المفضلة'],...['نورا','بدر','فهد','أمل'].map((n,i)=>[n,'friend'+i+'@example.invalid','000000000'+i,11+i%2,['الرسم','القراءة','السباحة','الجري'][i]])];
   records.forEach((record,i)=>record.forEach((v,j)=>cells['ABCDE'[j]+(i+1)]={raw:String(v)}));
@@ -218,7 +230,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -363,6 +375,26 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='density-data'){
+  const inputs=['B2','B3'];
+  return result([[evaluate(cells,'B2')===11004000&&evaluate(cells,'B3')===131000,'قِيَم الكتاب'],
+   [formulaWorks(cells,'B4',inputs,([people,area])=>people/area),'الكثافة السكانية'],
+   [formulaWorks(cells,'B5',inputs,([people,area])=>area*1000000/people),'المساحة بالمتر المربع للفرد'],
+   [['بيانات','بيانات','معلومات','معلومات'].every((v,i)=>cells['C'+(i+2)]?.raw?.trim()===v),'تمييز البيانات من المعلومات']]);
+ }
+ if(surveyTask(id)){
+  const body=state?.body,table=body?.table,levels=table?.sortLevels||[];
+  const rows=surveyRecords.map((_,i)=>[cells['A'+(i+2)]?.raw,Number(cells['B'+(i+2)]?.raw)]);
+  const intact=table?.source==='A1:B6'&&surveyRecords.every(([n,a])=>rows.some(([v,b])=>v===n&&b===a));
+  if(id==='survey-sort'){
+   const compare=(a,b)=>a[1]-b[1]||a[0].localeCompare(b[0],'ar',{numeric:true});
+   return result([[intact&&levels.length>0,'سلامة السجلات'],[levels[0]?.col==='B'&&!levels[0].descending,'العمر تصاعديًا'],
+    [levels[1]?.col==='A'&&!levels[1].descending,'الاسم ترتيبًا ثانيًا'],[intact&&rows.every((r,i)=>!i||compare(rows[i-1],r)<=0),'ترتيب الصفوف']]);
+  }
+  const rule=table?.filters?.A;
+  return result([[intact&&!!rule,'سلامة السجلات'],[rule?.operator==='contains'&&rule.value==='أحمد','شرط يحتوي على أحمد'],
+   [intact&&rows.every(([n],i)=>rowVisible(body,i+2)===n.includes('أحمد')),'إظهار كل الأسماء المطابقة فقط']]);
+ }
  if(id==='language-synonyms'){
   const uses=(address,fn)=>String(cells[address]?.raw||'').trim().toUpperCase().startsWith('='+fn+'(');
   for(const [row,count] of [[4,3],[7,4],[11,2]]){
