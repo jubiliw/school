@@ -41,6 +41,8 @@ export const tasks=[
  ["count-pairs", "عدد الصفوف المطبوعة", 160, "استخدم حلقتي for لطباعة جميع الأزواج i وj. ابدأ العد من صفر وكرّر الحلقة الخارجية أربع مرات والداخلية ثماني مرات. تحقّق من عدد الصفوف الناتجة."],
  ["break-pairs", "التوقف عند تساوي العدّادين", 161, "كرّر i وj من صفر إلى اثنين بحلقتي for. أوقف الحلقة الداخلية عند تساويهما باستخدام break واطبع الزوج في الحالات السابقة للتساوي."],
 
+ ['grades-count','حساب تكرار درجة',140,'أنشئ قائمة الدرجات 89 و88 و98 و95. أضف 88 مرة أخرى، واطبع القائمة ثم عدد مرات ظهور 88 باستخدام count.'],
+ ['grades-clear','تفريغ قائمة الدرجات',141,'ابدأ بالدرجات 89 و88 و98 و95. أضف 100 واحذف 88 واطبع القائمة. أفرغها باستخدام clear ثم اطبعها مجددًا.'],
  ['fruit-order','ترتيب قائمة الفواكه',224,'ابدأ بـ apple وorange وbanana واطبع القائمة. احذف apple وأضف cherry واطبعها، ثم اطبعها بعد الفرز ومرة أخرى بعد عكس الترتيب.'],
  ['number-keys','مفاتيح قاموس الأعداد',226,'اربط الأعداد 1 و2 و3 بالكلمات One وTwo وThree. اطبع القاموس ومفاتيحه وقيمه، ثم أفرغه واطبعه.'],
  ['name-dict','قاموس الاسم',193,'خزّن الاسم الأول واسم العائلة في قاموس واطبعه. استخدم اسمًا تدريبيًا.'],
@@ -225,6 +227,16 @@ export function grade(s,id){
    }catch{checks.fill(false);break}
   }
   return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:checks.every(Boolean)?'صحت النتائج مع عدة مجموعات.':'راجع قيم '+['x','y','z'].filter((_,i)=>!checks[i]).join('، ')};
+ }
+ if(id==='grades-count'||id==='grades-clear'){
+  try{
+   const run=replay(s.source,[]),count=id==='grades-count';
+   const required=count?['append','count']:['append','remove','clear'];
+   const expected=count?[[89,88,98,95,88],2]:[[89,98,95,100],[]];
+   const output=run.lines.map(args=>args.at(-1));
+   const checks=[...required.map(method=>run.trace.has('list.'+method)),...expected.map((value,i)=>JSON.stringify(value)===JSON.stringify(output[i]))];
+   return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'تُراجع عمليات القائمة والقيم المطبوعة قبل التغيير وبعده.'};
+  }catch{return {score:0,feedback:'راجع عمليات القائمة ثم شغّل البرنامج.'};}
  }
  if(id==='fruit-order'||id==='number-keys'){
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);

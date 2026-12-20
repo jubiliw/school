@@ -498,6 +498,31 @@
       "program": "web",
       "task": "shop-logout",
       "page": 123
+    },
+    {
+      "program": "review",
+      "task": "commerce-services",
+      "page": 124
+    },
+    {
+      "program": "review",
+      "task": "commerce-fulfillment",
+      "page": 126
+    },
+    {
+      "program": "review",
+      "task": "commerce-trust",
+      "page": 127
+    },
+    {
+      "program": "python",
+      "task": "grades-count",
+      "page": 140
+    },
+    {
+      "program": "python",
+      "task": "grades-clear",
+      "page": 141
     }
   ]
 }

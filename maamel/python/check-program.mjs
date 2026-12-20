@@ -89,6 +89,10 @@ export function replay(source,inputs){
    }
    let value=read(t);
    while(tokens[i]==='['){if(value instanceof Map){eat('[');const key=expr();eat(']');if(!value.has(key))fail();value=value.get(key);}else value=value[subscript(value)];}
+   if(Array.isArray(value)&&tokens[i]==='.'){
+    eat('.');eat('count');const args=argumentsList();if(args.length!==1)fail();
+    trace.add('list.count');return value.filter(item=>item===args[0]).length;
+   }
    if(value instanceof Map&&tokens[i]==='.'){
     eat('.');const method=tokens[i++],args=argumentsList();
     if(args.length||!['keys','values'].includes(method))fail();
@@ -157,9 +161,11 @@ export function replay(source,inputs){
     eat('.');const method=tokens[i++],args=argumentsList();
     if(method==='append'&&args.length===1&&scalar(args[0])&&seq.length<200)seq.push(args[0]);
     else if(method==='remove'&&args.length===1&&seq.includes(args[0]))seq.splice(seq.indexOf(args[0]),1);
+    else if(method==='clear'&&!args.length)seq.length=0;
     else if(method==='reverse'&&!args.length)seq.reverse();
     else if(method==='sort'&&!args.length&&seq.every(v=>typeof v===typeof seq[0]&&scalar(v)))seq.sort((a,b)=>a<b?-1:a>b?1:0);
     else fail();
+    trace.add('list.'+method);
    }
   }
 
