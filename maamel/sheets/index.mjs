@@ -231,7 +231,35 @@ export function mount(host,input,onChange,task){
    ui.dialog('وسيطات IF',[field('الاختبار المنطقي',test),field('عند تحقق الشرط',yes),field('عند عدم تحققه',no)],[['إدراج',()=>{if(![test,yes,no].every(i=>i.value.trim()))return false;write('=IF('+[test,yes,no].map(i=>i.value.trim()).join(',')+')');}]]);return;
   }
   if(['TODAY','NOW'].includes(name)){write('='+name+'()');return;}
-  if(['CONCAT','LEN','LEFT','RIGHT','MID','SUBSTITUTE'].includes(name)){
+  const signatures={
+   LEFT:[['النص','DAY(C2)'],['عدد الأحرف (اختياري)','2']],
+   MID:[['النص','MONTH(C2)'],['موضع البدء','1'],['عدد الأحرف','2']],
+   RIGHT:[['النص','YEAR(C2)'],['عدد الأحرف (اختياري)','4']],
+   SUBSTITUTE:[['النص','A2'],['النص القديم','A2'],['النص الجديد','"أحمد وليد"'],['رقم التكرار (اختياري)','1']],
+   POWER:[['الأساس','A2'],['الأس','B2']],DAY:[['التاريخ','C2']],MONTH:[['التاريخ','C2']],YEAR:[['التاريخ','C2']]
+  };
+  if(signatures[name]){
+   const slots=signatures[name],inputs=slots.map(([,example])=>{const input=el('input');input.dir='auto';input.placeholder=example;return input;});
+   const preview=el('output');
+   const formula=()=>{
+    const values=inputs.map(input=>input.value.trim());
+    if(!values.at(-1)&&slots.at(-1)[0].includes('اختياري'))values.pop();
+    if(values.some(value=>!value))return '';
+    if(name==='SUBSTITUTE')for(let i=0;i<3;i++){
+     const value=values[i];
+     if(!value.startsWith('"')&&!/^\$?[A-Z]\$?\d+$|^[A-Z]+\(/i.test(value))values[i]='"'+value.replaceAll('"','""')+'"';
+    }
+    return '='+name+'('+values.join(';')+')';
+   };
+   for(const input of inputs)input.oninput=()=>{
+    const raw=formula();
+    preview.textContent=raw?'الناتج: '+evaluate({...state.body.cells,[active]:{raw}},active):'';
+   };
+   ui.dialog('وسيطات '+name,[...inputs.map((input,i)=>field(slots[i][0],input)),preview],[['إدراج',()=>{
+    const raw=formula();if(!raw){preview.textContent='أكمل الوسيطات المطلوبة.';return false;}write(raw);
+   }]]);return;
+  }
+  if(['CONCAT','LEN'].includes(name)){
    const args=el('input');args.dir='ltr';args.placeholder=({LEN:'D4',CONCAT:'B4," ",C4',LEFT:'A2,2',RIGHT:'A2,2',MID:'A2,4,2',SUBSTITUTE:'A2,"/","-"'}[name]);
    ui.dialog(name,[field('وسيطات الدالة',args)],[['إدراج',()=>{if(!args.value.trim())return false;write('='+name+'('+args.value+')');}]]);return;
   }
@@ -244,7 +272,7 @@ export function mount(host,input,onChange,task){
    write('='+name+'('+ref+')');
   }]]);
  }
- function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT','TODAY','NOW','CONCAT','LEN','LEFT','RIGHT','MID','SUBSTITUTE','IF'].map(name=>button(name,()=>insertFunction(name)))));}
+ function functions(){ui.ribbon.append(group('مكتبة الدالات',...['SUM','AVERAGE','MIN','MAX','COUNT','TODAY','NOW','CONCAT','LEN','LEFT','RIGHT','MID','SUBSTITUTE','DAY','MONTH','YEAR','POWER','IF'].map(name=>button(name,()=>insertFunction(name)))));}
  function validation(){
   if(blocked())return;
   const box=el('textarea');box.maxLength=1000;box.value=(state.body.cells[active]?.choices||[]).join('، ');

@@ -662,8 +662,43 @@
     },
     {
       "program": "sheets",
+      "task": "roster-names",
+      "page": 246
+    },
+    {
+      "program": "sheets",
+      "task": "roster-dates",
+      "page": 248
+    },
+    {
+      "program": "sheets",
       "task": "date-parts",
       "page": 263
+    },
+    {
+      "program": "sheets",
+      "task": "relative-prices",
+      "page": 254
+    },
+    {
+      "program": "sheets",
+      "task": "absolute-tax",
+      "page": 256
+    },
+    {
+      "program": "sheets",
+      "task": "fixed-row",
+      "page": 258
+    },
+    {
+      "program": "sheets",
+      "task": "fixed-column",
+      "page": 260
+    },
+    {
+      "program": "sheets",
+      "task": "text-extract",
+      "page": 265
     },
     {
       "program": "sheets",

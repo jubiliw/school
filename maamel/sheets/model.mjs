@@ -1,3 +1,5 @@
+import {priceReferences,seedPrices,gradePrices} from './price-references.mjs';
+import {seedStudentTable,gradeStudentTable} from './student-table.mjs';
 import {libraryLog,gradeLibrary} from './library-project.mjs';
 import {seedGradebook,gradebookChecks} from './gradebook-seven.mjs';
 import {worksheets} from './workbook.mjs';
@@ -42,6 +44,10 @@ export const tasks=[
  {id:'utility-bills',title:'تحليل فواتير الكهرباء والماء',page:319,instructions:'استورد مصنف G8.3.1.1_Invoice.xlsx. أنشئ مخطط أعمدة لمقارنة فواتير ثمانية أشهر ومخططًا خطيًا للإجمالي وقارن النتائج. حدّد E3:E14 وأدرج مخططات مصغرة من عمودَي التكلفة وميّز نقاطها، ثم طبّق تعبئة شرطية حمراء على القيم من ٥٠ إلى ٦٠ واحفظ المصنف.'},
  {id:'store-sales',title:'مبيعات المتجر الإلكتروني',page:266,instructions:'استورد ورقة المبيعات من G8.S2.1.2_sample.xlsx. احسب إيراد الكاميرا لكل شهر في F10:F21 ثم عبّئ أعمدة الأجهزة التالية. احسب الضريبة السنوية لكل جهاز في F23:I23 من إيراداته ونسبته في المصنف. يفحص المعمل ترابط الصيغ عند التعبئة، ويراجع المعلم تطابق الإيرادات والضرائب مع الملف الأصلي.'},
  {id:'park-budget',title:'تحليل ميزانية الحديقة',page:241,instructions:'اختر خمسة عناصر من دليل G:I واكتب أسماءها وكمياتها في A2:B6. احسب المساحات ونسبها والتكاليف، ومساحة الحديقة في C7 وتكلفتها في E7. قارن النتائج بالميزانية ٥٧٠٠٠ ريال وبالمساحة المطلوبة. لدراسة إمكانية تحقيق الشرطين احسب في E9 أقل تكلفة نظرية لتغطية الحديقة باستخدام أقل سعر للمتر.'},
+ {id:'relative-prices',page:254,title:'المراجع النسبية في فاتورة المنتجات',instructions:'في D2 اضرب سعر المنتج في كميته. استخدم التعبئة حتى D6 ثم تحقق من انتقال مرجعي السعر والكمية مع كل صف.'},
+ {id:'absolute-tax',page:256,title:'تثبيت معامل الضريبة',instructions:'في B2 اقسم السعر الشامل في C2 على معامل الضريبة في F2. ثبّت عمود المعامل وصفه ثم عبّئ الأسعار حتى B6.'},
+ {id:'fixed-row',page:258,title:'تثبيت صف نسبة التخفيض',instructions:'في C2 اضرب سعر المنتج في B2 بالنسبة الموجودة في B7 كما في الكتاب. ثبّت صف النسبة فقط ثم عبّئ الصيغة حتى C5.'},
+ {id:'fixed-column',page:260,title:'تثبيت عمود نسبة التخفيض',instructions:'في B3 اضرب سعر الحذاء في B2 بالنسبة الموجودة في G2. ثبّت عمود النسبة فقط، ثم عبّئ الصف أفقيًا حتى E3.'},
  {id:'mixed-copy',title:'نسخ صيغ المراجع',page:264,instructions:'انسخ D2 إلى D3، ثم C4 إلى B4، ثم E2 إلى E3. لاحظ ما يبقى ثابتًا في الصيغة والنتيجة.'},
  {id:'equipment-order',title:'طلب أجهزة لمعمل الحاسب',page:268,instructions:'اجمع أسعار الأجهزة وملحقاتها. أدخل المنتجات والمتاجر وتواريخ انتهاء الضمان. اجعل الخصم مبلغًا بالريال لكل قطعة. احسب السعر النهائي بعد الخصم وإجمالي الكمية بالصيغ، وافصل اليوم والشهر والسنة من تاريخ الضمان المكتوب بصيغة DD/MM/YYYY.'},
  {id:'numeric-order',title:'الأقواس وأولوية الحساب',page:232,instructions:'اكتب وصف الحساب في A1. في A2 ربّع 2000 واقسم الناتج على 2000، ثم اطرح 1999 وارفع الفرق كله إلى الأس 2000. استخدم الأقواس كما في ص233.'},
@@ -49,6 +55,9 @@ export const tasks=[
  {id:'surface-percent',title:'مساحة الماء واليابسة',page:236,instructions:'أدخل مساحات الماء واليابسة والإجمالي في B3 وC3 وD3: 15047.83 و2134912.17 و2149960. في B4 وC4 احسب حصة كل مساحة من الإجمالي ثم اعرض النتيجتين كنسبتين بمنزلتين عشريتين كما في ص237–238.'},
  {id:'powers-table',title:'جدول القوى',page:239,instructions:'في النطاق A2:B4 أدخل أزواج الأساس والأس: (12، 2)، (3، 5)، (5، 2). احسب النتائج في C2:C4 بالرمز ^ أو بدالة POWER.'},
  {id:'subject-votes',title:'استبيان المادة المفضلة',page:240,instructions:'أدخل أعداد الأصوات للرياضيات والفيزياء والأدب والتاريخ واللغة العربية بالترتيب: 192، 100، 52، 178، 100. احسب المجموع في H3 وحصة كل مادة في B4:F4 ونسّقها كنسب مئوية.'},
+ {id:'text-extract',title:'استخراج مقاطع النص',page:265,instructions:'في C4 استخرج أول أربعة أحرف من B4، وفي B6 آخر خمسة أحرف من A6. في B1 استخرج أربعة أحرف من A1 بدءًا بالحرف الثالث. استخدم LEFT وRIGHT وMID.'},
+ {id:'roster-names',page:246,title:'تبديل الأحرف بالأسماء',instructions:'استخدم SUBSTITUTE في B2:B10. اجعل النص والنص القديم مرجع الخلية المقابلة في A. الأسماء بالترتيب: أحمد وليد، جابر يحيى، خالد بلال، فهد حامد، ناصر سامي، أسامة سعود، طلال رزاق، زياد عبدالله، سعيد فواز.'},
+ {id:'roster-dates',page:248,title:'فصل اليوم والشهر والسنة',instructions:'في D2 أدخل LEFT(DAY(C2);2)، وفي E2 أدخل MID(MONTH(C2);1;2)، وفي F2 أدخل RIGHT(YEAR(C2);4). ابدأ كل صيغة بعلامة المساواة ثم عبّئ نتائج الأعمدة إلى الصف العاشر كما في ص248–253.'},
  {id:'date-parts',title:'استخراج أجزاء التاريخ',page:263,instructions:'استخرج اليوم والشهر والسنة من تواريخ العمود A بالدوال النصية. ابدأ في B2:D2 ثم استخدم التعبئة لأسفل حتى الصف 10.'},
  {id:'density-data',title:'من بيانات السكان إلى معلومات',page:216,instructions:'أدخل في B2 عدد السكان 11004000 وفي B3 المساحة 131000 كم². احسب بصيغتين الكثافة في B4 والمساحة بالمتر المربع للفرد في B5. صنّف كل قيمة في C2:C5 بكتابة بيانات أو معلومات.'},
  {id:'survey-sort',title:'فرز الردود على مستويين',page:221,instructions:'في جدول الردود التدريبي، اختر العمر للفرز تصاعديًا ثم الاسم بالكامل من أ إلى ي عند تساوي العمر. تأكد من بقاء كل اسم مع عمره.'},
@@ -163,6 +172,7 @@ export function initial(task){
   for(const [a,raw] of Object.entries({B1:'الكمية',C1:'المساحة (م²)',D1:'النسبة المئوية',E1:'القيمة',A7:'المجموع',A8:'نصف القطر (م)',B8:'50',A9:'الحد الأدنى النظري للتكلفة',G1:'العنصر',H1:'مساحة الوحدة',I1:'تكلفة الوحدة'}))cells[a]={raw};
   parkItems.forEach((item,i)=>item.forEach((v,j)=>cells['GHI'[j]+(i+2)]={raw:String(v)}));
  }
+ if(Object.hasOwn(priceReferences,id))seedPrices(cells,id);
  if(id==='mixed-copy'){
   for(const [a,raw] of Object.entries({B2:'10',C2:'12',B3:'14',C3:'2',D2:'=B2+C2',C4:'=C2+$C$3',E2:'=$B2+$C$2'}))cells[a]={raw};
  }
@@ -172,6 +182,8 @@ export function initial(task){
  if(id==='subject-votes'){
   for(const [a,raw] of Object.entries({A1:'نموذج استبيان',A2:'المادة',B2:'الرياضيات',C2:'الفيزياء',D2:'الأدب',E2:'التاريخ',F2:'اللغة العربية',H2:'المجموع',A3:'عدد الأصوات',A4:'النسبة المئوية'}))cells[a]={raw};
  }
+ if(id==='text-extract')for(const [address,raw] of Object.entries({A1:'الأبجدية',B4:'البرمجيات',A6:'المعلومات'}))cells[address]={raw};
+ if(id==='roster-names'||id==='roster-dates')seedStudentTable(cells,id==='roster-dates');
  if(id==='date-parts'){
   ['التاريخ','اليوم','الشهر','السنة'].forEach((raw,i)=>cells['ABCD'[i]+'1']={raw});
   birthDates.forEach((raw,i)=>cells['A'+(i+2)]={raw});
@@ -325,6 +337,15 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
    if(![',',';'].includes(tokens[pos++]))throw error.value;
    if(tests[op])skip();else chosen=branchValue();
    if(tokens[pos++]!==')')throw error.value;return chosen;
+  }
+  if(['DAY','MONTH','YEAR'].includes(t)){
+   if(tokens[pos++]!=='(')throw error.value;
+   const serial=Math.floor(sum());
+   if(tokens[pos++]!==')'||!Number.isFinite(serial)||serial<0||serial>2958465)throw error.value;
+   if(serial===60)return t==='YEAR'?1900:t==='MONTH'?2:29;
+   const date=new Date((serial-25569+(serial<60?1:0))*86400000);
+   if(serial===0)return t==='YEAR'?1900:t==='MONTH'?1:0;
+   return t==='DAY'?date.getUTCDate():t==='MONTH'?date.getUTCMonth()+1:date.getUTCFullYear();
   }
   if(t==='TODAY'||t==='NOW'){
    if(tokens[pos++]!=='('||tokens[pos++]!==')')throw error.value;
@@ -651,6 +672,7 @@ export function grade(state,task){
    [formulaWorks(cells,'E7',rows.map(r=>'E'+r),sum),'التكلفة الإجمالية'],
    [formulaWorks(cells,'E9',['C7'],([area])=>area*20),'أرخص تغطية تبلغ ٢٠ ريالًا للمتر، فتتجاوز الميزانية عند تغطية الحديقة كاملة']]);
  }
+ if(Object.hasOwn(priceReferences,id))return gradePrices(cells,id,formulaWorks);
  if(id==='mixed-copy'){
   const expected={D3:['=B3+C3',16],B4:['=B2+$C$3',12],E3:['=$B3+$C$2',26]};
   return result(Object.entries(expected).map(([a,[raw,n]])=>[cells[a]?.raw?.replace(/\s/g,'').toUpperCase()===raw&&evaluate(cells,a)===n,'الصيغة المنسوخة في '+a]));
@@ -670,6 +692,14 @@ export function grade(state,task){
   for(const [i,c] of [...'BCDEF'].entries())checks.push([formulaWorks(cells,c+'4',refs,v=>v[i]/sum(v))&&cells[c+'4'].numberStyle==='percent','حصة المادة في '+c+'4']);
   return result(checks);
  }
+ if(id==='text-extract'){
+  return result([['C4','B4','LEFT',v=>v.slice(0,4)],['B6','A6','RIGHT',v=>v.slice(-5)],['B1','A1','MID',v=>v.slice(2,6)]].map(([dest,src,fn,extract])=>{
+   const raw=cells[dest]?.raw||'';
+   const valid=[cells[src]?.raw,'أرقام وحروف'].every(value=>typeof value==='string'&&evaluate({...cells,[src]:{raw:value}},dest)===extract(value));
+   return [raw.toUpperCase().includes(fn+'(')&&valid,'استخدام '+fn+' في '+dest];
+  }));
+ }
+ if(id==='roster-names'||id==='roster-dates')return gradeStudentTable(cells,id==='roster-dates',evaluate);
  if(id==='date-parts'){
   for(const [i,col] of [...'BCD'].entries())for(const [j,date] of birthDates.entries()){
    const r=j+2,a=col+r,src='A'+r;
