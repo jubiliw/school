@@ -1,3 +1,4 @@
+import {codeView} from './code-view.mjs';
 import {drawCamera} from './camera.mjs';
 import {drawEncoded} from './sensors.mjs';
 import {mazeStart,drawMaze} from './maze.mjs';
@@ -16,8 +17,9 @@ export function mount(host,input,onChange){
  script.style.flex='2 1 16rem';board.style.flex='2 1 17rem';canvas.width=500;canvas.height=500;canvas.style.width='100%';canvas.setAttribute('aria-label','ساحة الروبوت');
  root.append(bar,panels);panels.append(palette,script,board);board.append(canvas,out);host.replaceChildren(root);
  const monitor=el('details'),values=el('pre');monitor.append(el('summary','مراقبة المتغيرات'),values);board.append(monitor);
+ const viewer=el('details'),code=el('pre');code.dir='ltr';viewer.append(el('summary','عارض كود بايثون'),code);board.append(viewer);
  function stop(){clearTimeout(timer);version++}
- function save(){stop();onChange(structuredClone(state));draw([]);values.textContent=''}
+ function save(){code.textContent=codeView(state.blocks);stop();onChange(structuredClone(state));draw([]);values.textContent=''}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
  const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
  bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
@@ -65,5 +67,5 @@ export function mount(host,input,onChange){
    draw(r.trace.slice(0,i),i===r.trace.length?[...r.messages,r.error].filter(Boolean).join(' · '):'');if(i<r.trace.length){const m=r.trace[i++],speed=['drive','back'].includes(m.op)?m.speed:m.turnSpeed;timer=setTimeout(next,m.op==='wait'?m.v*1000:Math.max(20,Math.min(450,Math.abs(m.v)/speed*15)))}}
   next();
  }
- render();draw([]);return stop;
+ render();code.textContent=codeView(state.blocks);draw([]);return stop;
 }

@@ -13,6 +13,13 @@ export const tasks=[
  ['maze-c','الوصول إلى الحرف C',390,'اختر جدار المتاهة. عرّف لبنتين ترسمان مساري التعرج يمينًا ويسارًا بخطوات ٢٥٠ مم، ثم استدعِ اللبنات ووجّه الروبوت من البداية الخضراء إلى الحرف C دون عبور جدار.'],
  ['speed-variable','التسارع بمتغير السرعة',344,'على شبكة الخريطة ابدأ بمتغير speed بقيمة 10. كرر القيادة 200 مم خمس مرات، وزد المتغير 20 في كل دورة واستخدمه لتعيين سرعة القيادة. راقب القيم أثناء التشغيل.'],
  ['multiply-variable','الضرب باستخدام متغير',347,'عيّن x إلى 2، واحسب Multiplication من حاصل ضرب x في 6. اطبع قيمة المتغير الناتج وافتح المراقبة لمشاهدة القيم.'],
+ ["six-times", "جدول ضرب الستة", 349, "ابدأ من x = 0. كرر عشر مرات زيادة x بواحد وحساب Multiplication بضرب x في 6 ثم اطبع الناتج."],
+ ["six-under-thirty", "تصفية نواتج الضرب", 351, "احسب مضاعفات الستة من 6 إلى 60 كما في المثال السابق. داخل الحلقة اطبع فقط النواتج الأصغر من 30 باستخدام شرط."],
+ ["wait-counter", "مراقبة عداد الانتظار", 352, "ابدأ العداد من صفر، ثم كرر حتى يتجاوز 5. في كل دورة انتظر ثانية وزد العداد بواحد."],
+ ["counter-square", "مربع باستخدام عداد", 354, "على قماش الفن ارسم مربعًا بطول ضلع 400 مم. استخدم عدادًا وحلقة تكرار حتى يبلغ العداد أربعة، وانعطف 90 درجة في كل دورة."],
+ ["counter-octagon", "مثمن بلونين حسب زوجية العداد", 355, "ارسم على قماش الفن ثمانية أضلاع بطول 300 مم وانعطاف 45 درجة. ابدأ العداد من صفر ولون الأضلاع بالأسود عندما يكون زوجيًا وبالأحمر عندما يكون فرديًا."],
+ ['viewer-motion','قراءة كود الحركة',359,'أضف تقدمًا بمقدار 200 مم ثم انعطافًا يمينًا 90 درجة. افتح عارض بايثون واقرأ معاملي الاتجاه والمسافة.'],
+ ['viewer-for','قراءة حلقة for',360,'على شبكة الخريطة استخدم حلقة لتكرار القيادة 200 مم تسع مرات بسرعة 80 بالمئة. لاحظ المسافة البادئة في عارض الكود.'],
  ['decelerate','إبطاء حركة الروبوت',363,'ابدأ بسرعة ١٠٠٪، ثم استخدم متغير السرعة لتتحرك بسرعات متناقصة.'],
  ['triangle-spiral','ثلاث مثلثات حلزونية',363,'على قماش الفن ارسم حلزونًا مثلثيًا من ثلاث دورات باستخدام التكرار ومتغير. اجعل كل ضلع أطول من سابقه.'],
  ['difference-parity','زوجية فرق عددين',363,'اضبط متغيرين عدديين في أول لبنتين. احسب الفرق بينهما واختبر زوجيته، ثم اطبع «العدد فردي» أو «العدد زوجي». يغيّر التصحيح قيمتي البداية للتحقق من السلوكين.'],
@@ -41,7 +48,7 @@ export const commands={
  drive:['قد للأمام (مم)',200],back:['قد للخلف (مم)',200],left:['انعطف يسارًا (درجة)',90],right:['انعطف يمينًا (درجة)',90],
  untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['استدر إلى الاتجاه المطلق',0],resetHeading:['اضبط قراءة زاوية المواجهة إلى (درجة)',0],resetRotation:['اضبط قراءة دوران القيادة إلى (درجة)',0],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
  ifX:['إذا كان موضع X يساوي (مم)',0],ifY:['إذا كان موضع Y يساوي (مم)',0],ifAngle:['إذا كانت زاوية المواجهة تساوي (درجة)',0],endif:['نهاية الشرط'],
- print:['اطبع في وحدة العرض',''],repeat:['كرر',4],end:['نهاية التكرار']
+ print:['اطبع في وحدة العرض',''],ifCompare:['إذا تحقق الشرط','x < 30'],untilCompare:['كرر حتى يتحقق الشرط','Counter = 4'],repeat:['كرر',4],end:['نهاية التكرار']
 };
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
@@ -62,8 +69,8 @@ export function execute(s){
    if(!definition||open.length){error='نهاية تعريف غير مطابقة';break;}
    definition.end=i;definition=null;
   }
-  if(['repeat','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen'].includes(b.op))open.push(i);
-  if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(blocks[begin].op==='repeat')!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
+  if(['repeat','untilCompare','ifCompare','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen'].includes(b.op))open.push(i);
+  if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(['repeat','untilCompare'].includes(blocks[begin].op))!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
  }
  if(definition)error='أكمل تعريف لبنتي';
  if(open.length)error='أكمل حلقة التكرار';
@@ -112,8 +119,19 @@ export function execute(s){
    if(!close(observed,v))pc=ends.get(pc-1)+1;
   }
   if(op==='print'){const message=String(value).slice(0,120);messages.push(message);readings.push({op,message,step:trace.length});}
+  if(op==='ifCompare'||op==='untilCompare'){
+   const match=/^([^<>=!]+)(<=|>=|==|!=|=|<|>)([^<>=!]+)$/.exec(String(value));
+   if(!match){error='اكتب مقارنة عددية مثل Counter = 4';break;}
+   try{
+    const read=key=>calls.at(-1)?.param===key?calls.at(-1).arg:variables.get(key);
+    const a=numberValue(match[1],read),b=numberValue(match[3],read);
+    const hit=({'<':a<b,'>':a>b,'=':a===b,'==':a===b,'!=':a!==b,'<=':a<=b,'>=':a>=b})[match[2]];
+    if(op==='untilCompare'&&!hit)loops.push({condition:pc-1});
+    else if(op==='untilCompare'||!hit)pc=ends.get(pc-1)+1;
+   }catch(e){error=e.message;break;}
+  }
   if(op==='repeat'){if(!Number.isInteger(v)||v<0||v>100){error='عدد التكرارات بين ٠ و١٠٠';break}if(v===0)pc=ends.get(pc-1)+1;else loops.push({pc,n:v});}
-  if(op==='end'){const loop=loops.at(-1);if(--loop.n)pc=loop.pc;else loops.pop()}
+  if(op==='end'){const loop=loops.at(-1);if(loop.condition!==undefined){pc=loop.condition;loops.pop();}else if(--loop.n)pc=loop.pc;else loops.pop()}
   if(op==='resetHeading'||op==='resetRotation')trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});
   if(op==='wait'){if(v<0||v>10){error='مدة الانتظار من صفر إلى عشر ثوانٍ';break;}trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});}
   if(['untilDisk','driveContact','drive','back','left','right','heading','untilX','untilY'].includes(op)){
@@ -218,6 +236,27 @@ export function grade(s,task){
   const run=x=>execute({...s,blocks:s.blocks.map((b,j)=>i===j?{...b,value:x}:b)});
   return result([[i>=0&&execute(s).variables.x===2,'تهيئة x'],[i>=0&&[2,5].every(x=>{const r=run(x);return !r.error&&r.variables.Multiplication===6*x&&r.messages.includes(String(6*x));}),'حساب الناتج من x وطباعته']]);
  }
+ if(id==='six-times'||id==='six-under-thirty'){
+  const filtered=id==='six-under-thirty',expected=Array.from({length:filtered?4:10},(_,i)=>String((i+1)*6));
+  const vars=execute(s).variables;
+  return result([[s.blocks.some(b=>b.op==='repeat')&&vars.x===10&&vars.Multiplication===60,'إتمام عشر دورات حسابية'],
+   [messages.length===expected.length&&expected.every((v,i)=>messages[i]===v),'طباعة النواتج المطلوبة بالترتيب'],
+   ...filtered?[[s.blocks.some(b=>b.op==='ifCompare'),'استخدام شرط عددي']]:[]]);
+ }
+ if(id==='wait-counter'){
+  const waits=trace.filter(b=>b.op==='wait');
+  return result([[s.blocks.some(b=>b.op==='untilCompare'),'حلقة تكرار حتى'],[waits.length===6&&waits.every(b=>b.v===1),'انتظار ثانية في كل دورة'],
+   [Object.values(execute(s).variables).includes(6),'تجاوز العداد خمسة']]);
+ }
+ if(id==='counter-square'||id==='counter-octagon'){
+  const square=id==='counter-square',count=square?4:8,angle=360/count;
+  return result([[s.field==='art'&&moves.length===count&&moves.every(b=>b.ink&&b.op==='drive'&&b.v===(square?400:300)),'رسم العدد والطول المطلوبين للأضلاع'],
+   [turns.length===count&&turns.every(t=>t.op===turns[0].op&&t.v===angle)&&moves.length===count&&Math.hypot(...moves.at(-1).to)<0.01,'إغلاق الشكل وزواياه'],
+   [s.blocks.some(b=>b.op==='untilCompare')&&s.blocks.some(b=>b.op==='change'),'حلقة بعداد'],
+   ...square?[]:[[moves.length===8&&moves.every((b,i)=>i%2?/^#ff0000$/i.test(b.ink):['#000000','#262626'].includes(b.ink)),'تبادل الأسود والأحمر']]]);
+ }
+ if(id==='viewer-motion')return result([[trace.length===2&&trace[0].op==='drive'&&trace[0].v===200,'التقدم 200 مم'],[trace[1]?.op==='right'&&trace[1].v===90,'انعطاف يمينًا بعد الحركة']]);
+ if(id==='viewer-for')return result([[s.blocks.some(b=>b.op==='repeat'),'استخدام حلقة تكرار'],[moves.length===9&&moves.every(b=>b.op==='drive'&&b.v===200&&b.speed===80),'تسع حركات أمامية بسرعة 80 بالمئة']]);
  if(id==='decelerate'){
   return result([[moves[0]?.speed===100,'بدء الحركة بسرعة ١٠٠٪'],[moves.length>=2&&moves.slice(1).every((m,i)=>m.speed<moves[i].speed),'انخفاض سرعة الحركات المتعاقبة'],[s.blocks.some(b=>b.op==='set')&&s.blocks.some(b=>b.op==='speed'&&/\p{L}/u.test(String(b.value))),'استخدام متغير لضبط السرعة']]);
  }

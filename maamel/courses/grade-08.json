@@ -837,6 +837,41 @@
     },
     {
       "program": "vex",
+      "task": "six-times",
+      "page": 349
+    },
+    {
+      "program": "vex",
+      "task": "six-under-thirty",
+      "page": 351
+    },
+    {
+      "program": "vex",
+      "task": "wait-counter",
+      "page": 352
+    },
+    {
+      "program": "vex",
+      "task": "counter-square",
+      "page": 354
+    },
+    {
+      "program": "vex",
+      "task": "counter-octagon",
+      "page": 355
+    },
+    {
+      "program": "vex",
+      "task": "viewer-motion",
+      "page": 359
+    },
+    {
+      "program": "vex",
+      "task": "viewer-for",
+      "page": 360
+    },
+    {
+      "program": "vex",
       "task": "decelerate",
       "page": 363
     },
