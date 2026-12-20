@@ -816,6 +816,26 @@
       "page": 318
     },
     {
+      "program": "review",
+      "task": "chart-purpose-eight",
+      "page": 316
+    },
+    {
+      "program": "review",
+      "task": "quick-analysis-eight",
+      "page": 330
+    },
+    {
+      "program": "vex",
+      "task": "speed-variable",
+      "page": 344
+    },
+    {
+      "program": "vex",
+      "task": "multiply-variable",
+      "page": 347
+    },
+    {
       "program": "vex",
       "task": "decelerate",
       "page": 363

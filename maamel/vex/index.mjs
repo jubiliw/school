@@ -15,11 +15,12 @@ export function mount(host,input,onChange){
  root.dir='rtl';panels.style.cssText='display:flex;flex-wrap:wrap;gap:1rem';palette.style.cssText='display:grid;align-content:start;gap:.25rem;flex:1 1 9rem';
  script.style.flex='2 1 16rem';board.style.flex='2 1 17rem';canvas.width=500;canvas.height=500;canvas.style.width='100%';canvas.setAttribute('aria-label','ساحة الروبوت');
  root.append(bar,panels);panels.append(palette,script,board);board.append(canvas,out);host.replaceChildren(root);
+ const monitor=el('details'),values=el('pre');monitor.append(el('summary','مراقبة المتغيرات'),values);board.append(monitor);
  function stop(){clearTimeout(timer);version++}
- function save(){stop();onChange(structuredClone(state));draw([])}
+ function save(){stop();onChange(structuredClone(state));draw([]);values.textContent=''}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
  const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
- bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([])}));
+ bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
  function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
  for(const [op,[title]] of Object.entries(commands)){
   const b=button(title,()=>insert(op,state.blocks.length));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',op);palette.append(b);
@@ -57,8 +58,11 @@ export function mount(host,input,onChange){
   out.textContent='X '+Math.round(x)+' مم · Y '+Math.round(y)+' مم · المواجهة '+(last?.heading??0)+'° · الدوران '+(last?.rotation??0)+'° '+message;
  }
  function play(){
-  stop();const token=version,r=execute(state);let i=0;
-  function next(){if(token!==version||!root.isConnected)return;draw(r.trace.slice(0,i),i===r.trace.length?[...r.messages,r.error].filter(Boolean).join(' · '):'');if(i<r.trace.length){const m=r.trace[i++],speed=['drive','back'].includes(m.op)?m.speed:m.turnSpeed;timer=setTimeout(next,m.op==='wait'?m.v*1000:Math.max(20,Math.min(450,Math.abs(m.v)/speed*15)))}}
+  stop();const token=version,r=execute(state);let i=0,event=0;const current=new Map(),changes=r.changes||[];
+  function next(){if(token!==version||!root.isConnected)return;
+   while(event<changes.length&&changes[event].frame<=i){const change=changes[event++];current.set(change.name,change.value);}
+   values.textContent=Array.from(current,([name,value])=>name+' = '+value).join('\n');
+   draw(r.trace.slice(0,i),i===r.trace.length?[...r.messages,r.error].filter(Boolean).join(' · '):'');if(i<r.trace.length){const m=r.trace[i++],speed=['drive','back'].includes(m.op)?m.speed:m.turnSpeed;timer=setTimeout(next,m.op==='wait'?m.v*1000:Math.max(20,Math.min(450,Math.abs(m.v)/speed*15)))}}
   next();
  }
  render();draw([]);return stop;

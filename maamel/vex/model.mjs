@@ -11,6 +11,8 @@ export const tasks=[
  ['flower-leaves','زهرة ببتلات وورقتين',389,'عرّف لبنة بمعامل عددي لرسم البتلات والورقتين. غيّر الألوان في البرنامج الرئيس وارسم الساق كما في الصورة.'],
  ['flower-garden','مشروع حديقة الزهور',391,'ارسم ثلاث زهرات متباعدة على قماش الفن، ببتلات حمراء وزرقاء وحمراء على الترتيب، وأضف السيقان والأوراق الخضراء. استخدم لبنة بتلة ذات معامل لتغيير طول الجانب. يراجع المعلم شكل الرسم النهائي.'],
  ['maze-c','الوصول إلى الحرف C',390,'اختر جدار المتاهة. عرّف لبنتين ترسمان مساري التعرج يمينًا ويسارًا بخطوات ٢٥٠ مم، ثم استدعِ اللبنات ووجّه الروبوت من البداية الخضراء إلى الحرف C دون عبور جدار.'],
+ ['speed-variable','التسارع بمتغير السرعة',344,'على شبكة الخريطة ابدأ بمتغير speed بقيمة 10. كرر القيادة 200 مم خمس مرات، وزد المتغير 20 في كل دورة واستخدمه لتعيين سرعة القيادة. راقب القيم أثناء التشغيل.'],
+ ['multiply-variable','الضرب باستخدام متغير',347,'عيّن x إلى 2، واحسب Multiplication من حاصل ضرب x في 6. اطبع قيمة المتغير الناتج وافتح المراقبة لمشاهدة القيم.'],
  ['decelerate','إبطاء حركة الروبوت',363,'ابدأ بسرعة ١٠٠٪، ثم استخدم متغير السرعة لتتحرك بسرعات متناقصة.'],
  ['triangle-spiral','ثلاث مثلثات حلزونية',363,'على قماش الفن ارسم حلزونًا مثلثيًا من ثلاث دورات باستخدام التكرار ومتغير. اجعل كل ضلع أطول من سابقه.'],
  ['difference-parity','زوجية فرق عددين',363,'اضبط متغيرين عدديين في أول لبنتين. احسب الفرق بينهما واختبر زوجيته، ثم اطبع «العدد فردي» أو «العدد زوجي». يغيّر التصحيح قيمتي البداية للتحقق من السلوكين.'],
@@ -48,7 +50,7 @@ export function execute(s){
  let headingOffset=0,rotationOffset=0;
  const headingReading=()=>((angle+headingOffset)%360+360)%360;
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
- const readings=[],trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
+ const changes=[],readings=[],trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
  if(!Array.isArray(blocks)||blocks.length>160)return {error:'برنامج غير صالح',trace:[],messages:[]};
  for(const [i,b] of blocks.entries()){
   if(!b||!Object.hasOwn(commands,b.op)){error='لبنة غير معروفة';break}
@@ -82,9 +84,10 @@ export function execute(s){
    if(!validName(name)||(op==='change'&&!variables.has(name))){error='أنشئ المتغير أولًا باسم صالح';break;}
    variables.set(name,op==='set'?v:variables.get(name)+v);
   }
+  if(op==='set'||op==='change')changes.push({frame:trace.length,name,value:variables.get(name)});
   if(['distance','ifNear','ifFront'].includes(op)){
    const mm=distance(s.field,x,y,angle);readings.push({op,x,y,angle,mm});
-   if(op==='distance'){if(!validName(name)){error='أدخل اسم متغير المسافة';break;}variables.set(name,Math.round(mm));}
+   if(op==='distance'){if(!validName(name)){error='أدخل اسم متغير المسافة';break;}variables.set(name,Math.round(mm));changes.push({frame:trace.length,name,value:variables.get(name)});}
    else if(!(mm<(op==='ifFront'?250:v)))pc=ends.get(pc-1)+1;
   }
   if(op==='stop')break;
@@ -148,7 +151,7 @@ export function execute(s){
    trace.push({op,v,from,to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:pen?color:null});
   }
  }
- return {trace,messages,readings,error,x,y,angle,variables:Object.fromEntries(variables)};
+ return {trace,messages,readings,changes,error,x,y,angle,variables:Object.fromEntries(variables)};
 }
 const close=(a,b)=>Math.abs(a-b)<.01;
 export function grade(s,task){
@@ -204,6 +207,16 @@ export function grade(s,task){
   const used=new Set(s.blocks.filter(b=>b.op==='call').map(b=>b.name));
   const end=trace.at(-1)?.to;
   return result([[s.field==='maze'&&moves.length>0,'الانطلاق في متاهة الجدار'],[s.blocks.filter(b=>b.op==='define'&&used.has(b.name)).length>=2,'تعريف واستدعاء لبنتين للمسار'],[s.field==='maze'&&end&&end[0]<-750&&end[1]>750,'الوصول إلى C عبر ممرات المتاهة']]);
+ }
+ if(id==='speed-variable'){
+  return result([[s.field==='grid'&&moves.length===5&&moves.every(m=>m.op==='drive'&&m.v===200),'خمس حركات أمامية على الشبكة'],
+   [moves.length===5&&moves.every((m,i)=>m.speed===10+20*i),'تدرّج السرعة من 10 إلى 90'],
+   [s.blocks.some(b=>b.op==='repeat')&&s.blocks.some(b=>b.op==='change'&&b.name==='speed')&&s.blocks.some(b=>b.op==='speed'&&String(b.value).trim()==='speed'),'ربط السرعة بالمتغير في التكرار']]);
+ }
+ if(id==='multiply-variable'){
+  const i=s.blocks.findIndex(b=>b.op==='set'&&b.name==='x');
+  const run=x=>execute({...s,blocks:s.blocks.map((b,j)=>i===j?{...b,value:x}:b)});
+  return result([[i>=0&&execute(s).variables.x===2,'تهيئة x'],[i>=0&&[2,5].every(x=>{const r=run(x);return !r.error&&r.variables.Multiplication===6*x&&r.messages.includes(String(6*x));}),'حساب الناتج من x وطباعته']]);
  }
  if(id==='decelerate'){
   return result([[moves[0]?.speed===100,'بدء الحركة بسرعة ١٠٠٪'],[moves.length>=2&&moves.slice(1).every((m,i)=>m.speed<moves[i].speed),'انخفاض سرعة الحركات المتعاقبة'],[s.blocks.some(b=>b.op==='set')&&s.blocks.some(b=>b.op==='speed'&&/\p{L}/u.test(String(b.value))),'استخدام متغير لضبط السرعة']]);
