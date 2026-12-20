@@ -901,6 +901,46 @@
       "page": 390
     },
     {
+      "program": "review",
+      "task": "vex-variable-names",
+      "page": 361
+    },
+    {
+      "program": "review",
+      "task": "vex-python-match",
+      "page": 362
+    },
+    {
+      "program": "vex",
+      "task": "zigzag-step",
+      "page": 365
+    },
+    {
+      "program": "vex",
+      "task": "zigzag-block",
+      "page": 369
+    },
+    {
+      "program": "vex",
+      "task": "petal-block",
+      "page": 374
+    },
+    {
+      "program": "vex",
+      "task": "small-petals",
+      "page": 385
+    },
+    {
+      "program": "vex",
+      "task": "nested-petals",
+      "page": 386
+    },
+    {
+      "program": "vex",
+      "task": "separate-petals",
+      "page": 387
+    },
+    {
       "program": "vex",
       "task": "petal-refactor",
       "page": 388

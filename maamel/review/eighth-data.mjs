@@ -1,6 +1,15 @@
 import {networkReview} from './eighth-networks.mjs';
 export const eighthData=[
  ...networkReview,
+ {id:'vex-variable-names',page:361,title:'أسماء المتغيرات في الروبوت',questions:[
+  {prompt:'أي اسم يصف سرعة الانعطاف ويصلح متغيرًا؟',options:['turnSpeed','turn speed','2turn'],correct:0},
+  {prompt:'ما نتيجة استخدام الاسم نفسه لمسافة وسرعة في البرنامج؟',options:['ينشأ متغيران تلقائيًا','يتعامل البرنامج مع متغير واحد','تنفصل القيم حسب وحداتها'],correct:1},
+  {prompt:'أي حرف يمكن استعماله للفصل بين كلمتين في اسم المتغير؟',options:['مسافة','شرطة مائلة','شرطة سفلية'],correct:2}
+ ]},
+ {id:'vex-python-match',page:362,title:'مطابقة أوامر بايثون باللبنات',questions:[
+  ['speed = 20',1],['drivetrain.set_drive_velocity(20, PERCENT)',0],['drivetrain.drive_for(FORWARD, 300, MM)',3],['for repeat_count in range(20):',2],['drivetrain.drive_for(REVERSE, 300, MM)',4]
+ ].map(([prompt,correct])=>({prompt,correct,options:['ضبط سرعة القيادة على 20٪','تعيين المتغير speed إلى 20','تكرار 20 مرة','التقدم 300 مم','الرجوع 300 مم']}))},
+
  {id:'chart-purpose-eight',title:'اختيار الرسم المناسب',page:316,questions:[
   {prompt:'أي رسم يساعد على مقارنة درجات أربع مجموعات؟',options:['أعمدة','رسم تنظيمي','صورة'],correct:0},
   {prompt:'كيف تعرض تغير المبيعات شهريًا داخل خلية واحدة؟',options:['مخطط دائري كبير','مخطط مصغر','قائمة عمودية'],correct:1},

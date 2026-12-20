@@ -38,7 +38,9 @@ export function mount(host,input,onChange){
     const inp=el('input');inp.placeholder=label;inp.setAttribute('aria-label',label);inp.maxLength=32;inp.value=b.name||'';inp.oninput=()=>{b.name=inp.value.trim();save();};row.append(inp);
     if(b.op==='define'){const param=el('input');param.placeholder='معامل اختياري';param.setAttribute('aria-label','اسم المعامل');param.maxLength=32;param.value=b.param||'';param.oninput=()=>{b.param=param.value.trim();save();};row.append(param);}
    }
-   if(def!==undefined){const val=el('input');val.type=b.op==='color'?'color':'text';val.style.width='5rem';val.value=b.value;val.maxLength=120;val.setAttribute('aria-label',label);val.oninput=()=>{b.value=val.value;save()};row.append(val)}
+   if(b.op==='penWidth'){
+    const widths=select('عرض خط القلم',[['extraThin','نحيف للغاية'],['thin','نحيف'],['medium','متوسط'],['wide','عريض'],['extraWide','عريض للغاية']],v=>{b.value=v;save()});widths.value=b.value;row.append(widths);
+   }else if(def!==undefined){const val=el('input');val.type=b.op==='color'?'color':'text';val.style.width='5rem';val.value=b.value;val.maxLength=120;val.setAttribute('aria-label',label);val.oninput=()=>{b.value=val.value;save()};row.append(val)}
    for(const [title,d] of [['أعلى',-1],['أسفل',1]]){const j=i+d,btn=button(title,()=>{[state.blocks[i],state.blocks[j]]=[state.blocks[j],state.blocks[i]];save();render()});btn.disabled=j<0||j>=state.blocks.length;row.append(btn)}
    row.append(button('حذف',()=>{state.blocks.splice(i,1);save();render()}));script.append(row);
   });
@@ -51,7 +53,7 @@ export function mount(host,input,onChange){
   if(state.field==='disk'){ctx.fillStyle='#17743e';ctx.beginPath();ctx.arc(px(0),py(200),15,0,2*Math.PI);ctx.fill();}
   if(state.field==='encoded')drawEncoded(ctx,px,py);
   if(state.field==='maze')drawMaze(ctx,px,py);
-  for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
+  for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=({extraThin:1,thin:2,medium:3,wide:5,extraWide:8})[m.width]||3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
   const last=trace.at(-1),[x,y]=last?.to||(state.field==='maze'?mazeStart:state.field==='encoded'?[-700,-900]:state.field==='disk'?[0,-800]:[origin,origin]),angle=last?.angle||0;
   if(camera.value!=='first'){ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();}
   const display=canvas.getContext('2d');

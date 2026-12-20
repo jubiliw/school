@@ -16,6 +16,34 @@ export function mount(host,state,onChange,task){
  const change=n=>{s=n;onChange(s)}, status=m=>$('footer output').textContent=m;
  const btn=(parent,label,click)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=click;parent.append(b);return b;};
  const txt=(el,val)=>{const node=document.createElement(el);node.textContent=val;article.append(node);return node;};
+ const panel=document.createElement('details'),summary=document.createElement('summary'),settings=document.createElement('div');
+ summary.textContent='إعدادات الخصوصية';panel.append(summary,settings);article.before(panel);
+ function privacySettings(){
+  settings.replaceChildren();
+  const privacy=s.privacy||{},chosen=new Set();
+  for(const [key,title] of [['history','سجل التصفح'],['cookies','ملفات الارتباط التدريبية'],['passwords','كلمات المرور التدريبية المحفوظة']]){
+   const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';
+   const count=key==='history'?Math.max(0,s.history.length-1):privacy.cleared?.includes(key)?0:1;
+   label.append(check,title+' ('+count+')');settings.append(label);
+   check.onchange=()=>check.checked?chosen.add(key):chosen.delete(key);
+  }
+  btn(settings,'مسح البيانات المحددة',()=>{
+   if(!chosen.size)return status('اختر فئة لمسحها.');
+   const next={...s,privacy:{...privacy,cleared:[...new Set([...(privacy.cleared||[]),...chosen])]}};
+   if(chosen.has('history')){
+    next.history=[s.history[s.cursor]];next.cursor=0;
+    if(s.tabs)next.tabs=s.tabs.map(t=>t?{history:[t.history[t.cursor]],cursor:0}:t);
+   }
+   change(next);draw();status('مُسحت البيانات المحددة من المتصفح التدريبي.');
+  });
+  const label=document.createElement('label'),block=document.createElement('input');block.type='checkbox';block.checked=!!privacy.blockPopups;
+  label.append(block,'حظر النوافذ المنبثقة');settings.append(label);
+  block.onchange=()=>{change({...s,privacy:{...privacy,blockPopups:block.checked,testedBlocked:false}});privacySettings();};
+  btn(settings,'اختبار نافذة منبثقة',()=>{
+   if(block.checked){change({...s,privacy:{...s.privacy,testedBlocked:true}});status('حُظرت النافذة التدريبية.');}
+   else{change(tabAction(s,'add'));draw();status('فُتحت نافذة التدريب في علامة تبويب.');}
+  });
+ }
  function go(u){change(navigate(s,u));draw();}
  function visit(value){const v=value.trim();if(!v)return;
  const alias=v.toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/^www\./,'').replace(/\/$/,'');
@@ -47,7 +75,7 @@ export function mount(host,state,onChange,task){
    });
   }
  }
- function draw(){drawFavorites();drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
+ function draw(){privacySettings();drawFavorites();drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
  if(url===translatorURL){drawTranslator(article,{...s.translator},translator=>change({...s,translator}));return;}
  if(url.startsWith(shopURL)){drawShop(article,url,s.shop||{},next=>{change({...s,shop:next});draw();},go);return;}
  if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');if(!q)btn(article,'فتح المترجم التدريبي',()=>go(translatorURL));if(!q)btn(article,'فتح المتجر التدريبي',()=>go(shopURL));const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;

@@ -20,6 +20,12 @@ export const tasks=[
  ["counter-octagon", "مثمن بلونين حسب زوجية العداد", 355, "ارسم على قماش الفن ثمانية أضلاع بطول 300 مم وانعطاف 45 درجة. ابدأ العداد من صفر ولون الأضلاع بالأسود عندما يكون زوجيًا وبالأحمر عندما يكون فرديًا."],
  ['viewer-motion','قراءة كود الحركة',359,'أضف تقدمًا بمقدار 200 مم ثم انعطافًا يمينًا 90 درجة. افتح عارض بايثون واقرأ معاملي الاتجاه والمسافة.'],
  ['viewer-for','قراءة حلقة for',360,'على شبكة الخريطة استخدم حلقة لتكرار القيادة 200 مم تسع مرات بسرعة 80 بالمئة. لاحظ المسافة البادئة في عارض الكود.'],
+ ["zigzag-step", "خطوتان على الشبكة", 365, "ارسم باللون الأخضر وبقلم متوسط خطوتين متعرجتين. لكل خطوة تقدّم 200 مم وانعطف يمينًا، ثم تقدّم 200 مم وانعطف يسارًا بزاوية قائمة."],
+ ["zigzag-block", "تسع خطوات بلبنة واحدة", 369, "عرّف لبنة لخطوة متعرجة واستدعها تسع مرات حتى تبلغ الركن المقابل لشبكة الخريطة."],
+ ["petal-block", "رسم بتلة بلبنة مخصصة", 374, "عرّف لبنة ترسم البتلة الحمراء على قماش الفن بقلم نحيف للغاية. ارسم ستة أضلاع طول كل منها 180 مم بحسب انعطافات مثال ص371 ثم استدع اللبنة."],
+ ["small-petals", "زهرة بمعامل طول الضلع", 385, "عرّف لبنة بتلة بمعامل طول الضلع. على قماش الفن ارسم اثنتي عشرة بتلة من المركز نفسه، ومرّر القيمة 100 مم."],
+ ["nested-petals", "زهرتان متداخلتان", 386, "استدع لبنة البتلة بمعامل 100 ثم 270 مم لرسم زهرتين لكل منهما اثنتا عشرة بتلة حول مركز مشترك."],
+ ["separate-petals", "زهرتان في موضعين", 387, "ارسم زهرتين على قماش الفن باستخدام المعاملين 100 و200 مم. ارفع القلم عند الانتقال إلى مركز الزهرة الأخرى."],
  ['decelerate','إبطاء حركة الروبوت',363,'ابدأ بسرعة ١٠٠٪، ثم استخدم متغير السرعة لتتحرك بسرعات متناقصة.'],
  ['triangle-spiral','ثلاث مثلثات حلزونية',363,'على قماش الفن ارسم حلزونًا مثلثيًا من ثلاث دورات باستخدام التكرار ومتغير. اجعل كل ضلع أطول من سابقه.'],
  ['difference-parity','زوجية فرق عددين',363,'اضبط متغيرين عدديين في أول لبنتين. احسب الفرق بينهما واختبر زوجيته، ثم اطبع «العدد فردي» أو «العدد زوجي». يغيّر التصحيح قيمتي البداية للتحقق من السلوكين.'],
@@ -46,14 +52,14 @@ export const commands={
  define:['تعريف لبنتي'],finish:['نهاية التعريف'],call:['استدعِ لبنتي',0],
  speed:['اضبط سرعة القيادة ٪',50],turnSpeed:['اضبط سرعة الانعطاف ٪',50],
  drive:['قد للأمام (مم)',200],back:['قد للخلف (مم)',200],left:['انعطف يسارًا (درجة)',90],right:['انعطف يمينًا (درجة)',90],
- untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['استدر إلى الاتجاه المطلق',0],resetHeading:['اضبط قراءة زاوية المواجهة إلى (درجة)',0],resetRotation:['اضبط قراءة دوران القيادة إلى (درجة)',0],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
+ untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['استدر إلى الاتجاه المطلق',0],resetHeading:['اضبط قراءة زاوية المواجهة إلى (درجة)',0],resetRotation:['اضبط قراءة دوران القيادة إلى (درجة)',0],penWidth:['عرض خط القلم','medium'],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
  ifX:['إذا كان موضع X يساوي (مم)',0],ifY:['إذا كان موضع Y يساوي (مم)',0],ifAngle:['إذا كانت زاوية المواجهة تساوي (درجة)',0],endif:['نهاية الشرط'],
  print:['اطبع في وحدة العرض',''],ifCompare:['إذا تحقق الشرط','x < 30'],untilCompare:['كرر حتى يتحقق الشرط','Counter = 4'],repeat:['كرر',4],end:['نهاية التكرار']
 };
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
  const start=s?.field==='art'?0:-900;
- let [x,y]=s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:s?.field==='disk'?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,color='#262626',pc=0,steps=0,error='';
+ let [x,y]=s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:s?.field==='disk'?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
  let headingOffset=0,rotationOffset=0;
  const headingReading=()=>((angle+headingOffset)%360+360)%360;
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
@@ -110,6 +116,7 @@ export function execute(s){
   if(typeof commands[op][1]==='number'&&(!Number.isFinite(v)||Math.abs(v)>10000)){error='تحقق من قيمة اللبنة';break}
   if(op==='speed'||op==='turnSpeed'){if(v<=0||v>100){error='السرعة بين ١ و١٠٠';break}if(op==='speed')speed=v;else turnSpeed=v;}
   if(op==='penDown'||op==='penUp')pen=op==='penDown';
+  if(op==='penWidth'){if(!['extraThin','thin','medium','wide','extraWide'].includes(value)){error='اختر عرضًا صالحًا للقلم';break;}width=value;}
   if(op==='color'&&/^#[a-f0-9]{6}$/i.test(value))color=value;
   if(op==='resetHeading')headingOffset=v-angle;
   if(op==='resetRotation')rotationOffset=v-angle;
@@ -166,7 +173,7 @@ export function execute(s){
    else angle=op==='heading'?v:angle+(op==='right'?v:-v);
    if(Math.max(Math.abs(x),Math.abs(y))>1000.01){error='وصل الروبوت إلى حدود الساحة';break}
    if(s.field==='maze'&&['drive','back','untilX','untilY'].includes(op)&&crossesWall(from,[x,y])){[x,y]=from;error='يصطدم المسار بجدار المتاهة';break;}
-   trace.push({op,v,from,to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:pen?color:null});
+   trace.push({op,v,from,to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,width,ink:pen?color:null});
   }
  }
  return {trace,messages,readings,changes,error,x,y,angle,variables:Object.fromEntries(variables)};
@@ -257,6 +264,45 @@ export function grade(s,task){
  }
  if(id==='viewer-motion')return result([[trace.length===2&&trace[0].op==='drive'&&trace[0].v===200,'التقدم 200 مم'],[trace[1]?.op==='right'&&trace[1].v===90,'انعطاف يمينًا بعد الحركة']]);
  if(id==='viewer-for')return result([[s.blocks.some(b=>b.op==='repeat'),'استخدام حلقة تكرار'],[moves.length===9&&moves.every(b=>b.op==='drive'&&b.v===200&&b.speed===80),'تسع حركات أمامية بسرعة 80 بالمئة']]);
+ if(id==='zigzag-step'||id==='zigzag-block'){
+  const n=id==='zigzag-step'?2:9;
+  const path=moves.length===2*n&&moves.every((m,i)=>m.ink&&m.op==='drive'&&close(m.v,200)&&close(m.to[0]-m.from[0],i%2?200:0)&&close(m.to[1]-m.from[1],i%2?0:200));
+  const green=m=>{const rgb=[1,3,5].map(i=>parseInt(m.ink?.slice(i,i+2),16));return rgb[1]>Math.max(rgb[0],rgb[2]);};
+  return result([[s.field==='grid'&&path,'خطوات مرسومة على الشبكة بالأطوال والاتجاهات الصحيحة'],[moves.length===2*n&&moves.every(m=>green(m)&&m.width==='medium'),'قلم أخضر متوسط العرض'],
+   [turns.length===2*n&&turns.every((t,i)=>t.op===(i%2?'left':'right')&&close(t.v,90)),'اتجاه الروبوت بعد كل ضلع'],
+   ...(n===9?[[s.blocks.some(b=>b.op==='define'&&s.blocks.some(c=>c.op==='call'&&c.name===b.name)),'استدعاء لبنة الخطوة']]:[])]);
+ }
+ if(['small-petals','nested-petals','separate-petals'].includes(id)){
+  const flowers=new Map();
+  for(let i=0;i+5<moves.length;i++){
+   const edges=moves.slice(i,i+6),first=edges[0],last=edges[5];
+   if(!first.ink||!edges.every(m=>m.op==='drive'&&m.ink===first.ink&&close(m.v,first.v)))continue;
+   if(Math.hypot(last.to[0]-first.from[0],last.to[1]-first.from[1])>.01)continue;
+   const angles=edges.map(m=>((m.angle-first.angle)%360+360)%360);
+   if(!angles.every((a,j)=>close(a,[0,30,60,180,210,240][j])))continue;
+   const center=first.from.map(n=>Math.round(n*100)).join(',');
+   const key=center+'/'+first.v;
+   if(!flowers.has(key))flowers.set(key,{center,length:first.v,directions:new Set()});
+   flowers.get(key).directions.add((Math.round(first.angle)%360+360)%360);
+   i+=5;
+  }
+  const full=[...flowers.values()].filter(f=>f.directions.size===12);
+  const small=full.filter(f=>f.length===100);
+  const used=s.blocks.some(b=>b.op==='define'&&b.param&&s.blocks.some(c=>c.op==='call'&&c.name===b.name));
+  const checks=[[used,'تعريف لبنة بمعامل عددي واستدعاؤها'],[s.field==='art'&&small.length>0,'زهرة كاملة بطول ضلع 100 مم']];
+  if(id!=='small-petals'){
+   const nested=id==='nested-petals',length=nested?270:200;
+   checks.push([small.some(a=>full.some(b=>b.length===length&&((a.center===b.center)===nested))),'حجم الزهرة الثانية وموضع مركزها']);
+   if(!nested)checks.push([moves.some(m=>!m.ink&&m.v!==0),'الانتقال مع رفع القلم']);
+  }
+  return result(checks);
+ }
+ if(id==='petal-block'){
+  const angles=[0,30,60,180,210,240];
+  return result([[s.field==='art'&&moves.length===6&&moves.every((m,i)=>m.op==='drive'&&close(m.v,180)&&close((m.angle%360+360)%360,angles[i])),'هندسة البتلة ذات الأضلاع الستة'],
+   [moves.length===6&&moves.every(m=>m.width==='extraThin'&&m.ink?.toLowerCase()==='#ff0000'),'رسم البتلة بقلم أحمر نحيف للغاية'],
+   [s.blocks.some(b=>b.op==='define'&&s.blocks.some(c=>c.op==='call'&&c.name===b.name)),'تعريف لبنة البتلة واستدعاؤها']]);
+ }
  if(id==='decelerate'){
   return result([[moves[0]?.speed===100,'بدء الحركة بسرعة ١٠٠٪'],[moves.length>=2&&moves.slice(1).every((m,i)=>m.speed<moves[i].speed),'انخفاض سرعة الحركات المتعاقبة'],[s.blocks.some(b=>b.op==='set')&&s.blocks.some(b=>b.op==='speed'&&/\p{L}/u.test(String(b.value))),'استخدام متغير لضبط السرعة']]);
  }

@@ -235,6 +235,16 @@
   ],
   "activities": [
     {
+      "program": "web",
+      "task": "browser-clear",
+      "page": 30
+    },
+    {
+      "program": "web",
+      "task": "browser-popups",
+      "page": 32
+    },
+    {
       "program": "slides",
       "task": "safe-online",
       "page": 41

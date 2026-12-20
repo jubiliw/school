@@ -37,6 +37,8 @@ export function toggleFavorite(state,url){
 }
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const tasks=[
+ {id:'browser-clear',title:'مسح بيانات التصفح التدريبية',page:30,instructions:'افتح إعدادات الخصوصية في المتصفح التدريبي، وحدد سجل التصفح وملفات الارتباط وكلمات المرور المحفوظة ثم احذف البيانات المحددة.'},
+ {id:'browser-popups',title:'حظر النوافذ المنبثقة',page:32,instructions:'من إعدادات الخصوصية فعّل حظر النوافذ المنبثقة ثم اختبر طلب فتح نافذة تدريبية.'},
  {id:'park-search',title:'البحث عن مشروع حديقة الملك سلمان',page:246,instructions:'ابحث عن مشروع حديقة الملك سلمان. افتح بطاقة المشروع ثم أدرج عنوانها في حقل المصدر.'},
  {id:'ien-favorite',title:'حفظ بوابة عين في المفضلة',page:249,instructions:'اكتب www.ien.edu.sa في شريط العنوان. أضف الصفحة إلى المفضلة واختر اسمًا يسهل تذكّره.'},
  {id:'translator-phrase',title:'ترجمة عبارة',page:250,instructions:'افتح المترجم التدريبي. اختر العربية أو الكشف التلقائي لغةً للمصدر والإنجليزية للترجمة، ثم اكتب «المخدرات طريق إلى الموت».'},
@@ -64,6 +66,14 @@ export function search(q){
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(id==='browser-clear'){
+  const cleared=['history','cookies','passwords'].filter(k=>s?.privacy?.cleared?.includes(k));
+  return {score:Math.round(100*cleared.length/3),feedback:'فئات البيانات التي مُسحت: '+cleared.length+' من 3'};
+ }
+ if(id==='browser-popups'){
+  const blocked=s?.privacy?.blockPopups===true;
+  return {score:blocked?(s.privacy.testedBlocked?100:50):0,feedback:blocked?'حظر النوافذ مفعّل.':'فعّل حظر النوافذ من الإعدادات.'};
+ }
  if(id==='park-search')return {score:s?.source===parkURL?100:0,feedback:'أدرج عنوان صفحة مشروع الحديقة في حقل المصدر.'};
  if(id==='ien-favorite'){
   const saved=favorites(s).includes(ienURL);
