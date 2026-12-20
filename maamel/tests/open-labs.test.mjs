@@ -29,4 +29,8 @@ test('Python interpreter executes functions, loops, input and standard library',
  assert.equal(messages.at(-1).error,undefined,JSON.stringify(messages));
  const {gradeTk}=await import('../python/tk-tasks.mjs');
  assert.equal(gradeTk({source,tkRun:{source,events:messages.at(-1).tkEvents}},'canvas-rectangle').score,100);
+ await context.onmessage({data:{source:source+"\ndef clicked(event):\n c.create_line(0,0,event.x,event.y,fill='blue')\nc.bind('<Button-1>',clicked)",stdin:''}});
+ assert.equal(messages.at(-1).interactive,true,JSON.stringify(messages.at(-1)));
+ await context.onmessage({data:{click:[31,42]}});
+ assert.equal(JSON.stringify(messages.at(-1).delta[0].slice(0,3)),JSON.stringify(['line',[0,0,31,42],'blue']));
 });

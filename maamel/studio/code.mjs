@@ -46,7 +46,7 @@ export function mount(host,state,change,lang){
   refreshTexts();
   output.dir='ltr';output.setAttribute('aria-live','polite');result.append(output,canvas);
  }
- function stop(){generation++;clearTimeout(timeout);channel?.port1.close();frame?.remove();frame=null;if(!html)$('[data-stop]').disabled=true}
+ function stop(){canvas.onclick=null;generation++;clearTimeout(timeout);channel?.port1.close();frame?.remove();frame=null;if(!html)$('[data-stop]').disabled=true}
  function run(){
   stop();const current=generation,runSource=source.value;
   frame=document.createElement('iframe');frame.title=html?'معاينة HTML':'مشغل Python';
@@ -63,14 +63,26 @@ export function mount(host,state,change,lang){
     if(data.error)output.append(document.createTextNode('\n'+data.error));
     if(Array.isArray(data.drawing)){canvas.width=600;canvas.height=400;canvas.hidden=false;showTurtle(canvas,data.drawing);}
     if(data.books&&data.done&&!data.error&&JSON.stringify(data.books).length<=240000){state.books=data.books;sync();result.querySelector('input[type=file]').refreshList()}
+    if(data.tkEvents&&runSource===source.value){
+     canvas.hidden=false;showTk(canvas,data.tkEvents);
+     const history=data.clicks?[...(state.tkRun?.colors||[]),data.delta?.filter(e=>e[0]==='line').map(e=>e[2]).join(',')||''].slice(-5):[];
+     state.tkRun={source:runSource,events:data.tkEvents,colors:history};sync();
+     if(data.interactive){
+      clearTimeout(timeout);
+      canvas.onclick=e=>{
+       const box=canvas.getBoundingClientRect();if(!box.width||!box.height)return;
+       clearTimeout(timeout);timeout=setTimeout(()=>{stop();output.append('انتهت مهلة معالجة النقرة.')},15000);
+       channel.port1.postMessage({click:[Math.floor((e.clientX-box.left)*canvas.width/box.width),Math.floor((e.clientY-box.top)*canvas.height/box.height)]});
+      };
+     }
+    }
     if(data.done&&!data.error&&runSource===source.value){
-     if(data.tkEvents){canvas.hidden=false;showTk(canvas,data.tkEvents);state.tkRun={source:runSource,events:data.tkEvents};sync();}
      if(data.textFiles){state.textFiles=data.textFiles;refreshTexts();}
      if(data.filesRead?.length||data.textFiles){state.fileRun={source:runSource,read:data.filesRead,output:output.textContent.slice(0,16000)};sync();}
     }
     if(data.done){
      if(!data.error&&Object.keys(state.books||{}).length&&runSource===source.value){state.bookRun={source:runSource,savedBooks:data.savedBooks??[],output:output.textContent.slice(0,16000)};sync()}
-     stop();
+     if(!data.interactive)stop();
     }
    };
    frame.contentWindow.postMessage({source:source.value,stdin:state.stdin,books:state.books,textFiles:state.textFiles},'*',[channel.port2]);

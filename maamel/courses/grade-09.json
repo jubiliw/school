@@ -603,6 +603,16 @@
       "program": "python",
       "task": "canvas-dashes",
       "page": 175
+    },
+    {
+      "program": "python",
+      "task": "canvas-two-circles",
+      "page": 182
+    },
+    {
+      "program": "python",
+      "task": "canvas-click-lines",
+      "page": 182
     }
   ]
 }

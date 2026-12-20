@@ -16,7 +16,7 @@ self.onmessage=async({data})=>{
    const [kind,points,fill,outline,width,dash]=event;
    const validNumber=n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=100000;
    const color=s=>typeof s==='string'&&s.length<=64;
-   const valid=kind==='title'?color(points):kind==='canvas'?[points,fill].every(n=>Number.isInteger(n)&&n>0&&n<=1600)&&color(outline):
+   const valid=kind==='bind'?points==='click':kind==='title'?color(points):kind==='canvas'?[points,fill].every(n=>Number.isInteger(n)&&n>0&&n<=1600)&&color(outline):
     ['line','rectangle','oval','polygon'].includes(kind)&&Array.isArray(points)&&points.length<=256&&points.every(validNumber)&&color(fill)&&color(outline)&&validNumber(width)&&width>=0&&(Array.isArray(dash)?dash:[dash]).every(n=>validNumber(n)&&n>=0);
    bytes+=JSON.stringify(event).length;
    if(!valid||tkEvents.length>=1000||bytes>240000)throw new Sk.builtin.ValueError('Unsupported Canvas settings');
@@ -56,6 +56,20 @@ self.onmessage=async({data})=>{
  },inputfun:prompt=>{self.postMessage({text:String(prompt||'')});if(!lines.length)throw Error('أدخل قيم input في حقل المدخلات ثم شغّل البرنامج.');return lines.shift()},
  read:path=>{const file=Sk.builtinFiles.files[path];if(file===undefined)throw Error('Module unavailable: '+path);return file}});
  try{const fsModule=await Sk.misceval.asyncToPromise(()=>Sk.importModule('_maamel_files',false,true));Sk.builtins.open=fsModule.$d.open;
- await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));self.postMessage({done:true,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books,savedBooks:[...changed]}:{}),...(tkEvents.length?{tkEvents}:{}),...(events.length?{drawing:events}:{})})}
+ await Sk.misceval.asyncToPromise(()=>Sk.importMainWithBody('<stdin>',false,data.source,true));
+ const interactive=tkEvents.some(e=>e[0]==='bind');
+ if(interactive){
+  const module=await Sk.misceval.asyncToPromise(()=>Sk.importModule('tkinter',false,true));
+  let clicks=0,busy=false;
+  self.onmessage=async({data})=>{
+   if(busy||!Array.isArray(data?.click)||data.click.length!==2||!data.click.every(Number.isSafeInteger))return;
+   busy=true;const before=tkEvents.length;
+   try{await Sk.misceval.asyncToPromise(()=>Sk.misceval.callsimOrSuspend(module.$d._dispatch,...data.click.map(n=>new Sk.builtin.int_(n))));
+    clicks++;self.postMessage({tkEvents,interactive:true,clicks,delta:tkEvents.slice(before)});
+   }catch(e){self.postMessage({error:String(e),done:true});}
+   finally{busy=false;}
+  };
+ }
+ self.postMessage({done:true,interactive,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books,savedBooks:[...changed]}:{}),...(tkEvents.length?{tkEvents}:{}),...(events.length?{drawing:events}:{})})}
  catch(error){self.postMessage({error:String(error),done:true})}
 };

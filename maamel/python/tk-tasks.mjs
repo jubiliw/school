@@ -6,6 +6,8 @@ const tasks=[
  ['canvas-hexagon',180,'مضلع من قائمة إحداثيات','ارسم مضلعًا أخضر بإحداثيات قائمة الرؤوس في ص180.','polygon',[100,80,180,80,220,150,180,220,100,220,60,150],'green']
 ];
 const sceneTasks=[
+ ['canvas-two-circles','دائرتان على لوحة سوداء',182,'ارسم دائرتين متجاورتين ومتساويتين بالحجم على خلفية سوداء. ضع الدائرة الخضراء على اليسار والصفراء على اليمين كما في شكل التدريب.'],
+ ['canvas-click-lines','خطوط تتغير ألوانها بالنقر',182,'اربط حدث <Button-1> على اللوحة بدالة ترسم خطًا بلون مختلف في كل نقرة. شغّل البرنامج ثم انقر داخل اللوحة ثلاث مرات.'],
  ['canvas-start','إعداد لوحة الرسم',171,'أنشئ نافذة Tk ولوحة Canvas عرضها وارتفاعها 400 وخلفيتها teal. أظهرها باستخدام pack وشغّل البرنامج.'],
  ['canvas-cross','رسم خطين متقاطعين',174,'في لوحة teal عرضها 600 وارتفاعها 200 ارسم خطًا أحمر من (10،10) إلى (100،100) بعرض 5 وآخر ذهبيًا من (10،100) إلى (100،10) بعرض 3.'],
  ['canvas-dashes','تغيير نمط الخط',175,'ارسم خطين أفقيين أبيضين من x=0 إلى x=400 عند y=100 وy=200 في لوحة teal بحجم 600×600. استخدم dash=100 للأول وdash=1 للثاني.']
@@ -20,6 +22,18 @@ export function gradeTk(state,id){
  if(scene){
   const canvas=run.events[start],lines=run.events.slice(start+1).filter(e=>e?.[0]==='line');
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(id==='canvas-click-lines'){
+   const colors=Array.isArray(run.colors)?run.colors.slice(-3):[];
+   const ok=colors.length===3&&colors.every(Boolean)&&colors[0]!==colors[1]&&colors[1]!==colors[2];
+   return {score:ok?100:0,feedback:'انقر ثلاث مرات وتحقق من تغيّر لون الخطوط بين النقرات.'};
+  }
+  if(id==='canvas-two-circles'){
+   const shapes=run.events.slice(start+1).filter(e=>e?.[0]==='oval').map(e=>{
+    const [x,y,x2,y2]=e[1];return {x:Math.min(x,x2),y:Math.min(y,y2),w:Math.abs(x2-x),h:Math.abs(y2-y),fill:e[2]};
+   }).filter(o=>o.w>0&&Math.abs(o.w-o.h)<=2&&o.x>=0&&o.y>=0&&o.x+o.w<=canvas?.[1]&&o.y+o.h<=canvas?.[2]);
+   const ok=shapes.some(a=>['green','#008000'].includes(a.fill)&&shapes.some(b=>['yellow','#ffff00'].includes(b.fill)&&Math.abs(a.w-b.w)<=2&&Math.abs(a.y-b.y)<=2&&Math.abs(b.x-a.x-a.w)<=Math.max(3,a.w/10)));
+   return {score:(['black','#000','#000000'].includes(canvas?.[3])?25:0)+(ok?75:0),feedback:'تُراجع الخلفية وشكل الدائرتين وحجمهما وتجاورهما.'};
+  }
   const checks=[same(canvas,['canvas',id==='canvas-start'?400:600,id==='canvas-start'?400:id==='canvas-cross'?200:600,'teal'])];
   if(id==='canvas-cross')for(const [coords,color,width] of [[[10,10,100,100],'red',5],[[10,100,100,10],'gold',3]])checks.push(lines.some(e=>same(e[1],coords)&&e[2]===color&&e[4]===width));
   if(id==='canvas-dashes')for(const [y,dash] of [[100,100],[200,1]])checks.push(lines.some(e=>same(e[1],[0,y,400,y])&&e[2]==='white'&&(e[5]===dash||same(e[5],[dash,dash]))));

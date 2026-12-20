@@ -1,6 +1,7 @@
 export function showTk(canvas,events){
  const ctx=canvas.getContext('2d');
  for(const [kind,coords,fill,outline,width,dash] of events){
+  if(kind==='bind')continue;
   if(kind==='title'){canvas.setAttribute('aria-label',coords);canvas.title=coords;continue;}
   if(kind==='canvas'){
    canvas.width=coords;canvas.height=fill;ctx.fillStyle=outline;ctx.fillRect(0,0,canvas.width,canvas.height);continue;

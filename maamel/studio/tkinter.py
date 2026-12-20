@@ -1,5 +1,16 @@
 from _maamel_tk import send
 
+_click_callback = None
+
+class _Pointer:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+def _dispatch(x, y):
+    if _click_callback:
+        _click_callback(_Pointer(x, y))
+
 class Tk:
     def __init__(self):
         self.caption = ''
@@ -42,6 +53,13 @@ class Canvas:
         if self.visible:
             send(item)
         return len(self.items)
+
+    def bind(self, event, callback):
+        global _click_callback
+        if event not in ('<Button-1>', '<ButtonPress-1>', '<Button>'):
+            raise ValueError('Use a left-click event')
+        _click_callback = callback
+        send(['bind', 'click'])
 
     def create_line(self, *coords, **options):
         return self._draw('line', coords, options)
