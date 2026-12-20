@@ -1,5 +1,5 @@
 export function queryRows(db,spec){
- const refs=[...spec.fields,spec.filter,spec.group,...(spec.sort||[])].filter(Boolean);
+ const refs=[...spec.fields,spec.filter,spec.group,spec.subgroup,...(spec.sort||[])].filter(Boolean);
  if(!spec.fields.length)throw Error('اختر حقلاً واحدًا على الأقل');
  const tables=new Map(db.tables.map(t=>[t.name,t]));
  for(const [name,field] of refs)if(!tables.get(name)?.fields.some(f=>f.name===field))throw Error('تغير تصميم أحد الحقول');
@@ -32,7 +32,8 @@ export function queryRows(db,spec){
   rows=rows.filter(r=>{const actual=val(r,spec.filter).trim();if(op==='eq')return actual===value;
    return actual!==''&&Number.isFinite(Number(actual))&&(op==='lt'?Number(actual)<Number(value):Number(actual)>Number(value));});
  }
- const order=[spec.group,...(spec.sort||[])].filter(Boolean);
- rows.sort((a,b)=>{for(const key of order){const x=val(a,key),y=val(b,key);const numeric=x.trim()&&y.trim()&&Number.isFinite(+x)&&Number.isFinite(+y);const diff=numeric?+x-+y:x.localeCompare(y,'ar',{numeric:true});if(diff)return key!==spec.group&&spec.descending?.includes(JSON.stringify(key))?-diff:diff;}return 0;});
- return rows.map(row=>({group:spec.group?val(row,spec.group):'',values:spec.fields.map(f=>val(row,f))}));
+ if(spec.subgroup&&(!spec.group||JSON.stringify(spec.group)===JSON.stringify(spec.subgroup)))throw Error("اختر حقلين مختلفين لمستويي التجميع");
+ const order=[spec.group,spec.subgroup,...(spec.sort||[])].filter(Boolean);
+ rows.sort((a,b)=>{for(const key of order){const x=val(a,key),y=val(b,key);const numeric=x.trim()&&y.trim()&&Number.isFinite(+x)&&Number.isFinite(+y);const diff=numeric?+x-+y:x.localeCompare(y,'ar',{numeric:true});if(diff)return key!==spec.group&&key!==spec.subgroup&&spec.descending?.includes(JSON.stringify(key))?-diff:diff;}return 0;});
+ return rows.map(row=>({group:spec.group?val(row,spec.group):'',...(spec.subgroup?{subgroup:val(row,spec.subgroup)}:{}),values:spec.fields.map(f=>val(row,f))}));
 }

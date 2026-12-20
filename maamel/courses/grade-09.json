@@ -478,6 +478,26 @@
       "program": "vex",
       "task": "green-disk",
       "page": 407
+    },
+    {
+      "program": "access",
+      "task": "school-report",
+      "page": 86
+    },
+    {
+      "program": "web",
+      "task": "shop-sort",
+      "page": 107
+    },
+    {
+      "program": "web",
+      "task": "shop-address",
+      "page": 120
+    },
+    {
+      "program": "web",
+      "task": "shop-logout",
+      "page": 123
     }
   ]
 }

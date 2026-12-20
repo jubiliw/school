@@ -15,13 +15,21 @@ export function makeOrder(shop){
 export function drawShop(host,url,shop,change,go){
  const page=url.slice(shopURL.length),nav=el('nav');
  const link=(title,path)=>button(title,()=>go(shopURL+path));
+ if(shop.signedOut){
+  host.append(el('h3','انتهت جلسة المتجر التدريبي'),button('بدء جلسة جديدة',()=>{change({});go(shopURL);}));
+  return;
+ }
  nav.append(link('المتجر','products'),link('سلة المشتريات','cart'));host.append(el('h3','المتجر التدريبي'),nav);
  const set=(key,value)=>change({...shop,[key]:value});
  const {lines,total}=totals(shop.cart);
  if(page===''){host.append(link('الذهاب للتسوّق','products'));return;}
  if(page==='products'){
-  for(const [id,name,price] of products){
-   const card=el('section');card.append(el('strong',name),el('span',' · '+price+' ريالًا تدريبيًا '),button('إضافة إلى السلة',()=>set('cart',{...shop.cart,[id]:Math.min(99,(shop.cart?.[id]||0)+1)})));host.append(card);
+  const sort=select('ترتيب المنتجات',[['default','ترتيب المتجر'],['low','السعر من الأقل'],['high','السعر من الأعلى']],value=>set('sort',value));
+  sort.value=shop.sort||'default';host.append(field('ترتيب المنتجات',sort));
+  const catalog=[...products];
+  if(shop.sort==='low'||shop.sort==='high')catalog.sort((a,b)=>shop.sort==='low'?a[2]-b[2]:b[2]-a[2]);
+  for(const [id,name,price] of catalog){
+   const card=el('section');card.append(el('strong',name),...(id==='cup'?[el('del','٣٠ ريالًا قبل الخصم')]:[]),el('span',' · '+price+' ريالًا تدريبيًا '),button('إضافة إلى السلة',()=>set('cart',{...shop.cart,[id]:Math.min(99,(shop.cart?.[id]||0)+1)})));host.append(card);
   }
   host.append(link('عرض السلة ('+lines.reduce((s,l)=>s+l.qty,0)+')','cart'));return;
  }
@@ -33,6 +41,7 @@ export function drawShop(host,url,shop,change,go){
   host.append(el('p','الإجمالي '+total+' ريالًا تدريبيًا'));
   if(!lines.length){host.append(el('p','السلة فارغة'));return;}
   const address=select('عنوان تدريبي',[['','اختر عنوان الشحن'],['training-1','الرياض · شارع التدريب ١'],['training-2','جازان · شارع التدريب ٢']],()=>{});address.value=shop.address||'';
+  if(shop.address){const saved=[...address.options].find(o=>o.value===shop.address);if(saved)host.append(el('p','عنوان الشحن المحفوظ: '+saved.textContent));}
   host.append(address,button('تحديث العنوان',()=>set('address',address.value)),link('التقدم لإتمام الطلب','checkout'));return;
  }
  if(page==='checkout'){
@@ -42,5 +51,6 @@ export function drawShop(host,url,shop,change,go){
    try{change(makeOrder({...shop,customer:name.value,payment:cash.checked?'cash':''}));go(shopURL+'receipt');}catch(e){message.textContent=e.message;}
   }),message);return;
  }
- if(page==='receipt'&&shop.receipt){host.append(el('h4','تم تسجيل الطلب التدريبي'),el('p','الإجمالي '+shop.receipt.total+' ريالًا · الدفع عند الاستلام'));for(const l of shop.receipt.lines)host.append(el('p',l.name+' × '+l.qty));}
+ if(page==='receipt'&&shop.receipt){host.append(el('h4','تم تسجيل الطلب التدريبي'),el('p','الإجمالي '+shop.receipt.total+' ريالًا · الدفع عند الاستلام'));for(const l of shop.receipt.lines)host.append(el('p',l.name+' × '+l.qty));
+  host.append(button('تسجيل الخروج',()=>change({signedOut:true,completedTotal:shop.receipt.total})));}
 }

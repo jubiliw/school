@@ -1,6 +1,7 @@
 import {queryRows} from './query.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'school-report',page:86,title:'تقرير بيانات الطلبة',instructions:'أنشئ تقرير بيانات الطلبة من جميع حقول جدول الطلبة عدا رقم الطالب. جمّع حسب رقم الفصل ثم الاسم، وافرز بالعناوين الوطنية تصاعديًا واختر التخطيط المفصّل.'},
  {id:'school-under95',page:80,title:'استعلام الدرجات الأقل من 95',instructions:'في قاعدة التدريب أنشئ استعلامًا يعرض اسم الطالب واسم المادة والدرجة النهائية من الجداول المرتبطة. حدّد معيار الدرجة أقل من 95 ثم احفظ الاستعلام وشغّله.'},
  {id:'school-tables',page:50,title:'تصميم قاعدة درجات المدرسة',instructions:'أنشئ قاعدة بيانات وجداول بيانات الطلبة والمواد الدراسية ودرجات الطلبة. عرّف حقلي رقم الطالب ورقم المادة كمفتاحين أساسيين في جدولي الطلبة والمواد، واضبط الاسم ليكون نصًا مطلوبًا.'},
  {id:'school-links',page:62,title:'ربط الدرجة بالطالب والمادة',instructions:'في أدوات العلاقات اربط رقم الطالب ورقم المادة من جدولي الطلبة والمواد بنظيريهما في درجات الطلبة وفعّل التكامل المرجعي للعلاقتين.'},
@@ -20,7 +21,7 @@ const definitions=[
 export function initial(task){
  const db={name:'',tables:[],relationships:[],forms:[],queries:[],reports:[]};
  const id=taskId(task);
- if(['school-links','school-form','school-under95'].includes(id)){
+ if(['school-links','school-form','school-under95','school-report'].includes(id)){
   db.name='درجات المدرسة';
   for(const [name,key,textFields,numbers] of [
    ['بيانات الطلبة','رقم الطالب',['الاسم','اسم العائلة','الصف الدراسي'],['رقم الفصل']],
@@ -29,6 +30,13 @@ export function initial(task){
    db.tables.push({name,records:[],nextId:1,fields:[{name:key,type:'ترقيم تلقائي',pk:true},
     ...textFields.map(n=>({name:n,type:'نص مختصر',size:255,required:n==='الاسم'||n==='اسم المادة'})),
     ...numbers.map(n=>({name:n,type:'رقم'}))]});
+  }
+  if(id==='school-report'){
+   const pupils=db.tables[0];
+   pupils.fields.push({name:'العنوان الوطني',type:'نص مختصر',size:255});
+   const records=[[1,'نور','أ','الثالث',2,'تدريب 3'],[2,'نور','ب','الثالث',1,'تدريب 2'],[3,'سعد','ج','الثالث',1,'تدريب 4'],[4,'نور','د','الثالث',1,'تدريب 1']];
+   pupils.records=records.map(row=>Object.fromEntries(pupils.fields.map((f,i)=>[f.name,row[i]])));
+   pupils.nextId=5;
   }
   if(id==='school-under95'){
    const [students,subjects,grades]=db.tables;
@@ -73,6 +81,17 @@ export function grade(s,task){
  if(id==='school-under95'){
   const good=(s.queries||[]).some(q=>q.operator==='lt'&&Number(q.value)===95&&q.filter?.join('/')==='درجات الطلبة/الدرجة النهائية'&&[['بيانات الطلبة','الاسم'],['المواد الدراسية','اسم المادة'],['درجات الطلبة','الدرجة النهائية']].every(pair=>q.fields?.some(f=>f[0]===pair[0]&&f[1]===pair[1]))&&runs(q));
   return result([[good,'استعلام يجمع الاسم والمادة والدرجة ويطبّق الحد الأعلى']]);
+ }
+ if(id==='school-report'){
+  const pupils=find('بيانات الطلبة');
+  const matches=(s.reports||[]).some(r=>{
+   const expected=pupils?.fields.filter(f=>!f.pk)||[];
+   const key=name=>JSON.stringify([pupils?.name,name]);
+   return expected.length&&r.fields?.length===expected.length&&expected.every(f=>r.fields.some(pair=>JSON.stringify(pair)===key(f.name)))&&
+    JSON.stringify(r.group)===key('رقم الفصل')&&JSON.stringify(r.subgroup)===key('الاسم')&&JSON.stringify(r.sort?.[0])===key('العنوان الوطني')&&
+    !r.descending?.includes(key('العنوان الوطني'))&&r.layout==='outline'&&normalize(r.name)===normalize('بيانات الطلبة')&&runs(r,4);
+  });
+  return result([[matches,'حقول التقرير وتجميع الفصل ثم الاسم وترتيب العناوين']]);
  }
  if(id==='olympic-queries'){
   const expressions=s.queries||[];

@@ -44,6 +44,9 @@ export const tasks=[
  {id:'translator-phrase',title:'ترجمة عبارة',page:250,instructions:'افتح المترجم التدريبي. اختر العربية أو الكشف التلقائي لغةً للمصدر والإنجليزية للترجمة، ثم اكتب «المخدرات طريق إلى الموت».'},
  {id:'keyword-counts',title:'تضييق البحث بالكلمات الأساسية',page:98,instructions:'سجّل توقعك لعدد النتائج لكل عبارة، ثم ابحث عنها في مكتبة التدريب المحلية وسجّل العدد الظاهر. ناقش أثر الكلمات الإضافية.'},
  {id:'neom-visit',title:'استكشاف موقع نيوم',page:93,instructions:'انتقل إلى https://www.neom.com/ar-sa في المتصفح التدريبي. سجّل عنوان الصفحة ووصفًا لها ورأيك مع السبب، ثم احفظ مستندك.'},
+ {id:'shop-sort',page:107,title:'فرز المنتجات واختيار العرض',instructions:'افتح المتجر التدريبي ورتّب المنتجات من الأقل سعرًا، ثم أضف كوبًا واحدًا بالسعر المخفّض وراجع السلة.'},
+ {id:'shop-address',page:120,title:'تحديث عنوان الشحن',instructions:'افتح سلة المتجر واختر عنوان شحن تدريبيًا. حدّث العنوان وتحقق من ظهوره كعنوان محفوظ.'},
+ {id:'shop-logout',page:123,title:'إنهاء جلسة الشراء',instructions:'نفّذ طلبًا تدريبيًا بالدفع عند الاستلام، ثم سجّل الخروج من شاشة الإيصال.'},
  {id:'shop-cart',title:'اختيار منتج وإضافته إلى السلة',page:106,instructions:'افتح المتجر التدريبي ثم اذهب للتسوق. اختر منتجًا وأضفه إلى السلة. اعرض السلة واضبط الكمية وراجع الإجمالي.'},
  {id:'shop-order',title:'إتمام طلب تدريبي',page:122,instructions:'أضف منتجًا ثم حدّث عنوان الشحن التجريبي في السلة. تقدم لإتمام الطلب واختر اسمًا تدريبيًا والدفع نقدًا عند الاستلام ثم أكّد الطلب.'},
  {id:'search-math',title:'الحساب في محرك البحث',page:254,instructions:'اكتب كل معادلة في البحث، ثم سجّل ناتجها في الجدول.'},
@@ -94,6 +97,9 @@ export function grade(s,id){
   const marks=[saved.source===url,!!saved.filename?.trim(),saved.note?.trim().length>=15&&/نيوم/.test(saved.note)];
   return {score:Math.round(100*marks.filter(Boolean).length/3),feedback:'يراجع المعلم وصف الموقع والرأي وسببه في المستند المحفوظ.'};
  }
+ if(id==='shop-sort'){const ok=s?.shop?.sort==='low'&&s.shop.cart?.cup===1;return {score:ok?100:0,feedback:ok?'رتّبت المنتجات واخترت العرض.':'رتّب المنتجات وأضف كوبًا واحدًا.'};}
+ if(id==='shop-address')return {score:['training-1','training-2'].includes(s?.shop?.address)?100:0,feedback:'تحقّق من عنوان الشحن المحفوظ في السلة.'};
+ if(id==='shop-logout')return {score:s?.shop?.signedOut&&s.shop.completedTotal>0&&!s.shop.receipt?100:0,feedback:'أتمّ الطلب وأنهِ الجلسة من الإيصال.'};
  if(id==='shop-cart'){const basket=totals(s?.shop?.cart);return {score:basket.lines.length&&basket.total>0?100:0,feedback:basket.lines.length?'السلة تحتوي على منتجات وكميات.':'أضف منتجًا إلى السلة.'};}
  if(id==='shop-order'){
   const r=s?.shop?.receipt,lines=Array.isArray(r?.lines)?r.lines:[],calculated=totals(Object.fromEntries(lines.map(l=>[l.id,l.qty])));
