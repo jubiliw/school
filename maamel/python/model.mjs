@@ -11,6 +11,11 @@ const loopExamples={
  'break-pairs':[[1,0],[2,0],[2,1]]
 };
 export const tasks=[
+ ["trace-six-three", "إكمال مقطع جدول التتبّع", 190, "أكمل فراغات المقطع في ص190. شغّله بالقيمتين 6 و3، وتحقق من سطري المخرجات ومن قيم x وy وz النهائية."],
+ ["branch-diagram", "تنفيذ مخطط المقارنة", 191, "حوّل أسهم مخطط ص191 إلى شروط تقارن x وy والفرق بينهما. اقرأ العددين ثم اطبع x وy بعد التعديل. جرّب 5 و12 ثم اعكس الترتيب."],
+ ["five-trace", "تتبّع خمسة مدخلات", 192, "اقرأ خمسة أعداد بحلقة تبدأ من 1 واجمعها. عند التكرار الخامس اطبع المجموع وآخر قيمة والمتوسط بهذا الترتيب. استخدم == للمقارنة في شرط باقي القسمة. جرّب 15 في كل إدخال."],
+ ["sequence-diagram", "تنفيذ مخطط المتتالية", 193, "حوّل مخطط ص193 إلى برنامج يقرأ الموضع n ويطبع قيمة الحد. تتبّع أول حدين 0 و1 ثم اجمع الحدين السابقين حتى الموضع المطلوب. جرّب الموضعين 7 و10."],
+
  ["milk-energy", "قراءة طاقة الحليب", 176, "استورد nutrition.xlsx واقرأ قيمة C3 من الورقة arabic باستخدام openpyxl ثم اطبع القيمة وحدها."],
  ["milk-row", "حقائق الحليب الغذائية", 177, "اطبع قيم C3 إلى K3 بالترتيب باستخدام iter_rows. يمكنك وضع عنوان قبل القيم كما في الكتاب."],
  ["energy-column", "طاقة جميع المكونات", 178, "استخدم iter_cols لقراءة C3 إلى C12. اطبع قيم الطاقة بالترتيب من أعلى إلى أسفل."],
@@ -90,6 +95,26 @@ export const tasks=[
 export const initial=()=>({name:'main.py',source:'',stdin:''});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(['trace-six-three','branch-diagram','five-trace','sequence-diagram'].includes(id)){
+  const cases=id==='trace-six-three'?[[[6,3],[[9,3,6],[3,0,3]]]]:
+   id==='branch-diagram'?[[5,12],[12,5],[6,1],[1,6],[4,4]].map(([x,y])=>{
+    const changeX=x>y?x-y>5:y-x<=5;
+    return [[x,y],[changeX?[x+y,y]:[x,x+y]]];
+   }):id==='five-trace'?[[15,15,15,15,15],[1,2,3,4,5],[-2,4,1,0,3]].map(inputs=>{
+    const total=inputs.reduce((a,b)=>a+b,0);return [inputs,[[total,inputs.at(-1),total/5]]];
+   }):[[1,0],[2,1],[3,1],[7,8],[10,34]].map(([n,value])=>[[n],[[value]]]);
+  const passed=cases.filter(([inputs,expected])=>{
+   try{
+    const run=replay(s.source,inputs);
+    const output=run.lines.filter(row=>row.some(v=>typeof v==='number'));
+    if(run.consumed!==inputs.length||!run.trace.has('if')||JSON.stringify(output)!==JSON.stringify(expected))return false;
+    if(id==='five-trace')return run.trace.has('for');
+    if(id==='trace-six-three')return ['x','y','z'].every((key,i)=>run.vars.get(key)===[3,0,3][i]);
+    return true;
+   }catch{return false}
+  });
+  return {score:Math.round(100*passed.length/cases.length),feedback:'طابق البرنامج '+passed.length+' من '+cases.length+' حالات. راجع ترتيب النتائج ومسار الشرط في الكتاب.'};
+ }
  if(['default-message','five-times','local-parameter','global-variable'].includes(id)){
   try{
    const source=s.source,base=replay(source,[]);

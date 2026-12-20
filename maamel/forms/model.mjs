@@ -1,6 +1,7 @@
 import {result,taskId} from '../office-common/model.mjs';
 import {column} from '../studio/workbook-write.mjs';
 export const tasks=[
+ {id:'export-diet',title:'تصدير ردود استطلاع التغذية',page:214,instructions:'افتح استطلاع التغذية، وسجّل ردًا تدريبيًا باستخدام المعاينة. اعرض الردود ثم افتحها في Excel. يقارن التصحيح نسخة التصدير بآخر نسخة من النموذج.'},
  {id:'diet-survey',title:'استطلاع النظام الغذائي',page:212,instructions:'أنشئ نموذج «ما مدى صحة نظامك الغذائي؟» بالأسئلة الستة في الصفحات 206–211. قيّد العمر بأن يكون أكبر من 12، واختر أربع نجوم لسؤال الماء. عاين النموذج وأرسل ردًا ببيانات تدريبية.'},
  {id:'awareness',title:'حملة التوعية المدرسية',page:217,instructions:'صمّم استطلاع حملة التوعية المدرسية بالأسئلة الخمسة في ص٢١٧. عاينه وأجب ببيانات تدريبية، ثم صدّر الردود إلى إكسل.'},
  {id:'library-needs',title:'استطلاع احتياجات المكتبة',page:226,instructions:'صمّم مع فريقك أسئلة تساعد في تحديد بيانات الكتب والطلاب والاستعارة اللازمة لمكتبة المدرسة. اجمع ردودًا تدريبية وراجعها قبل تصميم الجداول.'}
@@ -44,6 +45,14 @@ export function grade(s,task){
  const qs=Array.isArray(s?.questions)?s.questions:[],[a,b,c,d,e]=qs;
  const norm=v=>String(v||'').replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
  const words=qs.map(q=>norm(q.title)).join(' '),reply=s?.responses?.some(r=>{try{capture(s,r);return true}catch{return false}});
+ if(taskId(task)==='export-diet'){
+  const receipt=s?.lastExport;
+  return result([
+   [norm(s?.title).includes('نظامك الغذائي')&&qs.length>0,'استطلاع التغذية وأسئلته'],
+   [reply,'رد تدريبي صالح'],
+   [reply&&receipt?.responses===s.responses.length&&receipt?.revision===s.revision&&s.revision>0,'تصدير آخر الردود إلى مصنف']
+  ]);
+ }
  if(taskId(task)==='diet-survey'){
   const water=qs[5];
   return result([

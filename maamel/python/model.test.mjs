@@ -120,3 +120,12 @@ test('serving conversion requires an observed save and checks all hundred cells'
  cells.C7=7;assert.equal(grade(state,'nutrition-scale').score,99);
  state.bookRun.savedBooks=[];assert.equal(grade(state,'nutrition-scale').score,0);
 });
+test('grade-eight assessment follows the arrows, branch boundaries and output rows',()=>{
+ const branch='x=int(input())\ny=int(input())\nif x>y:\n if x-y>5:\n  x=x+y\n else:\n  y=y+x\nelse:\n if y-x>5:\n  y=y+x\n else:\n  x=x+y\nprint(x,y)';
+ const seq='n=int(input())\nif n>2:\n a=0\n b=1\n for i in range(2,n):\n  t=a+b\n  a=b\n  b=t\n print(t)\nelif n==1:\n print(0)\nelse:\n print(1)';
+ const five='a=0\nfor i in range(1,6):\n x=int(input())\n a+=x\n if i%5==0:\n  print(a,x,a/5)';
+ const trace='x=int(input())\ny=int(input())\nz=0\nif x>y:\n z=x+y\n print(z,y,x)\nif x!=0 and y!=0:\n x=x-y\ny=x-y\nz=x+y\nprint(x,y,z)';
+ for(const [id,source] of [['trace-six-three',trace],['branch-diagram',branch],['five-trace',five],['sequence-diagram',seq]])assert.equal(grade({source},id).score,100,id);
+ assert.ok(grade({source:branch.replace('x-y>5','x-y>=5')},'branch-diagram').score<100);
+ assert.ok(grade({source:seq.replace('range(2,n)','range(1,n)')},'sequence-diagram').score<100);
+});

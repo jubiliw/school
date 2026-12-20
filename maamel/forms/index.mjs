@@ -55,7 +55,7 @@ export function mount(host,input,change){
   }
   main.append(el('p','عدد الردود '+s.responses.length));const [,cells]=responseSheet(s)[0],table=el('table');
   for(let r=1;r<=s.responses.length+1;r++){const tr=table.insertRow();for(const k of Object.keys(cells).filter(k=>k.replace(/^[A-Z]+/,'')==='1'))tr.insertCell().textContent=cells[k.slice(0,-1)+r]??''}
-  const wrap=el('div');wrap.style.overflow='auto';wrap.append(table);main.append(wrap,button('فتح الردود في Excel',()=>{downloadWorkbook((s.title||'ردود')+'.xlsx',responseSheet(s));s.exportRevision=s.revision;change(structuredClone(s))}));
+  const wrap=el('div');wrap.style.overflow='auto';wrap.append(table);main.append(wrap,button('فتح الردود في Excel',()=>{downloadWorkbook((s.title||'ردود')+'.xlsx',responseSheet(s));s.exportRevision=s.revision;s.lastExport={revision:s.revision,responses:s.responses.length};change(structuredClone(s))}));
  }
  render();
 }

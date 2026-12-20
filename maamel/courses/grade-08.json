@@ -107,6 +107,13 @@
       "end": 183
     },
     {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "تتبّع المقاطع البرمجية والمخططات الانسيابية",
+      "start": 190,
+      "end": 193
+    },
+    {
       "term": 2,
       "unit": "جمع المعلومات",
       "lesson": "قواعد البيانات والنماذج",
@@ -317,6 +324,26 @@
       "program": "canva",
       "task": "team",
       "page": 104
+    },
+    {
+      "program": "python",
+      "task": "trace-six-three",
+      "page": 190
+    },
+    {
+      "program": "python",
+      "task": "branch-diagram",
+      "page": 191
+    },
+    {
+      "program": "python",
+      "task": "five-trace",
+      "page": 192
+    },
+    {
+      "program": "python",
+      "task": "sequence-diagram",
+      "page": 193
     },
     {
       "program": "python",
@@ -542,6 +569,21 @@
       "program": "python",
       "task": "nutrition-low",
       "page": 182
+    },
+    {
+      "program": "review",
+      "task": "data-fields",
+      "page": 215
+    },
+    {
+      "program": "review",
+      "task": "data-records",
+      "page": 216
+    },
+    {
+      "program": "forms",
+      "task": "export-diet",
+      "page": 214
     },
     {
       "program": "forms",
