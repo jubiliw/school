@@ -44,7 +44,7 @@ export function responseSheet(s){
 export function grade(s,task){
  const qs=Array.isArray(s?.questions)?s.questions:[],[a,b,c,d,e]=qs;
  const norm=v=>String(v||'').replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
- const words=qs.map(q=>norm(q.title)).join(' '),reply=s?.responses?.some(r=>{try{capture(s,r);return true}catch{return false}});
+ const words=qs.map(q=>norm(q.title)).join(' '),reply=s?.responses?.some(r=>{try{return Object.keys(capture(s,r)).length>0}catch{return false}});
  if(taskId(task)==='export-diet'){
   const receipt=s?.lastExport;
   return result([
@@ -67,5 +67,17 @@ export function grade(s,task){
   ]);
  }
  if(taskId(task)==='library-needs')return result([[/مكتب/.test(s?.title),'عنوان المكتبة'],[/كتاب|كتب/.test(words),'بيانات الكتب'],[/طالب|طلاب|طلبة/.test(words),'احتياجات الطلاب'],[/استعار|اعار/.test(words),'قواعد الاستعارة'],[reply,'رد محفوظ']]);
- return result([[qs.length===5&&s?.title?.trim()==='حملة التوعية المدرسية','عنوان النموذج وخمسة أسئلة'],[a?.kind==='text'&&/اسم/.test(norm(a.title))&&a.subtitle?.trim(),'سؤال الاسم مع عنوان فرعي'],[b?.kind==='number'&&/عمر|اعمار/.test(norm(b.title)),'تقييد العمر برقم'],[c?.kind==='choice'&&c.options?.length===3&&/ساع/.test(norm(c.title)),'اختيارات مدة الاستخدام'],[d?.kind==='choice'&&d.options?.length===3&&/استراح/.test(norm(d.title)),'اختيارات فترات الاستراحة'],[e?.kind==='likert'&&e.rows?.length===4&&e.options?.length===3,'مقياس الأعراض'],[reply,'رد صالح'],[reply&&s.exportRevision===s.revision,'تصدير آخر الردود إلى إكسل']]);
+ const canonical=value=>norm(value).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[–—−]/g,'-').replace(/\s+/g,' ').trim();
+ const cover=(items,patterns)=>Array.isArray(items)&&items.length===patterns.length&&patterns.every(pattern=>items.some(value=>pattern.test(canonical(value))));
+ const durations=cover(c?.options,[/اقل من ساعتين/,/(?:2\s*-\s*4|4\s*-\s*2|ساعتين الى اربع)/,/(?:5|خمس) ساعات (?:او )?اكثر/]);
+ const breaks=cover(d?.options,[/كل نصف ساعة/,/^كل ساعة$/,/اكثر من ساعة/]);
+ const symptoms=cover(e?.rows,[/صداع/,/احمرار.*العي/,/رؤية.*مشوشة|تشوش.*الرؤية/,/(?:عنق|رقبة).*كت/]);
+ const severity=cover(e?.options,[/توجد اعراض/,/متوسط/,/شديد/]);
+ return result([[qs.length===5&&s?.title?.trim()==='حملة التوعية المدرسية','عنوان النموذج وخمسة أسئلة'],
+  [a?.kind==='text'&&/اسم/.test(norm(a.title))&&a.subtitle?.trim(),'سؤال الاسم مع عنوان فرعي'],
+  [b?.kind==='number'&&/عمر|اعمار/.test(norm(b.title)),'تقييد العمر برقم'],
+  [c?.kind==='choice'&&durations&&/ساع/.test(norm(c.title)),'فئات ساعات الاستخدام اليومية الواردة في الكتاب'],
+  [d?.kind==='choice'&&breaks&&/استراح/.test(norm(d.title)),'فترات الاستراحة الثلاث'],
+  [e?.kind==='likert'&&symptoms&&severity,'الأعراض الأربعة ودرجات الشدة الثلاث'],
+  [reply,'رد تدريبي محفوظ'],[reply&&s.revision>0&&s.exportRevision===s.revision,'تصدير آخر الردود إلى إكسل']]);
 }

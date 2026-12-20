@@ -1,3 +1,4 @@
+import {libraryLog,gradeLibrary} from './library-project.mjs';
 import {seedGradebook,gradebookChecks} from './gradebook-seven.mjs';
 import {worksheets} from './workbook.mjs';
 import {forecast} from './forecast.mjs';
@@ -43,13 +44,18 @@ export const tasks=[
  {id:'park-budget',title:'تحليل ميزانية الحديقة',page:241,instructions:'اختر خمسة عناصر من دليل G:I واكتب أسماءها وكمياتها في A2:B6. احسب المساحات ونسبها والتكاليف، ومساحة الحديقة في C7 وتكلفتها في E7. قارن النتائج بالميزانية ٥٧٠٠٠ ريال وبالمساحة المطلوبة. لدراسة إمكانية تحقيق الشرطين احسب في E9 أقل تكلفة نظرية لتغطية الحديقة باستخدام أقل سعر للمتر.'},
  {id:'mixed-copy',title:'نسخ صيغ المراجع',page:264,instructions:'انسخ D2 إلى D3، ثم C4 إلى B4، ثم E2 إلى E3. لاحظ ما يبقى ثابتًا في الصيغة والنتيجة.'},
  {id:'equipment-order',title:'طلب أجهزة لمعمل الحاسب',page:268,instructions:'اجمع أسعار الأجهزة وملحقاتها. أدخل المنتجات والمتاجر وتواريخ انتهاء الضمان. اجعل الخصم مبلغًا بالريال لكل قطعة. احسب السعر النهائي بعد الخصم وإجمالي الكمية بالصيغ، وافصل اليوم والشهر والسنة من تاريخ الضمان المكتوب بصيغة DD/MM/YYYY.'},
+ {id:'numeric-order',title:'الأقواس وأولوية الحساب',page:232,instructions:'اكتب وصف الحساب في A1. في A2 ربّع 2000 واقسم الناتج على 2000، ثم اطرح 1999 وارفع الفرق كله إلى الأس 2000. استخدم الأقواس كما في ص233.'},
+ {id:'reference-order',title:'إعادة الحساب بمراجع الخلايا',page:234,instructions:'أدخل 2 و3 و5 و7 في A2 حتى D2 على الترتيب. في B6 احسب ‎=((C2^A2)-(D2^B2))+((B2/A2)*A2)^2‎. اختبر الصيغة بتغيير أحد المدخلات ثم أعد قيم الكتاب.'},
+ {id:'surface-percent',title:'مساحة الماء واليابسة',page:236,instructions:'أدخل مساحات الماء واليابسة والإجمالي في B3 وC3 وD3: 15047.83 و2134912.17 و2149960. في B4 وC4 احسب حصة كل مساحة من الإجمالي ثم اعرض النتيجتين كنسبتين بمنزلتين عشريتين كما في ص237–238.'},
+ {id:'powers-table',title:'جدول القوى',page:239,instructions:'في النطاق A2:B4 أدخل أزواج الأساس والأس: (12، 2)، (3، 5)، (5، 2). احسب النتائج في C2:C4 بالرمز ^ أو بدالة POWER.'},
  {id:'subject-votes',title:'استبيان المادة المفضلة',page:240,instructions:'أدخل أعداد الأصوات للرياضيات والفيزياء والأدب والتاريخ واللغة العربية بالترتيب: 192، 100، 52، 178، 100. احسب المجموع في H3 وحصة كل مادة في B4:F4 ونسّقها كنسب مئوية.'},
  {id:'date-parts',title:'استخراج أجزاء التاريخ',page:263,instructions:'استخرج اليوم والشهر والسنة من تواريخ العمود A بالدوال النصية. ابدأ في B2:D2 ثم استخدم التعبئة لأسفل حتى الصف 10.'},
  {id:'density-data',title:'من بيانات السكان إلى معلومات',page:216,instructions:'أدخل في B2 عدد السكان 11004000 وفي B3 المساحة 131000 كم². احسب بصيغتين الكثافة في B4 والمساحة بالمتر المربع للفرد في B5. صنّف كل قيمة في C2:C5 بكتابة بيانات أو معلومات.'},
  {id:'survey-sort',title:'فرز الردود على مستويين',page:221,instructions:'في جدول الردود التدريبي، اختر العمر للفرز تصاعديًا ثم الاسم بالكامل من أ إلى ي عند تساوي العمر. تأكد من بقاء كل اسم مع عمره.'},
  {id:'survey-contains',title:'تصفية الأسماء التي تحتوي على أحمد',page:222,instructions:'افتح سهم حقل الاسم بالكامل واختر تصفية مخصصة. استخدم «يحتوي على» لعرض كل سجل يرد فيه الاسم أحمد في أي موضع.'},
  {id:'nutrition-filter',title:'فرز جدول التغذية وتصفيته',page:225,instructions:'استورد G8.S1.1.2_Nutrition_Table.xlsx وحوّل النطاق إلى جدول. جرّب تصفية الأطعمة الخمسة وفرز البوتاسيوم تنازليًا. امسح التصفية ثم افرز حسب الكربوهيدرات ثم الماء، وطبّق شرطي البوتاسيوم أكبر من ٢٠٠ والصوديوم أقل من ١٠٠. يفحص التصحيح آخر حالة للجدول.'},
- {id:'library-records',title:'قاعدة بيانات مكتبة المدرسة',page:227,instructions:'أنشئ جدولًا لبيانات المكتبة يتضمن عناوين الكتب وبيانات الاستعارة باستخدام أسماء تجريبية. جرّب الفرز والتصفية للإجابة عن أسئلتك الخمسة. يراجع المعلم تصميم الجداول والأسئلة والإجابات.'},
+ {id:'library-design',title:'تصميم جداول المكتبة',page:226,instructions:'استخدم نتائج الاستطلاع لتحديد جداول الكتب والطلبة والاستعارة. أنشئ ورقة مسماة لكل جدول واختر أسماء الحقول، ثم نسّق كل نطاق كجدول.'},
+ {id:'library-records',title:'قاعدة بيانات مكتبة المدرسة',page:227,instructions:'أنشئ جدولًا لبيانات المكتبة يتضمن عناوين الكتب وبيانات الاستعارة باستخدام أسماء تجريبية. جرّب الفرز والتصفية للإجابة عن أسئلتك الخمسة. في ورقة «أسئلة المكتبة» اكتب في الصفوف 2–6 أسئلتك، واسم ورقة الجدول لكل سؤال وإجابته. يراجع المعلم مضمون الإجابات.'},
  {id:'crop-production',title:'مشروع الإنتاج الزراعي في المملكة',page:252,instructions:'اجمع بيانات إنتاج محصولين أو أكثر من مصدر موثوق. ضع أسماء المحاصيل في A والكميات في B ابتداءً من الصف الثاني، وحدد فترة الإنتاج ووحدة القياس. احسب مجموع الكميات ومتوسطها بالدوال، ثم أنشئ نوعين من المخططات لمقارنة الإنتاج.'},
  {id:'city-population-plan',title:'جدول التحضير لعرض المدن',page:269,instructions:'اختر خمس مدن من الرياض وجدة ومكة والمدينة المنورة والدمام وتبوك وأبها وبريدة. اكتب أسماءها في A2:A6 وتعداد كل مدينة في B2:B6 بعد البحث، ثم استخدم الجدول عند إعداد العرض ص270. يراجع المعلم مصادر الأرقام.'},
  {id:'exam-line',title:'مخطط درجات الاختبارين',page:245,instructions:'حدد A1:C5 ثم أدرج مخططًا خطيًا بدرجات الاختبارين. سمّه الدرجات ثم عدّل تصميمه لإظهار قيم الدرجات كما في ص247.'},
@@ -110,6 +116,11 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='surface-percent'||id==='powers-table'||id==='reference-order'){
+  const labels=id==='surface-percent'?{A1:'المملكة العربية السعودية',B2:'مساحة سطح الماء (كم²)',C2:'مساحة سطح اليابسة (كم²)',D2:'المساحة الإجمالية (كم²)',A4:'النسبة المئوية'}:
+   id==='powers-table'?{A1:'الأساس',B1:'الأس',C1:'النتيجة'}:{A1:'الرقم أ',B1:'الرقم ب',C1:'الرقم ج',D1:'الرقم د',A6:'حساب الصيغة باستخدام مراجع الخلية'};
+  for(const [address,raw] of Object.entries(labels))cells[address]={raw};
+ }
  if(id==='density-data'){
   ['المقياس','القيمة','التصنيف'].forEach((label,i)=>cells['ABC'[i]+'1']={raw:label});
   ['عدد السكان','المساحة (كم²)','عدد السكان لكل كم²','المساحة للفرد (م²)'].forEach((label,i)=>cells['A'+(i+2)]={raw:label});
@@ -230,7 +241,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -284,6 +295,14 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  function atom(){
   const t=tokens[pos++];
   if(t?.startsWith('"')&&t.endsWith('"')&&t.length>=2)return t.slice(1,-1).replace(/""/g,'"');
+  if(t==='POWER'){
+   if(tokens[pos++]!=='(')throw error.value;
+   const base=sum();
+   if(![',',';'].includes(tokens[pos++]))throw error.value;
+   const exponent=sum();
+   if(tokens[pos++]!==')'||typeof base!=='number'||typeof exponent!=='number')throw error.value;
+   return base**exponent;
+  }
   if(t==='IF'){
    if(tokens[pos++]!=='(')throw error.value;
    const left=sum();let op=tokens[pos++];
@@ -375,6 +394,22 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='numeric-order'){
+  const expression=arabicDigits(String(cells.A2?.raw||'')).replace(/\s/g,'');
+  return result([[!!cells.A1?.raw?.trim(),'وصف الحساب'],[evaluate(cells,'A2')===1&&expression.includes('2000^2/2000')&&expression.includes('-1999')&&expression.endsWith('^2000'),'تنفيذ الحساب بالأقواس والأسس']]);
+ }
+ if(id==='reference-order'){
+  const refs=['A2','B2','C2','D2'];
+  return result([[refs.every((a,i)=>evaluate(cells,a)===[2,3,5,7][i]),'الأعداد الأربعة'],
+   [formulaWorks(cells,'B6',refs,([a,b,c,d])=>c**a-d**b+((b/a)*a)**2),'صيغة تعتمد على مراجع المدخلات']]);
+ }
+ if(id==='surface-percent'){
+  return result([[[['B3',15047.83],['C3',2134912.17],['D3',2149960]].every(([a,n])=>evaluate(cells,a)===n),'مساحات الكتاب'],
+   ...['B','C'].map(col=>[formulaWorks(cells,col+'4',[col+'3','D3'],([part,total])=>part/total),'حساب الحصة في '+col+'4']),
+   [['B4','C4'].every(a=>cells[a]?.numberStyle==='percent'&&cells[a]?.decimals===2),'النسبة بمنزلتين عشريتين']]);
+ }
+ if(id==='powers-table')return result([[[2,3,4].every((r,i)=>evaluate(cells,'A'+r)===[12,3,5][i]&&evaluate(cells,'B'+r)===[2,5,2][i]),'القيم الأصلية'],
+  ...[2,3,4].map(r=>[formulaWorks(cells,'C'+r,['A'+r,'B'+r],([a,b])=>a**b),'قوة مرتبطة بخلايا الصف '+r])]);
  if(id==='density-data'){
   const inputs=['B2','B3'];
   return result([[evaluate(cells,'B2')===11004000&&evaluate(cells,'B3')===131000,'قِيَم الكتاب'],
@@ -643,12 +678,12 @@ export function grade(state,task){
   }
   return result(checks);
  }
- if(['nutrition-filter','library-records'].includes(id)){
+ if(id==='library-design'||id==='library-records')return gradeLibrary(state?.body,id==='library-design');
+ if(id==='nutrition-filter'){
   const table=state?.body?.table,b=bounds(table?.source);if(!b)return result([[false,'تنسيق البيانات كجدول بعناوين']]);
   const cols=Array.from({length:b.right.charCodeAt(0)-b.left.charCodeAt(0)+1},(_,i)=>String.fromCharCode(b.left.charCodeAt(0)+i));
   const find=regex=>cols.find(c=>regex.test(String(evaluate(cells,c+b.top))));
   const data=Array.from({length:b.bottom-b.top},(_,i)=>i+1+b.top).filter(r=>cols.some(c=>String(evaluate(cells,c+r)).trim()));
-  if(id==='library-records')return result([[!!find(/عنوان|كتاب|كتب/),'حقل الكتاب'],[!!find(/طالب|مستعير|استعار|إعار/),'بيانات الاستعارة'],[data.length>=2,'سجلات بيانات تجريبية'],[data.some(r=>rowVisible(state.body,r))&&data.some(r=>!rowVisible(state.body,r)),'تصفية السجلات للإجابة عن سؤال']]);
   const k=find(/بوتاسيوم/),na=find(/صوديوم/),carb=find(/كربوهيدرات/),water=find(/الماء|ماء/),f=table.filters||{};
   return result([[data.length>1&&!!k&&!!na,'حقول التغذية والسجلات'],[carb&&water&&table.sortLevels?.[0]?.col===carb&&table.sortLevels?.[1]?.col===water,'الفرز حسب الكربوهيدرات ثم الماء'],[k&&f[k]?.operator==='greater'&&f[k].value===200,'شرط البوتاسيوم'],[na&&f[na]?.operator==='less'&&f[na].value===100,'شرط الصوديوم']]);
  }

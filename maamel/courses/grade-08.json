@@ -627,8 +627,33 @@
     },
     {
       "program": "sheets",
+      "task": "library-design",
+      "page": 226
+    },
+    {
+      "program": "sheets",
       "task": "library-records",
       "page": 227
+    },
+    {
+      "program": "sheets",
+      "task": "numeric-order",
+      "page": 232
+    },
+    {
+      "program": "sheets",
+      "task": "reference-order",
+      "page": 234
+    },
+    {
+      "program": "sheets",
+      "task": "surface-percent",
+      "page": 236
+    },
+    {
+      "program": "sheets",
+      "task": "powers-table",
+      "page": 239
     },
     {
       "program": "sheets",
