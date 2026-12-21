@@ -31,10 +31,11 @@ self.onmessage=async({data})=>{
   const next=JSON.parse(json);if(JSON.stringify({...books,[name]:next}).length>240000)throw Error('تجاوز المصنف مساحة الحفظ');books[name]=next;changed.add(name);
  };
  Sk.builtinFiles.files['src/lib/_maamel_book.js']='var $builtinmodule=function(){return {read_books:new Sk.builtin.func(function(){return Sk.ffi.remapToPy(self.maamelBookRead())}),store_book:new Sk.builtin.func(function(n,v){self.maamelBookStore(n.v,JSON.stringify(Sk.ffi.remapToJs(v)));return Sk.builtin.none.none$})}};';
- const texts=Object.assign(Object.create(null),data.textFiles||{}),filesRead=new Set();let fileChanged=false;
+ const texts=Object.assign(Object.create(null),data.textFiles||{}),filesRead=new Set(),opened=[];let fileChanged=false;
  const nameOK=n=>typeof n==='string'&&/^[^/\\:\x00-\x1f]{1,76}\.txt$/i.test(n);
  self.maamelLoadText=(name,mode)=>{
   if(!nameOK(name))throw new Sk.builtin.IOError('استخدم اسم ملف نصي داخل مساحة المعمل');
+  if(opened.length<256)opened.push([name,mode]);
   if(mode==='r'){if(!Object.hasOwn(texts,name))throw new Sk.builtin.IOError('ملف غير موجود: '+name);filesRead.add(name);}
   else{
    if(!Object.hasOwn(texts,name)&&Object.keys(texts).length>=24)throw new Sk.builtin.IOError('تجاوز عدد الملفات');
@@ -70,6 +71,6 @@ self.onmessage=async({data})=>{
    finally{busy=false;}
   };
  }
- self.postMessage({done:true,interactive,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],...(changed.size?{books,savedBooks:[...changed]}:{}),...(tkEvents.length?{tkEvents}:{}),...(events.length?{drawing:events}:{})})}
+ self.postMessage({done:true,interactive,...(fileChanged?{textFiles:texts}:{}),filesRead:[...filesRead],opened,...(changed.size?{books,savedBooks:[...changed]}:{}),...(tkEvents.length?{tkEvents}:{}),...(events.length?{drawing:events}:{})})}
  catch(error){self.postMessage({error:String(error),done:true})}
 };

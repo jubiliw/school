@@ -78,7 +78,7 @@ export function mount(host,state,change,lang){
     }
     if(data.done&&!data.error&&runSource===source.value){
      if(data.textFiles){state.textFiles=data.textFiles;refreshTexts();}
-     if(data.filesRead?.length||data.textFiles){state.fileRun={source:runSource,read:data.filesRead,output:output.textContent.slice(0,16000)};sync();}
+     if(data.filesRead?.length||data.textFiles){state.fileRun={source:runSource,read:data.filesRead,opened:data.opened,output:output.textContent.slice(0,16000)};sync();}
     }
     if(data.done){
      if(!data.error&&Object.keys(state.books||{}).length&&runSource===source.value){state.bookRun={source:runSource,savedBooks:data.savedBooks??[],output:output.textContent.slice(0,16000)};sync()}

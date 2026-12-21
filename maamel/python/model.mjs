@@ -1,3 +1,5 @@
+import {fileTasks,gradeTextTask,seedText} from './ninth-files.mjs';
+import {dictionaryTasks,gradeDictionary} from './ninth-dictionaries.mjs';
 import {tkTasks,gradeTk} from './tk-tasks.mjs';
 import {ninthSequences,gradeSequence} from './ninth-sequences.mjs';
 import {traceTurtle,rectangle} from './turtle-check.mjs';
@@ -13,6 +15,7 @@ const loopExamples={
  'break-pairs':[[1,0],[2,0],[2,1]]
 };
 export const tasks=[
+ ...fileTasks,...dictionaryTasks,
  ...tkTasks,
  ...ninthSequences.map(t=>[t.id,t.title,t.page,t.instructions]),
  ["trace-six-three", "إكمال مقطع جدول التتبّع", 190, "أكمل فراغات المقطع في ص190. شغّله بالقيمتين 6 و3، وتحقق من سطري المخرجات ومن قيم x وy وz النهائية."],
@@ -98,9 +101,11 @@ export const tasks=[
  ['marks-average','متوسط درجات ثلاث مواد',151,'اقرأ ثلاث درجات ثم اطبع المتوسط الحسابي.'],
  ['device-payments','مشروع أقساط الجهاز',161,'اقرأ سعري الجهاز والملحقات، ثم اطبع المجموع والدفعة المقدمة (٣٠٪) وقيمة كل قسط من الأقساط الستة.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
-export const initial=()=>({name:'main.py',source:'',stdin:''});
+export const initial=task=>({name:'main.py',source:'',stdin:'',...seedText(task)});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ const file=gradeTextTask(s,id);if(file)return file;
+ const dictionary=gradeDictionary(s?.source,id);if(dictionary)return dictionary;
  const tk=gradeTk(s,id);if(tk)return tk;
  const sequence=ninthSequences.find(t=>t.id===id);if(sequence)return gradeSequence(s?.source,sequence);
  if(['trace-six-three','branch-diagram','five-trace','sequence-diagram'].includes(id)){

@@ -2,6 +2,7 @@ import {el,button,field,select} from '../office-common/ui.mjs';
 import {initial,placeOrder,readProject} from './model.mjs';
 export function mount(host,input,onChange){
  const store=structuredClone(input||initial());
+ store.trash??=[];
  let tab='Local',page=0,productId=null,message='';
  const panels=['Local','الصفحات','التصنيفات','المنتجات','الطلبات','زيارة المتجر'];
  const save=()=>onChange(structuredClone(store));
@@ -25,7 +26,7 @@ export function mount(host,input,onChange){
  }
  function status(text){host.querySelector('output').textContent=text;}
  function update(fn){fn();save();draw();}
- function renderPage(p){main.append(el('h2',p.title));if(p.image){const img=el('img');img.src=p.image;img.alt=p.title;main.append(img);}main.append(el('p',p.body));}
+ function renderPage(p){main.append(el('h2',p.title));if(p.image){const img=el('img');img.src=p.image;img.alt=p.title;if(p.wide){img.style.width='100%';img.style.maxWidth='100%';img.style.height='auto';}main.append(img);}const paragraph=el('p',p.body);if(p.bold)paragraph.style.fontWeight='bold';main.append(paragraph);}
  function draw(){
   const root=el('section',null,'localwp'),top=el('header'),nav=el('nav'),body=el('div');
   main=el('main');root.dir='rtl';host.replaceChildren(root);
@@ -50,7 +51,20 @@ export function mount(host,input,onChange){
    store.pages.forEach((p,i)=>main.append(button(p.title,()=>{page=i;draw();})));
    main.append(button('أضف صفحة',()=>{if(store.pages.length>=12)return status('بلغت حد الصفحات.');update(()=>{page=store.pages.push({title:'صفحة جديدة',body:'',image:''})-1;});}));
    const p=store.pages[page],title=inputField('العنوان',p.title),body=inputField('محتوى الصفحة',p.body,true),image=imageField(p.image);
-   main.append(button('تحديث',()=>{if(!title.value.trim()||image()===null)return;update(()=>Object.assign(p,{title:title.value.trim(),body:body.value,image:image()}));}));
+   const wide=el('input'),bold=el('input');wide.type=bold.type='checkbox';wide.checked=Boolean(p.wide);bold.checked=Boolean(p.bold);
+   main.append(field('عرض واسع للصورة',wide),field('فقرة عريضة',bold));
+   if(page>0)main.append(button('نقل الصفحة إلى سلة المهملات',()=>{
+    if(store.trash.length>=12)return status('سلة المهملات ممتلئة. استعد صفحة أولًا.');
+    update(()=>{store.trash.push(...store.pages.splice(page,1));page=0;});
+   }));
+   if(store.trash.length){
+    const bin=el('details');bin.append(el('summary','سلة المهملات'));
+    store.trash.forEach((removed,i)=>bin.append(button('استعادة '+removed.title,()=>{
+     if(store.pages.length>=12)return status('بلغت حد الصفحات.');
+     update(()=>{store.pages.push(...store.trash.splice(i,1));page=store.pages.length-1;});
+    })));main.append(bin);
+   }
+   main.append(button('تحديث',()=>{if(!title.value.trim()||image()===null)return;update(()=>Object.assign(p,{title:title.value.trim(),body:body.value,image:image(),bold:bold.checked,wide:wide.checked}));}));
   }else if(tab==='التصنيفات'){
    const category=inputField('اسم التصنيف','');main.append(button('إضافة تصنيف',()=>{const v=category.value.trim();if(v&&!store.categories.includes(v)&&store.categories.length<32)update(()=>store.categories.push(v));}));
    for(const c of store.categories)main.append(el('p',c));

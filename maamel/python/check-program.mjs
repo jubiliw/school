@@ -1,6 +1,7 @@
 // Replay the input, arithmetic, assignment and output statements taught in these activities.
 const fail=()=>{throw Error('unsupported');};
 const scalar=value=>['string','number','boolean'].includes(typeof value);
+const dictValue=v=>scalar(v)||(Array.isArray(v)&&v.length<=200&&v.every(scalar));
 export function replay(source,inputs){
  if(typeof source!=='string'||source.length>12000)fail();
  const globals=new Map(),mathModule=Symbol('math');
@@ -30,7 +31,7 @@ export function replay(source,inputs){
     const dictionary=new Map();
     while(tokens[i]!=='}'){
      const key=expr();eat(':');const value=expr();
-     if(!scalar(key)||!scalar(value)||dictionary.size>=200)fail();
+     if(!scalar(key)||!dictValue(value)||dictionary.size>=200)fail();
      dictionary.set(key,value);
      if(tokens[i]!==',')break;i++;
     }
@@ -100,14 +101,16 @@ export function replay(source,inputs){
     fail();
    }
    let value=read(t);
-   while(tokens[i]==='['){if(value instanceof Map){eat('[');const key=expr();eat(']');if(!value.has(key))fail();value=value.get(key);}else value=value[subscript(value)];}
+   while(tokens[i]==='['){if(value instanceof Map){eat('[');const key=expr();eat(']');if(!value.has(key))fail();trace.add('dict-index');value=value.get(key);}else value=value[subscript(value)];}
    if(Array.isArray(value)&&tokens[i]==='.'){
     eat('.');eat('count');const args=argumentsList();if(args.length!==1)fail();
     trace.add('list.count');return value.filter(item=>item===args[0]).length;
    }
    if(value instanceof Map&&tokens[i]==='.'){
     eat('.');const method=tokens[i++],args=argumentsList();
+    if(method==='get'&&args.length>=1&&args.length<=2){trace.add('dict.get');return value.has(args[0])?value.get(args[0]):args[1]??null;}
     if(args.length||!['keys','values'].includes(method))fail();
+    trace.add('dict.'+method);
     return [...value[method]()];
    }
    return value;
@@ -162,14 +165,26 @@ export function replay(source,inputs){
     if(['end','sep'].includes(tokens[i])&&tokens[i+1]==='='){const key=tokens[i];i+=2;const value=expr();if(typeof value!=='string')fail();if(key==='end')end=value;else sep=value}
     else args.push(expr());
     if(tokens[i]!==',')break;i++;
-   }eat(')');lines.push(args.map(v=>v instanceof Map?new Map(v):Array.isArray(v)?[...v]:v));output+=args.join(sep)+end;if(output.length>30000)fail();
+   }eat(')');lines.push(structuredClone(args));output+=args.join(sep)+end;if(output.length>30000)fail();
+  }
+  else if(tokens[0]==='del'){
+   i++;const name=tokens[i++],seq=read(name);
+   if(tokens[i]==='['&&seq instanceof Map){eat('[');const key=expr();eat(']');if(!seq.delete(key))fail();trace.add('dict.delete');}
+   else scope(name).delete(name);
   }
   else if(tokens[0]==='return'){if(!calls)fail();i++;const value=expr();if(i!==tokens.length)fail();throw {tag:returned,value}}
   else if(tokens[1]==='('){expr();}
   else if(tokens[1]==='['||tokens[1]==='.'){
    const seq=read(tokens[i++]);if(seq instanceof Map){
-    if(tokens[i]==='['){eat('[');const key=expr();eat(']');eat('=');const value=expr();if(!scalar(key)||!scalar(value)||seq.size>=200)fail();seq.set(key,value);}
-    else{eat('.');eat('clear');if(argumentsList().length)fail();seq.clear();}
+    if(tokens[i]==='['){eat('[');const key=expr();eat(']');eat('=');const value=expr();if(!scalar(key)||!dictValue(value)||(!seq.has(key)&&seq.size>=200))fail();seq.set(key,value);trace.add('dict.set');}
+    else{
+     eat('.');const method=tokens[i++],args=argumentsList();
+     if(method==='clear'&&!args.length)seq.clear();
+     else if(method==='update'&&args.length===1&&args[0] instanceof Map){
+      for(const [key,value] of args[0]){if(!seq.has(key)&&seq.size>=200)fail();seq.set(key,value);}
+     }else fail();
+     trace.add('dict.'+method);
+    }
    }
    else if(!Array.isArray(seq)||Object.isFrozen(seq))fail();
    else if(tokens[i]==='['){const n=subscript(seq);eat('=');const v=expr();if(Array.isArray(v))fail();seq[n]=v;trace.add('set-index');}
@@ -189,11 +204,19 @@ export function replay(source,inputs){
   if(i!==tokens.length)fail();
  }
  const stopLoop=Symbol('break');
- const program=[];
+ const program=[];let balance=0;
  for(const raw of source.replace(/\r/g,'').split('\n')){
   const line=raw.trim();if(!line||line.startsWith('#'))continue;
-  program.push({line,indent:raw.match(/^\s*/)[0].replace(/\t/g,'        ').length});
+  const lexemes=line.match(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#.*|[^"'#]+/g)||[];
+  const code=lexemes.filter(t=>!t.startsWith('#')).join('').trim();
+  if(balance)program.at(-1).line+=' '+code;
+  else program.push({line:code,indent:raw.match(/^\s*/)[0].replace(/\t/g,'        ').length});
+  for(const t of lexemes)if(!/^["'#]/.test(t))for(const ch of t){
+   if('([{'.includes(ch))balance++;else if(')]}'.includes(ch))balance--;
+   if(balance<0||balance>64)fail();
+  }
  }
+ if(balance)fail();
  function block(start,end,indent,depth,inLoop=false){
   if(depth>12)fail();
   for(let k=start;k<end;){

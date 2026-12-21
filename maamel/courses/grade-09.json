@@ -613,6 +613,101 @@
       "program": "python",
       "task": "canvas-click-lines",
       "page": 182
+    },
+    {
+      "program": "python",
+      "task": "input-map",
+      "page": 186
+    },
+    {
+      "program": "python",
+      "task": "gulf-capitals",
+      "page": 187
+    },
+    {
+      "program": "python",
+      "task": "student-subjects",
+      "page": 188
+    },
+    {
+      "program": "python",
+      "task": "update-ids",
+      "page": 189
+    },
+    {
+      "program": "python",
+      "task": "gulf-views",
+      "page": 189
+    },
+    {
+      "program": "python",
+      "task": "delete-country",
+      "page": 190
+    },
+    {
+      "program": "python",
+      "task": "deposit-demo",
+      "page": 192
+    },
+    {
+      "program": "python",
+      "task": "nested-positions",
+      "page": 196
+    },
+    {
+      "program": "python",
+      "task": "nested-rows",
+      "page": 197
+    },
+    {
+      "program": "python",
+      "task": "nested-numbers",
+      "page": 198
+    },
+    {
+      "program": "python",
+      "task": "read-lines",
+      "page": 204
+    },
+    {
+      "program": "python",
+      "task": "append-line",
+      "page": 205
+    },
+    {
+      "program": "python",
+      "task": "overwrite-text",
+      "page": 206
+    },
+    {
+      "program": "python",
+      "task": "write-cities",
+      "page": 206
+    },
+    {
+      "program": "python",
+      "task": "cities-readlines",
+      "page": 208
+    },
+    {
+      "program": "python",
+      "task": "grades-summary-file",
+      "page": 210
+    },
+    {
+      "program": "localwp",
+      "task": "rename-site",
+      "page": 241
+    },
+    {
+      "program": "localwp",
+      "task": "organize-pages",
+      "page": 246
+    },
+    {
+      "program": "localwp",
+      "task": "home-cover",
+      "page": 248
     }
   ]
 }

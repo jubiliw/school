@@ -3,6 +3,9 @@ import {replay} from './check-program.mjs';
 const grades=[89,88,98,95];
 const angle=Math.PI/3;
 export const ninthSequences=[
+ {id:'nested-positions',page:196,title:'فهرسة قائمة تحتوي على قائمة',instructions:'عرّف القائمة ["a","b",["c","d"],"e","f"]. اطبع طولها، ثم العنصر ذا الفهرس 3، ثم العنصر ذا الفهرس −3.',expected:[5,'e',['c','d']],operations:['len','index','index-negative']},
+ {id:'nested-rows',page:197,title:'القراءة من صفوف متعددة',instructions:'أنشئ القائمة [[1,2],["c","d"],[15,62,79]]. اطبع كل صف ثم عناصره كلًا في سطر حسب ترتيب الصفوف.',expected:[[1,2],1,2,['c','d'],'c','d',[15,62,79],15,62,79],operations:['index']},
+ {id:'nested-numbers',page:198,title:'المرور على شبكة الأعداد',instructions:'استخدم حلقتين متداخلتين لقراءة صفوف القائمة [[1,2,3],[4,5,6],[7,8,9]] وطباعة كل عدد منفردًا من 1 إلى 9.',expected:[1,2,3,4,5,6,7,8,9],operations:['nested-for']},
  {id:'fruit-indices',page:136,title:'فهارس الفاكهة وتعديل عنصر',instructions:'ابدأ بقائمة apple وorange وbanana. اطبع العنصر الثالث ثم غيّر الثاني إلى grape واطبعه. استخدم الفهارس السالبة لطباعة العنصر الأخير ثم الذي قبله.',expected:['banana','grape','banana','grape'],operations:['index','index-negative','set-index']},
  {id:'grade-statistics',page:137,title:'عدد الدرجات ومجموعها وحدودها',instructions:'استخدم القائمة [89,88,98,95]. اطبع عدد الدرجات ثم مجموعها ثم أعلى درجة وأقل درجة، كل نتيجة في سطر باستخدام الدالة المناسبة.',expected:[4,370,98,88],operations:['len','sum','max','min']},
  {id:'grades-extend',page:139,title:'الإضافة إلى نهاية قائمة الدرجات',instructions:'أنشئ قائمة 89 و88 و98 و95. أضف إليها 100 ثم 73 باستدعاء append لكل درجة واطبع القائمة بعد الإضافتين.',expected:[[...grades,100,73]],operations:['list.append']},
