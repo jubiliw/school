@@ -21,6 +21,8 @@ const prompts = {
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
 export const tasks = [
+  {id:'optimize-drive',title:'تحسين القرص الثابت',page:281,instructions:'من مستكشف الملفات افتح هذا الكمبيوتر الشخصي ثم خصائص القرص المحلي وأدواته. افحص توزيع أجزاء الملفات، وشغّل التحسين ثم قارن ترتيبها.'},
+  {id:'adapter-auto',title:'ضبط عنوان الشبكة تلقائيًا',page:287,instructions:'من إعدادات الشبكة افتح خصائص IPv4 لمحول Ethernet. اختر الحصول على عنوان IP وخادم DNS تلقائيًا ثم احفظ الإعدادات وتحقق من حالة الاتصال.'},
   {id:'frozen-process',title:'إنهاء برنامج لا يستجيب',page:279,instructions:'افتح مدير المهام من قائمة شريط المهام أو بالاختصار Ctrl+Shift+Esc. حدّد البرنامج الذي لا يستجيب وأنهِ مهمته مع إبقاء البرامج الأخرى قيد التشغيل.'},
   {id:'edge-smartscreen',title:'تشغيل الحماية المستندة إلى السمعة',page:34,instructions:'افتح إعدادات النظام ثم التحديث والأمان. من أمن Windows افتح التحكم في التطبيقات والمستعرض، ثم إعدادات الحماية حسب السمعة. شغّل SmartScreen لـ Microsoft Edge.'},
   {id:'photo-scan',title:'معاينة صورة ومسحها وحفظها',page:106,instructions:'من بدء افتح الفاكس والمسح الضوئي. اختر صورة من جهازك بدل ورقة الماسح، ثم عاينها وامسحها بصيغة JPG واحفظها باسم في المستندات.'},
@@ -280,7 +282,11 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='frozen-process'){
+  if(task==='optimize-drive'){
+    add('تحسين القرص المحلي',s.settings.driveOptimized===true)
+  }else if(task==='adapter-auto'){
+    add('عنوان IP تلقائي',s.settings.autoIP===true);add('خادم DNS تلقائي',s.settings.autoDNS===true)
+  }else if(task==='frozen-process'){
     add('إنهاء البرنامج المتوقف وحده',s.endedProcesses?.length===1&&s.endedProcesses[0]==='viewer');
   }else if(task==='edge-smartscreen'){
     add('تشغيل SmartScreen لمتصفح Edge',s.settings.edgeSmartScreen===true)

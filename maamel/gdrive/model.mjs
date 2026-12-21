@@ -1,4 +1,7 @@
 export const tasks=[
+ {id:'drive-upload-download',page:296,title:'رفع مستند وتنزيل نسخة منه',instructions:'أنشئ مجلدًا وارفع داخله مستندًا باستخدام اختيار الملف أو إسقاطه. افتح المستند ونزّل نسخة من الملف الأصلي.'},
+ {id:'drive-share-folder',page:300,title:'تحديد دور كل مستلم',instructions:'أنشئ مجلدًا، وشاركه داخل المعمل مع الزميل الأول بدور مشاهد والثاني بدور معلّق. احفظ رسالة توضّح الغرض من المشاركة.'},
+ {id:'drive-remove-access',page:304,title:'إزالة الوصول من مستند مشترك',instructions:'افتح ملف خطة الفريق وراجع صلاحياته. أزل وصول الزميل الأول فقط، واحتفظ بدور الزميل الثاني كمحرر.'},
  {id:'park',title:'مراجعة مستند حديقة الملك سلمان',page:308,instructions:'ارفع مستند الحديقة، وشاركه مع زميلين بدور محرر. أدرج صورًا مختلفة وأضف تعليقات داخل مساحة العمل التدريبية.'},
  {id:'network',title:'مجلد مشكلات الاتصال بالإنترنت',page:309,instructions:'أنشئ مجلد مشكلات الاتصال بالإنترنت. شاركه للتحرير وارفع إليه التقارير. راجع الملفات واحتفظ بثلاثة مستندات عن المشكلات وحلولها.'}
 ];
@@ -8,6 +11,7 @@ export function initial(task){
   id:'national-day',name:'G10.S1.2.1_Saudi_Unification_day',shared:true,body:'',author:'المعلم',parent:null,
   access:Object.fromEntries(peers.map(p=>[p,'محرر'])),comments:[],images:[]
  }]:[];
+ if(task==='drive-remove-access')files.push({id:'team-plan',name:'خطة الفريق.txt',body:'خطة عمل الفريق',parent:null,access:{[peers[0]]:'محرر',[peers[1]]:'محرر'},author:'المالك',comments:[],images:[]});
  return {folders:[],files};
 }
 export const peers=['زميل ١','زميل ٢','زميل ٣'];
@@ -18,6 +22,18 @@ export function permission(s,item,user){
 }
 export function grade(s,id){
  const files=Array.isArray(s?.files)?s.files:[],folders=Array.isArray(s?.folders)?s.folders:[];
+ if(id==='drive-remove-access'){
+  const item=files.find(f=>f.id==='team-plan');
+  return {score:item&&!permission(s,item,peers[0])&&permission(s,item,peers[1])==='محرر'?100:0,feedback:'راجع الوصول الفعلي للزميلين بعد التعديل.'};
+ }
+ if(id==='drive-upload-download'){
+  const matches=files.filter(f=>f.data&&folders.some(dir=>dir.id===f.parent));
+  return {score:matches.some(f=>f.downloaded)?100:matches.length?50:0,feedback:'ارفع مستندًا داخل المجلد ثم نزّل الأصل.'};
+ }
+ if(id==='drive-share-folder'){
+  const scores=folders.map(f=>[f.access?.[peers[0]]==='مشاهد',f.access?.[peers[1]]==='معلّق',Boolean(f.shareMessage?.trim())].filter(Boolean).length);
+  return {score:Math.round(100*Math.max(0,...scores)/3),feedback:'راجع دور كل مستلم ورسالة المشاركة.'};
+ }
  if(id==='national-day-planning'){
   const shared=files.find(f=>f?.id==='national-day'&&f.shared);
   const proposed=typeof shared?.body==='string'&&Boolean(shared.body.trim());

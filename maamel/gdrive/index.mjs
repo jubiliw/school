@@ -8,12 +8,16 @@ export function mount(host,input,onChange){
  function navigate(dir,doc){folder=dir;file=doc;sharing=false;status.textContent='';draw();}
  function upload(label,accept,commit){
   const input=el('input');input.type='file';input.accept=accept;area.append(field(label,input));
-  input.onchange=async()=>{const f=input.files[0],actor=user,targetFolder=folder,targetFile=file;if(!f)return;
+  const acceptFile=async f=>{const actor=user,targetFolder=folder,targetFile=file;if(!f)return;
    try{if(!f.size||f.size>220000||JSON.stringify(s).length+f.size*1.4>350000)throw Error('اختر ملفًا أصغر ضمن مساحة النشاط.');
     if(!accept.split(',').some(ext=>f.name.toLowerCase().endsWith(ext)))throw Error('نوع ملف غير مدعوم.');
     const bytes=new Uint8Array(await f.arrayBuffer());if(user!==actor||folder!==targetFolder||file!==targetFile||!input.isConnected)return;let raw='';for(const b of bytes)raw+=String.fromCharCode(b);commit(f,btoa(raw));save();
    }catch(e){status.textContent=e.message;}
   };
+  input.onchange=()=>acceptFile(input.files[0]);
+  const zone=input.parentElement;
+  zone.ondragover=e=>{e.preventDefault();};
+  zone.ondrop=e=>{e.preventDefault();acceptFile(e.dataTransfer?.files[0]);};
  }
  function draw(){
   bar.replaceChildren(el('strong','Drive'));area.replaceChildren();
@@ -23,14 +27,16 @@ export function mount(host,input,onChange){
   const item=file||folder,rights=item?permission(s,item,user):user==='المالك'?'محرر':'';
   if(item){area.append(el('h2',item.name));if(user==='المالك'&&!item.shared)area.append(button('مشاركة',()=>{sharing=!sharing;draw();}));}
   if(sharing&&item&&user==='المالك'){
-   for(const p of peers){const sel=select(p,['','مشاهد','معلّق','محرر'].map(r=>[r,r||'بدون إذن']),v=>{item.access[p]=v;save();});sel.value=item.access[p]||'';area.append(field(p,sel));}return;
+   for(const p of peers){const sel=select(p,['','مشاهد','معلّق','محرر'].map(r=>[r,r||'بدون إذن']),v=>{item.access[p]=v;save();});sel.value=item.access[p]||'';area.append(field(p,sel));}
+   const note=el('textarea');note.maxLength=500;note.value=item.shareMessage||'';
+   area.append(field('رسالة المشاركة التدريبية',note),button('تم',()=>{item.shareMessage=note.value.trim();sharing=false;save();}));return;
   }
   if(file){
    if(typeof file.body==='string'){
     const editor=el('textarea');editor.value=file.body;editor.readOnly=rights!=='محرر';editor.maxLength=6000;
     editor.oninput=()=>{file.body=editor.value;onChange(structuredClone(s));};area.append(field('نص المستند',editor));
    }
-   const download=el('a','تنزيل المستند الأصلي');download.href='data:application/octet-stream;base64,'+file.data;download.download=file.name;if(file.data)area.append(download);
+   const download=el('a','تنزيل المستند الأصلي');download.href='data:application/octet-stream;base64,'+file.data;download.download=file.name;download.onclick=()=>{file.downloaded=true;onChange(structuredClone(s));};if(file.data)area.append(download);
    if(rights==='محرر')upload('إضافة صورة للمراجعة','.jpg,.jpeg,.png,.webp',(f,data)=>{
     if(file.images.some(img=>img.data===data))throw Error('هذه الصورة موجودة في المستند.');file.images.push({author:user,name:f.name,mime:f.name.toLowerCase().endsWith('.png')?'png':f.name.toLowerCase().endsWith('.webp')?'webp':'jpeg',data});
    });
@@ -42,7 +48,7 @@ export function mount(host,input,onChange){
    if(user==='المالك'){const name=el('input');name.maxLength=100;area.append(field('اسم المجلد',name),button('مجلد جديد',()=>{if(name.value.trim()&&s.folders.length<40){s.folders.push({id:crypto.randomUUID(),name:name.value.trim(),access:{}});save();}}));}
    for(const f of s.folders.filter(f=>permission(s,f,user)))area.append(button('▣ '+f.name,()=>navigate(f,null)));
   }
-  if(rights==='محرر'&&!sharedView)upload('تحميل ملف','.docx,.doc,.txt,.odt',(f,data)=>{if(s.files.length>=40)throw Error('بلغت حد الملفات.');s.files.push({id:crypto.randomUUID(),name:f.name,data,parent:folder?.id||null,access:{},author:user,comments:[],images:[]});});
+  if(rights==='محرر'&&!sharedView)upload('اختر ملفًا أو أسقطه هنا','.docx,.doc,.txt,.odt',(f,data)=>{if(s.files.length>=40)throw Error('بلغت حد الملفات.');s.files.push({id:crypto.randomUUID(),name:f.name,data,parent:folder?.id||null,access:{},author:user,comments:[],images:[]});});
   for(const f of s.files.filter(f=>permission(s,f,user)&&(user!=='المالك'||Boolean(f.shared)===sharedView)&&(folder?f.parent===folder.id:!f.parent||user!=='المالك'&&!permission(s,s.folders.find(d=>d.id===f.parent)||{},user)))){
    area.append(button(f.name,()=>navigate(folder,f)));if(rights==='محرر'&&!f.shared)area.append(button('حذف '+f.name,()=>{if(confirm('حذف هذا الملف من المجلد؟')){s.files=s.files.filter(x=>x!==f);save();}}));
   }

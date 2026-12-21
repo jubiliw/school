@@ -728,6 +728,36 @@
       "program": "windows",
       "task": "frozen-process",
       "page": 279
+    },
+    {
+      "program": "windows",
+      "task": "optimize-drive",
+      "page": 281
+    },
+    {
+      "program": "windows",
+      "task": "adapter-auto",
+      "page": 287
+    },
+    {
+      "program": "review",
+      "task": "peripheral-diagnosis",
+      "page": 290
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-upload-download",
+      "page": 296
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-share-folder",
+      "page": 300
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-remove-access",
+      "page": 304
     }
   ]
 }

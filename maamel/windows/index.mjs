@@ -1,3 +1,4 @@
+import {displayDrive} from './maintenance.mjs'
 import {isScan,scanner} from './scanner.mjs'
 import {inventoryForm} from './inventory.mjs'
 import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
@@ -8,7 +9,7 @@ import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={...pinTargets,processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={...pinTargets,drives:"هذا الكمبيوتر الشخصي",processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -200,7 +201,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     const back=btn('→',()=>historyNav(backStack,forwardStack)),forward=btn('←',()=>historyNav(forwardStack,backStack))
     back.ariaLabel='السابق';forward.ariaLabel='التالي';back.disabled=!backStack.length;forward.disabled=!forwardStack.length
     const trail=h('div',undefined,'wm-trail');trail.append(h('span','▰'),h('span',pathOf(state,dir)))
-    top.append(back,forward,up,trail)
+    top.append(back,forward,up,trail,btn('هذا الكمبيوتر الشخصي',()=>launch('drives')))
     const tabs=h('div',undefined,'wm-tabs')
     const home=btn('الشريط الرئيسي',()=>{ribbon.hidden=false;display.hidden=true;home.setAttribute('aria-pressed','true');layout.setAttribute('aria-pressed','false')})
     const layout=btn('عرض',()=>{ribbon.hidden=true;display.hidden=false;home.setAttribute('aria-pressed','false');layout.setAttribute('aria-pressed','true')})
@@ -293,12 +294,26 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function settings(body){
     const panel=h('div',undefined,'wm-settings-frame'),nav=h('nav'),form=h('div',undefined,'wm-settings')
-    const sections={security:'التحديث والأمان',mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
+    const sections={network:'الشبكة والإنترنت',security:'التحديث والأمان',mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
     nav.setAttribute('aria-label','أقسام الإعدادات')
     for(const [key,text] of Object.entries(sections)){const b=btn(text,()=>{securityStep=0;settingsPane=key;render()});if(key===settingsPane)b.setAttribute('aria-current','page');nav.append(b)}
     form.append(h('h3',sections[settingsPane]));panel.append(nav,form);body.append(panel)
     function choice(label,opts,current,change){const l=h('label',label),s=h('select');for(const [value,text] of opts){const o=h('option',text);o.value=value;s.append(o)}s.value=current;s.onchange=()=>change(s.value);l.append(s);form.append(l)}
     function set(settings){if(commit({type:'settings',settings})){render();report('حُفظ الإعداد.')}}
+    if(settingsPane==='network'){
+      const path=['مركز الشبكة والمشاركة','تغيير إعدادات المحول','خصائص Ethernet','خصائص TCP/IPv4'];
+      if(securityStep>0)form.append(btn('رجوع',()=>{securityStep--;render()}));
+      if(securityStep<path.length)form.append(btn(path[securityStep],()=>{securityStep++;render()}));
+      else{
+        const options=[];
+        for(const [key,name] of [['autoIP','عنوان IP'],['autoDNS','خادم DNS']]){
+          const select=h('select');select.add(new Option('تعيين يدوي','manual'));select.add(new Option('الحصول عليه تلقائيًا','auto'));
+          select.value=state.settings[key]?'auto':'manual';const label=h('label',name);label.append(select);form.append(label);options.push([key,select]);
+        }
+        form.append(btn('موافق',()=>set(Object.fromEntries(options.map(([key,node])=>[key,node.value==='auto'])))));
+        if(state.settings.autoIP&&state.settings.autoDNS)form.append(h('output','متصل بالموجّه التدريبي · تم تعيين العنوان وخادم الأسماء تلقائيًا.'));
+      }
+    }
     if(settingsPane==='security'){
       const path=['أمن Windows','التحكم في التطبيقات والمستعرض','إعدادات الحماية حسب السمعة']
       if(securityStep>0)form.append(btn('رجوع',()=>{securityStep--;render()}),h('h4',path[securityStep-1]))
@@ -427,6 +442,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       }
       const body=h('div',undefined,'wm-body');win.append(title,body);bench.append(win)
       if(app==='explorer')explorer(body)
+      if(app==='drives')displayDrive(body,state,h,btn,commit,render)
       if(app==='processes'){
         const processes=[['editor','محرر النصوص'],['viewer','عارض الصور'],['browser','المتصفح']];
         const remaining=processes.filter(([id])=>!state.endedProcesses?.includes(id));
