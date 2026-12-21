@@ -808,6 +808,26 @@
       "program": "sheets",
       "task": "country-columns",
       "page": 338
+    },
+    {
+      "program": "sheets",
+      "task": "statistics-labels",
+      "page": 344
+    },
+    {
+      "program": "sheets",
+      "task": "statistics-print-area",
+      "page": 345
+    },
+    {
+      "program": "slides",
+      "task": "show-first-three",
+      "page": 360
+    },
+    {
+      "program": "slides",
+      "task": "arrange-custom-show",
+      "page": 361
     }
   ]
 }

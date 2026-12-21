@@ -42,6 +42,8 @@ export const tasks=[
  {id:'freeze-three',page:341,title:'تثبيت صفوف ورقة العمل',instructions:'حدّد E4 وجمّد الصفوف أعلى الخلية. انتقل إلى الصفوف التالية وتحقق من بقاء الصفوف الثلاثة ظاهرة.'},
  {id:'link-countries',page:337,title:'تحويل أسماء الدول إلى بيانات جغرافية',instructions:'نسّق A2:A11 كجدول، ثم حدّد أسماء الدول فيه واربطها من تبويب بيانات. اختر إحدى الدول واعرض بطاقتها لمراجعة بيانات الكتاب.'},
  {id:'country-columns',page:338,title:'استخراج بيانات الدول إلى أعمدة',instructions:'في الجدول المرتبط، حدّد خلية دولة في العمود A وأضف عمود السكان ثم عمود أكبر مدينة من تبويب بيانات. قارن النتائج ببطاقة الدولة.'},
+ {id:'statistics-labels',page:344,title:'رأس وتذييل ورقة الإحصاءات',instructions:'في تخطيط الصفحة أضف رأسًا بعنوان «إحصائيات العالم» وتذييلًا بعنوان «بيانات الكتاب». افتح معاينة الطباعة وتحقق من موضعهما.'},
+ {id:'statistics-print-area',page:345,title:'تحديد منطقة طباعة إحصاءات الدول',instructions:'حدّد A2:C6 من ورقة الإحصاءات وعيّنه منطقة للطباعة. اعرض معاينة الورقة وتحقق من ظهور العناوين وأربع دول فقط.'},
  {id:'world-statistics',title:'إحصائيات العالم',page:352,instructions:'افتح ورقة الإحصاءات، وأضف خلفية وجمّد الصفين الأولين. أدخل رموز العملات في D ثم أضف في E2 عنوان المنطقة الزمنية (UTC) وقوائم اختيار في الخلايا تحته. أضف رأس التاريخ والوقت وأمّن خلايا بيانات العمود B وفعّل حماية الورقة.'},
  {id:'survey-results',title:'تجميع نتائج الاستبانة',page:368,instructions:'نظّم نتائج استبانة المجموعة في ورقة عمل. استخدم قائمة للتحقق من صحة الإجابات وأمّن الخلايا التي ينبغي حمايتها من التعديل.'},
  {id:'after-school-chart',title:'ساعات الأنشطة بعد المدرسة',page:318,instructions:'استورد G8.3.1.1_After_school_activities.xlsx. قارن بيانات A2:G8 بمخطط أعمدة. أدخل ساعات الأنشطة الأسبوعية واجمعها ثم ارسم الإجماليات بمخطط دائري. في نطاق المخطط أدخل نطاق العناوين B7:G7 ثم فاصلة ثم نطاق القيم B10:G10.'},
@@ -138,13 +140,14 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
- if(['link-countries','country-columns','world-statistics'].includes(id)){
+ const statisticsSheet=['world-statistics','statistics-print-area','statistics-labels'].includes(id);
+ if(statisticsSheet||['link-countries','country-columns'].includes(id)){
   cells.A1={raw:'إحصائيات العالم'};cells.A2={raw:'الدول'};
   countries.forEach(([raw,pop,city],i)=>{
    cells['A'+(i+3)]=id==='link-countries'?{raw}:{raw,geography:true};
-   if(id==='world-statistics'){cells['B'+(i+3)]={raw:String(pop)};cells['C'+(i+3)]={raw:city};}
+   if(statisticsSheet){cells['B'+(i+3)]={raw:String(pop)};cells['C'+(i+3)]={raw:city};}
   });
-  if(id==='world-statistics'){cells.B2={raw:'عدد السكان'};cells.C2={raw:'أكبر مدينة'};}
+  if(statisticsSheet){cells.B2={raw:'عدد السكان'};cells.C2={raw:'أكبر مدينة'};}
  }
  if(id==='guided-dropdown'){
   ['المهمة','القراءة','المراجعة','التسليم'].forEach((raw,i)=>cells['A'+(i+1)]={raw});cells.B1={raw:'الحالة'};
@@ -620,6 +623,8 @@ export function grade(state,task){
   const matches=entries.filter(([,c])=>{const r=c.validation;return r.kind==='integer'&&!r.strictMin&&!r.strictMax&&r.min===(year?1000:-999999)&&r.max===(year?9999:-1);});
   return result([[matches.length>0,'نوع العدد وحدوده'],[matches.length>=2&&(!year||new Set(matches.map(([a])=>a[0])).size===1),'تطبيق القاعدة على خلايا متعددة']]);
  }
+ if(id==='statistics-labels')return result([[state.body.headerText==='إحصائيات العالم','عنوان رأس الورقة'],[state.body.footerText==='بيانات الكتاب','نص التذييل']]);
+ if(id==='statistics-print-area')return result([[state.body.printArea?.join(':')==='A2:C6','منطقة الطباعة المحفوظة']]);
  if(id==='link-countries'||id==='country-columns'){
   const linked=countries.every(([name],i)=>cells['A'+(i+3)]?.geography&&cells['A'+(i+3)].raw===name);
   if(id==='link-countries')return result([[state.body.table?.source==='A2:A11','تنسيق النطاق كجدول'],[linked,'ربط الدول التسع']]);

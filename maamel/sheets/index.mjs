@@ -223,11 +223,22 @@ export function mount(host,input,onChange,task){
    state.body.print={...settings,orientation:orientation.value,centerX:x.checked,centerY:y.checked};ui.touch();
   }]]);
  }
+ function printLabels(){
+  const header=el('input'),footer=el('input');header.maxLength=footer.maxLength=160;
+  header.value=state.body.headerText||'';footer.value=state.body.footerText||'';
+  ui.dialog('رأس وتذييل الطباعة',[field('الرأس',header),field('التذييل',footer)],[['تطبيق',()=>{
+   state.body.headerText=header.value.trim();state.body.footerText=footer.value.trim();ui.touch();
+  }]]);
+ }
+ function setPrintArea(){
+  const selection=range();if(markedRows.length)return ui.notify('حدّد مستطيلًا من الخلايا.');
+  state.body.printArea=[selection[0],selection.at(-1)];ui.touch();ui.notify('منطقة الطباعة: '+state.body.printArea.join(':'));
+ }
  function printDialog(){
   const choice=select('نطاق الطباعة',[['sheet','ورقة العمل'],['selection','الخلايا المحددة']],()=>{}),notice=el('output');
   ui.dialog('طباعة',[choice,notice],[['معاينة الطباعة',()=>{try{preview(state.body,choice.value==='selection'?range():null);}catch(err){notice.textContent=err.message;return false;}}]]);
  }
- function layout(){ui.ribbon.append(group('خلفية ورقة العمل',button('خلفية',sheetBackground)),group('رأس الصفحة',button('تبديل التاريخ والوقت',()=>{state.body.headerDateTime=!state.body.headerDateTime;ui.notify(state.body.headerDateTime?'أضيف التاريخ والوقت إلى رأس الطباعة.':'أزيل التاريخ والوقت.');ui.touch();})));ui.ribbon.append(group('إعداد الصفحة',button('الاتجاه والهوامش',pageSetup)));ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
+ function layout(){ui.ribbon.append(group('خلفية ورقة العمل',button('خلفية',sheetBackground)),group('رأس الصفحة',button('تحرير الرأس والتذييل',printLabels),button('تبديل التاريخ والوقت',()=>{state.body.headerDateTime=!state.body.headerDateTime;ui.notify(state.body.headerDateTime?'أضيف التاريخ والوقت إلى رأس الطباعة.':'أزيل التاريخ والوقت.');ui.touch();})));ui.ribbon.append(group('إعداد الصفحة',button('تعيين منطقة الطباعة',setPrintArea),button('مسح منطقة الطباعة',()=>{delete state.body.printArea;ui.touch();ui.notify('مُسحت منطقة الطباعة.');}),button('الاتجاه والهوامش',pageSetup)));ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
  function insertFunction(name){
   if(name==='IF'){
    const test=el('input'),yes=el('input'),no=el('input');test.dir='ltr';test.placeholder='D4>5';yes.placeholder='"مكلفة"';no.placeholder='"رخيصة"';

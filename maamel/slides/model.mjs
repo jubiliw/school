@@ -8,6 +8,8 @@ export const tasks=[
  {id:'broadcast-deck',title:'إعداد عرض للبث',page:97,instructions:'اختر الأمن السيبراني أو المواطنة الرقمية أو الواقع المعزز أو التجارة الإلكترونية. أدرج نصًا وصورًا وفيديو وتعليقًا صوتيًا، واختر سمة وانتقالات. اضبط تقدم الشرائح بحيث لا تتجاوز مدة العرض ٩٠ ثانية، واحفظه في المستندات باسم Broadcast presentation.pptx.'},
  {id:'computing-history',title:'خط زمني لتطور الحاسب',page:68,instructions:'أنشئ عرضًا بخط زمني لأجيال الحاسب. ناقش تغير الأجهزة وأنظمة التشغيل، وخصص قسمًا لعلماء الحاسب ومساهماتهم، وأضف صورًا مناسبة ثم قدّم العرض.'},
  {id:'solar-projects',title:'مشروعات الطاقة الشمسية',page:115,instructions:'اعرض مشروعات الطاقة الشمسية في المملكة وما توفره من طاقة. اعرض بيانات الاستهلاك واقترح بدائل للنفط مستعينًا بمواد بحث فريقك.'},
+ {id:'show-first-three',title:'عرض نطاق متتالٍ من الشرائح',page:360,instructions:'من إعداد عرض الشرائح اختر النطاق من 1 إلى 3 ثم شغّل العرض. تحقق من انتهاء العرض عند الشريحة الثالثة.'},
+ {id:'arrange-custom-show',title:'إعداد عرض مخصص وتسميته',page:361,instructions:'أنشئ عرضًا مخصصًا باسم «جولة مختصرة»، واختر الشرائح بالترتيب 1 ثم 4 ثم 2. شغّل العرض المخصص وقارنه بترتيب الملف الأصلي.'},
  {id:'riyadh-art',title:'مشروع الرياض آرت',page:367,instructions:'صمّم عرضًا عن الرياض آرت. طبّق إعدادات الشريحة الرئيسة، وأضف خلفية مصورة وغيّر حجم الشرائح وتخطيطها. جرّب الألوان والتدرج الرمادي واعرض الشرائح أو مجموعة منها، ثم صدّر العرض.'},
  {id:'research-findings',title:'عرض نتائج البحث الجماعي',page:368,instructions:'أنشئ عرضًا يلخص بيانات استبانة مجموعتك ومصادر البحث والاستنتاجات. احفظه وقدمه للصف.'},
  {id:'safe-online',title:'عرض توعوي بالأمن السيبراني',page:41,instructions:'اختر مع فريقك موضوعًا عن الأمان عند الاتصال بالإنترنت أو مواجهة التنمر أو الوقاية من الجرائم الإلكترونية. اكتب نصائح عملية، وأضف صورة مناسبة ووثّق مصادر البحث. اعرضه على زملائك وعدّله بعد النقاش ثم سلّمه لمعلمك.'},
@@ -28,9 +30,19 @@ export const tasks=[
  {id:'holiday',title:'عرض عن مكان العطلة',page:213,instructions:'اكتب شريحتين عن مكان تختاره، وأدرج صورة ومقطع فيديو، وأضف تأثير حركة وانتقالًا. اكتب ملاحظات للعرض واحفظه. يقيّم المعلم التقديم الشفهي.'}
 ];
 export function slide(layout='title'){return {layout,title:'',text:'',notes:'',transition:'none',duration:0.6,items:[],textAnimation:'none'};}
-export function initial(){return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides:[slide()]}};}
+export function showIndices(body,custom=false){
+ const slides=body.slides;
+ if(custom)return (body.customShow||[]).map(id=>slides.findIndex(s=>s.showId===id&&!s.hidden)).filter(i=>i>=0);
+ const first=body.showRange?.first??1,last=body.showRange?.last??slides.length;
+ return slides.flatMap((s,i)=>!s.hidden&&i+1>=first&&i+1<=last?[i]:[]);
+}
+export function initial(task){
+ const slides=['show-first-three','arrange-custom-show'].includes(taskId(task))?['جولة في الطبيعة','الغابات','الجبال','السواحل','الخاتمة'].map(title=>({...slide(),title})):[slide()];
+ return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='show-first-three')return result([[b.showRange?.first===1&&b.showRange?.last===3,'اختيار النطاق من 1 إلى 3'],[ss.length>3&&showIndices(b).join(',')==='0,1,2','عرض الشرائح الثلاث وحدها']]);
+ if(id==='arrange-custom-show')return result([[b.customShowName==='جولة مختصرة','اسم العرض المخصص'],[showIndices(b,true).join(',')==='0,3,1','ترتيب الشرائح المخصصة']]);
  if(id==='compare-operating-systems'){
   const systems=ss.filter(s=>filled(s.title)&&filled(s.text));
   const distinct=rows=>new Set(rows.map(s=>normalize(s.title).toLowerCase())).size>=2;
