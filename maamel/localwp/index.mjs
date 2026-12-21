@@ -1,8 +1,8 @@
 import {el,button,field,select} from '../office-common/ui.mjs';
-import {initial,placeOrder,readProject} from './model.mjs';
+import {initial,placeOrder,readProject,sellingPrice} from './model.mjs';
 export function mount(host,input,onChange){
  const store=structuredClone(input||initial());
- store.trash??=[];
+ store.trash??=[];store.categoryDetails??=[];
  let tab='Local',page=0,productId=null,message='';
  const panels=['Local','الصفحات','التصنيفات','المنتجات','الطلبات','زيارة المتجر'];
  const save=()=>onChange(structuredClone(store));
@@ -66,23 +66,35 @@ export function mount(host,input,onChange){
    }
    main.append(button('تحديث',()=>{if(!title.value.trim()||image()===null)return;update(()=>Object.assign(p,{title:title.value.trim(),body:body.value,image:image(),bold:bold.checked,wide:wide.checked}));}));
   }else if(tab==='التصنيفات'){
-   const category=inputField('اسم التصنيف','');main.append(button('إضافة تصنيف',()=>{const v=category.value.trim();if(v&&!store.categories.includes(v)&&store.categories.length<32)update(()=>store.categories.push(v));}));
-   for(const c of store.categories)main.append(el('p',c));
+   const category=inputField('اسم التصنيف',''),slug=inputField('الاسم اللطيف للرابط','');
+   const parent=select('التصنيف الأب',[['','بدون أب'],...store.categories.map(c=>[c,c])],()=>{});
+   main.append(field('التصنيف الأب',parent),button('إضافة تصنيف',()=>{
+    const name=category.value.trim(),path=slug.value.trim();
+    if(!name||store.categories.includes(name)||store.categories.length>=32)return status('تحقق من الاسم وعدد التصنيفات.');
+    if(path&&(!/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(path)||store.categoryDetails.some(c=>c.slug===path)))return status('استخدم اسم رابط فريدًا يتكون من كلمات تفصل بينها شرطة.');
+    update(()=>{store.categories.push(name);store.categoryDetails.push({name,slug:path,parent:parent.value});});
+   }));
+   for(const name of store.categories){const info=store.categoryDetails.find(c=>c.name===name);main.append(el('p',[info?.parent,name].filter(Boolean).join(' ← ')+(info?.slug?' · '+info.slug:'')));}
   }else if(tab==='المنتجات'){
    for(const p of store.products)main.append(button(p.name,()=>{productId=p.id;draw();}));
    main.append(button('منتج جديد',()=>{productId=null;draw();}));const current=store.products.find(p=>p.id===productId)||{};
    const name=inputField('اسم المنتج',current.name),description=inputField('وصف المنتج',current.description,true),price=inputField('السعر',current.price);
+   const sale=inputField('سعر التخفيض (اختياري)',current.salePrice);sale.type='number';sale.min='0.01';sale.step='0.01';
    price.type='number';price.min='0.01';price.step='0.01';
    const category=select('التصنيف',store.categories.map(c=>[c,c]),()=>{});if(current.category)category.value=current.category;main.append(field('التصنيف',category));
-   const image=imageField(current.image);main.append(button('حفظ المنتج',()=>{if(!name.value.trim()||!price.validity.valid||!(price.valueAsNumber>0)||!category.value||image()===null)return status('أدخل اسمًا وسعرًا واختر تصنيفًا.');if(!current.id&&store.products.length>=12)return status('بلغت حد المنتجات.');
-    update(()=>{Object.assign(current,{name:name.value.trim(),description:description.value,price:price.valueAsNumber,category:category.value,image:image()});if(!current.id){current.id=crypto.randomUUID();store.products.push(current);}productId=current.id;});
+   const image=imageField(current.image);main.append(button('حفظ المنتج',()=>{if(!name.value.trim()||!price.validity.valid||!(price.valueAsNumber>0)||!category.value||image()===null)return status('أدخل اسمًا وسعرًا واختر تصنيفًا.');if(sale.value&&(!sale.validity.valid||sale.valueAsNumber>=price.valueAsNumber))return status('يجب أن يكون سعر العرض موجبًا وأقل من السعر العادي.');if(!current.id&&store.products.length>=12)return status('بلغت حد المنتجات.');
+    update(()=>{Object.assign(current,{name:name.value.trim(),description:description.value,price:price.valueAsNumber,salePrice:sale.value?sale.valueAsNumber:null,category:category.value,image:image()});if(!current.id){current.id=crypto.randomUUID();store.products.push(current);}productId=current.id;});
    }));
   }else if(tab==='زيارة المتجر'){
    store.pages.forEach((p,i)=>main.append(button(p.title,()=>{page=i;draw();})));renderPage(store.pages[page]);
-   for(const p of store.products){const card=el('article');if(p.image){const img=el('img');img.src=p.image;img.alt=p.name;card.append(img);}card.append(el('h3',p.name),el('p',p.description),el('span',p.category+' · '+p.price+' ر.س'),button('أضف إلى السلة',()=>{if(store.cart.length<99)update(()=>store.cart.push(p.id));}));main.append(card);}
+   for(const p of store.products){const card=el('article');if(p.image){const img=el('img');img.src=p.image;img.alt=p.name;card.append(img);}card.append(el('h3',p.name),el('p',p.description),...(sellingPrice(p)!==p.price?[el('del',p.price+' ر.س')]:[]),el('span',p.category+' · '+sellingPrice(p)+' ر.س'),button('أضف إلى السلة',()=>{if(store.cart.length<99)update(()=>store.cart.push(p.id));}));main.append(card);}
    main.append(el('h3','السلة'));store.cart.forEach((id,i)=>{const p=store.products.find(p=>p.id===id);if(p)main.append(button('إزالة '+p.name,()=>update(()=>store.cart.splice(i,1))));});
    main.append(button('إتمام الطلب التجريبي',()=>{if(store.orders.length>=100)return status('بلغت حد الطلبات التدريبية.');if(placeOrder(store)){message='تم تسجيل الطلب التدريبي.';save();draw();}}));
-  }else{if(!store.orders.length)main.append(el('p','لا توجد طلبات بعد.'));store.orders.forEach((o,i)=>{main.append(el('h3','طلب '+(i+1)),el('p',o.lines.map(l=>l.name+' × '+l.quantity).join('، ')),el('p','الإجمالي '+o.total+' ر.س'));});}
+  }else{if(!store.orders.length)main.append(el('p','لا توجد طلبات بعد.'));store.orders.forEach((o,i)=>{
+   const detail=el('details');detail.append(el('summary','طلب '+(i+1)+' · '+o.total+' ر.س'));
+   for(const l of o.lines)detail.append(el('p',l.name+' · '+l.quantity+' × '+l.price+' ر.س'));
+   detail.append(el('p','الإجمالي '+o.total+' ر.س'));main.append(detail);
+  });}
  }
  draw();
 }

@@ -21,6 +21,7 @@ const prompts = {
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
 export const tasks = [
+  {id:'frozen-process',title:'إنهاء برنامج لا يستجيب',page:279,instructions:'افتح مدير المهام من قائمة شريط المهام أو بالاختصار Ctrl+Shift+Esc. حدّد البرنامج الذي لا يستجيب وأنهِ مهمته مع إبقاء البرامج الأخرى قيد التشغيل.'},
   {id:'edge-smartscreen',title:'تشغيل الحماية المستندة إلى السمعة',page:34,instructions:'افتح إعدادات النظام ثم التحديث والأمان. من أمن Windows افتح التحكم في التطبيقات والمستعرض، ثم إعدادات الحماية حسب السمعة. شغّل SmartScreen لـ Microsoft Edge.'},
   {id:'photo-scan',title:'معاينة صورة ومسحها وحفظها',page:106,instructions:'من بدء افتح الفاكس والمسح الضوئي. اختر صورة من جهازك بدل ورقة الماسح، ثم عاينها وامسحها بصيغة JPG واحفظها باسم في المستندات.'},
   {id:'camera-transfer',title:'نقل صور من الكاميرا',page:108,instructions:'افتح مجلد الكاميرا على سطح المكتب. أنشئ مجلدًا داخل المستندات وانسخ إليه صورتي الكاميرا ثم افتحهما. تبقى النسختان الأصليتان على الكاميرا.'},
@@ -148,6 +149,7 @@ export function valid(s){
     if(s.mouseNotes!==undefined&&(typeof s.mouseNotes!=='string'||s.mouseNotes.length>1000))return false
     const alarm=s.settings.alarm
     if(alarm&&(!/^([01]\d|2[0-3]):[0-5]\d$/.test(alarm.time)||!['wave','bell','bird'].includes(alarm.tone)||typeof alarm.enabled!=='boolean'))return false
+    if(s.endedProcesses!==undefined&&(!Array.isArray(s.endedProcesses)||s.endedProcesses.length>3||!s.endedProcesses.every(id=>['editor','viewer','browser'].includes(id))))return false;
     if(s.answers!==undefined){
       if(!s.answers||typeof s.answers!=='object'||Array.isArray(s.answers))return false
       for(const [id,answer] of Object.entries(s.answers)){
@@ -159,7 +161,10 @@ export function valid(s){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='mouse-notes'){
+  if(type==='end-process'){
+    if(!['editor','viewer','browser'].includes(op.process))err('حدد برنامجًا من القائمة.');
+    s.endedProcesses=[...new Set([...(s.endedProcesses||[]),op.process])];
+  }else if(type==='mouse-notes'){
     s.mouseNotes=op.value
   }else if(type==='pin-app'){
     if(!Object.hasOwn(places,op.place)||!Object.hasOwn(pinTargets,op.app)||typeof op.pinned!=='boolean')err('خيار التثبيت غير صالح.')
@@ -275,7 +280,9 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='edge-smartscreen'){
+  if(task==='frozen-process'){
+    add('إنهاء البرنامج المتوقف وحده',s.endedProcesses?.length===1&&s.endedProcesses[0]==='viewer');
+  }else if(task==='edge-smartscreen'){
     add('تشغيل SmartScreen لمتصفح Edge',s.settings.edgeSmartScreen===true)
   }else if(task==='design-desktop'){
     add('رسم من عمل الطالب محفوظ في المستندات',s.nodes.some(n=>n.kind==='drawing'&&ancestors(s,n.id).includes('docs')&&n.strokes.some(st=>st.points.length>1)))

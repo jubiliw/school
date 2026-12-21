@@ -708,6 +708,26 @@
       "program": "localwp",
       "task": "home-cover",
       "page": 248
+    },
+    {
+      "program": "localwp",
+      "task": "category-tree",
+      "page": 262
+    },
+    {
+      "program": "localwp",
+      "task": "discount-product",
+      "page": 266
+    },
+    {
+      "program": "localwp",
+      "task": "bag-category",
+      "page": 274
+    },
+    {
+      "program": "windows",
+      "task": "frozen-process",
+      "page": 279
     }
   ]
 }

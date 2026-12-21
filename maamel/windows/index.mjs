@@ -8,7 +8,7 @@ import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={...pinTargets,scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={...pinTargets,processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -427,6 +427,17 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       }
       const body=h('div',undefined,'wm-body');win.append(title,body);bench.append(win)
       if(app==='explorer')explorer(body)
+      if(app==='processes'){
+        const processes=[['editor','محرر النصوص'],['viewer','عارض الصور'],['browser','المتصفح']];
+        const remaining=processes.filter(([id])=>!state.endedProcesses?.includes(id));
+        body.append(h('h3','العمليات'));
+        if(remaining.length){
+          const select=h('select');select.setAttribute('aria-label','البرنامج والحالة');
+          for(const [id,name] of remaining)select.add(new Option(name+' · '+(id==='viewer'?'لا يستجيب':'قيد التشغيل'),id));
+          body.append(select,btn('إنهاء المهمة',()=>{if(commit({type:'end-process',process:select.value}))render();}));
+        }else body.append(h('p','انتهت جميع البرامج التدريبية.'));
+        if(state.endedProcesses?.length)body.append(btn('بدء المحاكاة مجددًا',()=>{const next=structuredClone(state);delete next.endedProcesses;state=next;onChange(structuredClone(next));render();}));
+      }
       if(app==='scanner')scanner(body,commit)
       if(app==='paint')paint(body)
       if(app==='settings')settings(body)
@@ -510,6 +521,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   desk.addEventListener('pointerdown',e=>{if(menu&&!menu.contains(e.target))closeMenu()})
   desk.addEventListener('keydown',e=>{
+    if(!modal&&e.ctrlKey&&e.shiftKey&&e.key==='Escape'){e.preventDefault();launch('processes');return;}
     if(e.key==='Escape'){closeMenu();if(start){start=false;render()}return}
     if(modal||app!=='explorer'||minimized||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return
     let fn;const ctrl=e.ctrlKey||e.metaKey
@@ -523,6 +535,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     }
     if(fn){e.preventDefault();fn()}
   })
+  bar.addEventListener('contextmenu',e=>{if(e.target===bar)popup(e,[['مدير المهام',()=>launch('processes')]]);});
   bench.addEventListener('contextmenu',e=>{if(e.target===bench||e.target.className==='wm-shortcuts'){e.preventDefault();popup(e,[['عرض وترتيب الأيقونات',()=>{settingsPane='desktop';launch('settings')}],creationMenu(e,'desktop'),['مجلد جديد',()=>{openDir('desktop');create('folder')}],['إعدادات العرض',()=>{settingsPane='display';launch('settings')}],['تخصيص',()=>{settingsPane='background';launch('settings')}]])}})
   render()
   return ()=>{unmounted=true;clearInterval(timer);audioContext?.close().catch(()=>{});closeModal();host.replaceChildren()}
