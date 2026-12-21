@@ -1,5 +1,5 @@
 export function listOptions(text){
- return [...new Set(text.split(/[,،\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,64);
+ return [...new Set(text.split(/[,،;؛\n]/).map(x=>x.trim()).filter(Boolean))].slice(0,64);
 }
 export function accepts(body,address,value){
  const cell=body.cells[address];
@@ -15,5 +15,8 @@ export function accepts(body,address,value){
 export function keepRule(target,next){
  if(target?.validation){next.validation=target.validation;next.choices=[];}
  else if(target?.choices?.length){next.choices=target.choices;delete next.validation;}
+ if(target?.validation||target?.choices?.length){
+  if(target.inputHint)next.inputHint=target.inputHint;else delete next.inputHint;
+ }
  return next;
 }

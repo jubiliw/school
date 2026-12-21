@@ -15,6 +15,9 @@ export const tasks=[...fourthTasks,
  {id:'hanging-paragraph',title:'المسافة البادئة المعلقة',page:60,instructions:'اكتب فقرة ثم حددها. من الشريط الرئيسي افتح إعدادات الفقرة واختر «معلقة»، واضبط مقدارها ثم وافق. لاحظ موضع السطر الأول عند التفاف النص.'},
  {id:'makkah-magazine',title:'مقال مصور عن مكة المكرمة',page:268,instructions:'اكتب مقالًا قصيرًا عن مكة المكرمة وأدرج صورة عدّلتها في معمل الصور. احفظ المقال. يراجع المعلم ملاءمة الصورة والنص.'},
  {id:'rgb-rectangle',title:'تعبئة شكل بقيم RGB',page:24,instructions:'حوّل AC و5E و2F من الستة عشري إلى العشري، ثم أدرج مستطيلًا واضبط تعبئته بقنوات اللون الناتجة.'},
+ {id:'nature-bullets',page:320,title:'رموز قائمة الطبيعة',instructions:'حدّد فقرات الغابات والصحارى والبحار، ثم طبّق تعدادًا نقطيًا واختر المربع رمزًا للعناصر الثلاثة.'},
+ {id:'numbered-start',page:322,title:'تعيين بداية الترقيم',instructions:'حوّل الفقرات الثلاث إلى قائمة رقمية. حدّد أول عنصر واضبط رقم بدايته على 4 لتتابع العناصر بالأرقام 4 و5 و6.'},
+ {id:'nature-outline',page:323,title:'ترتيب عناصر قائمة متعددة المستويات',instructions:'رقّم فقرات البيئات والغابات والصحارى والمياه، ثم اخفض مستوى الغابات والصحارى ليصبحا عنصرين فرعيين تحت البيئات. أبقِ المياه في المستوى الأول.'},
  {id:'nature-contents',page:317,title:'عناوين وثيقة الطبيعة وفهرسها',instructions:'في النص التدريبي حدّد «الطبيعة» وطبّق نمط عنوان 1، ثم اجعل «الغابات» عنوانًا فرعيًا بنمط عنوان 2. أدرج جدول المحتويات كما في ص318 وتحقق من ترتيب العنوانين.'},
  {id:'refresh-nature-contents',page:319,title:'تحديث فهرس الطبيعة',instructions:'يتضمن المستند فهرسًا سابقًا. غيّر العنوان الفرعي «الغابات» إلى «الغابات المطيرة»، ثم حدّث جدول المحتويات ليتطابق مع المستند.'},
  {id:'sustainability',title:'وثيقة التنمية المستدامة',page:331,instructions:'اكتب عن الطاقة المتجددة، والبيئة والمحافظة عليها وحمايتها، والمدن الخضراء الصالحة للعيش. طبّق أنماط العنوان وأدرج جدول المحتويات. أنشئ قائمة متعددة المستويات للاقتصاد الدائري للكربون، واستورد محتوى بحثك من ملف نصي. حدّد مصطلح الطاقة المتجددة وترجمه من تبويب مراجعة.'},
@@ -52,7 +55,10 @@ export const tasks=[...fourthTasks,
  {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
 ];
 const paragraph=text=>({runs:[{text}]});
-export function initial(task){const id=taskId(task);if(id==='nature-contents'||id==='refresh-nature-contents'){
+export function initial(task){const id=taskId(task);if(['nature-bullets','numbered-start','nature-outline'].includes(id)){
+ const lines=id==='nature-outline'?['البيئات','الغابات','الصحارى','المياه']:['الغابات','الصحارى','البحار'];
+ return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};
+}if(id==='nature-contents'||id==='refresh-nature-contents'){
  const paragraphs=['الطبيعة','تتنوع البيئات الطبيعية.','الغابات','توفر الأشجار موطنًا للكائنات الحية.'].map(paragraph);
  if(id==='refresh-nature-contents'){
   paragraphs[0].heading=1;
@@ -106,6 +112,14 @@ export function grade(state,task){
  }
  if(id==='rgb-rectangle'){const shapes=ps.filter(p=>p.type==='rectangle');return result([[shapes.length>0,'رسم المستطيل'],[shapes.some(p=>p.color?.toLowerCase()==='#ac5e2f'),'تعبئة الشكل بقيم RGB المطلوبة']]);}
  if(id==='group-survey')return result([[lines.filter(Boolean).length>=3,'عنوان وفقرات للأسئلة'],[lines.filter(l=>/[؟?]|^(هل|كيف|ما|كم)/.test(l)).length>=2,'أسئلة لجمع المعلومات'],[named(state),'حفظ الاستبانة']]);
+ if(['nature-bullets','numbered-start','nature-outline'].includes(id)){
+  const expected=initial(id).body.paragraphs.map(plain);
+  const items=ps.filter(p=>p.list);
+  const ordered=items.length===expected.length&&items.every((p,i)=>plain(p)===expected[i]);
+  const kind=id==='nature-bullets'?'ul':'ol';
+  const format=id==='nature-bullets'?items.every(p=>p.marker==='square'):id==='numbered-start'?items[0]?.numberValue===4&&items.slice(1).every(p=>p.numberValue==null&&p.level!==2):items.every((p,i)=>(p.level||1)===(i===1||i===2?2:1));
+  return result([[ordered&&items.every(p=>p.list===kind),'عناصر القائمة بالترتيب المطلوب'],[ordered&&format,'تنسيق علامات القائمة ومستوياتها']]);
+ }
  if(id==='nature-contents'||id==='refresh-nature-contents'){
   const subtitle=id==='nature-contents'?'الغابات':'الغابات المطيرة';
   const headings=ps.filter(p=>p.heading&&plain(p).trim()).map(plain);

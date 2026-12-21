@@ -1,3 +1,4 @@
+import {countryRecord,linkCountries,extractField} from './geography.mjs';
 import {iconElement,chooseIcon} from './cell-icons.mjs';
 import {expandTable,completedLookup} from './table.mjs';
 import {worksheets,activate,nextName} from './workbook.mjs';
@@ -31,7 +32,9 @@ export function mount(host,input,onChange,task){
  function choose(a,extend=false){markedRows=[];rowAnchor=null;const merge=(state.body.merges||[]).find(r=>{const [l,h]=r.split(':');return l.slice(1)===a.slice(1)&&a[0]>=l[0]&&a[0]<=h[0];});if(merge&&!extend)a=merge.split(':')[0];if(!extend)anchor=a;active=a;reveal(Number(a.slice(1)));edit=false;drawGrid();grid.querySelector('[data-address="'+active+'"]')?.focus();}
  function editCell(a,seed){markedRows=[];rowAnchor=null;if(state.body.protected&&state.body.cells[a]?.locked){ui.notify('هذه الخلية محمية.');return;}anchor=active=a;edit=true;drawGrid();const i=grid.querySelector('input');i.focus();if(seed!==undefined){i.value=seed;}else i.select();}
  function move(dx,dy,extend=false){const span=(state.body.merges||[]).find(r=>r.startsWith(active+':'));const base=span&&dx>0&&!extend?span.split(':')[1]:active;const c=Math.max(0,Math.min(cols.length-1,cols.indexOf(base[0])+dx)),row=Math.max(1,Math.min(10000,Number(active.slice(1))+dy));choose(cols[c]+row,extend);}
+ let inputHint;
  function drawGrid(){
+  inputHint.textContent=state.body.cells[active]?.inputHint||'';inputHint.hidden=!inputHint.textContent;
   paintCharts();
   pos.value=active;bar.value=state.body.cells[active]?.raw||'';grid.replaceChildren();grid.dir=state.body.dir;
   const selected=new Set(range()),header=el('tr');header.append(el('th',''));const dir=state.body.dir==='rtl'?-1:1;
@@ -283,11 +286,13 @@ export function mount(host,input,onChange,task){
   const listField=field('مصدر القائمة (قيم مفصولة بفاصلة)',box),lo=field('الحد الأدنى',low),hi=field('الحد الأعلى',high),alert=field('رسالة الخطأ الاختيارية',message);
   const kind=select('السماح',[['list','قائمة'],['decimal','عدد عشري'],['integer','عدد صحيح'],['any','أي قيمة']],refresh);kind.value=rule?.kind||'list';
   function refresh(){listField.hidden=kind.value!=='list';excludeMin.hidden=excludeMax.hidden=lo.hidden=hi.hidden=alert.hidden=!['decimal','integer'].includes(kind.value);}
-  refresh();ui.dialog('التحقق من صحة البيانات',[field('السماح',kind),listField,lo,excludeMin,hi,excludeMax,alert],[['تطبيق',()=>{
+  const hint=el('input');hint.maxLength=180;hint.value=state.body.cells[active]?.inputHint||'';
+  refresh();ui.dialog('التحقق من صحة البيانات',[field('السماح',kind),listField,lo,excludeMin,hi,excludeMax,alert,field('رسالة عند تحديد الخلية',hint)],[['تطبيق',()=>{
    const min=low.value===''?null:low.valueAsNumber,max=high.value===''?null:high.valueAsNumber;
    if(!lo.hidden&&(low.validity.badInput||high.validity.badInput||(min!=null&&max!=null&&(min>max||min===max&&(strictMin.checked||strictMax.checked))))){ui.notify('راجع حدود النطاق.');return false;}
    const choices=kind.value==='list'?listOptions(box.value):[];
    for(const a of range()){const c=state.body.cells[a]||={raw:''};c.choices=choices;
+    if(kind.value!=='any'&&hint.value.trim())c.inputHint=hint.value.trim();else delete c.inputHint;
     if(['decimal','integer'].includes(kind.value))c.validation={kind:kind.value,min,max,strictMin:min!=null&&strictMin.checked,strictMax:max!=null&&strictMax.checked,message:message.value.trim()};else delete c.validation;}
    ui.touch();drawGrid();
   }]]);
@@ -299,6 +304,21 @@ export function mount(host,input,onChange,task){
  }
  function dataTab(){
   ui.ribbon.append(group('التنبؤ',button('ورقة التنبؤ',async()=>{const {forecastDialog}=await import('./forecast-ui.mjs');if(host.isConnected)forecastDialog(ui,state.body);})));
+  function geographyColumn(field){
+   if(blocked())return;
+   if(!extractField(state.body,bounds(state.body.table?.source),active[0],field))return ui.notify('حدّد عمود الدول المرتبطة داخل جدول واترك عمودًا فارغًا بجانبه.');
+   ui.touch();drawGrid();
+  }
+  ui.ribbon.append(group('بيانات جغرافية من الكتاب',
+   button('ربط الدول',()=>{
+    if(blocked())return;
+    const count=linkCountries(state.body.cells,range());if(count){ui.touch();drawGrid();}
+    ui.notify(count?'رُبطت خلايا الدول: '+count:'حدّد أسماء دول من جدول ص338.');
+   }),button('عرض البطاقة',()=>{
+    const cell=state.body.cells[active],record=countryRecord(cell);
+    if(!cell?.geography||!record)return ui.notify('اختر خلية دولة مرتبطة.');
+    ui.dialog(record[0],[el('p','عدد السكان: '+record[1].toLocaleString('ar')),el('p','أكبر مدينة: '+record[2]),el('small','بيانات المثال في الكتاب ص338')],[]);
+   }),button('إضافة عمود السكان',()=>geographyColumn('population')),button('إضافة عمود أكبر مدينة',()=>geographyColumn('city'))));
   ui.ribbon.append(group('أدوات البيانات',button('التحقق من صحة البيانات',validation)));
   const input=el('input');input.type='file';input.accept='.csv,text/csv';input.hidden=true;
   input.onchange=async()=>{
@@ -416,7 +436,7 @@ export function mount(host,input,onChange,task){
   rangeButton=button('تحديد نطاق باللمس',()=>{extendByTouch=!extendByTouch;rangeButton.setAttribute('aria-pressed',String(extendByTouch));if(extendByTouch){anchor=active;ui.notify('اضغط آخر خلية في النطاق.');}});
   const multi=button('تحديد عدة صفوف',()=>{addRowsByTouch=!addRowsByTouch;multi.setAttribute('aria-pressed',String(addRowsByTouch));});multi.setAttribute('aria-pressed','false');
   controls.append(multi,rangeButton,button('الصفوف السابقة',()=>choose(active[0]+Math.max(1,firstRow-50),extendByTouch)),button('الصفوف التالية',()=>choose(active[0]+Math.min(10000,firstRow+50),extendByTouch)));
-  chartHost=el('div');if((task?.id||task)==='shape-areas')ui.work.append(measurementBoard());ui.work.append(formula,controls,scroll,sheetTab,chartHost);drawGrid();
+  chartHost=el('div');if((task?.id||task)==='shape-areas')ui.work.append(measurementBoard());inputHint=el('p');inputHint.setAttribute('role','status');ui.work.append(formula,inputHint,controls,scroll,sheetTab,chartHost);drawGrid();
  }
  ui=shell(host,'الجداول الإلكترونية',state,onChange,()=>initial(task),render);ui.fileActions.push(['طباعة',printDialog]);host.addEventListener('keydown',printKey);render();
  function printKey(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();printDialog();}}

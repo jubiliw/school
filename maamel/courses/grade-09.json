@@ -768,6 +768,46 @@
       "program": "word",
       "task": "refresh-nature-contents",
       "page": 319
+    },
+    {
+      "program": "word",
+      "task": "nature-bullets",
+      "page": 320
+    },
+    {
+      "program": "word",
+      "task": "numbered-start",
+      "page": 322
+    },
+    {
+      "program": "word",
+      "task": "nature-outline",
+      "page": 323
+    },
+    {
+      "program": "sheets",
+      "task": "guided-dropdown",
+      "page": 334
+    },
+    {
+      "program": "sheets",
+      "task": "protect-range",
+      "page": 335
+    },
+    {
+      "program": "sheets",
+      "task": "freeze-three",
+      "page": 341
+    },
+    {
+      "program": "sheets",
+      "task": "link-countries",
+      "page": 337
+    },
+    {
+      "program": "sheets",
+      "task": "country-columns",
+      "page": 338
     }
   ]
 }

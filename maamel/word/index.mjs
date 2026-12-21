@@ -34,7 +34,7 @@ function writeDoc(doc,ps){
   if(numbered&&!list){list=el(p.list);sublist=null;doc.append(list);}
   if(!numbered||p.level!==2)sublist=null;
   if(numbered&&p.level===2&&!sublist&&list.lastElementChild){sublist=el(p.list);list.lastElementChild.append(sublist);}
-  const n=el(numbered?'li':'p');paraStyle(n,p);if(p.list==='ul'&&['disc','circle','square'].includes(p.marker))n.style.listStyleType=p.marker;
+  const n=el(numbered?'li':'p');paraStyle(n,p);if(p.list==='ol'&&Number.isInteger(p.numberValue))n.value=p.numberValue;if(p.list==='ul'&&['disc','circle','square'].includes(p.marker))n.style.listStyleType=p.marker;
   for(const run of p.runs||[]){
    if(run.kind==='break'){n.append(el('br'));continue;}
    if(run.kind==='picture'){const image=pictureElement(run);if(image)n.append(image);continue;}
@@ -55,7 +55,7 @@ function readTable(table){
 }
 function readDoc(doc){
  const ps=[];let p;
- function begin(n,list){p={runs:[]};const layout=n&&readLayout(n);if(layout)p.layout=layout;if(n?.dataset.heading)p.heading=Number(n.dataset.heading);if(n?.dataset.imported)p.imported=n.dataset.imported;if(list&&n?.parentElement?.closest('li'))p.level=2;if(n?.style.textIndent?.startsWith('-'))p.hanging=true;else if(n?.style.textIndent)p.indent=true;if(n?.dataset.pageBreak==='true')p.newPage=true;if(list)p.list=list;if(list==='ul'&&['disc','circle','square'].includes(n?.style.listStyleType))p.marker=n.style.listStyleType;if(n?.style.textAlign)p.align=n.style.textAlign;if(n){const borderStyles=readEdges(n),edges=Object.keys(borderStyles);if(edges.length)p.borderStyles=borderStyles;if(edges.length){p.border=true;if(edges.length===1)p.edge=edges[0];else if(edges.length!==4)p.edges=edges;}}if(n?.dir)p.dir=n.dir;if(n?.style.backgroundColor)p.fill=n.style.backgroundColor;ps.push(p);}
+ function begin(n,list){p={runs:[]};const layout=n&&readLayout(n);if(layout)p.layout=layout;if(n?.dataset.heading)p.heading=Number(n.dataset.heading);if(n?.dataset.imported)p.imported=n.dataset.imported;if(list&&n?.parentElement?.closest('li'))p.level=2;if(n?.style.textIndent?.startsWith('-'))p.hanging=true;else if(n?.style.textIndent)p.indent=true;if(n?.dataset.pageBreak==='true')p.newPage=true;if(list)p.list=list;if(list==='ol'&&n?.matches('li[value]'))p.numberValue=n.value;if(list==='ul'&&['disc','circle','square'].includes(n?.style.listStyleType))p.marker=n.style.listStyleType;if(n?.style.textAlign)p.align=n.style.textAlign;if(n){const borderStyles=readEdges(n),edges=Object.keys(borderStyles);if(edges.length)p.borderStyles=borderStyles;if(edges.length){p.border=true;if(edges.length===1)p.edge=edges[0];else if(edges.length!==4)p.edges=edges;}}if(n?.dir)p.dir=n.dir;if(n?.style.backgroundColor)p.fill=n.style.backgroundColor;ps.push(p);}
  function walk(n,style={},list=null){
   if(n.nodeType===3){if(!p)begin(null,list);if(n.nodeValue)p.runs.push({text:n.nodeValue,...style});return;}
   if(n.nodeType!==1)return;const tag=n.tagName.toLowerCase(),css=n.style;
@@ -94,6 +94,15 @@ export function mount(host,input,onChange,task,drive){
  function selectedParas(){restore();const sel=window.getSelection();if(!sel.rangeCount)return [];const rg=sel.getRangeAt(0);return [...doc.querySelectorAll('p,li,div')].filter(n=>rg.intersectsNode(n));}
  function border(which){for(const p of selectedParas()){if(which==='none'){p.style.border='';for(const k of ['Top','Bottom','Left','Right'])p.style['border'+k]='';}else p.style['border'+(which==='all'?'':which)]='1px solid #425563';}sync();}
  function direction(dir){for(const p of selectedParas())p.dir=dir;sync();}
+ function numberingValue(){
+  const item=selectedParas().filter(n=>n.matches('ol > li')).at(-1);
+  if(!item)return ui.notify('حدّد عنصرًا من قائمة رقمية.');
+  const value=el('input');value.type='number';value.min='1';value.max='9999';value.required=true;value.value=String(item.hasAttribute('value')?item.value:1);
+  ui.dialog('تعيين قيمة الترقيم',[field('رقم العنصر',value)],[['تطبيق',()=>{
+   if(!value.reportValidity())return false;
+   item.value=value.valueAsNumber;sync();
+  }]]);
+ }
  function styleHeading(level){
   for(const p of selectedParas().filter(p=>!p.closest('[data-toc]'))){p.dataset.heading=level||'';p.style.fontSize=level===1?'22pt':level===2?'18pt':'';p.style.fontWeight=level?'600':'';}sync();
  }
@@ -230,7 +239,7 @@ export function mount(host,input,onChange,task,drive){
    group('الحافظة',command('لصق','▤',()=>{if(clipboard)exec('insertText',clipboard);else ui.notify('انسخ نصًا أولًا.');}),cmd('قص','✂',()=>copy(true)),cmd('نسخ','▥',()=>copy())),
    group('خط',fonts,sizes,select('تباعد الأحرف بالنقاط',[['','تباعد الأحرف'],...[0,0.5,1.5,...visionSpacing.slice().reverse()].map(n=>[String(n),String(n)+' نقطة'])],v=>{if(!v)return;restore();if(spaceSelection(doc,savedRange,Number(v)))sync();else ui.notify('حدد النص لتغيير تباعد أحرفه.')}),cmd('غامق','B',()=>exec('bold')),cmd('مائل','𝑰',()=>exec('italic')),cmd('تسطير','U̲',()=>exec('underline')),button('تنسيق التسطير',underlineOptions),color('لون الخط',v=>exec('foreColor',v),'#10365e'),command('تمييز أصفر','▰',()=>exec('hiliteColor','#ffff00'))),
    group('فقرة',button('إعدادات الفقرة',()=>editLayout(selectedParas(),ui,sync)),cmd('يمين','⇥',()=>exec('justifyRight')),cmd('توسيط','≡',()=>exec('justifyCenter')),cmd('يسار','⇤',()=>exec('justifyLeft')),cmd('ضبط','☰',()=>exec('justifyFull')),cmd('تعداد نقطي','•☰',()=>exec('insertUnorderedList')),cmd('تعداد رقمي','¹☰',()=>exec('insertOrderedList')),
-    select('رمز التعداد النقطي',[['','رمز التعداد'],['disc','●'],['circle','○'],['square','■']],v=>{for(const li of selectedParas().filter(n=>n.matches('ul > li')))li.style.listStyleType=v;sync();}),
+    button('تعيين قيمة الترقيم',numberingValue),select('رمز التعداد النقطي',[['','رمز التعداد'],['disc','●'],['circle','○'],['square','■']],v=>{for(const li of selectedParas().filter(n=>n.matches('ul > li')))li.style.listStyleType=v;sync();}),
     select('الحدود',[['','الحدود ▾'],['Top','حد علوي'],['Bottom','حد سفلي'],['Right','حد أيمن'],['Left','حد أيسر'],['all','حدود خارجية'],['none','بلا حدود']],border),button('حدود مخصصة',()=>editBorders(selectedParas(),ui,sync)),color('تظليل الفقرة',v=>blockStyle('backgroundColor',v),'#d7eee1'),select('اتجاه النص',[['rtl','من اليمين إلى اليسار'],['ltr','من اليسار إلى اليمين']],direction)),
    group('أنماط',button('عنوان ١',()=>styleHeading(1)),button('عنوان ٢',()=>styleHeading(2)),button('عادي',()=>styleHeading(0))),
    group('قائمة متعددة المستويات',button('زيادة مستوى القائمة',()=>exec('indent')),button('إنقاص مستوى القائمة',()=>exec('outdent'))),

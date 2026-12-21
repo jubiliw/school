@@ -1,3 +1,4 @@
+import {countries} from './geography.mjs';
 import {priceReferences,seedPrices,gradePrices} from './price-references.mjs';
 import {seedStudentTable,gradeStudentTable} from './student-table.mjs';
 import {libraryLog,gradeLibrary} from './library-project.mjs';
@@ -36,6 +37,11 @@ export const tasks=[
  {id:'range-five',title:'التحقق من نطاق القيم',page:44,instructions:'حدّد A3:B12 واقصر الإدخال على الأرقام من ‎−5 إلى 5، مع ترك رسالة الخطأ الافتراضية. جرّب إدخال ‎−20.'},
  {id:'negative-six',title:'أعداد سالبة حتى ست خانات',page:44,instructions:'ضع قاعدة واحدة لخلايا تختارها تسمح بالأعداد الصحيحة السالبة حتى ست خانات. اختبر الصفر وعددًا من سبع خانات.'},
  {id:'year-column',title:'التحقق من السنة',page:44,instructions:'اختر خلايا في عمود واحد واضبط التحقق لقبول سنة مؤلفة من أربعة أرقام. اختبر قيمة من ثلاثة أرقام وقيمة عشرية.'},
+ {id:'guided-dropdown',page:334,title:'إدخال البيانات من قائمة برسالة إرشادية',instructions:'حدّد B2:B4 وأضف قائمة خياراتها مكتمل؛ جارٍ؛ مؤجل. اكتب رسالة إدخال تشرح طريقة الاختيار، ثم اختر حالة لكل صف.'},
+ {id:'protect-range',page:335,title:'حماية نطاق محدد',instructions:'أمّن النطاق B1:D33 ثم فعّل حماية الورقة. جرّب تعديل خلية محمية ثم اكتب ملاحظة في A2 للتأكد من بقاء الخلايا خارج النطاق متاحة للتحرير.'},
+ {id:'freeze-three',page:341,title:'تثبيت صفوف ورقة العمل',instructions:'حدّد E4 وجمّد الصفوف أعلى الخلية. انتقل إلى الصفوف التالية وتحقق من بقاء الصفوف الثلاثة ظاهرة.'},
+ {id:'link-countries',page:337,title:'تحويل أسماء الدول إلى بيانات جغرافية',instructions:'نسّق A2:A11 كجدول، ثم حدّد أسماء الدول فيه واربطها من تبويب بيانات. اختر إحدى الدول واعرض بطاقتها لمراجعة بيانات الكتاب.'},
+ {id:'country-columns',page:338,title:'استخراج بيانات الدول إلى أعمدة',instructions:'في الجدول المرتبط، حدّد خلية دولة في العمود A وأضف عمود السكان ثم عمود أكبر مدينة من تبويب بيانات. قارن النتائج ببطاقة الدولة.'},
  {id:'world-statistics',title:'إحصائيات العالم',page:352,instructions:'افتح ورقة الإحصاءات، وأضف خلفية وجمّد الصفين الأولين. أدخل رموز العملات في D ثم أضف في E2 عنوان المنطقة الزمنية (UTC) وقوائم اختيار في الخلايا تحته. أضف رأس التاريخ والوقت وأمّن خلايا بيانات العمود B وفعّل حماية الورقة.'},
  {id:'survey-results',title:'تجميع نتائج الاستبانة',page:368,instructions:'نظّم نتائج استبانة المجموعة في ورقة عمل. استخدم قائمة للتحقق من صحة الإجابات وأمّن الخلايا التي ينبغي حمايتها من التعديل.'},
  {id:'after-school-chart',title:'ساعات الأنشطة بعد المدرسة',page:318,instructions:'استورد G8.3.1.1_After_school_activities.xlsx. قارن بيانات A2:G8 بمخطط أعمدة. أدخل ساعات الأنشطة الأسبوعية واجمعها ثم ارسم الإجماليات بمخطط دائري. في نطاق المخطط أدخل نطاق العناوين B7:G7 ثم فاصلة ثم نطاق القيم B10:G10.'},
@@ -132,6 +138,21 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(['link-countries','country-columns','world-statistics'].includes(id)){
+  cells.A1={raw:'إحصائيات العالم'};cells.A2={raw:'الدول'};
+  countries.forEach(([raw,pop,city],i)=>{
+   cells['A'+(i+3)]=id==='link-countries'?{raw}:{raw,geography:true};
+   if(id==='world-statistics'){cells['B'+(i+3)]={raw:String(pop)};cells['C'+(i+3)]={raw:city};}
+  });
+  if(id==='world-statistics'){cells.B2={raw:'عدد السكان'};cells.C2={raw:'أكبر مدينة'};}
+ }
+ if(id==='guided-dropdown'){
+  ['المهمة','القراءة','المراجعة','التسليم'].forEach((raw,i)=>cells['A'+(i+1)]={raw});cells.B1={raw:'الحالة'};
+ }
+ if(id==='freeze-three'){
+  ['جدول المتابعة','المهارات الرقمية','رقم النشاط'].forEach((raw,i)=>cells['A'+(i+1)]={raw});
+  for(let i=4;i<=65;i++)cells['A'+i]={raw:String(i-3)};
+ }
  if(id==='surface-percent'||id==='powers-table'||id==='reference-order'){
   const labels=id==='surface-percent'?{A1:'المملكة العربية السعودية',B2:'مساحة سطح الماء (كم²)',C2:'مساحة سطح اليابسة (كم²)',D2:'المساحة الإجمالية (كم²)',A4:'النسبة المئوية'}:
    id==='powers-table'?{A1:'الأساس',B1:'الأس',C1:'النتيجة'}:{A1:'الرقم أ',B1:'الرقم ب',C1:'الرقم ج',D1:'الرقم د',A6:'حساب الصيغة باستخدام مراجع الخلية'};
@@ -274,7 +295,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='store-extend'?{charts:[{kind:'column',source:'A2:F6',title:'مبيعات المتجر',byRows:true}]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(['country-columns','world-statistics'].includes(id)?{table:{source:id==='country-columns'?'A2:A11':'A2:C11',filters:{}}}:{}),...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='store-extend'?{charts:[{kind:'column',source:'A2:F6',title:'مبيعات المتجر',byRows:true}]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={name:'#NAME?',cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -599,6 +620,20 @@ export function grade(state,task){
   const matches=entries.filter(([,c])=>{const r=c.validation;return r.kind==='integer'&&!r.strictMin&&!r.strictMax&&r.min===(year?1000:-999999)&&r.max===(year?9999:-1);});
   return result([[matches.length>0,'نوع العدد وحدوده'],[matches.length>=2&&(!year||new Set(matches.map(([a])=>a[0])).size===1),'تطبيق القاعدة على خلايا متعددة']]);
  }
+ if(id==='link-countries'||id==='country-columns'){
+  const linked=countries.every(([name],i)=>cells['A'+(i+3)]?.geography&&cells['A'+(i+3)].raw===name);
+  if(id==='link-countries')return result([[state.body.table?.source==='A2:A11','تنسيق النطاق كجدول'],[linked,'ربط الدول التسع']]);
+  return result([[linked&&state.body.table?.source==='A2:C11','توسيع جدول الدول'],[cells.B2?.raw==='عدد السكان'&&countries.every(([,pop],i)=>cells['B'+(i+3)]?.raw===String(pop)),'عمود عدد السكان'],[cells.C2?.raw==='أكبر مدينة'&&countries.every(([,,city],i)=>cells['C'+(i+3)]?.raw===city),'عمود أكبر مدينة']]);
+ }
+ if(id==='guided-dropdown'){
+  const selected=['B2','B3','B4'].map(a=>cells[a]||{}),values=['مكتمل','جارٍ','مؤجل'];
+  return result([[selected.every(c=>c.choices?.length===3&&values.every(v=>c.choices.includes(v))),'مصدر القائمة للخلايا الثلاث'],[selected.every(c=>c.inputHint?.trim()),'رسالة الإرشاد عند تحديد الخلية'],[selected.every(c=>values.includes(c.raw)&&c.choices?.includes(c.raw)),'قيم مختارة من القائمة']]);
+ }
+ if(id==='protect-range'){
+  const locked=Object.entries(cells).filter(([,c])=>c.locked);
+  return result([[locked.length===99&&locked.every(([a])=>/^[BCD]([1-9]|[12][0-9]|3[0-3])$/.test(a)),'تأمين نطاق B1:D33 وحده'],[state.body.protected,'تفعيل حماية الورقة'],[!!cells.A2?.raw?.trim()&&!cells.A2.locked,'ملاحظة في خلية قابلة للتحرير']]);
+ }
+ if(id==='freeze-three')return result([[state.body.frozenRows===3,'تثبيت الصفوف الثلاثة الأولى']]);
  if(id==='world-statistics'||id==='survey-results'){
   const entries=Object.entries(cells),body=state.body||{};
   const rows=entries.filter(([k,c])=>/^B(?:[3-9]|[1-9]\d+)$/.test(k)&&c.raw?.trim());
