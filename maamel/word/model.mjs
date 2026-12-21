@@ -15,6 +15,8 @@ export const tasks=[...fourthTasks,
  {id:'hanging-paragraph',title:'المسافة البادئة المعلقة',page:60,instructions:'اكتب فقرة ثم حددها. من الشريط الرئيسي افتح إعدادات الفقرة واختر «معلقة»، واضبط مقدارها ثم وافق. لاحظ موضع السطر الأول عند التفاف النص.'},
  {id:'makkah-magazine',title:'مقال مصور عن مكة المكرمة',page:268,instructions:'اكتب مقالًا قصيرًا عن مكة المكرمة وأدرج صورة عدّلتها في معمل الصور. احفظ المقال. يراجع المعلم ملاءمة الصورة والنص.'},
  {id:'rgb-rectangle',title:'تعبئة شكل بقيم RGB',page:24,instructions:'حوّل AC و5E و2F من الستة عشري إلى العشري، ثم أدرج مستطيلًا واضبط تعبئته بقنوات اللون الناتجة.'},
+ {id:'nature-contents',page:317,title:'عناوين وثيقة الطبيعة وفهرسها',instructions:'في النص التدريبي حدّد «الطبيعة» وطبّق نمط عنوان 1، ثم اجعل «الغابات» عنوانًا فرعيًا بنمط عنوان 2. أدرج جدول المحتويات كما في ص318 وتحقق من ترتيب العنوانين.'},
+ {id:'refresh-nature-contents',page:319,title:'تحديث فهرس الطبيعة',instructions:'يتضمن المستند فهرسًا سابقًا. غيّر العنوان الفرعي «الغابات» إلى «الغابات المطيرة»، ثم حدّث جدول المحتويات ليتطابق مع المستند.'},
  {id:'sustainability',title:'وثيقة التنمية المستدامة',page:331,instructions:'اكتب عن الطاقة المتجددة، والبيئة والمحافظة عليها وحمايتها، والمدن الخضراء الصالحة للعيش. طبّق أنماط العنوان وأدرج جدول المحتويات. أنشئ قائمة متعددة المستويات للاقتصاد الدائري للكربون، واستورد محتوى بحثك من ملف نصي. حدّد مصطلح الطاقة المتجددة وترجمه من تبويب مراجعة.'},
  {id:'group-survey',title:'استبانة البحث الجماعي',page:368,instructions:'اختر موضوعًا مع مجموعتك، وصمّم استبانة لجمع البيانات حوله. احفظ أسئلة الاستبانة في مستند لعرضها على زملائك.'},
  {id:'store-review',title:'تقرير تقييم متجر إلكتروني',page:127,instructions:'اختر متجرًا يبيع أجهزة محمولة. دوّن اسمه أو رابطه وناقش إشارات الثقة وعلامات التحذير وأمان الاتصال ووسائل الدفع. قارن بمتجر آخر وبرّر اختيارك. يراجع المعلم دقة الأدلة والاستنتاج.'},
@@ -50,7 +52,15 @@ export const tasks=[...fourthTasks,
  {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
 ];
 const paragraph=text=>({runs:[{text}]});
-export function initial(task){const id=taskId(task);if(id==='extend-metro'){
+export function initial(task){const id=taskId(task);if(id==='nature-contents'||id==='refresh-nature-contents'){
+ const paragraphs=['الطبيعة','تتنوع البيئات الطبيعية.','الغابات','توفر الأشجار موطنًا للكائنات الحية.'].map(paragraph);
+ if(id==='refresh-nature-contents'){
+  paragraphs[0].heading=1;
+  paragraphs[2].heading=2;
+  paragraphs.unshift({type:'toc',entries:['الطبيعة','الغابات']});
+ }
+ return {version:1,name:'',files:[],body:{paragraphs}};
+}if(id==='extend-metro'){
  const values=[['اسم الخط','محور','الطول الإجمالي (كيلومتر)'],['الأزرق','العليا – البطحاء – الحاير','38'],['الأحمر','طريق الملك عبدالله','25.3'],['البرتقالي','طريق المدينة المنورة – طريق الأمير سعد بن عبدالرحمن','40.7'],['الأصفر','طريق مطار الملك خالد الدولي','29.6'],['الأخضر','طريق الملك عبدالعزيز','12.9']];
  const rows=values.map(r=>r.map(text=>({span:1,blocks:[paragraph(text)]})));
  return {version:1,name:'',files:[],body:{paragraphs:[{type:'table',border:'outside',theme:'green',rows}]}};
@@ -96,6 +106,13 @@ export function grade(state,task){
  }
  if(id==='rgb-rectangle'){const shapes=ps.filter(p=>p.type==='rectangle');return result([[shapes.length>0,'رسم المستطيل'],[shapes.some(p=>p.color?.toLowerCase()==='#ac5e2f'),'تعبئة الشكل بقيم RGB المطلوبة']]);}
  if(id==='group-survey')return result([[lines.filter(Boolean).length>=3,'عنوان وفقرات للأسئلة'],[lines.filter(l=>/[؟?]|^(هل|كيف|ما|كم)/.test(l)).length>=2,'أسئلة لجمع المعلومات'],[named(state),'حفظ الاستبانة']]);
+ if(id==='nature-contents'||id==='refresh-nature-contents'){
+  const subtitle=id==='nature-contents'?'الغابات':'الغابات المطيرة';
+  const headings=ps.filter(p=>p.heading&&plain(p).trim()).map(plain);
+  const tocs=ps.filter(p=>p.type==='toc');
+  const current=tocs.length===1&&headings.includes(subtitle)&&JSON.stringify(tocs[0].entries)===JSON.stringify(headings);
+  return result([[ps.some(p=>p.heading===1&&plain(p)==='الطبيعة'),'عنوان رئيسي للطبيعة'],[ps.some(p=>p.heading===2&&plain(p)===subtitle),'عنوان فرعي مطابق'],[current,'مطابقة جدول المحتويات لعناوين النص']]);
+ }
  if(id==='sustainability'){
   const headings=ps.filter(p=>p.heading).map(plain),toc=ps.find(p=>p.type==='toc');
   return result([[[/الطاقة المتجددة/,/البيئة/,/المدن الخضراء/].every(rx=>headings.some(h=>rx.test(h))),'عناوين أقسام البحث'],[headings.length>=3&&JSON.stringify(toc?.entries)===JSON.stringify(headings),'جدول محتويات محدث'],[ps.some(p=>p.list&&p.level===2),'قائمة متعددة المستويات'],[ps.some(p=>p.imported&&plain(p).trim()),'نص مستورد'],[named(state),'مستند محفوظ']]);

@@ -758,6 +758,16 @@
       "program": "gdrive",
       "task": "drive-remove-access",
       "page": 304
+    },
+    {
+      "program": "word",
+      "task": "nature-contents",
+      "page": 317
+    },
+    {
+      "program": "word",
+      "task": "refresh-nature-contents",
+      "page": 319
     }
   ]
 }
