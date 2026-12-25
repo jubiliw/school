@@ -444,6 +444,36 @@
       "program": "slides",
       "task": "vision-bilingual",
       "page": 457
+    },
+    {
+      "program": "windows",
+      "task": "binary-sum",
+      "page": 20
+    },
+    {
+      "program": "windows",
+      "task": "hex-place",
+      "page": 22
+    },
+    {
+      "program": "windows",
+      "task": "ascii-so",
+      "page": 23
+    },
+    {
+      "program": "logic",
+      "task": "invert-input",
+      "page": 17
+    },
+    {
+      "program": "logic",
+      "task": "and-or",
+      "page": 17
+    },
+    {
+      "program": "logic",
+      "task": "or-xor",
+      "page": 18
     }
   ]
 }

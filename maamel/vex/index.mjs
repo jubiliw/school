@@ -33,8 +33,8 @@ export function mount(host,input,onChange){
   drop(script,state.blocks.length);
   state.blocks.forEach((b,i)=>{
    const row=el('div'),[label,def]=commands[b.op];row.style.cssText='padding:.35rem;margin:.15rem;background:#e0eefb;border-inline-start:4px solid #2767a0';row.append(el('span',label));drop(row,i);
-   if(['set','change','distance','define','call'].includes(b.op)){
-    const label=['set','change','distance'].includes(b.op)?'اسم المتغير':'اسم اللبنة';
+   if(['set','change','distance','distanceInches','define','call'].includes(b.op)){
+    const label=['set','change','distance','distanceInches'].includes(b.op)?'اسم المتغير':'اسم اللبنة';
     const inp=el('input');inp.placeholder=label;inp.setAttribute('aria-label',label);inp.maxLength=32;inp.value=b.name||'';inp.oninput=()=>{b.name=inp.value.trim();save();};row.append(inp);
     if(b.op==='define'){const param=el('input');param.placeholder='معامل اختياري';param.setAttribute('aria-label','اسم المعامل');param.maxLength=32;param.value=b.param||'';param.oninput=()=>{b.param=param.value.trim();save();};row.append(param);}
    }

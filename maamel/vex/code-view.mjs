@@ -11,6 +11,7 @@ export function codeView(blocks){
    drive:'drivetrain.drive_for(FORWARD, '+v+', MM)',back:'drivetrain.drive_for(REVERSE, '+v+', MM)',
    left:'drivetrain.turn_for(LEFT, '+v+', DEGREES)',right:'drivetrain.turn_for(RIGHT, '+v+', DEGREES)',
    speed:'drivetrain.set_drive_velocity('+v+', PERCENT)',turnSpeed:'drivetrain.set_turn_velocity('+v+', PERCENT)',
+   distance:name+' = front_distance.get_distance(MM)',distanceInches:name+' = front_distance.get_distance(INCHES)',
    wait:'wait('+v+', SECONDS)',set:name+' = '+v,change:name+' += '+v,printValue:'brain.print('+v+')',
    print:'brain.print('+JSON.stringify(String(value))+')',repeat:'for repeat_count in range('+v+'):',
    untilCompare:'while not ('+condition+'):',ifCompare:'if '+condition+':',

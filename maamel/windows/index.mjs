@@ -31,6 +31,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   let state=valid(previous)?structuredClone(previous):initial(taskId),app='explorer',dir='docs',selected='',clip=null,start=false,menu=null,modal=null,minimized=false,maximized=false
   let drawing=[],drawId='',color='#197060',calcValue='0',operand=null,operator=null,fresh=true
   if(Object.hasOwn(exercises,taskId))app='practice'
+  let programmer=['binary-sum','hex-place','ascii-so'].includes(taskId);if(programmer)app='calc';
   if(taskId==='alarm')app='alarm'
   if(['display','restore-display'].includes(taskId))app='settings'
   let questionSet=Object.hasOwn(exercises,taskId)?taskId:'hardware',timer=0,unmounted=false,audioContext=null,lastAlarm=''
@@ -400,6 +401,20 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     }
   }
   function calculator(body){
+    body.append(btn(programmer?'الحاسبة القياسية':'وضع المبرمج',()=>{programmer=!programmer;render()}))
+    if(programmer){
+      const panel=h('div',undefined,'wm-settings');
+      const bases=(label,start)=>{const picker=h('select');for(const [n,title] of [[2,'ثنائي'],[10,'عشري'],[16,'ستة عشري']]){const opt=h('option',title);opt.value=n;picker.append(opt)}picker.value=start;picker.setAttribute('aria-label',label);return picker};
+      const from=bases('من النظام',2),to=bases('إلى النظام',10),value=h('input'),answer=h('input'),output=h('output');
+      function labeled(title,control){const label=h('label',title+' ');label.append(control);return label}
+      for(const input of [value,answer]){input.dir='ltr';input.maxLength=32}
+      panel.append(labeled('من',from),labeled('العدد',value),labeled('إلى',to),labeled('توقعك',answer),btn('تحقّق',()=>{
+        if(!commit({type:'convert-number',from:Number(from.value),to:Number(to.value),value:value.value,answer:answer.value})){output.textContent='';return}
+        const r=state.conversions.at(-1);output.textContent=(r.correct?'صحيح. ':'راجع توقعك. ')+r.number.toString(r.to).toUpperCase();report('');
+      }),output);
+      for(const control of [from,to,value,answer])control.oninput=()=>{output.textContent=''};
+      body.append(panel);return;
+    }
     const wrap=h('div',undefined,'wm-calculator');wrap.dir='ltr';const val=h('output',calcValue);const pad=h('div')
     const math={'÷':(a,b)=>b===0?NaN:a/b,'×':(a,b)=>a*b,'−':(a,b)=>a-b,'+':(a,b)=>a+b}
     function input(k){

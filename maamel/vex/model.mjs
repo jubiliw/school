@@ -3,6 +3,9 @@ import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['distance-monitor','مراقبة المسافة الأمامية بوحدتين',380,'على شبكة الخريطة اقرأ المسافة إلى الحائط في متغير بالمليمتر واطبعه، ثم اقرأها في متغير بالبوصة واطبعه من الموضع نفسه. تقدّم 200 مم ثم أعد القياس بالمليمتر ولاحظ الفرق.'],
+ ['distance-stop','إيقاف الحركة بحسب قراءة المسافة',380,'على شبكة الخريطة اقرأ المسافة الأمامية، ثم كرّر القيادة بخطوات 20 مم وتحديث قراءة المتغير حتى تقل المسافة عن 100 مم. اطبع القراءة النهائية.'],
+ ['annotated-drive','شرح أمر القيادة بتعليق',386,'على شبكة الخريطة ضع تعليقًا يشرح التقدم مسافة 200 مم، ثم أضف أمر القيادة المطابق بعده وشغّل البرنامج.'],
  ['green-disk','مستشعر العين والقرص الأخضر',407,'اختر متاهة القرص، وتقدم إلى أن تكشف العين الأمامية القرص الأخضر. انتظر ثانيتين ثم ارجع ٢٠٠ مم.'],
  ['bumper-two','الوصول إلى الرقم ٢ بمستشعر الاصطدام',419,'في جدار المتاهة قد الروبوت حتى يلمس المصد الجدار أو ترصد العين السفلية اللون الأخضر. انعطف يسارًا ٩٠ درجة عند الاصطدام وتوقف عند أول علامة خضراء على المسار.'],
  ['wall-outline','تتبع الحائط الأيسر',393,'اختر شبكة الخريطة. ارسم مسارك بمحاذاة جدران الساحة. عند كل مربع افحص بعد الحائط الأيسر بالانعطاف 45 درجة، وأضف تعليقات توضح البرنامج.'],
@@ -47,7 +50,7 @@ export const tasks=[
 export const commands={
  untilDisk:['قد حتى ترصد العين الأمامية القرص الأخضر'],wait:['انتظر (ثوانٍ)',2],
  driveContact:['قد حتى الاصطدام أو علامة خضراء'],ifBumper:['إذا ضُغط مستشعر الاصطدام الأمامي'],ifGreen:['إذا رأت العين السفلية اللون الأخضر'],stop:['توقف عن التشغيل'],
- comment:['تعليق',''],distance:['اقرأ مسافة الحائط في متغير'],ifNear:['إذا كانت المسافة الأمامية أقل من (مم)',200],ifFront:['إذا رأت العين الأمامية الحائط'],printBit:['اطبع قيمة العين السفلية'],
+ comment:['تعليق',''],distance:['اقرأ المسافة الأمامية بالمليمتر في متغير'],distanceInches:['اقرأ المسافة الأمامية بالبوصة في متغير'],ifNear:['إذا كانت المسافة الأمامية أقل من (مم)',200],ifFront:['إذا رأت العين الأمامية الحائط'],printBit:['اطبع قيمة العين السفلية'],
  set:['اضبط المتغير إلى',0],change:['غيّر المتغير بمقدار',1],ifOdd:['إذا كان العدد فرديًا',1],ifEven:['إذا كان العدد زوجيًا',2],printValue:['اطبع القيمة',0],
  define:['تعريف لبنتي'],finish:['نهاية التعريف'],call:['استدعِ لبنتي',0],
  speed:['اضبط سرعة القيادة ٪',50],turnSpeed:['اضبط سرعة الانعطاف ٪',50],
@@ -98,9 +101,9 @@ export function execute(s){
    variables.set(name,op==='set'?v:variables.get(name)+v);
   }
   if(op==='set'||op==='change')changes.push({frame:trace.length,name,value:variables.get(name)});
-  if(['distance','ifNear','ifFront'].includes(op)){
+  if(['distance','distanceInches','ifNear','ifFront'].includes(op)){
    const mm=distance(s.field,x,y,angle);readings.push({op,x,y,angle,mm});
-   if(op==='distance'){if(!validName(name)){error='أدخل اسم متغير المسافة';break;}variables.set(name,Math.round(mm));changes.push({frame:trace.length,name,value:variables.get(name)});}
+   if(op==='distance'||op==='distanceInches'){if(!validName(name)){error='أدخل اسم متغير المسافة';break;}variables.set(name,op==='distance'?Math.round(mm):Number((mm/25.4).toFixed(2)));changes.push({frame:trace.length,name,value:variables.get(name)});}
    else if(!(mm<(op==='ifFront'?250:v)))pc=ends.get(pc-1)+1;
   }
   if(op==='stop')break;
@@ -183,6 +186,19 @@ export function grade(s,task){
  const id=taskId(task),{trace,messages,readings,error}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='distance-monitor'){
+  const [mm,inch,again]=readings.filter(r=>r.op==='distance'||r.op==='distanceInches');
+  const pair=mm?.op==='distance'&&inch?.op==='distanceInches'&&close(mm.x,inch.x)&&close(mm.y,inch.y)&&close(mm.angle,inch.angle);
+  return result([[s.field==='grid'&&pair,'قياس الموضع نفسه بالوحدتين'],[pair&&messages[0]===String(Math.round(mm.mm))&&messages[1]===String(Number((inch.mm/25.4).toFixed(2))),'طباعة القيم المقيسة'],[again?.op==='distance'&&pair&&close(mm.mm-again.mm,200)&&messages[2]===String(Math.round(again.mm)),'قياس المسافة بعد التقدم']]);
+ }
+ if(id==='distance-stop'){
+  const samples=readings.filter(r=>r.op==='distance'),last=samples.at(-1);
+  return result([[s.field==='grid'&&s.blocks.some(b=>b.op==='untilCompare')&&samples.length>2,'تكرار قراءة المستشعر'],[moves.length>0&&moves.every(m=>m.op==='drive'&&m.v===20)&&last?.mm>0&&last.mm<100&&close(last.y,moves.at(-1).to[1]),'التوقف قبل الحائط'],[last&&messages.at(-1)===String(Math.round(last.mm)),'طباعة القياس الأخير']]);
+ }
+ if(id==='annotated-drive'){
+  const explained=s.blocks.some((b,i)=>b.op==='comment'&&/(200|٢٠٠)/.test(b.value)&&/تقدم|تقدّم|أمام|للأمام|يتحرك/.test(b.value)&&s.blocks[i+1]?.op==='drive');
+  return result([[explained,'تعليق يشرح أمر القيادة قبله'],[s.field==='grid'&&moves.length===1&&moves[0].op==='drive'&&moves[0].v===200,'التقدم 200 مم']]);
+ }
  if(id==='green-disk'){
   const at=trace.findIndex(m=>m.op==='untilDisk'),remaining=trace.slice(at+1);
   return result([[s.field==='disk'&&at>=0&&readings.some(r=>r.color==='green'),'رصد القرص بالعين الأمامية'],[at>=0&&remaining[0]?.op==='wait'&&remaining[0].v===2,'الانتظار ثانيتين'],[at>=0&&remaining[1]?.op==='back'&&close(remaining[1].v,200),'الرجوع ٢٠٠ مم بعد الانتظار']]);

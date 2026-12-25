@@ -828,6 +828,21 @@
       "program": "slides",
       "task": "arrange-custom-show",
       "page": 361
+    },
+    {
+      "program": "vex",
+      "task": "distance-monitor",
+      "page": 380
+    },
+    {
+      "program": "vex",
+      "task": "distance-stop",
+      "page": 380
+    },
+    {
+      "program": "vex",
+      "task": "annotated-drive",
+      "page": 386
     }
   ]
 }

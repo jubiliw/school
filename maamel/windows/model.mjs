@@ -21,6 +21,9 @@ const prompts = {
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
 export const tasks = [
+  {id:'binary-sum',title:'التحويل بين الثنائي والعشري',page:20,instructions:'في وضع المبرمج بالآلة الحاسبة أدخل 10101010 بالثنائي وتوقّع قيمته بالعشري. أضف 85 إلى الناتج ثم حوّل المجموع من العشري إلى الثنائي. تحقّق من كل تحويل.'},
+  {id:'hex-place',title:'التحويل من وإلى الستة عشري',page:22,instructions:'احسب قيمة 2A13 بالعشري باستخدام المنازل. تحقق من توقعك في حاسبة المبرمج، ثم حوّل 1234 من العشري إلى الستة عشري.'},
+  {id:'ascii-so',title:'التحقق من ترميز S وO',page:23,instructions:'ابحث عن القيم العشرية للحرفين S وO في جدول ASCII. باستخدام حاسبة المبرمج، تحقق من تمثيل كل قيمة بالنظامين الثنائي والستة عشري.'},
   {id:'optimize-drive',title:'تحسين القرص الثابت',page:281,instructions:'من مستكشف الملفات افتح هذا الكمبيوتر الشخصي ثم خصائص القرص المحلي وأدواته. افحص توزيع أجزاء الملفات، وشغّل التحسين ثم قارن ترتيبها.'},
   {id:'adapter-auto',title:'ضبط عنوان الشبكة تلقائيًا',page:287,instructions:'من إعدادات الشبكة افتح خصائص IPv4 لمحول Ethernet. اختر الحصول على عنوان IP وخادم DNS تلقائيًا ثم احفظ الإعدادات وتحقق من حالة الاتصال.'},
   {id:'frozen-process',title:'إنهاء برنامج لا يستجيب',page:279,instructions:'افتح مدير المهام من قائمة شريط المهام أو بالاختصار Ctrl+Shift+Esc. حدّد البرنامج الذي لا يستجيب وأنهِ مهمته مع إبقاء البرامج الأخرى قيد التشغيل.'},
@@ -161,9 +164,19 @@ export function valid(s){
     return resolutions.includes(s.settings.resolution)&&Number.isFinite(s.settings.clockOffset)&&Math.abs(s.settings.clockOffset)<3.2e12&&Number.isFinite(s.settings.volume)&&s.settings.volume>=0&&s.settings.volume<=100&&(['jade','blue','dune'].includes(s.settings.background)||node(s,s.settings.background)?.kind==='drawing')
   }catch{return false}
 }
+const baseDigits={2:/^[01]+$/,10:/^[0-9]+$/,16:/^[0-9A-F]+$/};
+export function convertedNumber(value,base){
+  const digits=String(value??'').trim().toUpperCase().replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
+  if(!Object.hasOwn(baseDigits,base)||!digits||digits.length>32||!baseDigits[base].test(digits))return null;
+  const n=parseInt(digits,Number(base));return Number.isSafeInteger(n)?n:null;
+}
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='end-process'){
+  if(type==='convert-number'){
+    const number=convertedNumber(op.value,op.from),answer=convertedNumber(op.answer,op.to);
+    if(number===null||answer===null||op.from===op.to)err('تحقق من الرقم والأساس والتوقع.');
+    s.conversions=[...(s.conversions||[]),{from:op.from,to:op.to,number,correct:number===answer}].slice(-48);
+  }else if(type==='end-process'){
     if(!['editor','viewer','browser'].includes(op.process))err('حدد برنامجًا من القائمة.');
     s.endedProcesses=[...new Set([...(s.endedProcesses||[]),op.process])];
   }else if(type==='mouse-notes'){
@@ -282,7 +295,10 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='optimize-drive'){
+  if(['binary-sum','hex-place','ascii-so'].includes(task)){
+    const targets=task==='binary-sum'?[[2,10,170],[10,2,255]]:task==='hex-place'?[[16,10,10771],[10,16,1234]]:[[10,2,83],[10,16,83],[10,2,79],[10,16,79]];
+    for(const [from,to,number] of targets)add('تحويل '+number.toString(from).toUpperCase()+' من أساس '+from+' إلى '+to,s.conversions?.some(r=>r.from===from&&r.to===to&&r.number===number&&r.correct));
+  }else if(task==='optimize-drive'){
     add('تحسين القرص المحلي',s.settings.driveOptimized===true)
   }else if(task==='adapter-auto'){
     add('عنوان IP تلقائي',s.settings.autoIP===true);add('خادم DNS تلقائي',s.settings.autoDNS===true)
