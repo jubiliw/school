@@ -1,5 +1,7 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'portable-show',page:363,title:'حزمة عرض دون اتصال',instructions:'أنشئ شريحتين بعناوين وأضف صورة إلى عرضك. من ملف نزّل حزمة العرض باسم «جولة». فك الضغط وافتح index.html وتصفّح العرض محليًا.'},
+ {id:'custom-text-layout',page:358,title:'إنشاء تخطيط نصي مشترك',instructions:'من تبويب عرض أنشئ تخطيطًا باسم «بطاقة» بعنصر نص يشغل نصف عرض الشريحة. طبّقه على شريحتين واكتب نصًا مختلفًا في كل منهما. عدّل موضع العنصر من التخطيط ولاحظ أثره على الشريحتين.'},
  {id:'compare-operating-systems',page:54,title:'مقارنة أنظمة التشغيل',instructions:'ابحث مع فريقك عن نظامي تشغيل أو أكثر. خصص لكل نظام شريحة بعنوان اسمه، واكتب فيها سنة ظهوره ومزاياه وعيوبه، ثم اعرض المقارنة أمام الصف. يتحقق المعمل من وجود الشرائح والتواريخ، ويراجع المعلم دقة البحث والمقارنة والعرض الشفهي.'},
  {id:'vision-bilingual',page:457,title:'عرض مشروع الرؤية بالعربية والإنجليزية',instructions:'حضّر عرضك الشفوي عن مشروع اخترته من رؤية السعودية ٢٠٣٠. اربط المشروع بالذكاء الاصطناعي والاستدامة والمدن الذكية، واستخدم العربية والإنجليزية في نص الشرائح أو ملاحظاتها.'},
  {id:'mobile-coverage',page:396,title:'تغطية شبكات الهاتف النقال',instructions:'اختر مع مجموعتك شبكة نقال في المملكة. أنشئ عرضًا يوضح تغطيتها في المدن، وأدرج متوسط سرعة التنزيل والتحميل ووقت تنزيل تطبيق مع مصادر البيانات. يراجع المعلم دقة المقارنة.'},
@@ -81,6 +83,11 @@ export function grade(state,task){
   const years=[...text.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).matchAll(/\b(?:19|20)\d{2}\b/g)].map(m=>Number(m[0]));
   const criteria=id==='computing-history'?[[years.length>=2&&new Set(years).size>=2&&years.every((y,i)=>!i||y>=years[i-1]),'أحداث مؤرخة مرتبة زمنيًا'],[/تشغيل/.test(text),'تطور أنظمة التشغيل'],[/عالِم|علماء|باحث|ساهم|مساهمة/.test(text),'قسم العلماء ومساهماتهم'],[media.some(m=>m.kind==='image'),'صور توضيحية']]:[[/شمس/.test(text)&&ss.length>=2,'مشروعات الطاقة الشمسية'],[/واط|وات|Wh|طاقة/i.test(text)&&/\d|[٠-٩]/.test(text),'بيانات الطاقة'],[/استهلاك/.test(text),'الاستهلاك'],[/نفط|بديل|بدائل/.test(text),'البدائل المقترحة']];
   return result([...criteria,[named(state),'حفظ العرض']]);
+ }
+ if(id==='portable-show')return result([[ss.filter(s=>!s.hidden&&filled(s.title)).length>=2&&ss.some(s=>!s.hidden&&s.items?.some(o=>o.kind==='image')),'شرائح معنونة وصورة'],[b.packageExport?.name==='جولة'&&b.packageExport.count>=2,'تصدير الحزمة باسم جولة']]);
+ if(id==='custom-text-layout'){
+  const layout=b.layouts?.find(l=>l.name==='بطاقة'),texts=new Set(ss.filter(s=>layout&&s.layout===layout.id&&filled(s.text)).map(s=>s.text.trim()));
+  return result([[layout?.w===50,'عنصر نص بعرض نصف الشريحة'],[texts.size>=2,'شريحتان بنصين مختلفين تستخدمان التخطيط نفسه']]);
  }
  if(id==='riyadh-art'){
   const m=b.master||{};

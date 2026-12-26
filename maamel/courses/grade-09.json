@@ -883,6 +883,21 @@
       "program": "sheets",
       "task": "print-selected-sheets",
       "page": 346
+    },
+    {
+      "program": "sheets",
+      "task": "numbered-footer",
+      "page": 344
+    },
+    {
+      "program": "slides",
+      "task": "custom-text-layout",
+      "page": 358
+    },
+    {
+      "program": "slides",
+      "task": "portable-show",
+      "page": 363
     }
   ]
 }

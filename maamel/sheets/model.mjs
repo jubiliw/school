@@ -43,6 +43,7 @@ export const tasks=[
  {id:'link-countries',page:337,title:'تحويل أسماء الدول إلى بيانات جغرافية',instructions:'نسّق A2:A11 كجدول، ثم حدّد أسماء الدول فيه واربطها من تبويب بيانات. اختر إحدى الدول واعرض بطاقتها لمراجعة بيانات الكتاب.'},
  {id:'country-columns',page:338,title:'استخراج بيانات الدول إلى أعمدة',instructions:'في الجدول المرتبط، حدّد خلية دولة في العمود A وأضف عمود السكان ثم عمود أكبر مدينة من تبويب بيانات. قارن النتائج ببطاقة الدولة.'},
  {id:'statistics-labels',page:344,title:'رأس وتذييل ورقة الإحصاءات',instructions:'في تخطيط الصفحة أضف رأسًا بعنوان «إحصائيات العالم» وتذييلًا بعنوان «بيانات الكتاب». افتح معاينة الطباعة وتحقق من موضعهما.'},
+ {id:'numbered-footer',page:344,title:'ترقيم صفحات ورقة الإحصاءات',instructions:'من إعداد الرأس والتذييل ضع رقم الصفحة وإجمالي الصفحات في وسط التذييل. عاين النتيجة في نافذة الطباعة.'},
  {id:'print-selected-sheets',page:346,title:'طباعة أوراق محددة من المصنف',instructions:'من قائمة ملف افتح الطباعة واختر أوراق عمل محددة. عاين ورقتي الدول والمدن معًا واستبعد ورقة الملاحظات.'},
  {id:'statistics-print-area',page:345,title:'تحديد منطقة طباعة إحصاءات الدول',instructions:'حدّد A2:C6 من ورقة الإحصاءات وعيّنه منطقة للطباعة. اعرض معاينة الورقة وتحقق من ظهور العناوين وأربع دول فقط.'},
  {id:'world-statistics',title:'إحصائيات العالم',page:352,instructions:'افتح ورقة الإحصاءات، وأضف خلفية وجمّد الصفين الأولين. أدخل رموز العملات في D ثم أضف في E2 عنوان المنطقة الزمنية (UTC) وقوائم اختيار في الخلايا تحته. أضف رأس التاريخ والوقت وأمّن خلايا بيانات العمود B وفعّل حماية الورقة.'},
@@ -141,7 +142,7 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
- const statisticsSheet=['print-selected-sheets','world-statistics','statistics-print-area','statistics-labels'].includes(id);
+ const statisticsSheet=['numbered-footer','print-selected-sheets','world-statistics','statistics-print-area','statistics-labels'].includes(id);
  if(statisticsSheet||['link-countries','country-columns'].includes(id)){
   cells.A1={raw:'إحصائيات العالم'};cells.A2={raw:'الدول'};
   countries.forEach(([raw,pop,city],i)=>{
@@ -626,6 +627,7 @@ export function grade(state,task){
  }
  if(id==='statistics-labels')return result([[state.body.headerText==='إحصائيات العالم','عنوان رأس الورقة'],[state.body.footerText==='بيانات الكتاب','نص التذييل']]);
  if(id==='print-selected-sheets')return result([[state.lastPrintSheets?.join('|')==='الدول|المدن','معاينة الورقتين المطلوبتين فقط']]);
+ if(id==='numbered-footer')return result([[state.body.pageNumberPosition==='center','رقم الصفحة وإجمالي الصفحات في وسط التذييل']]);
  if(id==='statistics-print-area')return result([[state.body.printArea?.join(':')==='A2:C6','منطقة الطباعة المحفوظة']]);
  if(id==='link-countries'||id==='country-columns'){
   const linked=countries.every(([name],i)=>cells['A'+(i+3)]?.geography&&cells['A'+(i+3)].raw===name);

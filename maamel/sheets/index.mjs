@@ -226,8 +226,10 @@ export function mount(host,input,onChange,task){
  function printLabels(){
   const header=el('input'),footer=el('input');header.maxLength=footer.maxLength=160;
   header.value=state.body.headerText||'';footer.value=state.body.footerText||'';
-  ui.dialog('رأس وتذييل الطباعة',[field('الرأس',header),field('التذييل',footer)],[['تطبيق',()=>{
-   state.body.headerText=header.value.trim();state.body.footerText=footer.value.trim();ui.touch();
+  const position=select('موضع ترقيم الصفحة',[['','بدون ترقيم'],['left','يسار التذييل'],['center','وسط التذييل'],['right','يمين التذييل']],()=>{});
+  position.value=state.body.pageNumberPosition||'';
+  ui.dialog('رأس وتذييل الطباعة',[field('الرأس',header),field('التذييل',footer),field('رقم الصفحة من إجمالي الصفحات',position)],[['تطبيق',()=>{
+   state.body.headerText=header.value.trim();state.body.footerText=footer.value.trim();state.body.pageNumberPosition=position.value;ui.touch();
   }]]);
  }
  function setPrintArea(){

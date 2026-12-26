@@ -1,3 +1,4 @@
+import {archive} from '../studio/workbook-write.mjs';
 import {showIndices} from './model.mjs';
 import {sequence,reorderEffect,motionStarts} from './animation-order.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
@@ -36,7 +37,7 @@ export function mount(host,input,onChange,task){
  function home(){
   const font=active().font||state.body.font||'system-ui';
   ui.ribbon.append(
-   group('شرائح',command('شريحة جديدة','⊞',()=>add()),button('تكرار الشريحة',duplicateSlide),pick(layouts,'التخطيط',active().layout,v=>set('layout',v)),button('تقديم الشريحة',()=>reorder(i,i-1)),button('تأخير الشريحة',()=>reorder(i,i+1)),button('حذف الشريحة',()=>{if(state.body.slides.length<=1){ui.notify('يجب أن يحتوي العرض على شريحة واحدة على الأقل');return;}ui.dialog('حذف الشريحة الحالية؟',[],[['حذف',()=>{state.body.slides.splice(i,1);i=Math.min(i,state.body.slides.length-1);selected=null;touch();render();}]]);})),
+   group('شرائح',command('شريحة جديدة','⊞',()=>add()),button('تكرار الشريحة',duplicateSlide),pick([...layouts,...(state.body.layouts||[]).map(l=>[l.id,l.name])],'التخطيط',active().layout,v=>set('layout',v)),button('تقديم الشريحة',()=>reorder(i,i-1)),button('تأخير الشريحة',()=>reorder(i,i+1)),button('حذف الشريحة',()=>{if(state.body.slides.length<=1){ui.notify('يجب أن يحتوي العرض على شريحة واحدة على الأقل');return;}ui.dialog('حذف الشريحة الحالية؟',[],[['حذف',()=>{state.body.slides.splice(i,1);i=Math.min(i,state.body.slides.length-1);selected=null;touch();render();}]]);})),
    group('خط',pick([['system-ui','الافتراضي'],['Arial','Arial'],['Tahoma','Tahoma'],['Georgia','Georgia']],'خط الشريحة',font,v=>set('font',v)),command('غامق','B',()=>set('bold',!active().bold),true),command('مائل','𝑰',()=>set('italic',!active().italic),true)),
    group('فقرة',command('تعداد نقطي','•☰',()=>set('bullets',!active().bullets)),pick([['right','يمين'],['center','توسيط'],['left','يسار']],'المحاذاة',active().align||'right',v=>set('align',v))),
    group('عرض الشرائح',command('تشغيل العرض','▷',present)));
@@ -111,6 +112,10 @@ export function mount(host,input,onChange,task){
   canvas.style.color=palette[1];canvas.style.fontFamily=s.font||master.font||state.body.font;
   function textBox(prop,label,top,height,big){
    const n=el(show?'div':'textarea');n.style.cssText='position:absolute;inset-inline:5%;width:90%;top:'+top+'%;height:'+height+'%;font:inherit;text-align:inherit;white-space:pre-line;overflow:auto;resize:none;border:1px '+(show?'solid transparent':'dashed #a9b8bb')+';color:inherit;background:transparent;padding:1%;font-size:'+(big?'clamp(15px,4.8cqw,42px)':'clamp(12px,3cqw,32px)')+';font-weight:'+(big?'700':'400');
+   const custom=state.body.layouts?.find(layout=>layout.id===s.layout);
+   if(custom&&prop==='text'){
+    n.style.insetInlineStart=custom.x+'%';n.style.insetInlineEnd='auto';n.style.top=custom.y+'%';n.style.width=custom.w+'%';n.style.height=custom.h+'%';
+   }
    if(s.layout==='caption'){n.style.width='37%';n.style.insetInlineEnd='auto';}
    if(s.align)n.style.textAlign=s.align;else if(s.layout==='title'||s.layout==='section')n.style.textAlign='center';if(s.bold)n.style.fontWeight='bold';if(s.italic)n.style.fontStyle='italic';
    if(show){n.textContent=prop==='text'&&s.bullets?s[prop].split('\n').filter(Boolean).map(v=>'• '+v).join('\n'):s[prop];motion(n,s.textAnimation,s.motionDuration,starts.get(s));}
@@ -180,6 +185,24 @@ export function mount(host,input,onChange,task){
    if(JSON.stringify(state).length+pic.src.length*2>520000)throw Error('اختر صورة أصغر.');
    (all?(body.master||={}):target).background=pic.src;touch();paint();}catch(e){ui.notify(e.message);}};picker.click();
  }
+ function layoutDialog(){
+  const entries=state.body.layouts||[],name=el('input'),notice=el('output');name.maxLength=48;
+  const geometry=[['x','من اليمين'],['y','من الأعلى'],['w','العرض'],['h','الارتفاع']].map(([key,label])=>{
+   const node=el('input');node.type='number';node.min=0;node.max=100;return {key,label,node};
+  });
+  const load=id=>{
+   const layout=entries.find(l=>l.id===id)||{name:'',x:5,y:35,w:90,h:55};
+   name.value=layout.name;for(const {key,node} of geometry)node.value=layout[key];
+  };
+  const choice=select('اختر تخطيطًا',[['','تخطيط جديد'],...entries.map(l=>[l.id,l.name])],load);load('');
+  ui.dialog('تخطيط عنصر النص',[choice,field('اسم التخطيط',name),...geometry.map(({label,node})=>field(label+' ٪',node)),notice],[['حفظ التخطيط',()=>{
+   const label=name.value.trim(),box=Object.fromEntries(geometry.map(({key,node})=>[key,node.valueAsNumber]));
+   if(!label||Object.values(box).some(n=>!Number.isFinite(n)||n<0)||box.w<5||box.h<5||box.x+box.w>100||box.y+box.h>100){notice.textContent='أدخل اسمًا وأبعادًا تقع داخل الشريحة.';return false;}
+   if(entries.some(l=>l.name===label&&l.id!==choice.value)||(!choice.value&&entries.length>=24)){notice.textContent='تحقق من اسم التخطيط وعدد التخطيطات.';return false;}
+   const saved={id:choice.value||crypto.randomUUID(),name:label,...box};
+   state.body.layouts=[...entries.filter(l=>l.id!==choice.value),saved];touch();render();
+  }]]);
+ }
  function masterDialog(){
   const m=state.body.master||{},caption=el('input');caption.value=m.caption||'';caption.maxLength=100;
   const font=select('خط الشريحة الرئيسة',['system-ui','Arial','Tahoma','Georgia'].map(v=>[v,v]),()=>{});font.value=m.font||state.body.font;
@@ -215,6 +238,36 @@ export function mount(host,input,onChange,task){
   const blob=new Blob([JSON.stringify({format:'maamel-meeting-slides',cards})],{type:'application/json'});
   const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=(state.name||'عرض')+'.maamel.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
+ function exportPackage(){
+  const indices=showIndices(state.body);
+  if(!indices.length)return ui.notify('أظهر شريحة واحدة على الأقل.');
+  const name=el('input');name.value=state.name||'عرضي';name.maxLength=60;
+  const notice=el('output');
+  ui.dialog('حزمة العرض للاستخدام دون اتصال',[field('اسم الحزمة',name),el('p','تتضمن الحزمة صفحات العرض وصورها ووسائطها. بعد فك الضغط افتح index.html.'),notice],[['تنزيل الحزمة',()=>{
+   const filename=name.value.trim().replace(/[^\p{L}\p{N} _-]/gu,'').trim();
+   if(!filename){notice.textContent='أدخل اسمًا للحزمة.';return false;}
+   const path=n=>n===0?'index.html':'slide-'+(n+1)+'.html';
+   const entries=indices.map((ix,n)=>{
+    const doc=document.implementation.createHTMLDocument(state.body.slides[ix].title||filename);
+    doc.documentElement.lang='ar';doc.documentElement.dir='rtl';
+    const charset=doc.createElement('meta');charset.setAttribute('charset','utf-8');doc.head.prepend(charset);
+    const policy=doc.createElement('meta');policy.httpEquiv='Content-Security-Policy';policy.content="default-src 'none'; img-src data:; media-src data:; style-src 'unsafe-inline'; base-uri 'none'";doc.head.append(policy);
+    const viewport=doc.createElement('meta');viewport.name='viewport';viewport.content='width=device-width,initial-scale=1';doc.head.append(viewport);
+    const style=doc.createElement('style');style.textContent='body{max-width:960px;margin:1rem auto;padding:0 12px;font:16px system-ui}*{box-sizing:border-box}nav{display:flex;gap:2rem;padding:1rem}';doc.head.append(style);
+    const board=el('article');content(board,state.body.slides[ix],true);doc.body.append(board);
+    const nav=doc.createElement('nav');
+    for(const [target,label] of [[n-1,'السابق'],[n+1,'التالي']]){
+     if(target<0||target>=indices.length)continue;
+     const link=doc.createElement('a');link.href=path(target);link.textContent=label;nav.append(link);
+    }
+    doc.body.append(nav);
+    return [path(n),'<!doctype html>'+doc.documentElement.outerHTML];
+   });
+   const url=URL.createObjectURL(archive(entries,'application/zip')),link=el('a');
+   link.download=filename+'.zip';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+   state.body.packageExport={name:filename,count:entries.length};touch();
+  }]]);
+ }
  function exportPDF(){
   const tab=window.open('','_blank');if(!tab)return ui.notify('اسمح بفتح نافذة التصدير.');tab.opener=null;
   const d=tab.document;d.title=state.name||'العرض';const style=d.createElement('style');style.textContent='@page{size:landscape;margin:0}body{margin:0}article{break-after:page;page-break-after:always}article:last-child{break-after:auto}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@media print{button{display:none}}';d.head.append(style);
@@ -231,8 +284,8 @@ export function mount(host,input,onChange,task){
   tools.append(button('السابق',prev),counter,button('التالي',next),button('ملاحظات المتحدث',()=>{speaker.hidden=!speaker.hidden;}),button('إنهاء العرض',()=>dlg.close()));dlg.append(board,tools,speaker);board.onclick=e=>{if(!['VIDEO','AUDIO'].includes(e.target.tagName))next();};ui.r.append(dlg);dlg.onclose=()=>{clearTimeout(timer);dlg.remove();};
   dlg.onkeydown=e=>{if(['ArrowRight','ArrowDown','Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}else if(['Backspace','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();prev();}};update();dlg.showModal();dlg.tabIndex=-1;dlg.focus();
  }
- function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('تصدير شرائح نصية للاجتماع',exportMeetingCards),button('فارز الشرائح',slideSorter),button('إعداد نطاق العرض',configureRange),button('إعداد عرض مخصص',customShow),button('تشغيل العرض المخصص',()=>present(0,true))))],['عرض',()=>ui.ribbon.append(group('العرض الرئيسي',button('الشريحة الرئيسة',masterDialog),button('خلفية الشريحة الرئيسة',()=>background(true)),button('خلفية الشريحة الحالية',()=>background(false))),group('الشريحة',pick([['wide','شاشة عريضة'],['standard','قياسي'],['portrait','عمودي']],'حجم الشريحة',state.body.size||'wide',v=>{state.body.size=v;touch();paint();}),button('ألوان / تدرج رمادي',()=>{state.body.grayscale=!state.body.grayscale;touch();paint();}))) ]]);
+ function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('تصدير شرائح نصية للاجتماع',exportMeetingCards),button('فارز الشرائح',slideSorter),button('إعداد نطاق العرض',configureRange),button('إعداد عرض مخصص',customShow),button('تشغيل العرض المخصص',()=>present(0,true))))],['عرض',()=>ui.ribbon.append(group('العرض الرئيسي',button('الشريحة الرئيسة',masterDialog),button('إنشاء تخطيط نصي أو تعديله',layoutDialog),button('خلفية الشريحة الرئيسة',()=>background(true)),button('خلفية الشريحة الحالية',()=>background(false))),group('الشريحة',pick([['wide','شاشة عريضة'],['standard','قياسي'],['portrait','عمودي']],'حجم الشريحة',state.body.size||'wide',v=>{state.body.size=v;touch();paint();}),button('ألوان / تدرج رمادي',()=>{state.body.grayscale=!state.body.grayscale;touch();paint();}))) ]]);
   thumbs=el('nav',null,'slide-nav');thumbs.setAttribute('aria-label','مصغرات الشرائح');stage=el('div');notes=el('textarea');notes.placeholder='ملاحظات المتحدث';notes.setAttribute('aria-label','ملاحظات المتحدث');notes.maxLength=1500;notes.className='notes-area';notes.oninput=()=>{active().notes=notes.value;touch();};const editor=el('div',null,'slide-editor'),body=el('div');body.append(stage,notes);editor.append(thumbs,body);ui.work.append(editor);paint();
  }
- ui=shell(host,'العروض التقديمية',state,onChange,()=>initial(task),render);ui.fileActions.push(['تصدير PDF',exportPDF]);ui.r.addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();present(e.shiftKey?i:0);}});render();
+ ui=shell(host,'العروض التقديمية',state,onChange,()=>initial(task),render);ui.fileActions.push(['تصدير PDF',exportPDF],['حزمة عرض دون اتصال',exportPackage]);ui.r.addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();present(e.shiftKey?i:0);}});render();
 }

@@ -25,7 +25,9 @@ export function preview(body,selection,chosen=[body]){
  pages.forEach(({sheet,rows},index)=>{
   const settings={...defaults,...sheet.print},landscape=settings.orientation==='landscape';
   const margins=['top','right','bottom','left'].map(k=>Math.min(5,Math.max(0,Number(settings[k])||0))+'cm');
-  css.textContent+='@page sheet'+index+'{size:A4 '+(landscape?'landscape':'portrait')+';margin:'+margins.join(' ')+'}';
+  const position=sheet.pageNumberPosition;
+  const numbering=['left','center','right'].includes(position)?'@bottom-'+position+'{content:counter(page) " / " counter(pages);direction:ltr;font:10pt sans-serif}':'';
+  css.textContent+='@page sheet' +index+'{size:A4 '+(landscape?'landscape':'portrait')+';margin:'+margins.join(' ')+';'+numbering+'}';
   const main=doc.createElement('main'),table=doc.createElement('table');
   main.style.page='sheet'+index;main.dir=sheet.dir||'rtl';
   main.style.alignItems=settings.centerX?'center':'start';main.style.justifyContent=settings.centerY?'center':'start';
