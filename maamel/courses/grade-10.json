@@ -200,8 +200,8 @@
     {
       "term": 2,
       "unit": "الشبكات",
-      "lesson": "بناء شبكة محلية",
-      "start": 380,
+      "lesson": "بروتوكول الإنترنت وأداة محاكاة الشبكة",
+      "start": 362,
       "end": 380
     },
     {
@@ -674,6 +674,36 @@
       "program": "gimp",
       "task": "warp-detail",
       "page": 259
+    },
+    {
+      "program": "gimp",
+      "task": "level-horizon",
+      "page": 254
+    },
+    {
+      "program": "gimp",
+      "task": "balance-light",
+      "page": 260
+    },
+    {
+      "program": "gimp",
+      "task": "restore-scan",
+      "page": 262
+    },
+    {
+      "program": "network",
+      "task": "configure-printer",
+      "page": 374
+    },
+    {
+      "program": "network",
+      "task": "inspect-host",
+      "page": 375
+    },
+    {
+      "program": "network",
+      "task": "printer-reply",
+      "page": 376
     }
   ]
 }

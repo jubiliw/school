@@ -12,21 +12,27 @@ export function mount(host,input,change){
  function picture(src){if(!cache.has(src)){const img=new Image();cache.set(src,new Promise((resolve,reject)=>{img.onload=()=>resolve(img);img.onerror=reject;img.src=src;}));}return cache.get(src);}
  const adjusted=new WeakMap();
  function adjustedImage(img,layerState){
-  const {tones={},edits=[],filter='none',top=0,bottom=0}=layerState;
-  if(!Object.values(tones).some(Boolean)&&!edits.length&&filter==='none'&&!top&&!bottom)return img;
-  const key=JSON.stringify([tones,edits,filter,top,bottom]),prior=adjusted.get(img);
+  const {tones={},edits=[],filter='none',top=0,bottom=0,rotation=0}=layerState;
+  if(!Object.values(tones).some(Boolean)&&!edits.length&&filter==='none'&&!top&&!bottom&&!rotation)return img;
+  const key=JSON.stringify([tones,edits,filter,top,bottom,rotation]),prior=adjusted.get(img);
   if(prior?.key===key)return prior.canvas;
   const layer=el('canvas');layer.width=img.width;layer.height=img.height;
   const ctx=layer.getContext('2d');ctx.drawImage(img,0,0);
   const pixels=ctx.getImageData(0,0,layer.width,layer.height);for(const edit of edits)retouch(pixels.data,layer.width,layer.height,edit);
   if(Object.values(tones).some(Boolean))adjustPixels(pixels.data,tones);
   filterPixels(pixels.data,layer.width,layer.height,filter);perspective(pixels.data,layer.width,layer.height,top,bottom);ctx.putImageData(pixels,0,0);
-  adjusted.set(img,{key,canvas:layer});return layer;
+  let result=layer;
+  if(rotation){
+   result=el('canvas');result.width=layer.width;result.height=layer.height;
+   const draw=result.getContext('2d');draw.translate(layer.width/2,layer.height/2);draw.rotate(rotation*Math.PI/180);draw.drawImage(layer,-layer.width/2,-layer.height/2);
+  }
+  adjusted.set(img,{key,canvas:result});return result;
  }
  async function render(target,overlay,source=s.layers){
   const gen=++epoch,list=structuredClone(source),images=await Promise.all(list.map(l=>l.kind==='image'?picture(l.src):null));if(closing||overlay&&gen!==epoch)return;
   target.width=s.width;target.height=s.height;const ctx=target.getContext('2d');
   list.forEach((l,i)=>{ctx.save();ctx.globalAlpha=l.opacity;if(l.kind==='text'){ctx.font='bold '+l.size+'px sans-serif';ctx.fillStyle=l.color;ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(l.name,l.x,l.y);}else{const im=images[i],c=l.crop||[0,0,im.width,im.height];ctx.drawImage(adjustedImage(im,l),...c,l.x,l.y,l.w,l.h);}ctx.restore();});
+  if(overlay&&s.guideY!=null){const y=s.height*s.guideY/100;ctx.strokeStyle='#247daa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(s.width,y);ctx.stroke();}
   if(overlay&&selection){ctx.strokeStyle='#087abb';ctx.setLineDash([6,4]);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);}
  }
  function paint(){render(canvas,true).catch(()=>status.textContent='تعذّر عرض إحدى الصور.');}
@@ -42,7 +48,10 @@ export function mount(host,input,change){
    const filter=select('مرشح الصورة',[['none','بدون مرشح'],['sharpen','زيادة الوضوح'],['cartoon','رسم كرتوني']],v=>{l.filter=v;touch();});filter.value=l.filter||'none';
    layers.append(field('مرشح الصورة',filter),button('تراجع عن آخر لمسة',()=>{if(l.edits?.length){l.edits.pop();touch();}}));
    for(const [k,title] of [['top','منظور الحافة العليا'],['bottom','منظور الحافة السفلى']])range(title,-60,60,l[k]||0,v=>{l[k]=v;});
-   const controls=[['exposure','الإيضاح (أعشار الوقفة)',-20,20],['black','مستوى الأسود',0,80],['brightness','السطوع',-80,80],['contrast','التباين',-80,80],['saturation','التشبع',-100,100],['shadows','منحنى الدرجات · نقطة الظلال',-63,63],['midtones','منحنى الدرجات · نقطة الوسط',-63,63],['highlights','منحنى الدرجات · نقطة الإضاءات',-63,63]];
+   range('موضع دليل الأفق ٪',0,100,s.guideY??50,v=>{s.guideY=v;});
+   range('استدارة الصورة بالدرجات',-45,45,l.rotation||0,v=>{l.rotation=v;});
+   layers.append(button('إخفاء دليل الأفق',()=>{delete s.guideY;paint();saved();}));
+   const controls=[['lift','تفتيح المناطق المظلمة',0,100],['recover','تعتيم المناطق الساطعة',0,100],['exposure','الإيضاح (أعشار الوقفة)',-20,20],['black','مستوى الأسود',0,80],['brightness','السطوع',-80,80],['contrast','التباين',-80,80],['saturation','التشبع',-100,100],['shadows','منحنى الدرجات · نقطة الظلال',-63,63],['midtones','منحنى الدرجات · نقطة الوسط',-63,63],['highlights','منحنى الدرجات · نقطة الإضاءات',-63,63]];
    for(const [key,label,min,max] of controls)range(label,min,max,l.tones?.[key]||0,value=>{(l.tones||={})[key]=value;});
    layers.append(button('استعادة ألوان الأصل',()=>{delete l.tones;touch();draw();}));
    const note=el('textarea');note.maxLength=600;note.value=s.toneNote||'';note.oninput=()=>{s.toneNote=note.value;saved();};layers.append(field('ملاحظات التعديلات',note));
@@ -67,7 +76,8 @@ export function mount(host,input,change){
   if(l.kind!=='image')return;
   const p=point(e),[cx,cy,w,h]=l.crop||[0,0,l.originalWidth,l.originalHeight];
   if(p.x<l.x||p.x>=l.x+l.w||p.y<l.y||p.y>=l.y+l.h)return;
-  const px=cx+(p.x-l.x)*w/l.w,py=cy+(p.y-l.y)*h/l.h;
+  const dx=cx+(p.x-l.x)*w/l.w-l.originalWidth/2,dy=cy+(p.y-l.y)*h/l.h-l.originalHeight/2,rad=(l.rotation||0)*Math.PI/180;
+  const px=l.originalWidth/2+dx*Math.cos(rad)+dy*Math.sin(rad),py=l.originalHeight/2-dx*Math.sin(rad)+dy*Math.cos(rad);
   const a=1+(l.top||0)/100,b=1+(l.bottom||0)/100,t=py/Math.max(1,l.originalHeight-1),scale=a+(b-a)*t;
   const x=Math.round((px-(l.originalWidth-1)/2)/scale+(l.originalWidth-1)/2),y=Math.round(py*b/scale);
   if(x<0||x>=l.originalWidth||y<0||y>=l.originalHeight)return;

@@ -4,7 +4,8 @@ export function adjustPixels(data,settings){
  const tones=Array.from({length:256},(_,v)=>{
   const x=Math.max(0,(v-black)/(255-black))*gain;
   const bright=x+(brightness/100)*2*x*(1-Math.min(x,1));
-  const level=Math.min(255,Math.max(0,255*((bright-.5)*slope+.5)));
+  const balanced=bright+(settings.lift||0)/100*bright*(1-bright)**3-(settings.recover||0)/100*(1-bright)*bright**3;
+  const level=Math.min(255,Math.max(0,255*((balanced-.5)*slope+.5)));
   const anchors=[0,64,128,192,255],mapped=[0,64+(settings.shadows||0),128+(settings.midtones||0),192+(settings.highlights||0),255];
   const j=Math.min(3,Math.floor(level/64));
   return mapped[j]+(mapped[j+1]-mapped[j])*(level-anchors[j])/(anchors[j+1]-anchors[j]);
@@ -15,6 +16,9 @@ export function adjustPixels(data,settings){
  }
 }
 export const tasks=[
+ {id:'level-horizon',page:254,title:'تسوية خط الأفق',instructions:'افتح صورة مائلة وحدّد موضع دليل الأفق. دوّر الطبقة حتى تستقيم الصورة بالنسبة للدليل ثم اقتص الحدود وصدّر النتيجة.'},
+ {id:'balance-light',page:260,title:'موازنة الظلال والإضاءات',instructions:'افتح صورة ذات ظلال عميقة ومناطق ساطعة. افتح الظلال وخفّض الإضاءات ثم عدّل السطوع والتباين وصدّر الصورة.'},
+ {id:'restore-scan',page:262,title:'ترميم صورة ممسوحة ضوئيًا',instructions:'افتح نسخة محلية من صورة قديمة. سوّها واقتص حوافها ووازن إضاءتها. استخدم ختم النسخ أو فرشاة المعالجة لإزالة آثار الغبار والخدوش وصدّر نسخة مرممة.'},
  {id:'correct-perspective',page:249,title:'تصحيح منظور المبنى واقتصاصه',instructions:'افتح صورة مبنى مائل، واضبط اتساع الحافة العليا أو السفلى حتى تستقيم جوانبه. حدّد مستطيلًا داخليًا واقتص الطبقة ثم صدّر النتيجة.'},
  {id:'warp-detail',page:259,title:'تشويه موضعي لتفصيل في الصورة',instructions:'حدّد نصف قطر الفرشاة. جرّب التكبير الموضعي على عنصر والتصغير على عنصر آخر ثم صدّر نسخة من الصورة.'},
  {id:'color-region',page:246,title:'تبديل لون منطقة متصلة',instructions:'افتح صورة واختر أداة تحديد لون متصل واستبداله. اضبط لون البديل والتسامح ثم انقر منطقة واحدة وصدّر النتيجة.'},
@@ -47,6 +51,12 @@ export function grade(s,id){
   checks=[images.some(l=>(l.top||0)!==(l.bottom||0)&&l.crop),exported('png')||exported('jpeg')];
  }else if(id==='warp-detail'){
   checks=[images.some(l=>['grow','shrink'].every(type=>l.edits?.some(e=>e.type===type))),exported('png')||exported('jpeg')];
+ }else if(['level-horizon','balance-light','restore-scan'].includes(id)){
+  const aligned=l=>l.rotation&&l.crop,balanced=l=>l.tones?.lift>0&&l.tones.recover>0;
+  const output=exported('png')||exported('jpeg')||exported('tiff');
+  if(id==='level-horizon')checks=[images.some(aligned),output];
+  if(id==='balance-light')checks=[images.some(l=>balanced(l)&&l.tones.brightness&&l.tones.contrast),output];
+  if(id==='restore-scan')checks=[images.some(l=>aligned(l)&&balanced(l)&&l.edits?.some(e=>['clone','heal'].includes(e.type))),output];
  }else if(id==='tone-curve'){
   checks=[images.some(l=>l.tones?.shadows<0&&l.tones.highlights>0),exported('png')];
  }else if(id==='photo-exposure'){

@@ -24,6 +24,13 @@ export function mount(host,input,change){
     const n=el('input');n.value=d[key];n.dir=key==='name'?'auto':'ltr';n.maxLength=key==='name'?70:15;
     n.oninput=()=>{d[key]=n.value;state.visit=null;state.probe=null;change(structuredClone(state));drawTest();};n.onchange=()=>draw();box.append(field(title,n));
    }
+   if(['pc','printer'].includes(d.type)){
+    const report=el('pre');report.dir='ltr';
+    box.append(button('عرض تكوين الجهاز · ipconfig',()=>{
+     report.textContent=['FastEthernet0','IPv4: '+(d.ip||'—'),'Subnet mask: '+(d.mask||'—')].join('\n');
+     state.inspected={id:d.id,ip:d.ip,mask:d.mask};change(structuredClone(state));
+    }),report);
+   }
    settings(box,d,save);
    if(['pc','printer'].includes(d.type)){const target=select('كابل مباشر',[['','غير متصل'],...options(hubs)],v=>{d.hub=v;save();});target.value=d.hub;box.append(field('كابل مباشر إلى',target));}
    box.append(button('حذف الجهاز',()=>{state.devices=state.devices.filter(n=>n!==d);state.links=(state.links||[]).filter(l=>l.from!==d.id&&l.to!==d.id);for(const n of state.devices)if(n.hub===d.id)n.hub='';save();}));list.append(box);
