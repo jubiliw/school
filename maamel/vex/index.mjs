@@ -1,6 +1,6 @@
 import {codeView} from './code-view.mjs';
 import {drawCamera} from './camera.mjs';
-import {drawEncoded} from './sensors.mjs';
+import {drawEncoded,redDisks,transportWalls} from './sensors.mjs';
 import {mazeStart,drawMaze} from './maze.mjs';
 import {initial,commands,execute,routeDisks} from './model.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
@@ -21,7 +21,7 @@ export function mount(host,input,onChange){
  function stop(){clearTimeout(timer);version++}
  function save(){code.textContent=codeView(state.blocks);stop();onChange(structuredClone(state));draw([]);values.textContent=''}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
- const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['colors','مسار الألوان'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
+ const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['colors','مسار الألوان'],['transport','ساحة نقل القرصين'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
  bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
  function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
  for(const [op,[title]] of Object.entries(commands)){
@@ -52,13 +52,19 @@ export function mount(host,input,onChange){
   const ctx=scene.getContext('2d'),px=n=>250+n/4,py=n=>250-n/4,origin=['grid','colors'].includes(state.field)?-900:0;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);ctx.strokeStyle='#ccd4d9';ctx.lineWidth=1;ctx.strokeRect(0,0,500,500);
   if(state.field==='grid')for(let i=0;i<=500;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,500);ctx.moveTo(0,i);ctx.lineTo(500,i);ctx.stroke()}
+  if(state.field==='transport'){
+   ctx.fillStyle='#ffdad7';ctx.fillRect(px(-105),py(-695),52.5,52.5);
+   ctx.strokeStyle='#56514e';ctx.lineWidth=4;
+   for(const [a,b,c,d] of transportWalls){ctx.beginPath();ctx.moveTo(px(a),py(b));ctx.lineTo(px(c),py(d));ctx.stroke();}
+   for(const [x,y] of trace.findLast(m=>m.freight)?.freight||redDisks){ctx.fillStyle='#b52431';ctx.beginPath();ctx.arc(px(x),py(y),8,0,2*Math.PI);ctx.fill();}
+  }
   if(state.field==='colors')for(const d of routeDisks){ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(px(d.x),py(d.y),12,0,2*Math.PI);ctx.fill();}
   if(state.field==='tower'){ctx.fillStyle='#976642';ctx.fillRect(px(-120),py(240),px(120)-px(-120),py(0)-py(240));}
   if(state.field==='disk'){const disk=trace.findLast(m=>m.disk)?.disk||[0,200];ctx.fillStyle='#17743e';ctx.beginPath();ctx.arc(px(disk[0]),py(disk[1]),15,0,2*Math.PI);ctx.fill();}
   if(state.field==='encoded')drawEncoded(ctx,px,py);
   if(state.field==='maze')drawMaze(ctx,px,py);
   for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=({extraThin:1,thin:2,medium:3,wide:5,extraWide:8})[m.width]||3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
-  const last=trace.at(-1),[x,y]=last?.to||(state.field==='tower'?[0,-450]:state.field==='maze'?mazeStart:state.field==='encoded'?[-700,-900]:state.field==='disk'?[0,-800]:[origin,origin]),angle=last?.angle||0;
+  const last=trace.at(-1),[x,y]=last?.to||(state.field==='tower'?[0,-450]:state.field==='maze'?mazeStart:state.field==='encoded'?[-700,-900]:['disk','transport'].includes(state.field)?[0,-800]:[origin,origin]),angle=last?.angle||0;
   if(camera.value!=='first'){ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();}
   const display=canvas.getContext('2d');
   if(camera.value==='top')display.drawImage(scene,0,0);

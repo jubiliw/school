@@ -1,11 +1,14 @@
 import {mazeWalls} from './maze.mjs';
 const border=[[-1000,-1000,1000,-1000],[1000,-1000,1000,1000],[1000,1000,-1000,1000],[-1000,1000,-1000,-1000]];
 export const encodedColumns=['01101010','10100010','00011010','00000000','00000000'];
+export const transportWalls=[[-850,0,-850,800],[-850,800,-150,800],[-150,800,-150,0]];
+export const redDisks=[[-650,250],[-650,540]];
+export function inDepot(x,y){return Math.abs(x)<=105&&Math.abs(y+800)<=105}
 export const towerWalls=[[-120,0,120,0],[120,0,120,240],[120,240,-120,240],[-120,240,-120,0]];
 export function distance(field,x,y,angle){
  const rad=angle*Math.PI/180,dx=Math.sin(rad),dy=Math.cos(rad);
  let nearest=Infinity;
- for(const [a,b,c,d] of field==='maze'?[...border,...mazeWalls]:field==='tower'?[...border,...towerWalls]:border){
+ for(const [a,b,c,d] of field==='maze'?[...border,...mazeWalls]:field==='tower'?[...border,...towerWalls]:field==='transport'?[...border,...transportWalls]:border){
   const vertical=a===c,component=vertical?dx:dy;
   if(Math.abs(component)<1e-9)continue;
   const t=((vertical?a:b)-(vertical?x:y))/component;

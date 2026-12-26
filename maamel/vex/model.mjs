@@ -1,4 +1,4 @@
-import {distance,floorBit,encodedColumns,marker} from './sensors.mjs';
+import {distance,redDisks,inDepot,floorBit,encodedColumns,marker} from './sensors.mjs';
 import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
@@ -13,6 +13,7 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ['red-delivery','إعادة قرصين إلى مربع البداية',405,'اختر ساحة نقل القرصين. ادخل من فتحة الجدار وابحث بالعين السفلية عن قرص أحمر. التقطه بالمغناطيس وعد إلى مربع البداية بمستشعر الموقع. كرّر النقل للقرص الآخر.'],
  ['down-blue','إيقاف الحركة فوق القرص الأزرق',406,'في مسار الألوان انعطف عند الأخضر ثم قد الروبوت حتى تكتشف العين السفلية اللون الأزرق. لاحظ الفرق بين موضع التوقف بالعين الأمامية وموضع العين السفلية.'],
  ['eye-route','توجيه الروبوت بألوان الأقراص',401,'في مسار الألوان تقدّم حتى ترى العين الأمامية قرصًا. اختبر لونه وانعطف يمينًا 90 درجة للأخضر ويسارًا 90 درجة للأزرق، ثم توقف أمام الأحمر.'],
  ['eye-functions','لبنتا توجيه الروبوت',402,'في مسار الألوان عرّف لبنتين منفصلتين للانعطاف أمام الأخضر والأزرق واستدعهما داخل شرطي اللون. نفّذ المسار حتى الأحمر.'],
@@ -80,8 +81,9 @@ export const commands={
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
  const start=s?.field==='art'?0:-900;
- let [x,y]=s?.field==='tower'?[0,-450]:s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:s?.field==='disk'?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
+ let [x,y]=s?.field==='tower'?[0,-450]:s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:['transport','disk'].includes(s?.field)?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
  let diskX=0,diskY=200,carrying=false;
+ const freight=redDisks.map(pos=>[...pos]);let held=-1;
  let headingOffset=0,rotationOffset=0;
  const headingReading=()=>((angle+headingOffset)%360+360)%360;
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
@@ -169,6 +171,17 @@ export function execute(s){
   if(op==='end'){const loop=loops.at(-1);if(loop.condition!==undefined){pc=loop.condition;loops.pop();}else if(--loop.n)pc=loop.pc;else loops.pop()}
   if(op==='resetHeading'||op==='resetRotation')trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});
   if(op==='wait'){if(v<0||v>10){error='مدة الانتظار من صفر إلى عشر ثوانٍ';break;}trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});}
+  if(s.field==='transport'&&(op==='magnetOn'||op==='magnetOff')){
+   if(op==='magnetOn'){
+    const index=freight.findIndex(([dx,dy])=>Math.hypot(x-dx,y-dy)<=35);
+    if(index<0||held>=0){error='تحقق من موضع القرص والمغناطيس';break;}
+    held=index;
+   }else{
+    if(held<0){error='المغناطيس فارغ';break;}
+    freight[held]=[x,y];held=-1;
+   }
+   trace.push({op,from:[x,y],to:[x,y],angle,speed,turnSpeed,freight:structuredClone(freight),held});continue;
+  }
   if(op==='magnetOn'||op==='magnetOff'){
    if(s.field!=='disk'){error='اختر ساحة القرص';break;}
    if(op==='magnetOn'&&Math.hypot(x-diskX,y-diskY)>35){error='القرص خارج مدى المغناطيس';break;}
@@ -190,10 +203,17 @@ export function execute(s){
     if(!disk){error='لا يوجد قرص أمام الروبوت في هذا الاتجاه';break;}
     readings.push({op,color:disk.color,step:trace.length});
    }else if(op==='untilUnder'){
+    if(s.field==='transport'){
+     if(held>=0){error='حرّر القرص المحمول أولًا';break;}
+     const candidates=freight.map(([dx,dy])=>({along:(dx-x)*Math.sin(a)+(dy-y)*Math.cos(a),side:(dx-x)*Math.cos(a)-(dy-y)*Math.sin(a)})).filter(d=>d.along>=-0.01&&Math.abs(d.side)<=35).sort((a,b)=>a.along-b.along);
+     if(!candidates.length){error='لا يوجد قرص في مسار العين السفلية';break;}
+     v=Math.max(0,candidates[0].along);x+=v*Math.sin(a);y+=v*Math.cos(a);readings.push({op,x,y,color:'red'});
+    }else{
     if(s.field!=='disk'||carrying){error='يلزم قرص حر في الساحة';break;}
     const dx=diskX-x,dy=diskY-y,along=dx*Math.sin(a)+dy*Math.cos(a),across=dx*Math.cos(a)-dy*Math.sin(a);
     if(along<0||Math.abs(across)>35){error='القرص خارج مسار العين السفلية';break;}
     v=along;x+=v*Math.sin(a);y+=v*Math.cos(a);readings.push({op,x,y});
+    }
    }else if(op==='untilDisk'){
     if(s.field!=='disk'){error='اختر ملعب متاهة القرص';break;}
     const limit=Math.max(0,distance(s.field,x,y,angle)-85);
@@ -224,9 +244,10 @@ export function execute(s){
    if(Math.max(Math.abs(x),Math.abs(y))>1000.01){error='وصل الروبوت إلى حدود الساحة';break}
    if(s.field==='maze'&&['drive','back','untilX','untilY'].includes(op)&&crossesWall(from,[x,y])){[x,y]=from;error='يصطدم المسار بجدار المتاهة';break;}
    const travel=Math.hypot(x-from[0],y-from[1]);
-   if(s.field==='tower'&&travel>0&&distance('tower',...from,Math.atan2(x-from[0],y-from[1])*180/Math.PI)<=travel){error='لامس الروبوت جدار القلعة';break;}
+   if(['tower','transport'].includes(s.field)&&travel>0&&distance(s.field,...from,Math.atan2(x-from[0],y-from[1])*180/Math.PI)<=travel){error='لامس الروبوت جدار القلعة';break;}
+   if(held>=0)freight[held]=[x,y];
    if(carrying){diskX=x;diskY=y;}
-   trace.push({op,v,from,to:[x,y],...(s.field==='disk'?{disk:[diskX,diskY]}:{}),angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,width,ink:pen?color:null});
+   trace.push({op,v,from,to:[x,y],...(s.field==='transport'?{freight:structuredClone(freight),held}:{}),...(s.field==='disk'?{disk:[diskX,diskY]}:{}),angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,width,ink:pen?color:null});
   }
  }
  return {trace,messages,readings,changes,error,x,y,angle,variables:Object.fromEntries(variables)};
@@ -248,6 +269,10 @@ export function grade(s,task){
   const checks=[[s.field==='tower'&&samples.length>=2&&new Set(samples.map(r=>r.mm)).size>=2,'تحديث قراءة المسافة أثناء الحركة'],[approach,'التوقف قبل القلعة ضمن 50 مم']];
   if(id==='castle-brake')checks.push([moves.length>=2&&new Set(moves.map(m=>m.speed)).size>=2&&moves.every(m=>close(m.speed,distance('tower',...m.from,m.angle)/6)),'تغيير السرعة بالتناسب مع المسافة']);
   return result(checks);
+ }
+ if(id==='red-delivery'){
+  const end=trace.at(-1);
+  return result([[s.field==='transport'&&readings.filter(r=>r.color==='red'&&!inDepot(r.x,r.y)).length>=2,'اكتشاف القرصين داخل الجدران'],[end?.held===-1&&end.freight?.every(([x,y])=>inDepot(x,y)),'إيداع القرصين بالمربع الأحمر'],[moves.some(m=>m.op==='untilX'||m.op==='untilY'),'الاستعانة بمستشعر الموقع']]);
  }
  if(id==='down-blue')return result([[s.field==='colors'&&readings.some(r=>r.op==='approachColor'&&r.color==='green'),'اكتشاف الأخضر أمام الروبوت'],[trace.at(-1)?.op==='seekBlue'&&readings.at(-1)?.color==='blue','التوقف فوق الأزرق بالعين السفلية']]);
  if(id==='eye-route'||id==='eye-functions'){
