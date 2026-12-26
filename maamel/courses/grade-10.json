@@ -137,6 +137,20 @@
     {
       "term": 2,
       "unit": "معالجة الصور المتقدمة",
+      "lesson": "تحرير الصور",
+      "start": 245,
+      "end": 253
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "تنقيح الصور",
+      "start": 254,
+      "end": 262
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
       "lesson": "مشروع الوحدة",
       "start": 272,
       "end": 273
@@ -615,6 +629,21 @@
       "program": "windows",
       "task": "directory-tree",
       "page": 46
+    },
+    {
+      "program": "gimp",
+      "task": "photo-exposure",
+      "page": 245
+    },
+    {
+      "program": "gimp",
+      "task": "museum-tones",
+      "page": 253
+    },
+    {
+      "program": "gimp",
+      "task": "tone-curve",
+      "page": 261
     }
   ]
 }

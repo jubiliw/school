@@ -913,6 +913,11 @@
       "program": "slides",
       "task": "picture-placeholder",
       "page": 358
+    },
+    {
+      "program": "slides",
+      "task": "configure-playback",
+      "page": 366
     }
   ]
 }

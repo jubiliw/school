@@ -99,7 +99,7 @@ export function mount(host,input,onChange,task){
   ui.ribbon.append(group('ترتيب',button('إحضار إلى المقدمة',()=>layer(true)),button('إرسال إلى الخلف',()=>layer(false)),range('الموقع الأفقي','x',0,85),range('الموقع الرأسي','y',0,80)),group('الحجم',range('الحجم','w',12,65),range('التدوير','angle',-180,180)),group('النمط',pick([['none','بلا إطار'],['frame','إطار']],'النمط',obj.frame,v=>itemChange('frame',v)),button('حذف العنصر',()=>{active().items.splice(selected,1);selected=null;touch();paint();ui.tabs.children[6].click();}))); }
  function motion(n,eff,duration=.7,delay=0){if(!n.animate||!eff||eff==='none'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const frames=eff==='slide'?[{translate:'-18% 0',opacity:0},{translate:'0 0',opacity:1}]:eff==='zoom'?[{scale:.6,opacity:0},{scale:1,opacity:1}]:[{opacity:0},{opacity:1}];n.animate(frames,{duration:clamp(duration,0,4)*1000,delay:Math.max(0,delay)*1000,fill:'backwards'});}
- function content(canvas,s,show=false){
+ function content(canvas,s,show=false,options={}){
   const starts=show?motionStarts(s):null;
   canvas.replaceChildren();const palette=themes[state.body.theme]||themes.plain;
   canvas.style.cssText='position:relative;overflow:hidden;aspect-ratio:16/9;width:100%;direction:rtl;container-type:inline-size;box-shadow:0 1px 8px #173a401b;border:1px solid #afc0c4;border-bottom:7px solid '+palette[2];
@@ -118,7 +118,7 @@ export function mount(host,input,onChange,task){
    }
    if(s.layout==='caption'){n.style.width='37%';n.style.insetInlineEnd='auto';}
    if(s.align)n.style.textAlign=s.align;else if(s.layout==='title'||s.layout==='section')n.style.textAlign='center';if(s.bold)n.style.fontWeight='bold';if(s.italic)n.style.fontStyle='italic';
-   if(show){n.textContent=prop==='text'&&s.bullets?s[prop].split('\n').filter(Boolean).map(v=>'• '+v).join('\n'):s[prop];motion(n,s.textAnimation,s.motionDuration,starts.get(s));}
+   if(show){n.textContent=prop==='text'&&s.bullets?s[prop].split('\n').filter(Boolean).map(v=>'• '+v).join('\n'):s[prop];if(!options.noAnimations)motion(n,s.textAnimation,s.motionDuration,starts.get(s));}
    else{n.placeholder=label;n.setAttribute('aria-label',label);n.value=s[prop];n.maxLength=3000;n.onfocus=()=>{selected=null;};n.oninput=()=>{s[prop]=n.value;touch();if(prop==='title')drawThumbs();};if(prop==='text'&&s.bullets)n.style.borderInlineStart='5px dotted '+palette[2];}
    canvas.append(n);
   }
@@ -147,7 +147,7 @@ export function mount(host,input,onChange,task){
    let n;if(o.kind==='image'){n=el('img');const uploaded=o.asset==='device'&&typeof o.src==='string'&&o.src.startsWith('data:image/jpeg;base64,');n.src=uploaded?o.src:images[o.asset]||images.landscape;n.alt=uploaded?o.alt:o.asset==='sport'?'كرة سلة في الملعب':'منظر جبلي';n.draggable=false;}
    else if(['diagram','chart'].includes(o.kind))n=slideGraphic(o);
    else if(o.kind==='shape'){n=el('div');n.style.aspectRatio='1.6';n.style.backgroundColor=/^#[0-9a-f]{6}$/i.test(o.fill)?o.fill:'#4c8fb8';if(o.asset==='oval')n.style.borderRadius='50%';if(o.asset==='triangle')n.style.clipPath='polygon(50% 0,100% 100%,0 100%)';}
-   else if(o.kind==='video'||o.kind==='audio'){n=el(o.kind);n.src=typeof o.src==='string'&&/^data:(audio|video)\//.test(o.src)?o.src:o.kind==='video'?video:'';n.controls=show||o.kind==='audio';n.preload='metadata';n.playsInline=true;n.title=o.title||'وسائط التدريب';}
+   else if(o.kind==='video'||o.kind==='audio'){n=el(o.kind);n.src=typeof o.src==='string'&&/^data:(audio|video)\//.test(o.src)?o.src:o.kind==='video'?video:'';n.muted=!!options.noAudio;n.controls=show||o.kind==='audio';n.preload='metadata';n.playsInline=true;n.title=o.title||'وسائط التدريب';}
    else {n=el(show?'div':'textarea');if(show)n.textContent=o.text;else{n.value=o.text;n.placeholder=o.kind==='art'?'نص زخرفي':'أدخل النص';n.setAttribute('aria-label',n.placeholder);n.oninput=()=>{o.text=n.value;touch();};}
     n.style.cssText='min-height:2em;font:inherit;background:transparent;border:0;color:inherit;resize:vertical';if(o.kind==='art'){
      n.style.fontWeight='800';if(hexColor(o.fill))n.style.color=o.fill;
@@ -155,7 +155,7 @@ export function mount(host,input,onChange,task){
      n.style.textShadow=o.effect==='glow'?'0 0 5px currentColor':o.effect==='shadow'||!o.effect?'1px 2px #c89253':'none';
     }}
    n.style.width='100%';if(o.kind==='image'&&o.ratio)n.style.aspectRatio=String(o.ratio),n.style.objectFit='fill';frame.append(n);canvas.append(frame);
-   if(show){motion(frame,o.animation,o.motionDuration,starts.get(o));return;}
+   if(show){if(!options.noAnimations)motion(frame,o.animation,o.motionDuration,starts.get(o));return;}
    if(o.kind==='image'){
     frame.classList.add('slide-picture');frame.classList.toggle('chosen',selected===k);
     for(const [mode,label] of [['corner','تغيير الحجم من الزاوية'],['side','تغيير عرض الصورة'],['rotate','تدوير الصورة']]){
@@ -222,6 +222,15 @@ export function mount(host,input,onChange,task){
   const m=state.body.master||{},caption=el('input');caption.value=m.caption||'';caption.maxLength=100;
   const font=select('خط الشريحة الرئيسة',['system-ui','Arial','Tahoma','Georgia'].map(v=>[v,v]),()=>{});font.value=m.font||state.body.font;
   ui.dialog('الشريحة الرئيسة',[field('نص مشترك في الشرائح',caption),field('خط العناوين والمحتوى',font)],[['تطبيق على العرض',()=>{state.body.master={...m,caption:caption.value,font:font.value};touch();paint();}]]);
+ }
+ function showOptions(){
+  const options=state.body.showOptions||{},rows=[
+   ['fullscreen','ملء الشاشة'],['loop','التكرار حتى إنهاء العرض'],['manual','تغيير الشرائح يدويًا'],
+   ['noAudio','كتم صوت الوسائط'],['noAnimations','عرض بلا حركات']
+  ].map(([key,label])=>{const input=el('input');input.type='checkbox';input.checked=!!options[key];return {key,label,input};});
+  ui.dialog('خيارات تقديم الشرائح',rows.map(row=>field(row.label,row.input)),[['تطبيق',()=>{
+   state.body.showOptions=Object.fromEntries(rows.map(row=>[row.key,row.input.checked]));touch();
+  }]]);
  }
  function configureRange(){
   const count=state.body.slides.length,[first,last]=['first','last'].map((key,i)=>{
@@ -326,16 +335,20 @@ export function mount(host,input,onChange,task){
   for(const slide of state.body.slides){const board=el('article');content(board,slide,true);d.body.append(board);}
  }
  function present(start=0,custom=false){
-  const indices=showIndices(state.body,custom);
+  const options=state.body.showOptions||{},indices=showIndices(state.body,custom);
   if(!indices.length){ui.notify('لا توجد شرائح ظاهرة ضمن هذا العرض. راجع إعداد العرض والشرائح المخفية.');return;}
   let cursor=indices.findIndex(k=>k>=(Number.isInteger(start)?start:0));if(cursor===-1){ui.notify('لا توجد شرائح ظاهرة بعد موضع البدء.');return;}
   const dlg=el('dialog');dlg.setAttribute('aria-label','عرض الشرائح');dlg.style.cssText='width:min(1000px,96vw);max-width:98vw;padding:12px';
-  let timer;const board=el('div'),tools=el('div',null,'odlg-actions'),counter=el('span'),speaker=el('p');speaker.hidden=true;const update=()=>{clearTimeout(timer);const ix=indices[cursor],s=state.body.slides[ix];content(board,s,true);motion(board,s.transition,s.duration);counter.textContent=(ix+1)+' / '+state.body.slides.length;speaker.textContent=s.notes||'لا توجد ملاحظات';if(s.advance>0)timer=setTimeout(()=>{if(dlg.isConnected&&dlg.open)next();},1000*(Number(s.advance)+Number(s.duration||0)));};
-  const next=()=>{if(cursor<indices.length-1){cursor++;update();}else dlg.close();},prev=()=>{if(cursor>0){cursor--;update();}};
+  let timer;const board=el('div'),tools=el('div',null,'odlg-actions'),counter=el('span'),speaker=el('p');speaker.hidden=true;const update=()=>{clearTimeout(timer);const ix=indices[cursor],s=state.body.slides[ix];content(board,s,true,options);if(!options.noAnimations)motion(board,s.transition,s.duration);counter.textContent=(ix+1)+' / '+state.body.slides.length;speaker.textContent=s.notes||'لا توجد ملاحظات';if(!options.manual&&s.advance>0)timer=setTimeout(()=>{if(dlg.isConnected&&dlg.open)next();},1000*(Number(s.advance)+(options.noAnimations?0:Number(s.duration||0))));};
+  const next=()=>{if(cursor<indices.length-1){cursor++;update();}else if(options.loop){cursor=0;update();}else dlg.close();},prev=()=>{if(cursor>0){cursor--;update();}};
   tools.append(button('السابق',prev),counter,button('التالي',next),button('ملاحظات المتحدث',()=>{speaker.hidden=!speaker.hidden;}),button('إنهاء العرض',()=>dlg.close()));dlg.append(board,tools,speaker);board.onclick=e=>{if(!['VIDEO','AUDIO'].includes(e.target.tagName))next();};ui.r.append(dlg);dlg.onclose=()=>{clearTimeout(timer);dlg.remove();};
   dlg.onkeydown=e=>{if(['ArrowRight','ArrowDown','Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}else if(['Backspace','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();prev();}};update();dlg.showModal();dlg.tabIndex=-1;dlg.focus();
+  if(options.fullscreen&&document.documentElement.requestFullscreen&&!document.fullscreenElement){
+   const leave=()=>{if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});};
+   document.documentElement.requestFullscreen().then(()=>{if(dlg.open)dlg.addEventListener('close',leave,{once:true});else leave();}).catch(()=>ui.notify('تعذر ملء الشاشة في هذا المتصفح.'));
+  }
  }
- function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('تصدير شرائح نصية للاجتماع',exportMeetingCards),button('فارز الشرائح',slideSorter),button('إعداد نطاق العرض',configureRange),button('إعداد عرض مخصص',customShow),button('تشغيل العرض المخصص',()=>present(0,true))))],['عرض',()=>ui.ribbon.append(group('العرض الرئيسي',button('الشريحة الرئيسة',masterDialog),button('إنشاء تخطيط أو تعديله',layoutDialog),button('خلفية الشريحة الرئيسة',()=>background(true)),button('خلفية الشريحة الحالية',()=>background(false))),group('الشريحة',pick([['wide','شاشة عريضة'],['standard','قياسي'],['portrait','عمودي']],'حجم الشريحة',state.body.size||'wide',v=>{state.body.size=v;touch();paint();}),button('ألوان / تدرج رمادي',()=>{state.body.grayscale=!state.body.grayscale;touch();paint();}))) ]]);
+ function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('تصدير شرائح نصية للاجتماع',exportMeetingCards),button('فارز الشرائح',slideSorter),button('إعداد نطاق العرض',configureRange),button('خيارات تقديم الشرائح',showOptions),button('إعداد عرض مخصص',customShow),button('تشغيل العرض المخصص',()=>present(0,true))))],['عرض',()=>ui.ribbon.append(group('العرض الرئيسي',button('الشريحة الرئيسة',masterDialog),button('إنشاء تخطيط أو تعديله',layoutDialog),button('خلفية الشريحة الرئيسة',()=>background(true)),button('خلفية الشريحة الحالية',()=>background(false))),group('الشريحة',pick([['wide','شاشة عريضة'],['standard','قياسي'],['portrait','عمودي']],'حجم الشريحة',state.body.size||'wide',v=>{state.body.size=v;touch();paint();}),button('ألوان / تدرج رمادي',()=>{state.body.grayscale=!state.body.grayscale;touch();paint();}))) ]]);
   thumbs=el('nav',null,'slide-nav');thumbs.setAttribute('aria-label','مصغرات الشرائح');stage=el('div');notes=el('textarea');notes.placeholder='ملاحظات المتحدث';notes.setAttribute('aria-label','ملاحظات المتحدث');notes.maxLength=1500;notes.className='notes-area';notes.oninput=()=>{active().notes=notes.value;touch();};const editor=el('div',null,'slide-editor'),body=el('div');body.append(stage,notes);editor.append(thumbs,body);ui.work.append(editor);paint();
  }
  ui=shell(host,'العروض التقديمية',state,onChange,()=>initial(task),render);ui.fileActions.push(['تصدير PDF',exportPDF],['حزمة عرض دون اتصال',exportPackage]);ui.r.addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();present(e.shiftKey?i:0);}});render();

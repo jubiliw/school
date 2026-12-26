@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'configure-playback',page:366,title:'تقديم الشرائح يدويًا وتكرارها',instructions:'أعد شريحتين بعناوين. من خيارات تقديم الشرائح اختر ملء الشاشة والتقدم اليدوي والتكرار بلا حركات. شغّل العرض وانتقل بعد آخر شريحة لتعود إلى الأولى.'},
  {id:'picture-placeholder',page:358,title:'تخطيط شريحة بعنصر صورة نائب',instructions:'أنشئ تخطيطًا باسم «المعرض» واختر نوع صورة. حدّد موضع العنصر وحجمه، ثم طبّق التخطيط على شريحتين وأدرج صورة مختلفة في كل موضع.'},
  {id:'package-files',page:364,title:'اختيار الملفات المصاحبة لحزمة العرض',instructions:'أنشئ شريحة معنونة. في نافذة الحزمة أضف ملفين تدريبيين ثم أزل أحدهما. نزّل الحزمة وتحقق من وجود ملف واحد داخل مجلد المرفقات.'},
  {id:'copy-custom-show',page:362,title:'نسخ عرض مخصص وتعديل ترتيبه',instructions:'احفظ عرضًا مخصصًا باسم «الأصل» بالترتيب 1 ثم 2 ثم 3. اكتب اسم «الجولة» وعدّل الترتيب إلى 3 ثم 1 ثم اختر حفظ نسخة باسم جديد. شغّل النسخة وقارنها بالأصل.'},
@@ -92,6 +93,7 @@ export function grade(state,task){
   return result([...criteria,[named(state),'حفظ العرض']]);
  }
  if(id==='package-files')return result([[ss.some(s=>filled(s.title)),'عنوان الشريحة'],[b.packageExport?.attachments?.length===1,'تصدير مرفق واحد داخل الحزمة']]);
+ if(id==='configure-playback'){const o=b.showOptions||{};return result([[ss.filter(s=>filled(s.title)&&!s.hidden).length>=2,'شريحتان للعرض'],[o.fullscreen&&o.manual,'ملء الشاشة والتقدم اليدوي'],[o.loop&&o.noAnimations,'إعادة العرض دون حركات']]);}
  if(id==='portable-show')return result([[ss.filter(s=>!s.hidden&&filled(s.title)).length>=2&&ss.some(s=>!s.hidden&&s.items?.some(o=>o.kind==='image')),'شرائح معنونة وصورة'],[b.packageExport?.name==='جولة'&&b.packageExport.count>=2,'تصدير الحزمة باسم جولة']]);
  if(id==='picture-placeholder'){
   const layout=b.layouts?.find(l=>l.name==='المعرض'&&l.kind==='picture');

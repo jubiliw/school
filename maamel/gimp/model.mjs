@@ -1,4 +1,23 @@
+export function adjustPixels(data,settings){
+ const {exposure=0,brightness=0,contrast=0,saturation=0,black=0}=settings;
+ const gain=2**(exposure/10),slope=2**(contrast/50),chroma=1+saturation/100;
+ const tones=Array.from({length:256},(_,v)=>{
+  const x=Math.max(0,(v-black)/(255-black))*gain;
+  const bright=x+(brightness/100)*2*x*(1-Math.min(x,1));
+  const level=Math.min(255,Math.max(0,255*((bright-.5)*slope+.5)));
+  const anchors=[0,64,128,192,255],mapped=[0,64+(settings.shadows||0),128+(settings.midtones||0),192+(settings.highlights||0),255];
+  const j=Math.min(3,Math.floor(level/64));
+  return mapped[j]+(mapped[j+1]-mapped[j])*(level-anchors[j])/(anchors[j+1]-anchors[j]);
+ });
+ for(let i=0;i<data.length;i+=4){
+  const r=tones[data[i]],g=tones[data[i+1]],b=tones[data[i+2]],gray=.2126*r+.7152*g+.0722*b;
+  data[i]=gray+chroma*(r-gray);data[i+1]=gray+chroma*(g-gray);data[i+2]=gray+chroma*(b-gray);
+ }
+}
 export const tasks=[
+ {id:'tone-curve',page:261,title:'منحنى درجات الإضاءة',instructions:'افتح صورة واضبط نقطتي الظلال والإضاءات في منحنى الدرجات. اخفض قيمة الظلال وارفع قيمة الإضاءات لتزيد الفصل بينهما. صدّر نسخة PNG.'},
+ {id:'photo-exposure',page:245,title:'ضبط الإيضاح ومستوى الأسود',instructions:'افتح صورة من جهازك، واضبط الإيضاح ومستوى الأسود للطبقة. قارنها بالأصل ثم صدّر نسخة PNG.'},
+ {id:'museum-tones',page:253,title:'تعديل إضاءة صورة المتحف وألوانها',instructions:'افتح صورة المتحف إن توفرت أو صورة مبنى من جهازك. اخفض الإيضاح قليلًا، وعدّل السطوع والتباين وارفع التشبع ثم صدّر النتيجة وسجّل ملاحظتك عن التغييرات.'},
  {id:'national-gif',page:146,title:'شعار متحرك لليوم الوطني',instructions:'صمّم شعارًا لليوم الوطني، ورتّب إطارات الحركة كطبقات ثم عاينها وصدّر الشعار بصيغة GIF.'},
  {id:'conference-gif',page:147,title:'تحريك شعار مؤتمر السلامة المرورية',instructions:'أدخل أربع نسخ مختلفة من الشعار في طبقات منفصلة. رتّبها حسب تسلسل الحركة واضبط زمن الإطار ثم صدّر GIF متحركًا.'},
  {id:'mail-print',page:234,title:'نسخة للبريد وأخرى للطباعة',instructions:'افتح صورة الجمل من جهازك. صدّر نسخة JPEG لا تتجاوز ١٥٠ كيلوبايت، ثم نسخة TIFF بأبعاد الصورة الأصلية للطباعة.'},
@@ -15,6 +34,12 @@ export function grade(s,id){
   const count=id==='conference-gif'?4:2;
   const frames=new Set(visible.map(l=>JSON.stringify([l.kind,l.kind==='image'?l.src:l.name,l.crop,l.w,l.h,l.x,l.y,l.color,l.size,l.opacity])));
   checks=[visible.length>=count,frames.size>=count,visible.length>=count&&exported('gif')&&s.exports.gif.frames===layers.length&&s.exports.gif.delay===(s.delay||200)];
+ }else if(id==='tone-curve'){
+  checks=[images.some(l=>l.tones?.shadows<0&&l.tones.highlights>0),exported('png')];
+ }else if(id==='photo-exposure'){
+  checks=[images.some(l=>l.tones?.exposure&&l.tones.black>0),exported('png')];
+ }else if(id==='museum-tones'){
+  checks=[images.some(l=>l.tones?.exposure<0&&l.tones.brightness&&l.tones.contrast&&l.tones.saturation>0),!!s.toneNote?.trim(),exported('png')||exported('jpeg')];
  }else if(id==='mail-print'){
   checks=[images.length>0,exported('jpeg')&&s.exports.jpeg.bytes<=150*1024,exported('tiff')&&images.some(l=>l.originalWidth===s.width&&l.originalHeight===s.height)];
  }else if(id==='desert-collage'){
