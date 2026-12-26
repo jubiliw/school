@@ -6,6 +6,7 @@ export const peers = [
 export const questions=['ماذا يمكنك أن ترسل بالرسائل الفورية؟','ما البرنامج الأكثر شيوعًا للمحادثة في رأيك؟','ما مزايا الرسالة النصية؟','ما الذي أعجبك في البرنامج؟','هل يمكنك مراسلة صديق غير متصل؟'];
 export const tasks=[{id:'class-chat',title:'التواصل بين مجموعات الفصل',page:268,instructions:'استخدم دليل الفصل التجريبي لإرسال طلب محادثة، واقبل طلب مجموعة الفنون. تبادل الرسائل ودوّن إجاباتك الخمس. يمكنك تجربة مكالمة فيديو محلية.'}];
 tasks.push(
+ {id:'present-deck',title:'تقديم الشرائح داخل الاجتماع',page:95,instructions:'جهّز شريحتين نصيتين في معمل العروض وصدّرهما من تبويب عرض الشرائح. ابدأ اجتماعًا تدريبيًا وادع مجموعة، ثم افتح الملف داخل الاجتماع وانتقل إلى الشريحة التالية.'},
  {id:'schedule-session',title:'جدولة اجتماع في التقويم',page:84,instructions:'من التقويم اختر موعدًا مستقبليًا لاجتماع فريقك، واكتب موضوعه وحدّد وقت النهاية وادع مجموعتين ثم احفظ الموعد.'},
  {id:'invite-session',title:'دعوة مشاركين وتغيير الخلفية',page:82,instructions:'ابدأ اجتماعًا بعنوان تختاره، وغيّر الخلفية ثم أضف مجموعتي العلوم والفنون. راجع قائمة الحضور.'},
  {id:'share-window',title:'مشاركة نافذة أثناء الاجتماع',page:83,instructions:'ابدأ اجتماعًا واكتب محتوى نافذة عرض تدريبية. شارك النافذة ثم أوقف مشاركتها قبل إنهاء الاجتماع.'},
@@ -42,6 +43,10 @@ export function send(s,body){
  return {...s,threads:{...s.threads,[s.selected]:{...t,messages}}};
 }
 export function grade(s,task){
+ if(task==='present-deck'){
+  const m=s.meeting,checks=[peers.some(p=>m?.members?.includes(p.id)),m?.deck?.cards?.length>=2,m?.deck?.furthest>=1];
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'تُراجع دعوة المجموعة وفتح العرض والتقدم فيه.'};
+ }
  if(task==='schedule-session'){
   const scores=(s.calendar||[]).map(e=>[e.title?.trim(),Number.isFinite(Date.parse(e.start))&&Date.parse(e.start)>e.created&&Date.parse(e.end)>Date.parse(e.start),peers.filter(p=>e.members?.includes(p.id)).length>=2].filter(Boolean).length);
   return {score:Math.round(100*Math.max(0,...scores)/3),feedback:'يُفحص اسم الموعد ووقته ومجموعتا الدعوة.'};

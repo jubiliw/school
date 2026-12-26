@@ -1,5 +1,7 @@
 import {result,taskId} from '../office-common/model.mjs';
+export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'task-priority',page:34,title:'ضبط أولوية المهمة',instructions:'أنشئ مشروعًا بمهمتين مختلفتين. عيّن الأولوية الأعلى للمهمة العاجلة واترك الأخرى بأولوية عادية. احفظ الخطة.'},
  {id:'robot-plan',page:35,title:'خطة مسابقة الروبوت',instructions:'سمّ المشروع، وجدول مهامه وحدد المهام الفرعية.'},
  {id:'website-plan',page:36,title:'خطة تصميم موقع',instructions:'جدول إعداد المحتوى والتصميم والبرمجة والاختبار والإطلاق، وعيّن الموارد وحدّث التقدم.'},
  {id:'recycling-plan',page:36,title:'خطة منصة إعادة التدوير',instructions:'أنشئ ثلاث مهام رئيسة لكل منها مهام فرعية. احفظ باسم مشروع منصة إعادة التدوير ثم أغلق الملف.'},
@@ -27,7 +29,10 @@ export function grade(s,task){
  let spans;try{spans=schedule(rows)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
- if(id==='website-plan'){
+ if(id==='task-priority'){
+  const tasks=named.filter(r=>r.name.trim()!=='مهمة جديدة');
+  checks.push([tasks.some(r=>r.priority==='highest'&&tasks.some(q=>q.name.trim()!==r.name.trim()&&(q.priority||'normal')==='normal')),'مهمتان بأولويتين مختلفتين'],[JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'حفظ الأولويات']);
+ }else if(id==='website-plan'){
   for(const [re,label] of [[/محتوى/,'المحتوى'],[/تصميم|تخطيط/,'التصميم'],[/برمجة|ترميز|كود/,'البرمجة'],[/اختبار|فحص/,'الاختبار'],[/إطلاق|اطلاق|نشر/,'الإطلاق']])checks.push([named.some(r=>re.test(r.name)),label]);
   checks.push([named.every(r=>r.owner?.trim())&&named.length>0,'تعيين الموارد'],[named.some(r=>r.progress>0),'متابعة التقدم']);
  }else if(id==='recycling-plan')checks.push([parents.length===3&&sub.length===3,'ثلاث مهام رئيسة تتفرع منها مهام'],[title.trim()==='مشروع منصة إعادة التدوير'&&s.closed&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'الحفظ بالاسم المطلوب والإغلاق']);

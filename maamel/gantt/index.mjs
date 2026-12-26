@@ -1,5 +1,5 @@
 import {el,button,field,select} from '../office-common/ui.mjs';
-import {initial,snapshot,schedule,nextYear} from './model.mjs';
+import {initial,snapshot,schedule,nextYear,priorities} from './model.mjs';
 import {encode,decode} from './file.mjs';
 export function mount(host,input,change){
  const s={...initial(),...structuredClone(input||{})},root=el('section'),msg=el('output');
@@ -34,6 +34,7 @@ export function mount(host,input,change){
    const box=el('fieldset');box.append(el('legend',(r.parent?'↳ ':'')+r.name));
    function set(k,v){const old=r[k];r[k]=v;try{schedule(s.rows);msg.textContent='';save();}catch(e){r[k]=old;msg.textContent=e.message;}draw();}
    for(const [k,label,type] of [['name','المهمة','text'],['start','أقرب بداية','date'],['deadline','الموعد النهائي','date'],['days','المدة بالأيام','number'],['owner','المسؤول','text'],['progress','الإنجاز ٪','number']])box.append(field(label,control(type,r[k]??'',v=>set(k,k==='days'?Number(v):k==='progress'?Math.min(100,Math.max(0,Number(v))):v))));
+   const priority=select('الأولوية',priorities,v=>set('priority',v));priority.value=r.priority||'normal';box.append(field('أولوية المهمة',priority));
    if(s.members.length){const n=select('تعيين عضو',[['','اختر عضوًا'],...s.members.map(m=>[m.name,m.name+' · '+m.role])],v=>set('owner',v));n.value=r.owner;box.append(field('عضو الفريق',n));}
    for(const [k,label] of [['parent','المهمة الرئيسة'],['after','تبدأ بعد']]){
     const choices=s.rows.filter(q=>q!==r&&(k!=='parent'||(!q.parent&&!s.rows.some(c=>c.parent===r.id))));

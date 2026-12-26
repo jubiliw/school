@@ -5,7 +5,7 @@
       "term": 1,
       "unit": "تخطيط المشروعات",
       "lesson": "جدولة المهام",
-      "start": 35,
+      "start": 34,
       "end": 36
     },
     {
@@ -165,6 +165,11 @@
       "program": "inventor",
       "task": "food-image",
       "page": 148
+    },
+    {
+      "program": "gantt",
+      "task": "task-priority",
+      "page": 34
     }
   ]
 }

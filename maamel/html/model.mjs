@@ -2,6 +2,11 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'student-marks-table',page:303,title:'جدول درجات الطلاب',instructions:'أنشئ جدول HTML من ثلاثة أعمدة للاسم ودرجتي الرياضيات والتاريخ، مع صف عناوين وثلاثة صفوف بيانات. طبّق حدودًا على الخلايا.'},
+ {id:'football-menu',page:175,title:'قائمة صفحة مشجعي كرة القدم',instructions:'أنشئ قائمة غير مرتبة لعناصر التنقل الخمسة: الصفحة الرئيسة، التاريخ، المعرض، نبذة، واتصل بنا.'},
+ {id:'football-anchors',page:180,title:'التنقل بين أقسام صفحة المشجعين',instructions:'اربط عناصر القائمة بأقسام الصفحة ذات المعرّفات top وhistory وgallery وabout. اضغط الروابط في المعاينة لتجربة الانتقال.'},
+ {id:'football-contact-link',page:181,title:'ربط صفحة التواصل',instructions:'أنشئ ملف contact-form.html وضع فيه عنوان التواصل. أضف في قائمة الصفحة الرئيسة رابط اتصل بنا لفتح الملف في تبويب جديد وجرّبه.'},
+ {id:'football-resources',page:182,title:'روابط معلومات كرة القدم',instructions:'أدرج في قائمة معلومات مفيدة رابط بريد إلكتروني تدريبي ورابطين لموقعي FIFA وUEFA يفتحان في تبويب جديد.'},
  {id:'school-newsletter',page:315,title:'النشرة المدرسية الأسبوعية',instructions:'سمّ المشروع myProject ونظّم محتواه في Articles وimages. أنشئ الصفحة الرئيسة للخبر واربطها بمقال وصورة محليين. نسّق النشرة وجرّب التخطيط في عرض الهاتف.'},
  {id:'recipe',page:250,title:'صفحة وصفة الشطيرة الصحية',instructions:'صمّم صفحة للوصفة بعنوان ومكونات في قائمة غير مرتبة بلا نقاط، وتعليمات تحت عنوان Instructions مائل، وأدرج صورة الطعام. ميّز المكونات بالألوان وفق فئاتها.'},
  {id:'old-info-alert',page:298,title:'تنبيه زائر الصفحة',instructions:'برمج تنبيهًا يظهر عند فتح الصفحة برسالة انتبه! معلومات الصفحة قديمة.'},
@@ -43,6 +48,21 @@ async function inspect(source){
  }
  return found;
 }
+async function tableRows(source){
+ if(!source.trim())return [];
+ if(typeof HTMLRewriter!=='function'){
+  const template=document.createElement('template');template.innerHTML=source;
+  return [...template.content.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>({tag:cell.localName,text:cell.textContent.trim()}))));
+ }
+ const tables=[],stack=[];
+ const parser=new HTMLRewriter().on('table',{element(e){const rows=[];tables.push(rows);stack.push({rows});e.onEndTag(()=>stack.pop());}})
+ .on('table tr',{element(){const table=stack.at(-1);table.row=[];table.rows.push(table.row);}});
+ for(const tag of ['td','th'])parser.on('table tr '+tag,{
+  element(e){const table=stack.at(-1);table.cell={tag,text:''};table.row.push(table.cell);e.onEndTag(()=>{table.cell=null;});},
+  text(chunk){const cell=stack.at(-1)?.cell;if(cell)cell.text+=chunk.text;}
+ });
+ await parser.transform(new Response(source)).arrayBuffer();return tables;
+}
 export async function grade(state,id){
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
  const files={...state.pages,[state.name]:state.source};
@@ -50,6 +70,24 @@ export async function grade(state,id){
  const tags=await inspect(files[current]??state.source),norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' '),heading=['h1','h2','h3','h4','h5','h6'].flatMap(k=>tags[k]).map(x=>norm(x.text)).filter(Boolean);
  const paragraphs=tags.p.map(p=>norm(p.text)).filter(Boolean),inputs=tags['form input'],radios=inputs.filter(i=>i.type.toLowerCase()==='radio');
  const submit=inputs.some(i=>i.type.toLowerCase()==='submit')||tags['form button'].some(b=>['','submit'].includes(b.type.toLowerCase()));
+ const menu=tags['ul li a'];
+ if(id==='football-menu'){
+  const labels=tags['ul li'].map(e=>norm(e.text));
+  return result([[/الصفحة الرئيس/,'الصفحة الرئيسة'],[/التاريخ/,'التاريخ'],[/المعرض/,'المعرض'],[/نبذة/,'نبذة'],[/اتصل بنا/,'اتصل بنا']].map(([pattern,label])=>[labels.some(t=>pattern.test(t)),label]));
+ }
+ if(id==='football-anchors')return result(['top','history','gallery','about'].map(key=>[menu.some(a=>a.href==='#'+key&&a.text.trim())&&tags['[id]'].filter(e=>e.id===key).length===1,'رابط وقسم '+key]));
+ if(id==='football-contact-link'){
+  const home=Object.keys(files).find(k=>k!==current&&/index\.html?$/i.test(k));
+  const links=home&&/contact-form\.html$/i.test(current)?(await inspect(files[home]))['ul li a']:menu;
+  const link=links.find(a=>/اتصل بنا/.test(norm(a.text))&&resolveFile(home&&current.endsWith('contact-form.html')?home:current,a.href).split('/').at(-1)==='contact-form.html');
+  const key=link&&resolveFile(home&&current.endsWith('contact-form.html')?home:current,link.href);
+  const contact=key&&typeof files[key]==='string'?await inspect(files[key]):null;
+  return result([[!!link,'رابط اتصل بنا في القائمة'],[link?.target.toLowerCase()==='_blank','تبويب جديد'],[contact&&[...contact.h1,...contact.h2].some(h=>h.text.trim()),'ملف محلي يتضمن عنوان التواصل']]);
+ }
+ if(id==='football-resources'){
+  const external=menu.filter(a=>a.text.trim()&&a.target.toLowerCase()==='_blank');
+  return result([[menu.some(a=>/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(a.href)&&a.text.trim()),'رابط بريد تدريبي'],...['fifa.com','uefa.com'].map(host=>[external.some(a=>{try{const u=new URL(a.href);return u.protocol==='https:'&&[host,'www.'+host].includes(u.hostname);}catch{return false;}}),host])]);
+ }
  if(['old-info-alert','page-date','button-date'].includes(id)){
   let moment=new Date('2024-04-02T09:13:17Z'),output='',alerts=[];
   const nodes=new Map(tags['[id]'].map(t=>[t.id,{textContent:t.text,className:t.class}]));
@@ -67,6 +105,14 @@ export async function grade(state,id){
  }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>resolveFile(current||'',l.href)).filter(k=>/\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
+ if(id==='student-marks-table'){
+  const tables=await tableRows(files[current]??state.source);
+  const scores=tables.map(rows=>{
+   const headers=rows[0]||[],data=rows.slice(1).filter(row=>row.length===3&&row.every(c=>c.tag==='td')&&row[0].text.trim()&&row.slice(1).every(c=>/^[0-9٠-٩]+$/.test(c.text.trim())));
+   return result([[headers.length===3&&headers.every(c=>c.tag==='th')&&['اسم','رياضيات','تاريخ'].every((word,i)=>norm(headers[i].text).includes(word)),'عناوين الأعمدة الثلاثة'],[new Set(data.map(row=>norm(row[0].text))).size>=3,'صفوف درجات لثلاثة طلاب'],[/(?:^|[},])\s*(?:th|td)\b[^{]*\{[^}]*border\s*:[^;}]*\b(?:solid|dashed|dotted|double)\b/.test(css),'حدود الخلايا']]);
+  });
+  return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'جدول درجات الطلاب']]);
+ }
  if(id==='school-newsletter'){
   const articles=tags.a.map(a=>resolveFile(current||'',a.href)).filter(k=>/^Articles\/.+\.html?$/i.test(k)&&typeof files[k]==='string'&&files[k].trim());
   const images=tags.img.map(t=>resolveFile(current||'',t.src)).filter(k=>/^images\//i.test(k)&&Object.hasOwn(state.assets||{},k));

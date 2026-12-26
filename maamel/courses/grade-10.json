@@ -560,6 +560,31 @@
       "program": "freeplane",
       "task": "energy-outline",
       "page": 112
+    },
+    {
+      "program": "html",
+      "task": "football-menu",
+      "page": 175
+    },
+    {
+      "program": "html",
+      "task": "football-anchors",
+      "page": 180
+    },
+    {
+      "program": "html",
+      "task": "football-contact-link",
+      "page": 181
+    },
+    {
+      "program": "html",
+      "task": "football-resources",
+      "page": 182
+    },
+    {
+      "program": "teams",
+      "task": "present-deck",
+      "page": 95
     }
   ]
 }

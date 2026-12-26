@@ -126,6 +126,13 @@
       "lesson": "مشروع الوحدة",
       "start": 315,
       "end": 315
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "الرسائل الإخبارية الرقمية",
+      "start": 301,
+      "end": 314
     }
   ],
   "activities": [
@@ -273,6 +280,11 @@
       "program": "html",
       "task": "school-newsletter",
       "page": 315
+    },
+    {
+      "program": "html",
+      "task": "student-marks-table",
+      "page": 303
     }
   ]
 }
