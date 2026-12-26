@@ -858,6 +858,21 @@
       "program": "vex",
       "task": "disk-pickup",
       "page": 398
+    },
+    {
+      "program": "vex",
+      "task": "eye-route",
+      "page": 401
+    },
+    {
+      "program": "vex",
+      "task": "eye-functions",
+      "page": 402
+    },
+    {
+      "program": "vex",
+      "task": "down-blue",
+      "page": 406
     }
   ]
 }

@@ -2,7 +2,7 @@ import {codeView} from './code-view.mjs';
 import {drawCamera} from './camera.mjs';
 import {drawEncoded} from './sensors.mjs';
 import {mazeStart,drawMaze} from './maze.mjs';
-import {initial,commands,execute} from './model.mjs';
+import {initial,commands,execute,routeDisks} from './model.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 export function mount(host,input,onChange){
  const state=structuredClone(input||initial()),root=el('section'),bar=el('div'),panels=el('div'),palette=el('aside'),script=el('section'),board=el('section'),canvas=el('canvas'),out=el('output');
@@ -21,7 +21,7 @@ export function mount(host,input,onChange){
  function stop(){clearTimeout(timer);version++}
  function save(){code.textContent=codeView(state.blocks);stop();onChange(structuredClone(state));draw([]);values.textContent=''}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
- const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
+ const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['colors','مسار الألوان'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
  bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
  function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
  for(const [op,[title]] of Object.entries(commands)){
@@ -38,7 +38,9 @@ export function mount(host,input,onChange){
     const inp=el('input');inp.placeholder=label;inp.setAttribute('aria-label',label);inp.maxLength=32;inp.value=b.name||'';inp.oninput=()=>{b.name=inp.value.trim();save();};row.append(inp);
     if(b.op==='define'){const param=el('input');param.placeholder='معامل اختياري';param.setAttribute('aria-label','اسم المعامل');param.maxLength=32;param.value=b.param||'';param.oninput=()=>{b.param=param.value.trim();save();};row.append(param);}
    }
-   if(b.op==='penWidth'){
+   if(b.op==='ifEye'){
+    const colors=select(label,[['green','أخضر'],['blue','أزرق'],['red','أحمر']],v=>{b.value=v;save()});colors.value=b.value;row.append(colors);
+   }else if(b.op==='penWidth'){
     const widths=select('عرض خط القلم',[['extraThin','نحيف للغاية'],['thin','نحيف'],['medium','متوسط'],['wide','عريض'],['extraWide','عريض للغاية']],v=>{b.value=v;save()});widths.value=b.value;row.append(widths);
    }else if(def!==undefined){const val=el('input');val.type=b.op==='color'?'color':'text';val.style.width='5rem';val.value=b.value;val.maxLength=120;val.setAttribute('aria-label',label);val.oninput=()=>{b.value=val.value;save()};row.append(val)}
    for(const [title,d] of [['أعلى',-1],['أسفل',1]]){const j=i+d,btn=button(title,()=>{[state.blocks[i],state.blocks[j]]=[state.blocks[j],state.blocks[i]];save();render()});btn.disabled=j<0||j>=state.blocks.length;row.append(btn)}
@@ -47,9 +49,10 @@ export function mount(host,input,onChange){
  }
  function draw(trace,message=''){
   lastTrace=trace;lastMessage=message;
-  const ctx=scene.getContext('2d'),px=n=>250+n/4,py=n=>250-n/4,origin=state.field==='grid'?-900:0;
+  const ctx=scene.getContext('2d'),px=n=>250+n/4,py=n=>250-n/4,origin=['grid','colors'].includes(state.field)?-900:0;
   ctx.fillStyle='#fff';ctx.fillRect(0,0,500,500);ctx.strokeStyle='#ccd4d9';ctx.lineWidth=1;ctx.strokeRect(0,0,500,500);
   if(state.field==='grid')for(let i=0;i<=500;i+=50){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,500);ctx.moveTo(0,i);ctx.lineTo(500,i);ctx.stroke()}
+  if(state.field==='colors')for(const d of routeDisks){ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(px(d.x),py(d.y),12,0,2*Math.PI);ctx.fill();}
   if(state.field==='tower'){ctx.fillStyle='#976642';ctx.fillRect(px(-120),py(240),px(120)-px(-120),py(0)-py(240));}
   if(state.field==='disk'){const disk=trace.findLast(m=>m.disk)?.disk||[0,200];ctx.fillStyle='#17743e';ctx.beginPath();ctx.arc(px(disk[0]),py(disk[1]),15,0,2*Math.PI);ctx.fill();}
   if(state.field==='encoded')drawEncoded(ctx,px,py);

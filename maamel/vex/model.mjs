@@ -2,7 +2,20 @@ import {distance,floorBit,encodedColumns,marker} from './sensors.mjs';
 import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
+export const routeDisks=[
+ {x:-900,y:-200,color:'green'}, {x:-300,y:-380,color:'blue'}, {x:-480,y:400,color:'red'}
+];
+function frontDisk(x,y,angle){
+ const rad=angle*Math.PI/180;
+ return routeDisks.find(d=>{
+  const dx=d.x-x,dy=d.y-y,forward=dx*Math.sin(rad)+dy*Math.cos(rad);
+  return forward>=0&&forward<=180.01&&Math.abs(dx*Math.cos(rad)-dy*Math.sin(rad))<=65;
+ });
+}
 export const tasks=[
+ ['down-blue','إيقاف الحركة فوق القرص الأزرق',406,'في مسار الألوان انعطف عند الأخضر ثم قد الروبوت حتى تكتشف العين السفلية اللون الأزرق. لاحظ الفرق بين موضع التوقف بالعين الأمامية وموضع العين السفلية.'],
+ ['eye-route','توجيه الروبوت بألوان الأقراص',401,'في مسار الألوان تقدّم حتى ترى العين الأمامية قرصًا. اختبر لونه وانعطف يمينًا 90 درجة للأخضر ويسارًا 90 درجة للأزرق، ثم توقف أمام الأحمر.'],
+ ['eye-functions','لبنتا توجيه الروبوت',402,'في مسار الألوان عرّف لبنتين منفصلتين للانعطاف أمام الأخضر والأزرق واستدعهما داخل شرطي اللون. نفّذ المسار حتى الأحمر.'],
  ['castle-stop','التوقف أمام القلعة',382,'استخدم ساحة القلعة التدريبية. اقرأ المسافة إلى العائق وكرّر القياس والحركة حتى يتبقى 50 مم أو أقل. أوقف الروبوت قبل ملامسة العائق.'],
  ['castle-brake','تباطؤ يتناسب مع المسافة',383,'في ساحة القلعة اقرأ المسافة بالمليمتر وداخل الحلقة اضبط السرعة على قيمة المسافة مقسومة على 6. توقف عندما تصبح المسافة 50 مم أو أقل.'],
  ['disk-pickup','نقل القرص بالمغناطيس',398,'اختر متاهة القرص. تقدّم حتى تكتشف العين السفلية القرص، ثم فعّل المغناطيس وارجع بالقرص إلى نقطة البداية وحرره.'],
@@ -52,6 +65,7 @@ export const tasks=[
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const commands={
  untilUnder:['قد حتى ترصد العين السفلية القرص'],magnetOn:['التقط القرص بالمغناطيس'],magnetOff:['حرّر القرص'],
+ seekBlue:['قد حتى ترى العين السفلية اللون الأزرق'],approachColor:['قد حتى ترى العين الأمامية لونًا'],ifEye:['إذا رأت العين الأمامية اللون','green'],
  untilDisk:['قد حتى ترصد العين الأمامية القرص الأخضر'],wait:['انتظر (ثوانٍ)',2],
  driveContact:['قد حتى الاصطدام أو علامة خضراء'],ifBumper:['إذا ضُغط مستشعر الاصطدام الأمامي'],ifGreen:['إذا رأت العين السفلية اللون الأخضر'],stop:['توقف عن التشغيل'],
  comment:['تعليق',''],distance:['اقرأ المسافة الأمامية بالمليمتر في متغير'],distanceInches:['اقرأ المسافة الأمامية بالبوصة في متغير'],ifNear:['إذا كانت المسافة الأمامية أقل من (مم)',200],ifFront:['إذا رأت العين الأمامية الحائط'],printBit:['اطبع قيمة العين السفلية'],
@@ -83,7 +97,7 @@ export function execute(s){
    if(!definition||open.length){error='نهاية تعريف غير مطابقة';break;}
    definition.end=i;definition=null;
   }
-  if(['repeat','untilCompare','ifCompare','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen'].includes(b.op))open.push(i);
+  if(['repeat','untilCompare','ifCompare','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen','ifEye'].includes(b.op))open.push(i);
   if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(['repeat','untilCompare'].includes(blocks[begin].op))!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
  }
  if(definition)error='أكمل تعريف لبنتي';
@@ -110,6 +124,12 @@ export function execute(s){
    const mm=distance(s.field,x,y,angle);readings.push({op,x,y,angle,mm});
    if(op==='distance'||op==='distanceInches'){if(!validName(name)){error='أدخل اسم متغير المسافة';break;}variables.set(name,op==='distance'?Math.round(mm):Number((mm/25.4).toFixed(2)));changes.push({frame:trace.length,name,value:variables.get(name)});}
    else if(!(mm<(op==='ifFront'?250:v)))pc=ends.get(pc-1)+1;
+  }
+  if(op==='ifEye'){
+   const color=s.field==='colors'?frontDisk(x,y,angle)?.color:null;
+   const hit=Boolean(color&&color===value);
+   readings.push({op,color,hit,step:trace.length});
+   if(!hit)pc=ends.get(pc-1)+1;
   }
   if(op==='stop')break;
   if(op==='ifBumper'||op==='ifGreen'){
@@ -156,10 +176,20 @@ export function execute(s){
    carrying=op==='magnetOn';diskX=x;diskY=y;
    readings.push({op,x,y});trace.push({op,from:[x,y],to:[x,y],angle,speed,turnSpeed,disk:[diskX,diskY]});
   }
-  if(['untilUnder','untilDisk','driveContact','drive','back','left','right','heading','untilX','untilY'].includes(op)){
+  if(['seekBlue','approachColor','untilUnder','untilDisk','driveContact','drive','back','left','right','heading','untilX','untilY'].includes(op)){
    const from=[x,y],a=angle*Math.PI/180;
    bumper=false;
-   if(op==='untilUnder'){
+   if(op==='approachColor'||op==='seekBlue'){
+    if(s.field!=='colors'){error='اختر مسار الألوان';break;}
+    const limit=distance(s.field,x,y,angle);
+    const detect=()=>op==='approachColor'?frontDisk(x,y,angle):routeDisks.find(d=>d.color==='blue'&&Math.hypot(x-d.x,y-d.y)<=35);
+    while(!detect()&&v<limit){
+     v=Math.min(limit,v+5);x=from[0]+v*Math.sin(a);y=from[1]+v*Math.cos(a);
+    }
+    const disk=detect();
+    if(!disk){error='لا يوجد قرص أمام الروبوت في هذا الاتجاه';break;}
+    readings.push({op,color:disk.color,step:trace.length});
+   }else if(op==='untilUnder'){
     if(s.field!=='disk'||carrying){error='يلزم قرص حر في الساحة';break;}
     const dx=diskX-x,dy=diskY-y,along=dx*Math.sin(a)+dy*Math.cos(a),across=dx*Math.cos(a)-dy*Math.sin(a);
     if(along<0||Math.abs(across)>35){error='القرص خارج مسار العين السفلية';break;}
@@ -217,6 +247,20 @@ export function grade(s,task){
   const approach=s.field==='tower'&&last&&Math.abs(last.to[0])<=120&&last.to[1]<0&&last.angle%360===0&&finish>0&&finish<=50;
   const checks=[[s.field==='tower'&&samples.length>=2&&new Set(samples.map(r=>r.mm)).size>=2,'تحديث قراءة المسافة أثناء الحركة'],[approach,'التوقف قبل القلعة ضمن 50 مم']];
   if(id==='castle-brake')checks.push([moves.length>=2&&new Set(moves.map(m=>m.speed)).size>=2&&moves.every(m=>close(m.speed,distance('tower',...m.from,m.angle)/6)),'تغيير السرعة بالتناسب مع المسافة']);
+  return result(checks);
+ }
+ if(id==='down-blue')return result([[s.field==='colors'&&readings.some(r=>r.op==='approachColor'&&r.color==='green'),'اكتشاف الأخضر أمام الروبوت'],[trace.at(-1)?.op==='seekBlue'&&readings.at(-1)?.color==='blue','التوقف فوق الأزرق بالعين السفلية']]);
+ if(id==='eye-route'||id==='eye-functions'){
+  const checks=['green','blue','red'].map((color,i)=>{
+   const seen=readings.find(r=>r.op==='approachColor'&&r.color===color);
+   const next=seen&&trace[seen.step+1];
+   const tested=seen&&readings.some(r=>r.op==='ifEye'&&r.hit&&r.color===color&&r.step===seen.step+1);
+   return [seen&&(i===2?!next:tested&&next?.op===(i===0?'right':'left')&&next.v===90),['انعطاف يميني أمام الأخضر','انعطاف يساري أمام الأزرق','التوقف عند الأحمر'][i]];
+  });
+  if(id==='eye-functions'){
+   const names=['green','blue'].map(color=>s.blocks.find((b,i)=>b.op==='call'&&s.blocks[i-1]?.op==='ifEye'&&s.blocks[i-1].value===color)?.name);
+   checks.push([names.every(Boolean)&&names[0]!==names[1],'استدعاء لبنة مستقلة لكل لون']);
+  }
   return result(checks);
  }
  if(id==='disk-pickup'){
