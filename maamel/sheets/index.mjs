@@ -235,8 +235,17 @@ export function mount(host,input,onChange,task){
   state.body.printArea=[selection[0],selection.at(-1)];ui.touch();ui.notify('منطقة الطباعة: '+state.body.printArea.join(':'));
  }
  function printDialog(){
-  const choice=select('نطاق الطباعة',[['sheet','ورقة العمل'],['selection','الخلايا المحددة']],()=>{}),notice=el('output');
-  ui.dialog('طباعة',[choice,notice],[['معاينة الطباعة',()=>{try{preview(state.body,choice.value==='selection'?range():null);}catch(err){notice.textContent=err.message;return false;}}]]);
+  const pages=worksheets(state.body),list=el('fieldset'),notice=el('output');
+  const choice=select('نطاق الطباعة',[['sheet','ورقة العمل'],['selection','الخلايا المحددة'],['sheets','أوراق عمل محددة']],()=>{list.hidden=choice.value!=='sheets';});
+  list.hidden=true;list.append(el('legend','اختر الأوراق'));
+  const checks=pages.map((page,i)=>{const check=el('input');check.type='checkbox';check.checked=i===(state.body.sheetIndex||0);list.append(field(page.sheetName,check));return check;});
+  ui.dialog('طباعة',[choice,list,notice],[['معاينة الطباعة',()=>{
+   try{
+    const chosen=choice.value==='sheets'?pages.filter((_,i)=>checks[i].checked):[state.body];
+    if(!chosen.length)throw Error('اختر ورقة واحدة على الأقل.');
+    state.lastPrintSheets=preview(state.body,choice.value==='selection'?range():null,chosen);ui.touch();
+   }catch(err){notice.textContent=err.message;return false;}
+  }]]);
  }
  function layout(){ui.ribbon.append(group('خلفية ورقة العمل',button('خلفية',sheetBackground)),group('رأس الصفحة',button('تحرير الرأس والتذييل',printLabels),button('تبديل التاريخ والوقت',()=>{state.body.headerDateTime=!state.body.headerDateTime;ui.notify(state.body.headerDateTime?'أضيف التاريخ والوقت إلى رأس الطباعة.':'أزيل التاريخ والوقت.');ui.touch();})));ui.ribbon.append(group('إعداد الصفحة',button('تعيين منطقة الطباعة',setPrintArea),button('مسح منطقة الطباعة',()=>{delete state.body.printArea;ui.touch();ui.notify('مُسحت منطقة الطباعة.');}),button('الاتجاه والهوامش',pageSetup)));ui.ribbon.append(group('خيارات الورقة',button('تبديل اتجاه الورقة',()=>{state.body.dir=state.body.dir==='rtl'?'ltr':'rtl';ui.touch();drawGrid();})),group('حجم الخلايا',sizeField(true),sizeField(false)));}
  function insertFunction(name){

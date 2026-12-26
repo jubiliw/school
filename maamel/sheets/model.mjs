@@ -43,6 +43,7 @@ export const tasks=[
  {id:'link-countries',page:337,title:'تحويل أسماء الدول إلى بيانات جغرافية',instructions:'نسّق A2:A11 كجدول، ثم حدّد أسماء الدول فيه واربطها من تبويب بيانات. اختر إحدى الدول واعرض بطاقتها لمراجعة بيانات الكتاب.'},
  {id:'country-columns',page:338,title:'استخراج بيانات الدول إلى أعمدة',instructions:'في الجدول المرتبط، حدّد خلية دولة في العمود A وأضف عمود السكان ثم عمود أكبر مدينة من تبويب بيانات. قارن النتائج ببطاقة الدولة.'},
  {id:'statistics-labels',page:344,title:'رأس وتذييل ورقة الإحصاءات',instructions:'في تخطيط الصفحة أضف رأسًا بعنوان «إحصائيات العالم» وتذييلًا بعنوان «بيانات الكتاب». افتح معاينة الطباعة وتحقق من موضعهما.'},
+ {id:'print-selected-sheets',page:346,title:'طباعة أوراق محددة من المصنف',instructions:'من قائمة ملف افتح الطباعة واختر أوراق عمل محددة. عاين ورقتي الدول والمدن معًا واستبعد ورقة الملاحظات.'},
  {id:'statistics-print-area',page:345,title:'تحديد منطقة طباعة إحصاءات الدول',instructions:'حدّد A2:C6 من ورقة الإحصاءات وعيّنه منطقة للطباعة. اعرض معاينة الورقة وتحقق من ظهور العناوين وأربع دول فقط.'},
  {id:'world-statistics',title:'إحصائيات العالم',page:352,instructions:'افتح ورقة الإحصاءات، وأضف خلفية وجمّد الصفين الأولين. أدخل رموز العملات في D ثم أضف في E2 عنوان المنطقة الزمنية (UTC) وقوائم اختيار في الخلايا تحته. أضف رأس التاريخ والوقت وأمّن خلايا بيانات العمود B وفعّل حماية الورقة.'},
  {id:'survey-results',title:'تجميع نتائج الاستبانة',page:368,instructions:'نظّم نتائج استبانة المجموعة في ورقة عمل. استخدم قائمة للتحقق من صحة الإجابات وأمّن الخلايا التي ينبغي حمايتها من التعديل.'},
@@ -140,7 +141,7 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
- const statisticsSheet=['world-statistics','statistics-print-area','statistics-labels'].includes(id);
+ const statisticsSheet=['print-selected-sheets','world-statistics','statistics-print-area','statistics-labels'].includes(id);
  if(statisticsSheet||['link-countries','country-columns'].includes(id)){
   cells.A1={raw:'إحصائيات العالم'};cells.A2={raw:'الدول'};
   countries.forEach(([raw,pop,city],i)=>{
@@ -298,7 +299,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(['country-columns','world-statistics'].includes(id)?{table:{source:id==='country-columns'?'A2:A11':'A2:C11',filters:{}}}:{}),...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='store-extend'?{charts:[{kind:'column',source:'A2:F6',title:'مبيعات المتجر',byRows:true}]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='print-selected-sheets'?{sheetName:'الدول',otherSheets:['المدن','الملاحظات'].map((name,i)=>({sheetName:name,cells:{A1:{raw:i?'مسودة المراجعة':'المدن'},A2:{raw:i?'للمراجعة الداخلية':'الرياض'}},widths:{},heights:{}}))}:{}),...(['country-columns','world-statistics'].includes(id)?{table:{source:id==='country-columns'?'A2:A11':'A2:C11',filters:{}}}:{}),...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='store-extend'?{charts:[{kind:'column',source:'A2:F6',title:'مبيعات المتجر',byRows:true}]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={name:'#NAME?',cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -624,6 +625,7 @@ export function grade(state,task){
   return result([[matches.length>0,'نوع العدد وحدوده'],[matches.length>=2&&(!year||new Set(matches.map(([a])=>a[0])).size===1),'تطبيق القاعدة على خلايا متعددة']]);
  }
  if(id==='statistics-labels')return result([[state.body.headerText==='إحصائيات العالم','عنوان رأس الورقة'],[state.body.footerText==='بيانات الكتاب','نص التذييل']]);
+ if(id==='print-selected-sheets')return result([[state.lastPrintSheets?.join('|')==='الدول|المدن','معاينة الورقتين المطلوبتين فقط']]);
  if(id==='statistics-print-area')return result([[state.body.printArea?.join(':')==='A2:C6','منطقة الطباعة المحفوظة']]);
  if(id==='link-countries'||id==='country-columns'){
   const linked=countries.every(([name],i)=>cells['A'+(i+3)]?.geography&&cells['A'+(i+3)].raw===name);

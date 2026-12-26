@@ -878,6 +878,11 @@
       "program": "vex",
       "task": "red-delivery",
       "page": 405
+    },
+    {
+      "program": "sheets",
+      "task": "print-selected-sheets",
+      "page": 346
     }
   ]
 }
