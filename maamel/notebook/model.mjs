@@ -1,4 +1,5 @@
 export const tasks=[
+ {id:'organize-notes',page:100,title:'تنظيم أقسام الدفتر وصفحاته',instructions:'أنشئ دفترًا باسم «ملاحظات التقنية» وأضف قسمين مختلفين. أنشئ صفحة بعنوان واضح داخل كل قسم ودوّن ملاحظة ثم احفظ الدفتر.'},
  {id:'devices-book',page:104,title:'دفتر عن أجهزة الحاسب',instructions:'أنشئ دفترًا للأجهزة. ضع التخزين والطابعات وأجهزة الالتقاط وأجهزة التفاعل في أقسام مستقلة. خصّص صفحة لكل جهاز، واكتب معلوماته ثم احفظ الدفتر.'},
  {id:'holiday-book',page:105,title:'وجهات العطلات',instructions:'سمّ الدفتر «وجهات العطلات». أنشئ قسمًا للمدينة المقترحة وثلاث صفحات على الأقل تتناول جوانب مختلفة من الرحلة، وأدرج صورة مناسبة.'},
  {id:'school-project',page:103,title:'توزيع مهمات مشروع مدرسي',instructions:'نظّم مشروعك في دفتر، وحدد أدوار فريقك ومهامه. استخدم قائمة المهام لتسجيل المسؤول عن كل مهمة ومتابعة إنجازها.'}
@@ -13,7 +14,10 @@ export function grade(book,id){
  const pages=book.sections.flatMap(s=>s.pages),named=p=>p.title.trim()&&p.text.trim();
  const saved=book.name.trim()&&book.saved===JSON.stringify([book.name,book.sections]);
  let marks=[];
- if(id==='devices-book'){
+ if(id==='organize-notes'){
+  const sections=book.sections.filter(s=>s.title.trim()&&s.pages.some(named));
+  marks=[norm(book.name)==='ملاحظات التقنية',new Set(sections.map(s=>norm(s.title))).size>=2,saved];
+ }else if(id==='devices-book'){
   for(const rx of [/تخزين/,/طابع/,/التقاط/,/تفاعل/])marks.push(book.sections.some(s=>rx.test(norm(s.title))&&s.pages.some(named)));
   marks.push(saved);
  }else if(id==='holiday-book'){

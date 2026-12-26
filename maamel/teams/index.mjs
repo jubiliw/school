@@ -1,4 +1,4 @@
-import {meetingPane} from './meeting.mjs';
+import {meetingPane,calendarPane} from './meeting.mjs';
 import {initial,peers,questions,connect,send,makeGroup,blockRequest,presenceOptions} from './model.mjs';
 export function mount(host,state,onChange){
  let s={...initial(),...state},mode='chat',call=null,screen=null,screenRequest=0;
@@ -12,7 +12,7 @@ export function mount(host,state,onChange){
  function save(next){s=next;onChange(s);}
  function change(next){save(next);draw();}
  function page(name){mode=name;draw();}
- for(const [name,label] of [['chat','الدردشة'],['meeting','الاجتماعات'],['new','محادثة جديدة'],['group','محادثة جماعية'],['requests','الطلبات'],['notes','دفتر الإجابات']])button(nav,label,()=>page(name));
+ for(const [name,label] of [['chat','الدردشة'],['meeting','الاجتماعات'],['calendar','التقويم'],['new','محادثة جديدة'],['group','محادثة جماعية'],['requests','الطلبات'],['notes','دفتر الإجابات']])button(nav,label,()=>page(name));
  function draw(){
  if(mode!=='meeting'||s.meeting?.ended)stopScreen();
  side.replaceChildren();area.replaceChildren();
@@ -26,6 +26,7 @@ export function mount(host,state,onChange){
   button(area,'إنهاء المكالمة',()=>{const record={...call};call=null;change({...s,calls:[...s.calls,record].slice(-20)});});return;
  }
  for(const id of Object.keys(s.threads))button(side,title(id),()=>{mode='chat';change({...s,selected:id});});
+ if(mode==='calendar'){calendarPane(area,s.calendar||[],peers,calendar=>change({...s,calendar}));return;}
  if(mode==='meeting'){meetingPane(area,s.meeting,peers,(meeting,render=true)=>{save({...s,meeting:structuredClone(meeting)});if(render)draw();});
   if(s.meeting&&!s.meeting.ended&&navigator.mediaDevices?.getDisplayMedia){
    const status=node(area,'output');if(screen){const video=node(area,'video');video.autoplay=true;video.muted=true;video.playsInline=true;video.style.maxWidth='100%';video.srcObject=screen;button(area,'إيقاف معاينة الشاشة',()=>{stopScreen();draw();});}

@@ -530,6 +530,36 @@
       "program": "gdrive",
       "task": "review-drive-link",
       "page": 76
+    },
+    {
+      "program": "teams",
+      "task": "invite-session",
+      "page": 82
+    },
+    {
+      "program": "teams",
+      "task": "share-window",
+      "page": 83
+    },
+    {
+      "program": "teams",
+      "task": "schedule-session",
+      "page": 84
+    },
+    {
+      "program": "notebook",
+      "task": "organize-notes",
+      "page": 100
+    },
+    {
+      "program": "freeplane",
+      "task": "fold-energy",
+      "page": 111
+    },
+    {
+      "program": "freeplane",
+      "task": "energy-outline",
+      "page": 112
     }
   ]
 }
