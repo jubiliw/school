@@ -200,6 +200,20 @@
     {
       "term": 2,
       "unit": "الشبكات",
+      "lesson": "الشبكات السلكية واللاسلكية",
+      "start": 337,
+      "end": 349
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "شبكات النقال وشبكات الأقمار الصناعية",
+      "start": 350,
+      "end": 361
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
       "lesson": "بروتوكول الإنترنت وأداة محاكاة الشبكة",
       "start": 362,
       "end": 380
@@ -704,6 +718,36 @@
       "program": "network",
       "task": "printer-reply",
       "page": 376
+    },
+    {
+      "program": "network",
+      "task": "address-bits",
+      "page": 363
+    },
+    {
+      "program": "network",
+      "task": "read-octets",
+      "page": 379
+    },
+    {
+      "program": "network",
+      "task": "wire-ring",
+      "page": 344
+    },
+    {
+      "program": "network",
+      "task": "wire-star",
+      "page": 345
+    },
+    {
+      "program": "network",
+      "task": "wire-mesh",
+      "page": 345
+    },
+    {
+      "program": "sheets",
+      "task": "mobile-generations",
+      "page": 358
     }
   ]
 }

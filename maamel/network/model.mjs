@@ -1,7 +1,14 @@
+import {topologyType} from './topology.mjs';
 import {gradePackets} from './packets.mjs';
 import {gradeSpeeds} from './speeds.mjs';
 import {gradeDsl} from './dsl.mjs';
 export const tasks=[
+ {id:'address-bits',page:363,title:'تمثيل العنوان بأربعة مقاطع',instructions:'كوّن العنوان 192.168.132.30 في لوحة IPv4 باستخدام مفاتيح البتات. قارن وزن كل بت بالقيمة العشرية للمقطع.'},
+ {id:'read-octets',page:379,title:'قراءة عنوان ثنائي',instructions:'اضبط مقاطع العنوان على 11100010 10101100 00110100 10001010 من اليسار إلى اليمين واقرأ عنوانه العشري.'},
+ {id:'wire-ring',page:344,title:'بناء مخطط حلقي',instructions:'صِل الأجهزة الخمسة في حلقة واحدة بحيث يتصل كل جهاز بجارين. تحقق من الشكل في الرسم.'},
+ {id:'wire-star',page:345,title:'بناء مخطط نجمي',instructions:'اختر جهازًا مركزيًا وصله بكل جهاز آخر. تحقق من أن كل طرف متصل بالمركز وحده.'},
+ {id:'wire-mesh',page:345,title:'بناء شبكة كاملة',instructions:'ارسم وصلة مستقلة بين كل زوج من الأجهزة الخمسة. احسب عدد الوصلات وتحقق من اكتمال الشبكة.'},
+
  {id:'configure-printer',page:374,title:'إعداد عنوان الطابعة الثابت',instructions:'أضف موزعًا وحاسبًا وطابعة. صِل الجهازين بالموزع واضبط عنوان الحاسب 192.168.0.1 والطابعة 192.168.0.3 بالقناع 255.255.255.0.'},
  {id:'inspect-host',page:375,title:'التحقق من إعداد بطاقة الشبكة',instructions:'في المعمل عيّن للحاسب 192.168.0.1 والقناع 255.255.255.0. اعرض تكوين الجهاز واقرأ عنوان البطاقة وقناعها.'},
  {id:'printer-reply',page:376,title:'التحقق من وصول الحاسب إلى الطابعة',instructions:'أنشئ شبكة الموزع مع الحاسب 192.168.0.1 والطابعة 192.168.0.3. تحقّق من وصول الرد من الطابعة عبر اختبار الاتصال داخل النموذج.'},
@@ -22,6 +29,13 @@ export function reachable(devices,a,b){
  return [ip,peer].every(address=>devices.filter(d=>d.hub===x.hub&&ipv4(d.ip)===address).length===1);
 }
 export function grade(s,id){
+ const task=id?.id||id;
+ if(['address-bits','read-octets'].includes(task)){
+  const expected=task==='address-bits'?[192,168,132,30]:[226,172,52,138];
+  const correct=expected.filter((n,i)=>s?.octets?.[i]===n).length;
+  return {score:25*correct,feedback:'المقاطع المطابقة من أربعة: '+correct};
+ }
+ if(['wire-ring','wire-star','wire-mesh'].includes(task))return {score:topologyType(s?.topologyLinks)===task.slice(5)?100:0,feedback:'افحص عدد جيران كل جهاز في الرسم.'};
  if((id?.id||id)==='packet-mail')return gradePackets(s?.packet);
  if((id?.id||id)==='compare-speeds')return gradeSpeeds(s?.speeds);
  if((id?.id||id)==='dsl-lan')return gradeDsl(s||initial());

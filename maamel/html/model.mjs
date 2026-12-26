@@ -2,6 +2,9 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'greeting-button',page:279,title:'تغيير التحية من زر',instructions:'ضع فقرة بمعرّف p_id ونص أولي، ثم أنشئ زرًا يستدعي دالة تغيّر نص الفقرة إلى «صباح الخير».'},
+ {id:'time-greeting',page:282,title:'تحية تتغير بحسب الساعة',instructions:'اربط ملف JavaScript خارجيًا. اقرأ الساعة من Date واعرض تحية مختلفة للصباح وبعد الظهر والمساء في عنصر بمعرّف greeting.'},
+ {id:'toggle-nav',page:285,title:'فتح قائمة التنقل وإغلاقها',instructions:'أنشئ قائمة بمعرّف menu وزرًا لتبديل فئة responsive. أضف تنسيقًا لهذه الفئة يغيّر عرض القائمة، ثم جرّب الضغط مرتين.'},
  {id:'verify-school-news',page:315,title:'اختبار صور النشرة المدرسية على الهاتف',instructions:'افتح الصفحة الرئيسية للنشرة وفيها صورة من مجلد images. قِس الصور في معاينتين بعرضين مختلفين للهاتف وتحقق من أن الصور تبقى داخل الصفحة، ثم دوّن النتيجة.'},
  {id:'newsletter-devices',page:314,title:'مقارنة صور النشرة على هاتفين',instructions:'ضع في نشرتك صورة ترويسة وصورة تتغير مع حجم الخلية. اختر عرضين مختلفين للهاتف وقِس الصور بعد كل معاينة، ثم اكتب ما لاحظته عن الفرق.'},
  {id:'newsletter-type',page:314,title:'فئات تنسيق العناوين والنصوص',instructions:'عرّف أربع فئات في ملف CSS خارجي. طبّق فئتين على عنوانين وفئتين أخريين على فقرتين؛ نوّع خصائص الخط بين النمطين في كل زوج.'},
@@ -97,7 +100,15 @@ export async function grade(state,id){
   const external=menu.filter(a=>a.text.trim()&&a.target.toLowerCase()==='_blank');
   return result([[menu.some(a=>/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(a.href)&&a.text.trim()),'رابط بريد تدريبي'],...['fifa.com','uefa.com'].map(host=>[external.some(a=>{try{const u=new URL(a.href);return u.protocol==='https:'&&[host,'www.'+host].includes(u.hostname);}catch{return false;}}),host])]);
  }
- if(['old-info-alert','page-date','button-date'].includes(id)){
+ if(id==='time-greeting'){
+  const source=tags.script.filter(e=>e.src).map(e=>files[resolveFile(current||'',e.src)]).filter(x=>typeof x==='string');
+  const values=[8,15,20].map(hour=>{
+   const node={textContent:'',className:''},run=pageScript({now:()=>new Date(2025,0,1,hour),byId:key=>key==='greeting'?node:null,write:()=>{},alert:()=>{}});
+   try{for(const code of source)run(code);return node.textContent.trim();}catch{return '';}
+  });
+  return result([[source.length>0&&tags['[id]'].some(t=>t.id==='greeting'),'الملف الخارجي وعنصر التحية'],[values.every(Boolean)&&new Set(values).size===3,'ثلاث تحيات عند ساعات مختلفة']]);
+ }
+ if(['greeting-button','toggle-nav','old-info-alert','page-date','button-date'].includes(id)){
   let moment=new Date('2024-04-02T09:13:17Z'),output='',alerts=[];
   const nodes=new Map(tags['[id]'].map(t=>[t.id,{textContent:t.text,className:t.class}]));
   const execute=pageScript({now:()=>new Date(moment),byId:key=>nodes.get(key),alert:t=>alerts.push(t),write:t=>output+=t});
@@ -108,6 +119,19 @@ export async function grade(state,id){
    if(id==='old-info-alert')return result([[alerts.length>0,'تنبيه عند فتح الصفحة'],[alerts.some(t=>norm(t).replace(/[^ء-ي ]/g,'').includes(norm('انتبه معلومات الصفحة قديمة'))),'رسالة التنبيه المطلوبة']]);
    if(id==='page-date')return result([[hasTime(),'تاريخ ووقت فعليان عند الفتح']]);
    const triggers=[...tags.button,...tags.input.filter(e=>e.type==='button')].filter(b=>b.onclick);
+   if(id==='greeting-button'){
+    const node=nodes.get('p_id'),before=node?.textContent;
+    for(const t of triggers)execute(t.onclick);
+    return result([[!!node&&triggers.length>0,'عنصر وزر مرتبط بدالة'],[before!==node?.textContent&&node?.textContent.trim()==='صباح الخير','تغيير نص الفقرة عند الضغط']]);
+   }
+   if(id==='toggle-nav'){
+    const node=nodes.get('menu'),trigger=triggers[0];
+    if(!node||!trigger)return result([[false,'القائمة والزر']]);
+    const open=()=>node.className.split(/\s+/).includes('responsive');
+    const before=open();execute(trigger.onclick);const after=open();execute(trigger.onclick);
+    const css=[...tags.style.map(e=>e.text),...tags.link.filter(l=>l.rel.toLowerCase()==='stylesheet').map(l=>files[resolveFile(current||'',l.href)]||'')].join(' ');
+    return result([[!before&&after&&!open(),'تبديل الفئة ثم استعادة القائمة'],[/\.responsive\b[^{}]*\{[^{}]*(?:display|flex-direction|visibility)\s*:/i.test(css),'تنسيق حالة القائمة المفتوحة']]);
+   }
    const before=visible();moment=new Date('2031-09-21T15:41:23Z');for(const t of triggers)execute(t.onclick);
    return result([[triggers.length>0,'زر مرتبط بتعليمة'],[visible()!==before&&hasTime(),'تحديث الوقت عند الضغط']]);
   }catch{return result([[false,'تحقق من المقطع البرمجي واسم عنصر العرض']]);}

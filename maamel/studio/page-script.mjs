@@ -7,7 +7,12 @@ export function pageScript(adapter){
   const next=x=>value(x,depth+1);
   if(n.type==='Literal'&&['string','number','boolean'].includes(typeof n.value))return n.value;
   if(n.type==='Identifier'&&vars.has(n.name))return vars.get(n.name);
-  if(n.type==='BinaryExpression'){const a=next(n.left),b=next(n.right);switch(n.operator){case '+':return typeof a==='string'||typeof b==='string'?(String(a)+String(b)).slice(0,4000):Number(a)+Number(b);case '<':return a<b;case '>':return a>b;case '===':case '==':return a===b;case '!==':case '!=':return a!==b;}}
+  if(n.type==='LogicalExpression'){
+   const left=next(n.left);
+   if(n.operator==='&&')return left&&next(n.right);
+   if(n.operator==='||')return left||next(n.right);
+  }
+  if(n.type==='BinaryExpression'){const a=next(n.left),b=next(n.right);switch(n.operator){case '+':return typeof a==='string'||typeof b==='string'?(String(a)+String(b)).slice(0,4000):Number(a)+Number(b);case '<':return a<b;case '>':return a>b;case '<=':return a<=b;case '>=':return a>=b;case '===':case '==':return a===b;case '!==':case '!=':return a!==b;}}
   if(n.type==='AssignmentExpression'){
    const v=next(n.right),left=n.left;if(!['=','+='].includes(n.operator))throw Error('معامل غير مدعوم');
    if(left.type==='Identifier'){vars.set(left.name,n.operator==='='?v:String(vars.get(left.name)??'')+v);return v;}

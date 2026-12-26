@@ -310,6 +310,21 @@
       "program": "html",
       "task": "verify-school-news",
       "page": 315
+    },
+    {
+      "program": "html",
+      "task": "greeting-button",
+      "page": 279
+    },
+    {
+      "program": "html",
+      "task": "time-greeting",
+      "page": 282
+    },
+    {
+      "program": "html",
+      "task": "toggle-nav",
+      "page": 285
     }
   ]
 }

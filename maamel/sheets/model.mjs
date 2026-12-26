@@ -31,6 +31,7 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'mobile-generations',page:358,title:'مقارنة أجيال شبكات النقال',instructions:'أكمل جدول الأجيال الخمسة. دوّن سنة بدء كل جيل وميزة وسرعة تقريبية مع وحدة القياس ومرجع المقارنة. يراجع المعلم دقة القيم ومصادرها.'},
  {id:'data-study',title:'مشروع تحليل البيانات والتنبؤ',page:61,instructions:'اختر موضوعًا من الوحدة وادخل بياناتك المجمعة في ورقة عمل. حدّد السنوات بقائمة واضبط قياسات الدراسة على أعداد عشرية غير سالبة. استخدم فترات زمنية منتظمة ثم أنشئ تنبؤًا وارسمه. يراجع المعلم المصادر والاستنتاج.'},
  {id:'lodging-forecast',title:'تنبؤ عائد وحدات الإقامة',page:60,instructions:'استخدم أرقام التعريف وعوائد 2018 من ص٤٦. قارن المخطط الخطي والعمودي، ثم احفظ المخطط العمودي بنهاية 48 ومستوى ثقة 75%. اشرح اختلاف النتائج. يستخدم المعمل تقدير الاتجاه الخطي.'},
  {id:'weather-alerts',title:'تنبيهات ورقة الطقس والأحداث',page:43,instructions:'اضبط قواعد C3:C17 لحرارة أكبر من 20 وأقل من 45، وD3:D17 لهطول من 0 إلى 30 مم، وE3:E17 لعدد أحداث صحيح لا يقل عن 1. اكتب رسالة خطأ توضّح كل قاعدة ثم اختبر قيمة مرفوضة.'},
@@ -142,6 +143,10 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='mobile-generations'){
+  ['الجيل','السنة','المميزات','السرعة','المرجع'].forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
+  for(let g=1;g<=5;g++)cells['A'+(g+1)]={raw:g+'G'};
+ }
  const statisticsSheet=['numbered-footer','print-selected-sheets','world-statistics','statistics-print-area','statistics-labels'].includes(id);
  if(statisticsSheet||['link-countries','country-columns'].includes(id)){
   cells.A1={raw:'إحصائيات العالم'};cells.A2={raw:'الدول'};
@@ -463,6 +468,10 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='mobile-generations'){
+  const rows=[2,3,4,5,6],get=(col,r)=>arabicDigits(String(cells[col+r]?.raw||'').trim()),years=rows.map(r=>Number(get('B',r)));
+  return result([[years.every((v,i)=>Number.isInteger(v)&&v>=1970&&v<=2030&&(!i||v>years[i-1])),'تسلسل سنوات الأجيال'],[rows.every(r=>get('C',r).length>=4)&&new Set(rows.map(r=>get('C',r))).size===5,'ميزة مميزة لكل جيل'],[rows.every(r=>/\d/.test(get('D',r))&&/[a-zء-ي]/i.test(get('D',r))),'السرعة ووحدتها'],[rows.every(r=>get('E',r).length>=4),'توثيق المصادر']]);
+ }
  if(id==='numeric-order'){
   const expression=arabicDigits(String(cells.A2?.raw||'')).replace(/\s/g,'');
   return result([[!!cells.A1?.raw?.trim(),'وصف الحساب'],[evaluate(cells,'A2')===1&&expression.includes('2000^2/2000')&&expression.includes('-1999')&&expression.endsWith('^2000'),'تنفيذ الحساب بالأقواس والأسس']]);
