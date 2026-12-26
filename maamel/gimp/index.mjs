@@ -1,3 +1,4 @@
+import {retouch,filterPixels,perspective} from './retouch.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {initial,encodeTiff,adjustPixels} from './model.mjs';
 export function mount(host,input,change){
@@ -10,19 +11,22 @@ export function mount(host,input,change){
  function touch(){s.revision++;saved();paint();}
  function picture(src){if(!cache.has(src)){const img=new Image();cache.set(src,new Promise((resolve,reject)=>{img.onload=()=>resolve(img);img.onerror=reject;img.src=src;}));}return cache.get(src);}
  const adjusted=new WeakMap();
- function adjustedImage(img,tones={}){
-  if(!Object.values(tones).some(Boolean))return img;
-  const key=JSON.stringify(tones),prior=adjusted.get(img);
+ function adjustedImage(img,layerState){
+  const {tones={},edits=[],filter='none',top=0,bottom=0}=layerState;
+  if(!Object.values(tones).some(Boolean)&&!edits.length&&filter==='none'&&!top&&!bottom)return img;
+  const key=JSON.stringify([tones,edits,filter,top,bottom]),prior=adjusted.get(img);
   if(prior?.key===key)return prior.canvas;
   const layer=el('canvas');layer.width=img.width;layer.height=img.height;
   const ctx=layer.getContext('2d');ctx.drawImage(img,0,0);
-  const pixels=ctx.getImageData(0,0,layer.width,layer.height);adjustPixels(pixels.data,tones);ctx.putImageData(pixels,0,0);
+  const pixels=ctx.getImageData(0,0,layer.width,layer.height);for(const edit of edits)retouch(pixels.data,layer.width,layer.height,edit);
+  if(Object.values(tones).some(Boolean))adjustPixels(pixels.data,tones);
+  filterPixels(pixels.data,layer.width,layer.height,filter);perspective(pixels.data,layer.width,layer.height,top,bottom);ctx.putImageData(pixels,0,0);
   adjusted.set(img,{key,canvas:layer});return layer;
  }
  async function render(target,overlay,source=s.layers){
   const gen=++epoch,list=structuredClone(source),images=await Promise.all(list.map(l=>l.kind==='image'?picture(l.src):null));if(closing||overlay&&gen!==epoch)return;
   target.width=s.width;target.height=s.height;const ctx=target.getContext('2d');
-  list.forEach((l,i)=>{ctx.save();ctx.globalAlpha=l.opacity;if(l.kind==='text'){ctx.font='bold '+l.size+'px sans-serif';ctx.fillStyle=l.color;ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(l.name,l.x,l.y);}else{const im=images[i],c=l.crop||[0,0,im.width,im.height];ctx.drawImage(adjustedImage(im,l.tones),...c,l.x,l.y,l.w,l.h);}ctx.restore();});
+  list.forEach((l,i)=>{ctx.save();ctx.globalAlpha=l.opacity;if(l.kind==='text'){ctx.font='bold '+l.size+'px sans-serif';ctx.fillStyle=l.color;ctx.textBaseline='top';ctx.textAlign='left';ctx.fillText(l.name,l.x,l.y);}else{const im=images[i],c=l.crop||[0,0,im.width,im.height];ctx.drawImage(adjustedImage(im,l),...c,l.x,l.y,l.w,l.h);}ctx.restore();});
   if(overlay&&selection){ctx.strokeStyle='#087abb';ctx.setLineDash([6,4]);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);}
  }
  function paint(){render(canvas,true).catch(()=>status.textContent='تعذّر عرض إحدى الصور.');}
@@ -35,6 +39,9 @@ export function mount(host,input,change){
   if(l.kind==='text'){range('حجم النص',8,180,l.size,v=>{l.size=v;l.h=v;l.w=v*l.name.length;});const color=el('input');color.type='color';color.value=l.color;color.oninput=()=>{l.color=color.value;touch();};layers.append(field('لون النص',color));}
   else range('عرض الطبقة',1,Math.max(2*s.width,l.w),l.w,v=>{l.h=Math.max(1,Math.round(l.h*v/l.w));l.w=v;});
   if(l.kind==='image'){
+   const filter=select('مرشح الصورة',[['none','بدون مرشح'],['sharpen','زيادة الوضوح'],['cartoon','رسم كرتوني']],v=>{l.filter=v;touch();});filter.value=l.filter||'none';
+   layers.append(field('مرشح الصورة',filter),button('تراجع عن آخر لمسة',()=>{if(l.edits?.length){l.edits.pop();touch();}}));
+   for(const [k,title] of [['top','منظور الحافة العليا'],['bottom','منظور الحافة السفلى']])range(title,-60,60,l[k]||0,v=>{l[k]=v;});
    const controls=[['exposure','الإيضاح (أعشار الوقفة)',-20,20],['black','مستوى الأسود',0,80],['brightness','السطوع',-80,80],['contrast','التباين',-80,80],['saturation','التشبع',-100,100],['shadows','منحنى الدرجات · نقطة الظلال',-63,63],['midtones','منحنى الدرجات · نقطة الوسط',-63,63],['highlights','منحنى الدرجات · نقطة الإضاءات',-63,63]];
    for(const [key,label,min,max] of controls)range(label,min,max,l.tones?.[key]||0,value=>{(l.tones||={})[key]=value;});
    layers.append(button('استعادة ألوان الأصل',()=>{delete l.tones;touch();draw();}));
@@ -53,7 +60,24 @@ export function mount(host,input,change){
   s.layers.push(l);active=l.id;selection=null;touch();draw();
  }catch(e){status.textContent=e.message;}finally{file.value='';}};
  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*s.width/r.width,y:(e.clientY-r.top)*s.height/r.height};}
- canvas.onpointerdown=e=>{const l=item();if(!l)return;canvas.setPointerCapture(e.pointerId);drag={...point(e),ox:l.x,oy:l.y};};
+ const color=el('input'),radius=el('input'),tolerance=el('input');color.type='color';color.value='#306faa';
+ radius.type=tolerance.type='range';radius.min=1;radius.max=100;radius.value=12;tolerance.min=0;tolerance.max=100;tolerance.value=28;
+ let stampSource=null;
+ function applyAt(e,l){
+  if(l.kind!=='image')return;
+  const p=point(e),[cx,cy,w,h]=l.crop||[0,0,l.originalWidth,l.originalHeight];
+  if(p.x<l.x||p.x>=l.x+l.w||p.y<l.y||p.y>=l.y+l.h)return;
+  const px=cx+(p.x-l.x)*w/l.w,py=cy+(p.y-l.y)*h/l.h;
+  const a=1+(l.top||0)/100,b=1+(l.bottom||0)/100,t=py/Math.max(1,l.originalHeight-1),scale=a+(b-a)*t;
+  const x=Math.round((px-(l.originalWidth-1)/2)/scale+(l.originalWidth-1)/2),y=Math.round(py*b/scale);
+  if(x<0||x>=l.originalWidth||y<0||y>=l.originalHeight)return;
+  if(['clone','heal'].includes(tool)&&stampSource?.id!==l.id){stampSource={id:l.id,sx:x,sy:y};status.textContent='اختر الآن موضع تطبيق الفرشاة.';return;}
+  if((l.edits?.length||0)>=64){status.textContent='بلغت حد اللمسات لهذه الطبقة.';return;}
+  const edit=tool==='recolor'?{type:tool,x,y,color:color.value,tolerance:Number(tolerance.value)}:{type:tool,x,y,sx:stampSource?.sx,sy:stampSource?.sy,radius:Number(radius.value)};
+  (l.edits||=[]).push(edit);touch();
+ }
+ bar.append(field('لون الاستبدال',color),field('تسامح التحديد اللوني',tolerance),field('نصف قطر الفرشاة',radius),button('اختيار مصدر جديد للفرشاة',()=>{stampSource=null;status.textContent='اضغط على موضع المصدر في الطبقة.';}));
+ canvas.onpointerdown=e=>{const l=item();if(!l)return;if(['recolor','clone','heal','grow','shrink'].includes(tool)){applyAt(e,l);return;}canvas.setPointerCapture(e.pointerId);drag={...point(e),ox:l.x,oy:l.y};};
  canvas.onpointermove=e=>{if(!drag)return;const p=point(e),l=item();if(tool==='move'){l.x=Math.round(drag.ox+p.x-drag.x);l.y=Math.round(drag.oy+p.y-drag.y);}else selection={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(drag.x-p.x),h:Math.abs(drag.y-p.y)};paint();};
  canvas.onpointerup=canvas.onpointercancel=()=>{if(drag&&tool==='move')touch();drag=null;};
  async function crop(){const l=item(),r=selection;if(!l||l.kind!=='image'||!r)return;const im=await picture(l.src),c=l.crop||[0,0,im.width,im.height],x=Math.max(l.x,r.x),y=Math.max(l.y,r.y),w=Math.min(l.x+l.w,r.x+r.w)-x,h=Math.min(l.y+l.h,r.y+r.h)-y;if(w<1||h<1)return;l.crop=[c[0]+(x-l.x)*c[2]/l.w,c[1]+(y-l.y)*c[3]/l.h,w*c[2]/l.w,h*c[3]/l.h];Object.assign(l,{x,y,w,h});selection=null;touch();draw();}
@@ -73,6 +97,6 @@ export function mount(host,input,change){
   if(downloadFile){const a=el('a');a.href=previewURL;a.download='logo.gif';a.click();s.exports.gif={revision:rev,bytes:blob.size,frames:list.length,delay:ms};saved();}
  }catch(e){status.textContent=e.message;}}
  bar.append(field('زمن الإطار (مللي ثانية)',delay),button('معاينة الحركة',()=>animation(false)),button('تصدير GIF متحرك',()=>animation(true)),button('عكس ترتيب الطبقات',()=>{s.layers.reverse();touch();draw();}),button('تكرار الطبقة',()=>{const l=item();if(!l||s.layers.length>=16)return;if(JSON.stringify(s.layers).length+JSON.stringify(l).length>480000){status.textContent='تجاوزت مساحة الطبقات';return;}const copy={...structuredClone(l),id:crypto.randomUUID(),name:l.name+' ٢'};s.layers.splice(s.layers.indexOf(l)+1,0,copy);active=copy.id;touch();draw();}));
- bar.append(field('فتح صورة كطبقة',file),select('أداة',[['move','نقل الطبقة'],['select','تحديد مستطيل']],v=>{tool=v;selection=null;paint();}),button('قص الطبقة إلى التحديد',crop),button('إضافة نص',()=>{if(s.layers.length>=16)return;const l={id:crypto.randomUUID(),kind:'text',name:'عنوان',x:20,y:20,w:130,h:32,opacity:1,color:'#172e42',size:32};s.layers.push(l);active=l.id;touch();draw();}),field('جودة JPEG',quality));
+ bar.append(field('فتح صورة كطبقة',file),select('أداة',[['move','نقل الطبقة'],['select','تحديد مستطيل'],['recolor','تحديد لون متصل واستبداله'],['clone','ختم النسخ'],['heal','فرشاة المعالجة'],['grow','تكبير موضعي'],['shrink','تصغير موضعي']],v=>{tool=v;selection=null;stampSource=null;status.textContent=['clone','heal'].includes(v)?'اضغط أولًا على مصدر الفرشاة ثم على الوجهة.':'';paint();}),button('قص الطبقة إلى التحديد',crop),button('إضافة نص',()=>{if(s.layers.length>=16)return;const l={id:crypto.randomUUID(),kind:'text',name:'عنوان',x:20,y:20,w:130,h:32,opacity:1,color:'#172e42',size:32};s.layers.push(l);active=l.id;touch();draw();}),field('جودة JPEG',quality));
  for(const f of ['jpeg','png','tiff'])bar.append(button('تصدير '+f.toUpperCase(),()=>download(f)));draw();paint();return ()=>{closing=true;if(previewURL)URL.revokeObjectURL(previewURL);cache.clear();};
 }

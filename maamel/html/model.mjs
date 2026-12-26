@@ -2,6 +2,7 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'verify-school-news',page:315,title:'اختبار صور النشرة المدرسية على الهاتف',instructions:'افتح الصفحة الرئيسية للنشرة وفيها صورة من مجلد images. قِس الصور في معاينتين بعرضين مختلفين للهاتف وتحقق من أن الصور تبقى داخل الصفحة، ثم دوّن النتيجة.'},
  {id:'newsletter-devices',page:314,title:'مقارنة صور النشرة على هاتفين',instructions:'ضع في نشرتك صورة ترويسة وصورة تتغير مع حجم الخلية. اختر عرضين مختلفين للهاتف وقِس الصور بعد كل معاينة، ثم اكتب ما لاحظته عن الفرق.'},
  {id:'newsletter-type',page:314,title:'فئات تنسيق العناوين والنصوص',instructions:'عرّف أربع فئات في ملف CSS خارجي. طبّق فئتين على عنوانين وفئتين أخريين على فقرتين؛ نوّع خصائص الخط بين النمطين في كل زوج.'},
  {id:'contact-fieldset',page:195,title:'تجميع حقول نموذج التواصل',instructions:'أنشئ مجموعة حقول بعنوان اتصل بنا تشمل الاسم واسم العائلة والبريد والرسالة. سمّ الحقول وأضف زر إرسال ثم جرّب النموذج ببيانات تدريبية.'},
@@ -113,6 +114,11 @@ export async function grade(state,id){
  }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>resolveFile(current||'',l.href)).filter(k=>/\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
+ if(id==='verify-school-news'){
+  const local=tags.img.some(img=>{const path=resolveFile(current||'',img.src);return /^images\//i.test(path)&&Object.hasOwn(state.assets||{},path);});
+  const readings=(state.imageReadings||[]).filter(r=>r.page===current&&r.width>=300&&r.width<=500&&r.images?.length&&r.images.every(img=>img.width>0&&img.width<=r.width));
+  return result([[local,'وجود صورة من مجلد المشروع'],[new Set(readings.map(r=>r.width)).size>=2,'اختبار عرض الصور عند مقاسين للهاتف'],[state.imageConclusion?.trim().length>=12,'تدوين نتيجة الاختبار']]);
+ }
  if(id==='newsletter-devices'){
   const readings=(Array.isArray(state.imageReadings)?state.imageReadings:[]).filter(r=>r.page===current&&r.width>=300&&r.width<=500&&r.images?.length>=2);
   const pair=readings.some(a=>readings.some(b=>b.width>a.width&&a.images.some((img,i)=>b.images[i]?.name===img.name&&b.images[i].width>img.width)));

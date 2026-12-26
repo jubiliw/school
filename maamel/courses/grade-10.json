@@ -644,6 +644,36 @@
       "program": "gimp",
       "task": "tone-curve",
       "page": 261
+    },
+    {
+      "program": "gimp",
+      "task": "color-region",
+      "page": 246
+    },
+    {
+      "program": "gimp",
+      "task": "cartoon-filter",
+      "page": 251
+    },
+    {
+      "program": "gimp",
+      "task": "heal-spot",
+      "page": 256
+    },
+    {
+      "program": "gimp",
+      "task": "clone-detail",
+      "page": 257
+    },
+    {
+      "program": "gimp",
+      "task": "correct-perspective",
+      "page": 249
+    },
+    {
+      "program": "gimp",
+      "task": "warp-detail",
+      "page": 259
     }
   ]
 }

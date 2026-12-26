@@ -225,6 +225,11 @@
       "program": "diagram",
       "task": "decision-paths",
       "page": 85
+    },
+    {
+      "program": "diagram",
+      "task": "portable-diagram",
+      "page": 86
     }
   ]
 }

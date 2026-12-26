@@ -1,6 +1,7 @@
 import {algorithmGrade} from './algorithms.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'portable-diagram',page:86,title:'تصدير نسخة من مخطط سير العمل',instructions:'سمّ المخطط وأضف خطوتين مسمّاتين واربطهما. صدّره بصيغة PNG أو صفحة HTML مستقلة وافتح النسخة لمعاينتها.'},
  {id:'save-maintenance',page:78,title:'حفظ مخطط صيانة التطبيق',instructions:'سمّ مخطط صيانة التطبيق. أضف شكل بداية يحمل اسم الخطوة، ثم احفظ نسخة XML قابلة للتحرير.'},
  {id:'color-start',page:79,title:'تلوين بداية سير العمل',instructions:'اكتب تسمية للبداية في مستطيل مستدير وغيّر تعبئته إلى لون أخضر.'},
  {id:'connector-types',page:82,title:'أنواع موصلات المخطط',instructions:'أضف ثلاثة أشكال مسماة. صل شكلين بسهم اتجاهي وصل زوجًا آخر بسهم ثنائي الاتجاه.'},
@@ -15,6 +16,7 @@ export function grade(s,task){
  const nodes=Array.isArray(s?.nodes)?s.nodes:[],edges=Array.isArray(s?.edges)?s.edges:[];
  const used=nodes.filter(n=>Object.hasOwn(shapes,n.type)&&n.label?.trim()),ids=new Set(used.map(n=>n.id)),links=edges.filter(e=>e.from!==e.to&&ids.has(e.from)&&ids.has(e.to));
  const id=taskId(task);
+ if(id==='portable-diagram')return result([[s?.name?.trim()&&links.length>0,'خطوتان مترابطتان في مخطط مسمى'],[['png','html'].includes(s.exportedDiagram?.format)&&s.exportedDiagram.snapshot===JSON.stringify([s.name,nodes,edges]),'تصدير النسخة الحالية']]);
  if(id==='save-maintenance')return result([[s?.name?.trim(),'اسم المخطط'],[used.some(n=>n.type==='terminal'),'بداية مسماة'],[s?.savedXML===JSON.stringify([s?.name,nodes,edges]),'حفظ النسخة الحالية']]);
  if(id==='color-start'){
   const green=used.some(n=>{if(n.type!=='terminal'||n.color==='#dcf1ed'||!/^#[a-f0-9]{6}$/i.test(n.color))return false;const [r,g,b]=n.color.slice(1).match(/../g).map(x=>parseInt(x,16));return g>r+15&&g>b+15;});

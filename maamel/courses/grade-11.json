@@ -305,6 +305,11 @@
       "program": "html",
       "task": "newsletter-type",
       "page": 314
+    },
+    {
+      "program": "html",
+      "task": "verify-school-news",
+      "page": 315
     }
   ]
 }

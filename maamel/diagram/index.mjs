@@ -1,5 +1,5 @@
 import {diagramXML,parseDiagramXML} from './xml.mjs';
-import {renderPDF,readProjectPDF} from './pdf.mjs';
+import {diagramCanvas,renderPDF,readProjectPDF} from './pdf.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {initial,shapes} from './model.mjs';
 const ns='http://www.w3.org/2000/svg';
@@ -63,12 +63,30 @@ export function mount(host,input,change){
    if(s.nodes.length&&!window.confirm('استبدال المخطط المفتوح بالملف المختار؟'))return;Object.assign(s,project);active=null;title.value=s.name;save();draw();status.textContent='فُتح المخطط ويمكن تحريره';}
   catch(e){status.textContent=e.message;}finally{open.value='';}
  };
+ async function exportDiagram(format){
+  try{
+   active=null;draw();
+   const snapshot=JSON.stringify([s.name,s.nodes,s.edges]),name=s.name||'مخطط';
+   let blob;
+   if(format==='pdf'){
+    blob=new Blob([await renderPDF(board,structuredClone(s))],{type:'application/pdf'});
+   }else{
+    const canvas=await diagramCanvas(board);
+    if(format==='png')blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    else{
+     const doc=document.implementation.createHTMLDocument(name);doc.documentElement.lang='ar';doc.documentElement.dir='rtl';
+     const meta=doc.createElement('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta);
+     const image=doc.createElement('img');image.src=canvas.toDataURL('image/png');image.alt=name;image.style.maxWidth='100%';doc.body.append(image);
+     blob=new Blob(['<!doctype html>'+doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'});
+    }
+   }
+   const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=name+'.'+format;link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   s.exportedDiagram={format,snapshot};save();status.textContent='صُدّر المخطط بصيغة '+format.toUpperCase();
+  }catch{status.textContent='تعذّر تصدير المخطط';}
+ }
  bar.append(field('فتح مخطط XML أو PDF',open),button('حفظ نسخة XML',()=>{
   if(!s.name.trim()){status.textContent='اكتب اسم المخطط قبل الحفظ.';return;}
   const url=URL.createObjectURL(new Blob([diagramXML(s)],{type:'application/xml'})),a=el('a');a.href=url;a.download=s.name+'.xml';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
   s.savedXML=JSON.stringify([s.name,s.nodes,s.edges]);save();status.textContent='حُفظت نسخة XML قابلة للتحرير.';
- }),button('تصدير PDF قابل للتحرير',async()=>{
-  try{active=null;draw();const data=await renderPDF(board,structuredClone(s)),url=URL.createObjectURL(new Blob([data],{type:'application/pdf'})),a=el('a');a.href=url;a.download=(s.name||'مخطط')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status.textContent='صُدّر المخطط مع نسخة قابلة للتحرير';}
-  catch{status.textContent='تعذّر تصدير المخطط';}
- }));draw();
+ }),button('تصدير PDF قابل للتحرير',()=>exportDiagram('pdf')),button('تصدير PNG',()=>exportDiagram('png')),button('تصدير صفحة HTML',()=>exportDiagram('html')));draw();
 }

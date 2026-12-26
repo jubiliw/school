@@ -15,6 +15,12 @@ export function adjustPixels(data,settings){
  }
 }
 export const tasks=[
+ {id:'correct-perspective',page:249,title:'تصحيح منظور المبنى واقتصاصه',instructions:'افتح صورة مبنى مائل، واضبط اتساع الحافة العليا أو السفلى حتى تستقيم جوانبه. حدّد مستطيلًا داخليًا واقتص الطبقة ثم صدّر النتيجة.'},
+ {id:'warp-detail',page:259,title:'تشويه موضعي لتفصيل في الصورة',instructions:'حدّد نصف قطر الفرشاة. جرّب التكبير الموضعي على عنصر والتصغير على عنصر آخر ثم صدّر نسخة من الصورة.'},
+ {id:'color-region',page:246,title:'تبديل لون منطقة متصلة',instructions:'افتح صورة واختر أداة تحديد لون متصل واستبداله. اضبط لون البديل والتسامح ثم انقر منطقة واحدة وصدّر النتيجة.'},
+ {id:'cartoon-filter',page:251,title:'مرشح الرسم الكرتوني',instructions:'طبّق زيادة الوضوح على طبقة، عاينها، ثم اختر مرشح الرسم الكرتوني وصدّر الصورة بصيغة PNG.'},
+ {id:'heal-spot',page:256,title:'معالجة بقعة',instructions:'اختر فرشاة المعالجة وحدد مصدرًا سليمًا، ثم اضغط فوق بقعة لإصلاحها. اضبط نصف القطر بحسب حجم البقعة ثم صدّر نسخة.'},
+ {id:'clone-detail',page:257,title:'نسخ تفصيل بختم النسخ',instructions:'اختر ختم النسخ وحدد نقطة مصدر، ثم انقر موضعًا آخر لنسخ التفصيل إليه. صدّر النسخة.'},
  {id:'tone-curve',page:261,title:'منحنى درجات الإضاءة',instructions:'افتح صورة واضبط نقطتي الظلال والإضاءات في منحنى الدرجات. اخفض قيمة الظلال وارفع قيمة الإضاءات لتزيد الفصل بينهما. صدّر نسخة PNG.'},
  {id:'photo-exposure',page:245,title:'ضبط الإيضاح ومستوى الأسود',instructions:'افتح صورة من جهازك، واضبط الإيضاح ومستوى الأسود للطبقة. قارنها بالأصل ثم صدّر نسخة PNG.'},
  {id:'museum-tones',page:253,title:'تعديل إضاءة صورة المتحف وألوانها',instructions:'افتح صورة المتحف إن توفرت أو صورة مبنى من جهازك. اخفض الإيضاح قليلًا، وعدّل السطوع والتباين وارفع التشبع ثم صدّر النتيجة وسجّل ملاحظتك عن التغييرات.'},
@@ -34,6 +40,13 @@ export function grade(s,id){
   const count=id==='conference-gif'?4:2;
   const frames=new Set(visible.map(l=>JSON.stringify([l.kind,l.kind==='image'?l.src:l.name,l.crop,l.w,l.h,l.x,l.y,l.color,l.size,l.opacity])));
   checks=[visible.length>=count,frames.size>=count,visible.length>=count&&exported('gif')&&s.exports.gif.frames===layers.length&&s.exports.gif.delay===(s.delay||200)];
+ }else if(['color-region','clone-detail','heal-spot','cartoon-filter'].includes(id)){
+  const op={'color-region':'recolor','clone-detail':'clone','heal-spot':'heal'}[id];
+  checks=[images.some(l=>op?l.edits?.some(e=>e.type===op&&(op==='recolor'||e.x!==e.sx||e.y!==e.sy)):l.filter==='cartoon'),id==='cartoon-filter'?exported('png'):exported('png')||exported('jpeg')||exported('tiff')];
+ }else if(id==='correct-perspective'){
+  checks=[images.some(l=>(l.top||0)!==(l.bottom||0)&&l.crop),exported('png')||exported('jpeg')];
+ }else if(id==='warp-detail'){
+  checks=[images.some(l=>['grow','shrink'].every(type=>l.edits?.some(e=>e.type===type))),exported('png')||exported('jpeg')];
  }else if(id==='tone-curve'){
   checks=[images.some(l=>l.tones?.shadows<0&&l.tones.highlights>0),exported('png')];
  }else if(id==='photo-exposure'){

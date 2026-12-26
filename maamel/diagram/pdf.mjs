@@ -35,10 +35,15 @@ export function readProjectPDF(data){
  if(!header)throw Error('تعذرت قراءة بيانات المخطط');const start=offset+header[0].length;
  return projectCopy(JSON.parse(new TextDecoder().decode(data.slice(start,start+Number(header[1])))));
 }
-export async function renderPDF(board,project){
+export async function diagramCanvas(board){
  const svg=board.cloneNode(true);svg.removeAttribute('style');svg.setAttribute('width','960');svg.setAttribute('height','640');svg.setAttribute('direction','rtl');
  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
- try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=960;c.height=640;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,960,640);ctx.drawImage(img,0,0);const jpg=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',.82));return diagramPDF(project,new Uint8Array(await jpg.arrayBuffer()));}finally{URL.revokeObjectURL(url);}
+ try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=960;c.height=640;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,960,640);ctx.drawImage(img,0,0);return c;}finally{URL.revokeObjectURL(url);}
+}
+export async function renderPDF(board,project){
+ const canvas=await diagramCanvas(board);
+ const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));
+ return diagramPDF(project,new Uint8Array(await jpg.arrayBuffer()));
 }
 export function verifyAttachment(data){
  if(data.length>150000)throw Error('حجم المرفق يتجاوز 150 كيلوبايت');
