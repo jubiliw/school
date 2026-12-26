@@ -1,0 +1,609 @@
+{
+  "grade": 7,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "نظام التشغيل",
+      "start": 24,
+      "end": 40
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "إعدادات نظام التشغيل الأساسية",
+      "start": 41,
+      "end": 53
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
+      "lesson": "مشروع الوحدة",
+      "start": 54,
+      "end": 55
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "التنسيق المتقدم",
+      "start": 60,
+      "end": 67
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "دمج المراسلات",
+      "start": 68,
+      "end": 77
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "إتمام عملية الدمج",
+      "start": 78,
+      "end": 87
+    },
+    {
+      "term": 1,
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "مشروع الوحدة",
+      "start": 88,
+      "end": 89
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
+      "lesson": "التنسيق المتقدم",
+      "start": 94,
+      "end": 103
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
+      "lesson": "الدوال المتقدمة",
+      "start": 104,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "التنسيق المتقدم والدوال",
+      "lesson": "مشروع الوحدة",
+      "start": 117,
+      "end": 117
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "ما البرنامج؟",
+      "start": 121,
+      "end": 129
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المتغيرات والثوابت",
+      "start": 130,
+      "end": 139
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "إدخال البيانات",
+      "start": 140,
+      "end": 145
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المعاملات في بايثون",
+      "start": 146,
+      "end": 151
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 161,
+      "end": 161
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الرسم باستخدام البرمجة",
+      "start": 152,
+      "end": 160
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "إرسال واستقبال رسائل البريد الإلكتروني",
+      "start": 194,
+      "end": 207
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "تنظيم البريد الإلكتروني",
+      "start": 208,
+      "end": 217
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 227,
+      "end": 228
+    },
+    {
+      "term": 2,
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "الدوال المنطقية",
+      "start": 235,
+      "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "تنسيق المخططات",
+      "start": 245,
+      "end": 251
+    },
+    {
+      "term": 2,
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "مشروع الوحدة",
+      "start": 252,
+      "end": 253
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "الشرائح والنصوص والصور",
+      "start": 259,
+      "end": 270
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "تأثيرات الوسائط المتعددة المتقدمة",
+      "start": 271,
+      "end": 283
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "المخططات البيانية ونصائح لعرض متميز",
+      "start": 284,
+      "end": 298
+    },
+    {
+      "term": 2,
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "مشروع الوحدة",
+      "start": 299,
+      "end": 299
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الروبوتات الافتراضية",
+      "start": 303,
+      "end": 318
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الإحداثيات في البرمجة",
+      "start": 319,
+      "end": 331
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "الحركة التلقائية",
+      "start": 332,
+      "end": 342
+    },
+    {
+      "term": 2,
+      "unit": "برمجة الروبوت الافتراضي",
+      "lesson": "مشروع الوحدة",
+      "start": 343,
+      "end": 344
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "إنشاء عرض تقديمي حول تغير المناخ",
+      "start": 348,
+      "end": 349
+    }
+  ],
+  "activities": [
+    {
+      "program": "sheets",
+      "task": "climate-if",
+      "page": 243
+    },
+    {
+      "program": "review",
+      "task": "mail-tools",
+      "page": 216
+    },
+    {
+      "program": "review",
+      "task": "turtle-tools",
+      "page": 159
+    },
+    {
+      "program": "windows",
+      "task": "school-folders",
+      "page": 36
+    },
+    {
+      "program": "windows",
+      "task": "pin-apps",
+      "page": 37
+    },
+    {
+      "program": "windows",
+      "task": "jpeg-preview",
+      "page": 38
+    },
+    {
+      "program": "windows",
+      "task": "world-folders",
+      "page": 39
+    },
+    {
+      "program": "word",
+      "task": "party-list",
+      "page": 77
+    },
+    {
+      "program": "word",
+      "task": "merged-invitations",
+      "page": 86
+    },
+    {
+      "program": "windows",
+      "task": "mouse-buttons",
+      "page": 48
+    },
+    {
+      "program": "windows",
+      "task": "design-desktop",
+      "page": 55
+    },
+    {
+      "program": "windows",
+      "task": "protect-file",
+      "page": 51
+    },
+    {
+      "program": "windows",
+      "task": "desktop-order",
+      "page": 50
+    },
+    {
+      "program": "sheets",
+      "task": "clock-cells",
+      "page": 115
+    },
+    {
+      "program": "sheets",
+      "task": "name-length",
+      "page": 112
+    },
+    {
+      "program": "sheets",
+      "task": "career-research",
+      "page": 117
+    },
+    {
+      "program": "python",
+      "task": "math-mark",
+      "page": 139
+    },
+    {
+      "program": "python",
+      "task": "day-weather",
+      "page": 145
+    },
+    {
+      "program": "python",
+      "task": "sum-inputs",
+      "page": 145
+    },
+    {
+      "program": "python",
+      "task": "triathlon-average",
+      "page": 148
+    },
+    {
+      "program": "python",
+      "task": "sales-average",
+      "page": 151
+    },
+    {
+      "program": "python",
+      "task": "marks-average",
+      "page": 151
+    },
+    {
+      "program": "python",
+      "task": "device-payments",
+      "page": 161
+    },
+    {
+      "program": "python",
+      "task": "turtle-rectangle",
+      "page": 155
+    },
+    {
+      "program": "python",
+      "task": "triangle-100",
+      "page": 156
+    },
+    {
+      "program": "python",
+      "task": "circle-50",
+      "page": 156
+    },
+    {
+      "program": "python",
+      "task": "labelled-square",
+      "page": 157
+    },
+    {
+      "program": "python",
+      "task": "figure-turtle",
+      "page": 158
+    },
+    {
+      "program": "python",
+      "task": "turtle-free",
+      "page": 160
+    },
+    {
+      "program": "mail",
+      "task": "places-album",
+      "page": 206
+    },
+    {
+      "program": "mail",
+      "task": "security-team",
+      "page": 207
+    },
+    {
+      "program": "mail",
+      "task": "robot-dates",
+      "page": 217
+    },
+    {
+      "program": "sheets",
+      "task": "grocery-if",
+      "page": 238
+    },
+    {
+      "program": "sheets",
+      "task": "crop-production",
+      "page": 252
+    },
+    {
+      "program": "slides",
+      "task": "five-cities",
+      "page": 270
+    },
+    {
+      "program": "slides",
+      "task": "cities-motion",
+      "page": 283
+    },
+    {
+      "program": "slides",
+      "task": "saudi-topic",
+      "page": 299
+    },
+    {
+      "program": "slides",
+      "task": "hardware-sales",
+      "page": 296
+    },
+    {
+      "program": "vex",
+      "task": "accelerate",
+      "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "reverse",
+      "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "two-rings",
+      "page": 329
+    },
+    {
+      "program": "vex",
+      "task": "pen-gap",
+      "page": 328
+    },
+    {
+      "program": "vex",
+      "task": "two-color-square",
+      "page": 328
+    },
+    {
+      "program": "vex",
+      "task": "triangle-messages",
+      "page": 330
+    },
+    {
+      "program": "review",
+      "task": "virtual-robots",
+      "page": 317
+    },
+    {
+      "program": "review",
+      "task": "robot-coordinates",
+      "page": 330
+    },
+    {
+      "program": "review",
+      "task": "gyro-tools",
+      "page": 341
+    },
+    {
+      "program": "vex",
+      "task": "gyro-square",
+      "page": 340
+    },
+    {
+      "program": "vex",
+      "task": "rectangle",
+      "page": 342
+    },
+    {
+      "program": "vex",
+      "task": "octagon",
+      "page": 331
+    },
+    {
+      "program": "vex",
+      "task": "center",
+      "page": 342
+    },
+    {
+      "program": "vex",
+      "task": "circles",
+      "page": 331
+    },
+    {
+      "program": "vex",
+      "task": "square-diagonal",
+      "page": 343
+    },
+    {
+      "program": "slides",
+      "task": "climate-presentation",
+      "page": 348
+    },
+    {
+      "program": "word",
+      "task": "hanging-paragraph",
+      "page": 60
+    },
+    {
+      "program": "word",
+      "task": "custom-paragraph-edges",
+      "page": 61
+    },
+    {
+      "program": "slides",
+      "task": "compare-operating-systems",
+      "page": 54
+    },
+    {
+      "program": "windows",
+      "task": "uninstall",
+      "page": 51
+    },
+    {
+      "program": "windows",
+      "task": "eject",
+      "page": 53
+    },
+    {
+      "program": "word",
+      "task": "colored-underline",
+      "page": 62
+    },
+    {
+      "program": "word",
+      "task": "page-ornament",
+      "page": 61
+    },
+    {
+      "program": "word",
+      "task": "green-riyadh-format",
+      "page": 67
+    },
+    {
+      "program": "word",
+      "task": "group-envelopes",
+      "page": 86
+    },
+    {
+      "program": "word",
+      "task": "community-research-merge",
+      "page": 89
+    },
+    {
+      "program": "sheets",
+      "task": "weekly-study",
+      "page": 101
+    },
+    {
+      "program": "sheets",
+      "task": "weekly-study",
+      "page": 102
+    },
+    {
+      "program": "sheets",
+      "task": "language-synonyms",
+      "page": 116
+    },
+    {
+      "program": "diagram",
+      "task": "two-number-mean",
+      "page": 127
+    },
+    {
+      "program": "diagram",
+      "task": "three-grade-mean",
+      "page": 128
+    },
+    {
+      "program": "diagram",
+      "task": "km-to-miles",
+      "page": 129
+    },
+    {
+      "program": "word",
+      "task": "environment-poster",
+      "page": 227
+    },
+    {
+      "program": "mail",
+      "task": "environment-invite",
+      "page": 228
+    },
+    {
+      "program": "sheets",
+      "task": "class-grades-if",
+      "page": 242
+    },
+    {
+      "program": "sheets",
+      "task": "exam-line",
+      "page": 245
+    },
+    {
+      "program": "sheets",
+      "task": "exam-pie",
+      "page": 248
+    },
+    {
+      "program": "sheets",
+      "task": "city-population-plan",
+      "page": 269
+    },
+    {
+      "program": "review",
+      "task": "presentation-advice",
+      "page": 298
+    }
+  ]
+}

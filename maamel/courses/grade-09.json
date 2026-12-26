@@ -1,0 +1,888 @@
+{
+  "grade": 9,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "مقدمة في الأمن السيبراني",
+      "start": 13,
+      "end": 24
+    },
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "حماية جهاز الحاسب الشخصي",
+      "start": 25,
+      "end": 40
+    },
+    {
+      "term": 1,
+      "unit": "الأمن السيبراني",
+      "lesson": "مشروع الوحدة",
+      "start": 41,
+      "end": 41
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "إنشاء قواعد البيانات",
+      "start": 45,
+      "end": 75
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "الاستعلام في قاعدة البيانات",
+      "start": 76,
+      "end": 84
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "التقارير في قواعد البيانات",
+      "start": 85,
+      "end": 94
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 95,
+      "end": 95
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "مقدمة في التجارة الإلكترونية",
+      "start": 99,
+      "end": 110
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "التعاملات عبر الإنترنت",
+      "start": 111,
+      "end": 126
+    },
+    {
+      "term": 1,
+      "unit": "التجارة الإلكترونية",
+      "lesson": "مشروع الوحدة",
+      "start": 127,
+      "end": 127
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القوائم وصفوف البيانات",
+      "start": 133,
+      "end": 147
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "المكتبات البرمجية",
+      "start": 148,
+      "end": 170
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "بناء الواجهات الرسومية بلغة بايثون",
+      "start": 171,
+      "end": 182
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القواميس",
+      "start": 183,
+      "end": 194
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "القوائم المتداخلة",
+      "start": 195,
+      "end": 200
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "الملفات",
+      "start": 201,
+      "end": 214
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة مع بايثون",
+      "lesson": "مشروع الوحدة",
+      "start": 215,
+      "end": 215
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "التقويم الختامي",
+      "start": 218,
+      "end": 227
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "إنشاء المتجر الإلكتروني",
+      "start": 233,
+      "end": 245
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "تصميم المتجر الإلكتروني",
+      "start": 246,
+      "end": 260
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "إدارة المتجر الإلكتروني",
+      "start": 261,
+      "end": 275
+    },
+    {
+      "term": 2,
+      "unit": "المتاجر الإلكترونية",
+      "lesson": "مشروع الوحدة",
+      "start": 276,
+      "end": 276
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "صيانة أجهزة الحاسب",
+      "start": 279,
+      "end": 292
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "التخزين السحابي",
+      "start": 293,
+      "end": 308
+    },
+    {
+      "term": 2,
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "مشروع الوحدة",
+      "start": 309,
+      "end": 309
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مهارات متقدمة في مايكروسوفت وورد",
+      "start": 315,
+      "end": 331
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مهارات متقدمة في مايكروسوفت إكسل",
+      "start": 332,
+      "end": 352
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مهارات متقدمة في مايكروسوفت باوربوينت",
+      "start": 353,
+      "end": 367
+    },
+    {
+      "term": 2,
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مشروع الوحدة",
+      "start": 368,
+      "end": 368
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات المسافة",
+      "start": 375,
+      "end": 393
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات العين",
+      "start": 394,
+      "end": 408
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مستشعرات الاصطدام",
+      "start": 409,
+      "end": 422
+    },
+    {
+      "term": 2,
+      "unit": "مستشعرات الروبوت",
+      "lesson": "مشروع الوحدة",
+      "start": 423,
+      "end": 423
+    }
+  ],
+  "activities": [
+    {
+      "program": "access",
+      "task": "school-under95",
+      "page": 80
+    },
+    {
+      "program": "review",
+      "task": "device-protection",
+      "page": 38
+    },
+    {
+      "program": "review",
+      "task": "database-records-nine",
+      "page": 71
+    },
+    {
+      "program": "review",
+      "task": "database-tools-nine",
+      "page": 73
+    },
+    {
+      "program": "windows",
+      "task": "edge-smartscreen",
+      "page": 34
+    },
+    {
+      "program": "access",
+      "task": "school-tables",
+      "page": 50
+    },
+    {
+      "program": "access",
+      "task": "school-links",
+      "page": 62
+    },
+    {
+      "program": "access",
+      "task": "school-form",
+      "page": 67
+    },
+    {
+      "program": "web",
+      "task": "browser-clear",
+      "page": 30
+    },
+    {
+      "program": "web",
+      "task": "browser-popups",
+      "page": 32
+    },
+    {
+      "program": "slides",
+      "task": "safe-online",
+      "page": 41
+    },
+    {
+      "program": "access",
+      "task": "olympic-schema",
+      "page": 74
+    },
+    {
+      "program": "access",
+      "task": "olympic-forms",
+      "page": 75
+    },
+    {
+      "program": "access",
+      "task": "olympic-queries",
+      "page": 84
+    },
+    {
+      "program": "access",
+      "task": "swim-report",
+      "page": 94
+    },
+    {
+      "program": "access",
+      "task": "hospital",
+      "page": 95
+    },
+    {
+      "program": "web",
+      "task": "shop-cart",
+      "page": 106
+    },
+    {
+      "program": "web",
+      "task": "shop-order",
+      "page": 122
+    },
+    {
+      "program": "word",
+      "task": "store-review",
+      "page": 127
+    },
+    {
+      "program": "python",
+      "task": "subject-list",
+      "page": 147
+    },
+    {
+      "program": "python",
+      "task": "student-tuple",
+      "page": 147
+    },
+    {
+      "program": "python",
+      "task": "riyadh-file",
+      "page": 213
+    },
+    {
+      "program": "python",
+      "task": "profile-file",
+      "page": 213
+    },
+    {
+      "program": "python",
+      "task": "weekly-temperature",
+      "page": 214
+    },
+    {
+      "program": "python",
+      "task": "grade-files",
+      "page": 215
+    },
+    {
+      "program": "python",
+      "task": "name-dict",
+      "page": 193
+    },
+    {
+      "program": "python",
+      "task": "contact-dict",
+      "page": 193
+    },
+    {
+      "program": "python",
+      "task": "friends-dict",
+      "page": 194
+    },
+    {
+      "program": "python",
+      "task": "marks-dict",
+      "page": 194
+    },
+    {
+      "program": "python",
+      "task": "families-list",
+      "page": 200
+    },
+    {
+      "program": "python",
+      "task": "fruit-order",
+      "page": 224
+    },
+    {
+      "program": "python",
+      "task": "number-keys",
+      "page": 226
+    },
+    {
+      "program": "localwp",
+      "task": "plan",
+      "page": 245
+    },
+    {
+      "program": "localwp",
+      "task": "gift",
+      "page": 260
+    },
+    {
+      "program": "localwp",
+      "task": "pages",
+      "page": 260
+    },
+    {
+      "program": "localwp",
+      "task": "books",
+      "page": 275
+    },
+    {
+      "program": "localwp",
+      "task": "store-project",
+      "page": 276
+    },
+    {
+      "program": "gdrive",
+      "task": "park",
+      "page": 308
+    },
+    {
+      "program": "gdrive",
+      "task": "network",
+      "page": 309
+    },
+    {
+      "program": "word",
+      "task": "sustainability",
+      "page": 331
+    },
+    {
+      "program": "word",
+      "task": "group-survey",
+      "page": 368
+    },
+    {
+      "program": "sheets",
+      "task": "world-statistics",
+      "page": 352
+    },
+    {
+      "program": "sheets",
+      "task": "survey-results",
+      "page": 368
+    },
+    {
+      "program": "slides",
+      "task": "riyadh-art",
+      "page": 367
+    },
+    {
+      "program": "slides",
+      "task": "research-findings",
+      "page": 368
+    },
+    {
+      "program": "vex",
+      "task": "wall-outline",
+      "page": 393
+    },
+    {
+      "program": "vex",
+      "task": "read-bits",
+      "page": 408
+    },
+    {
+      "program": "vex",
+      "task": "bumper-two",
+      "page": 419
+    },
+    {
+      "program": "vex",
+      "task": "green-disk",
+      "page": 407
+    },
+    {
+      "program": "access",
+      "task": "school-report",
+      "page": 86
+    },
+    {
+      "program": "web",
+      "task": "shop-sort",
+      "page": 107
+    },
+    {
+      "program": "web",
+      "task": "shop-address",
+      "page": 120
+    },
+    {
+      "program": "web",
+      "task": "shop-logout",
+      "page": 123
+    },
+    {
+      "program": "review",
+      "task": "commerce-services",
+      "page": 124
+    },
+    {
+      "program": "review",
+      "task": "commerce-fulfillment",
+      "page": 126
+    },
+    {
+      "program": "review",
+      "task": "commerce-trust",
+      "page": 127
+    },
+    {
+      "program": "python",
+      "task": "grades-count",
+      "page": 140
+    },
+    {
+      "program": "python",
+      "task": "grades-clear",
+      "page": 141
+    },
+    {
+      "program": "python",
+      "task": "fruit-indices",
+      "page": 136
+    },
+    {
+      "program": "python",
+      "task": "grade-statistics",
+      "page": 137
+    },
+    {
+      "program": "python",
+      "task": "grades-extend",
+      "page": 139
+    },
+    {
+      "program": "python",
+      "task": "fruit-tuple-indices",
+      "page": 143
+    },
+    {
+      "program": "python",
+      "task": "math-constants",
+      "page": 158
+    },
+    {
+      "program": "python",
+      "task": "math-trig",
+      "page": 159
+    },
+    {
+      "program": "python",
+      "task": "math-powers",
+      "page": 159
+    },
+    {
+      "program": "python",
+      "task": "math-rounding",
+      "page": 160
+    },
+    {
+      "program": "python",
+      "task": "canvas-triangle",
+      "page": 177
+    },
+    {
+      "program": "python",
+      "task": "canvas-rectangle",
+      "page": 178
+    },
+    {
+      "program": "python",
+      "task": "canvas-hexagon",
+      "page": 180
+    },
+    {
+      "program": "python",
+      "task": "canvas-oval",
+      "page": 179
+    },
+    {
+      "program": "python",
+      "task": "canvas-explain-rectangle",
+      "page": 181
+    },
+    {
+      "program": "python",
+      "task": "canvas-start",
+      "page": 171
+    },
+    {
+      "program": "python",
+      "task": "canvas-cross",
+      "page": 174
+    },
+    {
+      "program": "python",
+      "task": "canvas-dashes",
+      "page": 175
+    },
+    {
+      "program": "python",
+      "task": "canvas-two-circles",
+      "page": 182
+    },
+    {
+      "program": "python",
+      "task": "canvas-click-lines",
+      "page": 182
+    },
+    {
+      "program": "python",
+      "task": "input-map",
+      "page": 186
+    },
+    {
+      "program": "python",
+      "task": "gulf-capitals",
+      "page": 187
+    },
+    {
+      "program": "python",
+      "task": "student-subjects",
+      "page": 188
+    },
+    {
+      "program": "python",
+      "task": "update-ids",
+      "page": 189
+    },
+    {
+      "program": "python",
+      "task": "gulf-views",
+      "page": 189
+    },
+    {
+      "program": "python",
+      "task": "delete-country",
+      "page": 190
+    },
+    {
+      "program": "python",
+      "task": "deposit-demo",
+      "page": 192
+    },
+    {
+      "program": "python",
+      "task": "nested-positions",
+      "page": 196
+    },
+    {
+      "program": "python",
+      "task": "nested-rows",
+      "page": 197
+    },
+    {
+      "program": "python",
+      "task": "nested-numbers",
+      "page": 198
+    },
+    {
+      "program": "python",
+      "task": "read-lines",
+      "page": 204
+    },
+    {
+      "program": "python",
+      "task": "append-line",
+      "page": 205
+    },
+    {
+      "program": "python",
+      "task": "overwrite-text",
+      "page": 206
+    },
+    {
+      "program": "python",
+      "task": "write-cities",
+      "page": 206
+    },
+    {
+      "program": "python",
+      "task": "cities-readlines",
+      "page": 208
+    },
+    {
+      "program": "python",
+      "task": "grades-summary-file",
+      "page": 210
+    },
+    {
+      "program": "localwp",
+      "task": "rename-site",
+      "page": 241
+    },
+    {
+      "program": "localwp",
+      "task": "organize-pages",
+      "page": 246
+    },
+    {
+      "program": "localwp",
+      "task": "home-cover",
+      "page": 248
+    },
+    {
+      "program": "localwp",
+      "task": "category-tree",
+      "page": 262
+    },
+    {
+      "program": "localwp",
+      "task": "discount-product",
+      "page": 266
+    },
+    {
+      "program": "localwp",
+      "task": "bag-category",
+      "page": 274
+    },
+    {
+      "program": "windows",
+      "task": "frozen-process",
+      "page": 279
+    },
+    {
+      "program": "windows",
+      "task": "optimize-drive",
+      "page": 281
+    },
+    {
+      "program": "windows",
+      "task": "adapter-auto",
+      "page": 287
+    },
+    {
+      "program": "review",
+      "task": "peripheral-diagnosis",
+      "page": 290
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-upload-download",
+      "page": 296
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-share-folder",
+      "page": 300
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-remove-access",
+      "page": 304
+    },
+    {
+      "program": "word",
+      "task": "nature-contents",
+      "page": 317
+    },
+    {
+      "program": "word",
+      "task": "refresh-nature-contents",
+      "page": 319
+    },
+    {
+      "program": "word",
+      "task": "nature-bullets",
+      "page": 320
+    },
+    {
+      "program": "word",
+      "task": "numbered-start",
+      "page": 322
+    },
+    {
+      "program": "word",
+      "task": "nature-outline",
+      "page": 323
+    },
+    {
+      "program": "sheets",
+      "task": "guided-dropdown",
+      "page": 334
+    },
+    {
+      "program": "sheets",
+      "task": "protect-range",
+      "page": 335
+    },
+    {
+      "program": "sheets",
+      "task": "freeze-three",
+      "page": 341
+    },
+    {
+      "program": "sheets",
+      "task": "link-countries",
+      "page": 337
+    },
+    {
+      "program": "sheets",
+      "task": "country-columns",
+      "page": 338
+    },
+    {
+      "program": "sheets",
+      "task": "statistics-labels",
+      "page": 344
+    },
+    {
+      "program": "sheets",
+      "task": "statistics-print-area",
+      "page": 345
+    },
+    {
+      "program": "slides",
+      "task": "show-first-three",
+      "page": 360
+    },
+    {
+      "program": "slides",
+      "task": "arrange-custom-show",
+      "page": 361
+    },
+    {
+      "program": "vex",
+      "task": "distance-monitor",
+      "page": 380
+    },
+    {
+      "program": "vex",
+      "task": "distance-stop",
+      "page": 380
+    },
+    {
+      "program": "vex",
+      "task": "annotated-drive",
+      "page": 386
+    },
+    {
+      "program": "vex",
+      "task": "castle-stop",
+      "page": 382
+    },
+    {
+      "program": "vex",
+      "task": "castle-brake",
+      "page": 383
+    },
+    {
+      "program": "vex",
+      "task": "disk-pickup",
+      "page": 398
+    },
+    {
+      "program": "vex",
+      "task": "eye-route",
+      "page": 401
+    },
+    {
+      "program": "vex",
+      "task": "eye-functions",
+      "page": 402
+    },
+    {
+      "program": "vex",
+      "task": "down-blue",
+      "page": 406
+    },
+    {
+      "program": "vex",
+      "task": "red-delivery",
+      "page": 405
+    },
+    {
+      "program": "sheets",
+      "task": "print-selected-sheets",
+      "page": 346
+    }
+  ]
+}

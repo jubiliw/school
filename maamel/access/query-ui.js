@@ -1,0 +1,44 @@
+function savedObjects(){
+ const host=$('objects');
+ for(const type of ['queries','reports'])for(const spec of db[type]||[]){
+  const b=document.createElement('button');b.className='item';b.textContent=(type==='queries'?'استعلام · ':'تقرير · ')+spec.name;
+  b.onclick=()=>showResult(type,spec);host.append(b);
+ }
+}
+function objectWizard(type,existing){
+ const refs=db.tables.flatMap(t=>t.fields.map(f=>[t.name,f.name]));
+ if(!refs.length){msg('أنشئ جدولًا وأضف حقولًا أولًا');return;}
+ const label=i=>esc(refs[i].join(' · ')),key=f=>JSON.stringify(f);
+ const options=chosen=>'<option value="">—</option>'+refs.map((r,i)=>'<option value="'+i+'" '+(key(r)===key(chosen)?'selected':'')+'>'+label(i)+'</option>').join('');
+ const pick=(title,id,chosen)=>'<label class="field">'+title+'<select id="'+id+'">'+options(chosen)+'</select></label>';
+ const title=type==='queries'?'معالج الاستعلام':'معالج التقارير';
+ const content='<label class="field">الاسم<input id="qname" maxlength="80" value="'+esc(existing?.name||'')+'"></label><fieldset><legend>الحقول المعروضة</legend>'+refs.map((r,i)=>'<label><input type="checkbox" class="qfield" value="'+i+'" '+(existing?.fields.some(f=>key(f)===key(r))?'checked':'')+'>'+label(i)+'</label>').join(' ')+'</fieldset><div class="grid">'+pick('حقل معيار التصفية','qfilter',existing?.filter)+'<label class="field">المقارنة<select id="qop"><option value="eq">يساوي</option><option value="lt">أقل من</option><option value="gt">أكبر من</option></select></label><label class="field">قيمة المعيار<input id="qvalue" value="'+esc(existing?.value||'')+'"></label>'+[0,1,2].map(i=>pick('ترتيب '+(i+1),'qsort'+i,existing?.sort?.[i])+'<label><input type="checkbox" id="qdesc'+i+'" '+(existing?.descending?.includes(key(existing.sort?.[i]))?'checked':'')+'>تنازلي</label>').join('')+(type==='reports'?pick('تجميع حسب','qgroup',existing?.group)+pick('ثم تجميع حسب','qsubgroup',existing?.subgroup)+'<label class="field">تخطيط التقرير<select id="qlayout"><option value="table">جدولي</option><option value="outline">مفصل</option></select></label>':'')+'</div><output id="qerror"></output>';
+ modal(title,content,'حفظ وتشغيل',()=>{
+  const selected=id=>$(id).value===''?null:refs[Number($(id).value)];
+  const spec={name:$('qname').value.trim(),fields:[...document.querySelectorAll('.qfield:checked')].map(n=>refs[+n.value]),filter:selected('qfilter'),value:$('qvalue').value,operator:$('qop').value,descending:[0,1,2].filter(i=>$('qdesc'+i).checked&&selected('qsort'+i)).map(i=>key(selected('qsort'+i))),sort:[0,1,2].map(i=>selected('qsort'+i)).filter(Boolean),group:type==='reports'?selected('qgroup'):null,subgroup:type==='reports'?selected('qsubgroup'):null,layout:$('qlayout')?.value};
+  try{
+   if(!spec.name)throw Error('اكتب اسمًا');const items=db[type]||=[];
+   if(items.some(o=>o!==existing&&o.name===spec.name))throw Error('الاسم مستخدم');
+   queryRows(db,spec);
+   if(existing)items[items.indexOf(existing)]=spec;else items.push(spec);
+   save();closeModal();renderObjects();showResult(type,spec);
+  }catch(e){$('qerror').textContent=e.message;}
+ });
+ $('qop').value=existing?.operator||'eq';
+ if($('qlayout'))$('qlayout').value=existing?.layout||'table';
+}
+function showResult(type,spec){
+ active='';view='result';const host=$('work');host.replaceChildren();
+ const title=document.createElement('h2');title.textContent=spec.name;host.append(title);
+ const edit=document.createElement('button');edit.textContent='تعديل التصميم';edit.onclick=()=>objectWizard(type,spec);host.append(edit);
+ let rows;try{rows=queryRows(db,spec);}catch(e){msg(e.message);return;}
+ const table=document.createElement('table'),header=table.insertRow();
+ for(const [,f] of spec.fields){const th=document.createElement('th');th.textContent=f;header.append(th);}
+ let group,subgroup;
+ for(const row of rows){
+  if(spec.group&&group!==row.group){group=row.group;subgroup=undefined;const cell=table.insertRow().insertCell();cell.colSpan=spec.fields.length;cell.textContent=group;cell.style.fontWeight='bold';}
+  if(spec.subgroup&&subgroup!==row.subgroup){subgroup=row.subgroup;const cell=table.insertRow().insertCell();cell.colSpan=spec.fields.length;cell.textContent=subgroup;cell.style.paddingInlineStart="1.4rem";}
+  const tr=table.insertRow();for(const v of row.values){const td=tr.insertCell();td.textContent=v;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
+ }
+ host.append(table);msg('عدد السجلات: '+rows.length);
+}
