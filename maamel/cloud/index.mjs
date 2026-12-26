@@ -1,6 +1,6 @@
 import {initial,imageType,rotatePhoto} from './model.mjs';
 export function mount(host,state,onChange){
- let s={...initial(),...state},mode='files',busy=false,viewName='',timer=null;
+ let s={...initial(),...state},mode='files',busy=false,viewName='',shareName=null,timer=null;
  const root=document.createElement('section');root.dir='rtl';root.className='mx-cloud';
  root.innerHTML='<style>.mx-cloud header{background:#17639a;color:white;padding:14px}.mx-cloud nav,.mx-cloud article{display:flex;flex-wrap:wrap;gap:10px;padding:14px;align-items:center}.mx-cloud label{display:inline-grid;gap:4px}.mx-cloud output{display:block;padding:6px}.mx-cloud article{min-height:130px;align-content:start}</style><header>محرك الملفات · مساحة تدريبية</header><nav></nav><article></article><output role="status"></output>';
  host.replaceChildren(root);const nav=root.querySelector('nav'),area=root.querySelector('article'),status=root.querySelector('output');
@@ -17,7 +17,7 @@ export function mount(host,state,onChange){
   if(mode==='new'){const l=node(area,'label','اسم المجلد'),input=node(l,'input');input.maxLength=80;btn(area,'إنشاء',()=>{const name=input.value.trim();if(!name||s.folders.some(f=>f.name===name)){status.textContent='أدخل اسمًا جديدًا.';return;}mode='files';save({...s,folders:[...s.folders,{id:crypto.randomUUID(),name,files:[],share:null}]});});}
   for(const folder of s.folders)btn(area,'▣ '+folder.name,()=>{mode='files';save({...s,current:folder.id});});return;
  }
- node(nav,'strong',f.name);btn(nav,'مشاركة',()=>{mode='share';draw();});btn(nav,'الملفات',()=>{mode='files';draw();});
+ node(nav,'strong',f.name);btn(nav,'مشاركة',()=>{shareName=null;mode='share';draw();});btn(nav,'الملفات',()=>{mode='files';draw();});
  if(mode==='photo'){
   const photos=f.files.filter(imageType),index=photos.findIndex(file=>file.name===viewName),file=photos[index];
   if(!file){stop();mode='files';draw();return;}
@@ -44,10 +44,14 @@ export function mount(host,state,onChange){
   });
   return;
  }
- if(mode==='share'){const recipients=['science@example.test','arts@example.test','tech@example.test'].map(email=>{const l=node(area,'label',email),input=node(l,'input');input.type='checkbox';input.checked=f.share?.recipients.includes(email)||false;return {email,input};});
-  const label=node(area,'label','رسالة المشاركة'),msg=node(label,'textarea');msg.maxLength=400;msg.value=f.share?.message||'';
-  const access=node(area,'label','السماح بالتحرير'),edit=node(access,'input');edit.type='checkbox';edit.checked=!!f.share?.edit;
-  btn(area,'إرسال',()=>{const ids=recipients.filter(v=>v.input.checked).map(v=>v.email);if(!ids.length){status.textContent='اختر مستلمًا من دليل التدريب.';return;}mode='files';update(f.id,{share:{recipients:ids,message:msg.value,edit:edit.checked}});status.textContent='حُفظت المشاركة داخل المحاكاة.';});return;
+ if(mode==='share'){
+  const target=shareName===null?f:f.files.find(file=>file.name===shareName);
+  if(!target){mode='files';draw();return;}
+  node(area,'strong','مشاركة '+target.name);
+  const recipients=['science@example.test','arts@example.test','tech@example.test'].map(email=>{const l=node(area,'label',email),input=node(l,'input');input.type='checkbox';input.checked=target.share?.recipients.includes(email)||false;return {email,input};});
+  const label=node(area,'label','رسالة المشاركة'),msg=node(label,'textarea');msg.maxLength=400;msg.value=target.share?.message||'';
+  const access=node(area,'label','السماح بالتحرير'),edit=node(access,'input');edit.type='checkbox';edit.checked=!!target.share?.edit;
+  btn(area,'إرسال',()=>{const ids=recipients.filter(v=>v.input.checked).map(v=>v.email);if(!ids.length){status.textContent='اختر مستلمًا من دليل التدريب.';return;}mode='files';const share={recipients:ids,message:msg.value,edit:edit.checked};update(f.id,target===f?{share}:{files:f.files.map(file=>file===target?{...file,share}:file)});status.textContent='حُفظت المشاركة داخل المحاكاة.';});return;
  }
  const l=node(area,'label','تحميل ملفات من جهازك'),pick=node(l,'input');pick.type='file';pick.multiple=true;pick.accept='.csv,.xlsx,.doc,.docx,.odt,.txt,.json,.png,.jpg,.jpeg,.webp';
  pick.onchange=async()=>{if(busy)return;busy=true;const chosen=[...pick.files];try{
@@ -61,7 +65,7 @@ export function mount(host,state,onChange){
  if(!latest||files.some(file=>latest.files.some(existing=>existing.name===file.name)))throw Error('تغيّر المجلد أثناء التحميل. أعد اختيار الملفات.');
  update(f.id,{files:[...latest.files,...files]});status.textContent='اكتمل التحميل.';
  }catch(e){status.textContent=e.message;}finally{busy=false;}};
- for(const file of f.files){if(imageType(file)){btn(area,file.name,()=>{viewName=file.name;mode='photo';draw();});continue;}const link=node(area,'a',file.name);link.href='data:application/octet-stream;base64,'+file.data;link.download=file.name;}
+ for(const file of f.files){btn(area,'مشاركة '+file.name,()=>{shareName=file.name;mode='share';draw();});if(imageType(file)){btn(area,file.name,()=>{viewName=file.name;mode='photo';draw();});continue;}const link=node(area,'a',file.name);link.href='data:application/octet-stream;base64,'+file.data;link.download=file.name;link.onclick=()=>{file.downloaded=true;onChange(structuredClone(s));};}
  if(f.share)node(area,'p','تمت المشاركة مع '+f.share.recipients.join('، ')+(f.share.edit?' · يمكن التحرير':' · عرض فقط'));
  }
  draw();return stop;

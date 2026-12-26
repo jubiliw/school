@@ -2,6 +2,8 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'newsletter-devices',page:314,title:'مقارنة صور النشرة على هاتفين',instructions:'ضع في نشرتك صورة ترويسة وصورة تتغير مع حجم الخلية. اختر عرضين مختلفين للهاتف وقِس الصور بعد كل معاينة، ثم اكتب ما لاحظته عن الفرق.'},
+ {id:'newsletter-type',page:314,title:'فئات تنسيق العناوين والنصوص',instructions:'عرّف أربع فئات في ملف CSS خارجي. طبّق فئتين على عنوانين وفئتين أخريين على فقرتين؛ نوّع خصائص الخط بين النمطين في كل زوج.'},
  {id:'contact-fieldset',page:195,title:'تجميع حقول نموذج التواصل',instructions:'أنشئ مجموعة حقول بعنوان اتصل بنا تشمل الاسم واسم العائلة والبريد والرسالة. سمّ الحقول وأضف زر إرسال ثم جرّب النموذج ببيانات تدريبية.'},
  {id:'newsletter-header',page:305,title:'ترويسة رسالة المشجعين',instructions:'أنشئ جدول الرسالة الإخبارية وضع شعارًا من ملفات المشروع في خلية، ثم أضف صفّ عنوان وصفّ نص تعريفي. اربط ملف تنسيق خارجيًا.'},
  {id:'newsletter-photo',page:313,title:'صورة بين النص وتذييل الرسالة',instructions:'ضع فقرتين مختلفتين في جدول النشرة قبل صف الصورة، واختر صورة محلية بعرض 100% من خليتها، ثم أضف تذييلًا يحوي رابطًا.'},
@@ -111,6 +113,27 @@ export async function grade(state,id){
  }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>resolveFile(current||'',l.href)).filter(k=>/\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
+ if(id==='newsletter-devices'){
+  const readings=(Array.isArray(state.imageReadings)?state.imageReadings:[]).filter(r=>r.page===current&&r.width>=300&&r.width<=500&&r.images?.length>=2);
+  const pair=readings.some(a=>readings.some(b=>b.width>a.width&&a.images.some((img,i)=>b.images[i]?.name===img.name&&b.images[i].width>img.width)));
+  return result([[new Set(readings.map(r=>r.width)).size>=2,'قياسان لصور نفس الصفحة على هاتفين'],[pair,'صورة تتسع مع عرض الهاتف'],[state.imageConclusion?.trim().length>=12,'استنتاج المقارنة']]);
+ }
+ if(id==='newsletter-type'){
+  const external=localCSS.map(key=>files[key]).join(' ').replace(/\/\*[\s\S]*?\*\//g,'');
+  const rules=new Map();
+  for(const rule of external.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+   for(const selector of rule[1].split(',')){
+    const match=selector.trim().match(/^\.([\w-]+)$/);if(!match)continue;
+    const fonts=rules.get(match[1])||{};
+    for(const decl of rule[2].split(';')){const [property,value]=decl.split(':').map(v=>v.trim());if(/^font-(family|size|style|weight)$/i.test(property)&&value)fonts[property.toLowerCase()]=value;}
+    rules.set(match[1],fonts);
+   }
+  }
+  const styled=rows=>rows.filter(e=>e.text.trim()).flatMap((e,i)=>e.class.split(/\s+/).filter(c=>Object.keys(rules.get(c)||{}).length).map(c=>({i,c,font:JSON.stringify(Object.entries(rules.get(c)).sort())})));
+  const pairs=list=>list.flatMap(a=>list.filter(b=>a.i<b.i&&a.c!==b.c&&a.font!==b.font).map(b=>[a.c,b.c]));
+  const headings=pairs(styled(['h1','h2','h3','h4','h5','h6'].flatMap(k=>tags[k]))),body=pairs(styled(tags.p));
+  return result([[localCSS.length>0,'ملف CSS مرتبط'],[headings.length>0,'نَمطان للعناوين'],[body.length>0,'نَمطان للفقرات'],[headings.some(h=>body.some(p=>new Set([...h,...p]).size===4)),'أربع فئات مختلفة مطبّقة']]);
+ }
  if(id==='contact-fieldset'){
   const grouped=tags['form fieldset input'].filter(i=>i.name.trim());
   return result([[tags['form fieldset legend'].some(l=>norm(l.text).includes('اتصل بنا')),'عنوان مجموعة التواصل'],[new Set(grouped.filter(i=>!i.type||i.type.toLowerCase()==='text').map(i=>i.name)).size>=2,'حقلا الاسم والعائلة'],[grouped.some(i=>i.type.toLowerCase()==='email'),'البريد'],[tags['form fieldset textarea'].some(t=>t.name.trim()),'نص الرسالة'],[submit,'إرسال النموذج']]);

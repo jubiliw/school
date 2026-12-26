@@ -11,8 +11,23 @@ export function mount(host,state,change,lang){
  source.oninput=name.oninput=sync;
  let previewWidth='';
  if(html){const select=document.createElement('select');select.setAttribute('aria-label','عرض معاينة الموقع');
-  for(const [w,label] of [['','عرض مساحة العمل'],['375','هاتف 375px'],['500','500px'],['768','لوحي 768px'],['1024','حاسب 1024px']])select.add(new Option(label,w));
+  for(const [w,label] of [['','عرض مساحة العمل'],['320','هاتف 320px'],['375','هاتف 375px'],['430','هاتف 430px'],['500','500px'],['768','لوحي 768px'],['1024','حاسب 1024px']])select.add(new Option(label,w));
   select.onchange=()=>{previewWidth=select.value;run();};host.querySelector('header').append(select);result.style.overflowX='auto';}
+ if(html){
+  const panel=document.createElement('details'),summary=document.createElement('summary'),measure=document.createElement('button'),log=document.createElement('output'),response=document.createElement('textarea');
+  summary.textContent='مقارنة صور النشرة على الهواتف';measure.type='button';measure.textContent='قياس الصور في المعاينة';response.maxLength=800;response.value=state.imageConclusion||'';response.setAttribute('aria-label','استنتاج المقارنة');
+  const show=()=>{log.textContent=(state.imageReadings||[]).map(r=>'إطار '+r.width+' بكسل: '+r.images.map(img=>img.name+' '+img.width+' بكسل').join('، ')).join(' | ');};
+  measure.onclick=()=>{
+   const doc=frame?.contentDocument;
+   if(!doc||!previewWidth||!doc.body||!doc.title){log.textContent='اختر عرض هاتف ثم انتظر ظهور صور النشرة.';return;}
+   const images=[...doc.images].filter(img=>img.complete&&img.naturalWidth&&img.getBoundingClientRect().width>0).slice(0,12).map((img,index)=>({name:img.alt.trim().slice(0,80)||'صورة '+(index+1),width:Math.round(img.getBoundingClientRect().width)}));
+   if(!images.length){log.textContent='لم تظهر صور محلية قابلة للقياس.';return;}
+   const page=doc.title,width=doc.defaultView.innerWidth;
+   state.imageReadings=[...(state.imageReadings||[]).filter(r=>r.page===page&&r.width!==width),{page,width,images}].slice(-8);sync();show();
+  };
+  response.oninput=()=>{state.imageConclusion=response.value;sync();};
+  panel.append(summary,measure,log,response);host.querySelector('header').after(panel);show();
+ }
  if(html)projectTools(host.querySelector('header'),()=>state,patch=>{state={...state,...patch};sync();},(key,value)=>{source.value=value;name.value=key;sync();run();});
  let refreshTexts=()=>{};
  let frame,channel,timeout,generation=0;

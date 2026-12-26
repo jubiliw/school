@@ -595,6 +595,16 @@
       "program": "html",
       "task": "contact-fieldset",
       "page": 195
+    },
+    {
+      "program": "cloud",
+      "task": "offline-copy",
+      "page": 73
+    },
+    {
+      "program": "cloud",
+      "task": "share-file",
+      "page": 74
     }
   ]
 }

@@ -175,6 +175,36 @@
       "program": "gantt",
       "task": "dependent-milestone",
       "page": 38
+    },
+    {
+      "program": "gantt",
+      "task": "production-roles",
+      "page": 40
+    },
+    {
+      "program": "gantt",
+      "task": "assign-director",
+      "page": 42
+    },
+    {
+      "program": "gantt",
+      "task": "linked-rehearsals",
+      "page": 45
+    },
+    {
+      "program": "gantt",
+      "task": "update-progress",
+      "page": 47
+    },
+    {
+      "program": "gantt",
+      "task": "premiere-team",
+      "page": 43
+    },
+    {
+      "program": "gantt",
+      "task": "print-project",
+      "page": 49
     }
   ]
 }

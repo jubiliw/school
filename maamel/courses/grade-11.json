@@ -295,6 +295,16 @@
       "program": "html",
       "task": "newsletter-photo",
       "page": 313
+    },
+    {
+      "program": "html",
+      "task": "newsletter-devices",
+      "page": 314
+    },
+    {
+      "program": "html",
+      "task": "newsletter-type",
+      "page": 314
     }
   ]
 }

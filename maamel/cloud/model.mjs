@@ -9,7 +9,14 @@ export function rotatePhoto(file){
 }
 tasks.push({id:'photo-gallery',title:'عرض الصور في المجلد',page:273,instructions:'ارفع صورتين إلى مجلد واحد وافتح إحداهما. جرّب عرض الشرائح ثم أوقفه، ودوّر صورة ربع دورة. يمكنك تنزيل الأصل أو العودة إلى قائمة الملفات.'});
 tasks.push({id:'population-team',title:'مجلد فريق التعداد السكاني',page:281,instructions:'اجمع ملفات بحث التعداد السكاني والمدن الرئيسة في مجلد فريقك. ارفع ملف بيانات أو مستند بحث، ثم شارك المجلد مع مجموعتين من دليل التدريب بإذن التحرير. قدّم النتائج في معمل العروض.'});
+tasks.push({id:'offline-copy',page:73,title:'تحميل مستند وتنزيل نسخة محلية',instructions:'أنشئ مجلدًا ثم حمّل مستندًا تدريبيًا من جهازك إلى المجلد. اضغط اسم الملف لتنزيل نسخة للعمل دون اتصال.'},
+ {id:'share-file',page:74,title:'مشاركة مستند محدد',instructions:'حمّل مستندًا ثم افتح مشاركة الملف وحده. اختر مستلمًا من الدليل التدريبي، أضف رسالة وامنحه صلاحية التحرير.'});
 export function grade(s,id){
+ if(id==='offline-copy'||id==='share-file'){
+  const docs=(s?.folders||[]).flatMap(folder=>folder.files||[]).filter(file=>file.data&&/\.(?:docx?|odt|txt|csv|xlsx)$/i.test(file.name));
+  const grades=docs.map(file=>id==='offline-copy'?(file.downloaded?100:50):25*(1+Number(!!file.share?.recipients?.length)+Number(!!file.share?.message?.trim())+Number(file.share?.edit===true)));
+  return {score:Math.max(0,...grades),feedback:'يُفحص المستند الذي حمّلته وإجراء التنزيل أو إعدادات مشاركة الملف.'};
+ }
  if(id==='population-team'){
   const scores=(s?.folders??[]).map(f=>{
    const dataset=f.files?.some(file=>/\.(csv|xlsx|docx?|txt|odt)$/i.test(file.name)&&file.data);

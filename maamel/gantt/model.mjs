@@ -1,6 +1,13 @@
 import {result,taskId} from '../office-common/model.mjs';
+export const linkTypes=[['FS','نهاية ثم بداية'],['FF','نهايتان'],['SS','بدايتان'],['SF','بداية ثم نهاية']];
 export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'premiere-team',page:43,title:'توزيع الموارد على العرض الأول',instructions:'أضف شخصين إلى الفريق. كلّفهما بمهمة العرض الأول وحدّد نسبة وقت كل منهما، بحيث يشارك أحدهما بدوام جزئي.'},
+ {id:'print-project',page:49,title:'إعداد تقرير المشروع بصيغة PDF',instructions:'سمّ المشروع وجدول مهمتين بعناوين مختلفة. افتح تقرير الطباعة وراجعه ثم استخدم نافذة الطباعة لحفظه بصيغة PDF.'},
+ {id:'linked-rehearsals',page:45,title:'تغيير نوع العلاقة بين مهمتين',instructions:'جدول ثلاث مهام في خطة المسرحية. اربط اثنتين بعلاقة بداية لبداية، ثم اربط المهمة الثالثة بإحداهما بعلاقة نهاية لنهاية.'},
+ {id:'update-progress',page:47,title:'متابعة إنجاز المهام',instructions:'سمّ مهام مشروعك وأدخل إنجاز إحدى المهام بنسبة 75% وحدد مهمة أخرى مكتملة. راجع مقدار الإنجاز على أشرطة المخطط واحفظه.'},
+ {id:'production-roles',page:40,title:'إعداد أدوار فريق المسرحية',instructions:'أضف إلى قائمة أدوار المشروع مدير المشروع ومدير الإنتاج والمخرج. احفظ خطة المسرحية بهذه الأدوار.'},
+ {id:'assign-director',page:42,title:'تعيين مدير المشروع',instructions:'أنشئ دور مدير المشروع وأضف عضوًا مسمّى. عيّن له الدور من مخطط الموارد واربطه بمهمة من مهام المسرحية واحفظ المشروع.'},
  {id:'dependent-milestone',page:38,title:'معلم يعتمد على اكتمال مهمتين',instructions:'أنشئ مهمتين مسمّاتين بمدتين مختلفتين. أضف معلمًا للفحص النهائي واجعله يعتمد على اكتمال المهمتين ثم راقب موقعه الزمني.'},
  {id:'task-priority',page:34,title:'ضبط أولوية المهمة',instructions:'أنشئ مشروعًا بمهمتين مختلفتين. عيّن الأولوية الأعلى للمهمة العاجلة واترك الأخرى بأولوية عادية. احفظ الخطة.'},
  {id:'robot-plan',page:35,title:'خطة مسابقة الروبوت',instructions:'سمّ المشروع، وجدول مهامه وحدد المهام الفرعية.'},
@@ -12,7 +19,7 @@ export const tasks=[
 ];
 export const initial=()=>({name:'',requirements:'',rows:[],members:[],shift:null,image:null,file:null,closed:false});
 export const day=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?Date.parse(date+'T00:00:00Z')/86400000:NaN;
-export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,rows:s.rows,members:s.members||[],shift:s.shift||null});
+export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,rows:s.rows,members:s.members||[],shift:s.shift||null,...(s.roles?.length?{roles:s.roles}:{})});
 export function schedule(rows){
  const map=new Map(rows.map(r=>[r.id,r])),dates=new Map();
  function visit(r,path){
@@ -23,7 +30,11 @@ export function schedule(rows){
   if(r.alsoAfter!==undefined&&!Array.isArray(r.alsoAfter))throw Error('قائمة تبعيات غير صالحة');
   for(const predecessor of new Set([r.after,...(r.alsoAfter||[])].filter(Boolean))){
    if(!map.has(predecessor))throw Error('المهمة السابقة غير موجودة');
-   start=Math.max(start,visit(map.get(predecessor),new Set([...path,r.id])).end);
+   const type=r.linkTypes?.[predecessor]??'FS';
+   if(!linkTypes.some(([key])=>key===type))throw Error('نوع علاقة غير صالح');
+   const previous=visit(map.get(predecessor),new Set([...path,r.id]));
+   const boundary=type[0]==='F'?previous.end:previous.start;
+   start=Math.max(start,boundary-(type[1]==='F'&&!r.milestone?r.days:0));
   }
   const span={start,end:start+(r.milestone?0:r.days)};dates.set(r.id,span);return span;
  }
@@ -34,6 +45,45 @@ export function grade(s,task){
  let spans;try{spans=schedule(rows)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
+ if(id==='premiere-team'){
+  const members=new Set((s?.members||[]).map(m=>m.name));
+  const scores=named.filter(r=>/العرض الا?ول/.test(r.name.replace(/[أإآ]/g,'ا'))).map(r=>{
+   const team=(r.resources||[]).filter(a=>members.has(a.name)&&a.units>0&&a.units<=100);
+   return result([[true,'العرض الأول'],[new Set(team.map(a=>a.name)).size>=2,'شخصان مكلّفان'],[team.some(a=>a.units<100),'تخصيص جزئي']]);
+  });return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'إضافة مهمة العرض الأول وتوزيع الموارد']]);
+ }
+ if(id==='print-project')return result([[title.trim(),'اسم المشروع'],[new Set(named.filter(r=>r.name!=='مهمة جديدة').map(r=>r.name.trim())).size>=2,'مهمتان مسمّاتان'],[s?.printRequested===JSON.stringify(snapshot(s)),'فتح الطباعة للخطة الحالية']]);
+ if(id==='linked-rehearsals'){
+  const types=named.flatMap(r=>[r.after,...(r.alsoAfter||[])].filter(key=>named.some(p=>p.id===key)).map(key=>r.linkTypes?.[key]||'FS'));
+  return result([[new Set(named.map(r=>r.name.trim()).filter(name=>name!=='مهمة جديدة')).size>=3,'ثلاث مهام مسمّاة'],[types.includes('SS'),'بداية لبداية'],[types.includes('FF'),'نهاية لنهاية']]);
+ }
+ if(id==='update-progress'){
+  const tasks=named.filter(r=>!r.milestone&&r.name!=='مهمة جديدة');
+  return result([[tasks.some(r=>r.progress===75),'مهمة منجزة بنسبة 75٪'],[tasks.some(r=>r.progress===100),'مهمة مكتملة'],[s?.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'حفظ المخطط الحالي']]);
+ }
+ if(id==='production-roles'||id==='assign-director'){
+  const normalize=v=>String(v||'').trim().replace(/[أإآ]/g,'ا'),roles=(s?.roles||[]).map(normalize);
+  const saved=!!s?.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s));
+  if(id==='premiere-team'){
+  const members=new Set((s?.members||[]).map(m=>m.name));
+  const scores=named.filter(r=>/العرض الا?ول/.test(r.name.replace(/[أإآ]/g,'ا'))).map(r=>{
+   const team=(r.resources||[]).filter(a=>members.has(a.name)&&a.units>0&&a.units<=100);
+   return result([[true,'العرض الأول'],[new Set(team.map(a=>a.name)).size>=2,'شخصان مكلّفان'],[team.some(a=>a.units<100),'تخصيص جزئي']]);
+  });return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'إضافة مهمة العرض الأول وتوزيع الموارد']]);
+ }
+ if(id==='print-project')return result([[title.trim(),'اسم المشروع'],[new Set(named.filter(r=>r.name!=='مهمة جديدة').map(r=>r.name.trim())).size>=2,'مهمتان مسمّاتان'],[s?.printRequested===JSON.stringify(snapshot(s)),'فتح الطباعة للخطة الحالية']]);
+ if(id==='linked-rehearsals'){
+  const types=named.flatMap(r=>[r.after,...(r.alsoAfter||[])].filter(key=>named.some(p=>p.id===key)).map(key=>r.linkTypes?.[key]||'FS'));
+  return result([[new Set(named.map(r=>r.name.trim()).filter(name=>name!=='مهمة جديدة')).size>=3,'ثلاث مهام مسمّاة'],[types.includes('SS'),'بداية لبداية'],[types.includes('FF'),'نهاية لنهاية']]);
+ }
+ if(id==='update-progress'){
+  const tasks=named.filter(r=>!r.milestone&&r.name!=='مهمة جديدة');
+  return result([[tasks.some(r=>r.progress===75),'مهمة منجزة بنسبة 75٪'],[tasks.some(r=>r.progress===100),'مهمة مكتملة'],[s?.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'حفظ المخطط الحالي']]);
+ }
+ if(id==='production-roles')return result([[title.trim(),'اسم المشروع'],...['مدير المشروع','مدير الانتاج','المخرج'].map(role=>[roles.includes(role),role]),[saved,'حفظ الخطة']]);
+  const manager=(s?.members||[]).filter(m=>m.name?.trim()&&normalize(m.role)==='مدير المشروع');
+  return result([[roles.includes('مدير المشروع'),'دور مدير المشروع'],[manager.length>0,'تعيين مدير'],[manager.some(m=>named.some(r=>r.owner===m.name&&r.name!=='مهمة جديدة')),'مهمة مسندة للمدير'],[saved,'حفظ المشروع']]);
+ }
  if(id==='dependent-milestone'){
   const milestones=named.filter(r=>r.milestone&&r.name!=='مهمة جديدة');
   const linked=milestones.map(r=>named.filter(q=>!q.milestone&&q.name!=='مهمة جديدة'&&[r.after,...(r.alsoAfter||[])].includes(q.id)));
