@@ -245,7 +245,7 @@ export function createApi({grade,initial,validateLab,isAssigned}){
   await db.batch([query('INSERT INTO assignments VALUES(?,?,?,?,?,?,?)',assignment.id,c.id,title,lab,JSON.stringify(persisted),assignment.dueAt,assignment.createdAt),query("UPDATE class_settings SET programs=json_insert(programs,'$[#]',?) WHERE classId=? AND programs IS NOT NULL AND NOT EXISTS(SELECT 1 FROM json_each(programs) WHERE value=?)",lab,c.id,lab),audit(user.id,'assignment.create',assignment.id)]);
   return json({assignment,id:assignment.id},201);
  }
- const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|grade|discussion|pages))?$/);
+ const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|grade|discussion|pages|broadcast))?$/);
  if(match){
   const [,assignmentId,action]=match;
   const record=await one(select+' AND a.id=?',user.id,assignmentId);
@@ -256,6 +256,24 @@ export function createApi({grade,initial,validateLab,isAssigned}){
    assignment.dueAt=extension?.extendedUntil??assignment.dueAt;
   }
   if(!teacher && assignment.startsAt>today())fail(403,'لم يبدأ وقت الواجب.');
+  if(action==='broadcast'){
+   if(assignment.lab!=='teams'||assignment.task!=='class-broadcast')return unrecognized();
+   if(method==='GET'){
+    const streams=await list("SELECT title, body, version, pageId=? AS mine FROM assignment_pages WHERE assignmentId=? ORDER BY pageId",user.id,assignmentId);
+    return json({streams});
+   }
+   if(method==='PUT'){
+    role(user,'student');
+    if(assignment.dueAt&&assignment.dueAt<today())fail(403,'انتهى وقت العرض.');
+    const b=await input(),title=field(b.title,1,160,'أدخل عنوانًا للشريحة.');
+    if(typeof b.body!=='string'||b.body.length>1800||!Number.isSafeInteger(b.version)||b.version<0)fail(400,'شريحة غير صالحة.');
+    const write=b.version===0?
+     query("INSERT OR IGNORE INTO assignment_pages VALUES(?,?,1,'broadcast',?,?)",assignmentId,user.id,title,b.body):
+     query("UPDATE assignment_pages SET title=?,body=?,version=version+1 WHERE assignmentId=? AND pageId=? AND version=?",title,b.body,assignmentId,user.id,b.version);
+    if(!(await write.run()).meta.changes)fail(409,'تغيرت نسخة العرض، حدّث القائمة قبل البث.');
+    return json({version:b.version+1});
+   }
+  }
   if(action==='pages'){
    const document=assignment.lab==='gdrive'&&assignment.task==='national-day-planning';
    if(!document&&!(assignment.lab==='notebook'&&['school-project','holiday-book'].includes(assignment.task)))return unrecognized();

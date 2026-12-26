@@ -1,3 +1,4 @@
+import {mountBroadcast} from './broadcast.mjs';
 import {showLibrary,showProgram,names,desktopPrograms} from './library-view.mjs';
 import {gradeNames,termNames,placements,programsFor} from './course-catalog.mjs';
 const main=document.querySelector('#main'), dialog=document.querySelector('#panel'), dialogBody=document.querySelector('#dialog-body'), account=document.querySelector('#account');
@@ -131,10 +132,11 @@ async function workspace(lab,taskId,assignmentId,epoch,grade,term){
  if(locked||revision)result(detail.work.score,detail.work.feedback);
  const sharedPages=assignmentId&&['national-day-planning','school-project','holiday-book'].includes(taskId)?
   mountSharedPages(main,(method,body)=>api('assignments/'+assignmentId+'/pages',method,body),lab==='gdrive'):null;
+ const closeBroadcast=assignmentId&&taskId==='class-broadcast'?mountBroadcast(main,(method,body)=>api('assignments/'+assignmentId+'/broadcast',method,body),()=>state.meeting,()=>!locked&&!conflict):null;
  const collaborative=assignmentId&&['national-day-planning','national-day-meeting','online-meeting'].includes(taskId);
  const closeDiscussion=collaborative?mountDiscussion(main,(method,body)=>api('assignments/'+assignmentId+'/discussion',method,body)):null;
  connect('save',()=>persist());connect('submit',()=>persist(true));const online=()=>{if(dirty&&!locked)persist()};window.addEventListener('online',online);if(dirty&&assignmentId)timer=setTimeout(()=>persist(),700);
- destroy=()=>{dead=true;sharedPages?.();closeDiscussion?.();clearTimeout(timer);window.removeEventListener('online',online);if(typeof cleanup==='function')cleanup();else cleanup?.destroy?.()}}
+ destroy=()=>{dead=true;sharedPages?.();closeDiscussion?.();closeBroadcast?.();clearTimeout(timer);window.removeEventListener('online',online);if(typeof cleanup==='function')cleanup();else cleanup?.destroy?.()}}
 async function openDesktop(lab,epoch,fileId){
  if(!user){main.innerHTML='<section class="box"><p>سجّل الدخول لفتح المعمل بحسابك.</p>'+button('دخول الحساب','auth')+'</section>';connect('auth',()=>auth());auth();return}if(!(await api('programs')).programs.includes(lab))throw Error('لم يُتح لك هذا المعمل.');if(!desktopPrograms(catalog).includes(lab))throw Error('البرنامج غير متاح');
  const standalone=['html','python','video'].includes(lab);

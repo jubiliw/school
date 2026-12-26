@@ -39,6 +39,15 @@ test('approved classmates share only explicit discussion messages within the ass
   assert.equal((await call(pages,'PUT',{...page,version:1},students[0].cookie)).status,409);
   assert.equal((await call(pages,'GET',undefined,students[2].cookie)).status,404);
   assert.equal((await call('assignments/'+a.data.id+'/pages','GET',undefined,students[0].cookie)).status,404);
+  const broadcast=await call('assignments','POST',{title:'بث',classId:c.data.id,lab:'teams',task:'class-broadcast',grade:10,term:1},teacher.cookie);
+  const stream='assignments/'+broadcast.data.id+'/broadcast',slide={title:'الطاقة',body:'طاقة الرياح',version:0};
+  assert.equal((await call(stream,'PUT',slide,students[0].cookie)).data.version,1);
+  const audience=await call(stream,'GET',undefined,students[1].cookie);
+  assert.deepEqual(audience.data.streams,[{title:slide.title,body:slide.body,version:1,mine:0}]);
+  assert.equal((await call(stream,'PUT',{...slide,version:1,title:'الطاقة الشمسية'},students[0].cookie)).data.version,2);
+  assert.equal((await call(stream,'PUT',slide,students[0].cookie)).status,409);
+  assert.equal((await call(stream,'GET',undefined,students[2].cookie)).status,404);
+  assert.equal((await call('assignments/'+b.data.id+'/broadcast','GET',undefined,students[0].cookie)).status,404);
   DB.sq.prepare("UPDATE assignments SET dueAt='2020-01-01T00:00:00.000Z' WHERE id=?").run(a.data.id);
   assert.equal((await call(room,'POST',{...draft,messageId:crypto.randomUUID()},students[1].cookie)).status,403);
  }finally{DB.close();}

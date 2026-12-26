@@ -1,6 +1,7 @@
 import {result,taskId} from '../office-common/model.mjs';
 export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'dependent-milestone',page:38,title:'معلم يعتمد على اكتمال مهمتين',instructions:'أنشئ مهمتين مسمّاتين بمدتين مختلفتين. أضف معلمًا للفحص النهائي واجعله يعتمد على اكتمال المهمتين ثم راقب موقعه الزمني.'},
  {id:'task-priority',page:34,title:'ضبط أولوية المهمة',instructions:'أنشئ مشروعًا بمهمتين مختلفتين. عيّن الأولوية الأعلى للمهمة العاجلة واترك الأخرى بأولوية عادية. احفظ الخطة.'},
  {id:'robot-plan',page:35,title:'خطة مسابقة الروبوت',instructions:'سمّ المشروع، وجدول مهامه وحدد المهام الفرعية.'},
  {id:'website-plan',page:36,title:'خطة تصميم موقع',instructions:'جدول إعداد المحتوى والتصميم والبرمجة والاختبار والإطلاق، وعيّن الموارد وحدّث التقدم.'},
@@ -19,7 +20,11 @@ export function schedule(rows){
   if(path.has(r.id))throw Error('توجد حلقة بين المهام');
   let start=day(r.start);
   if(!Number.isFinite(start)||!Number.isInteger(r.days)||r.days<1||r.days>3650)throw Error('راجع تاريخ البداية والمدة');
-  if(r.after){if(!map.has(r.after))throw Error('المهمة السابقة غير موجودة');start=Math.max(start,visit(map.get(r.after),new Set([...path,r.id])).end);}
+  if(r.alsoAfter!==undefined&&!Array.isArray(r.alsoAfter))throw Error('قائمة تبعيات غير صالحة');
+  for(const predecessor of new Set([r.after,...(r.alsoAfter||[])].filter(Boolean))){
+   if(!map.has(predecessor))throw Error('المهمة السابقة غير موجودة');
+   start=Math.max(start,visit(map.get(predecessor),new Set([...path,r.id])).end);
+  }
   const span={start,end:start+(r.milestone?0:r.days)};dates.set(r.id,span);return span;
  }
  for(const r of rows)visit(r,new Set());return dates;
@@ -29,7 +34,11 @@ export function grade(s,task){
  let spans;try{spans=schedule(rows)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
- if(id==='task-priority'){
+ if(id==='dependent-milestone'){
+  const milestones=named.filter(r=>r.milestone&&r.name!=='مهمة جديدة');
+  const linked=milestones.map(r=>named.filter(q=>!q.milestone&&q.name!=='مهمة جديدة'&&[r.after,...(r.alsoAfter||[])].includes(q.id)));
+  checks.push([milestones.length>0,'معلم الفحص'],[linked.some(tasks=>new Set(tasks.map(q=>q.name.trim())).size>=2),'مهمتان سابقتان للمعلم'],[linked.some(tasks=>new Set(tasks.map(q=>q.days)).size>=2),'مدتان مختلفتان']);
+ }else if(id==='task-priority'){
   const tasks=named.filter(r=>r.name.trim()!=='مهمة جديدة');
   checks.push([tasks.some(r=>r.priority==='highest'&&tasks.some(q=>q.name.trim()!==r.name.trim()&&(q.priority||'normal')==='normal')),'مهمتان بأولويتين مختلفتين'],[JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'حفظ الأولويات']);
  }else if(id==='website-plan'){

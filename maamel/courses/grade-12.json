@@ -12,7 +12,7 @@
       "term": 1,
       "unit": "تخطيط المشروعات",
       "lesson": "إدارة المهام والموارد",
-      "start": 50,
+      "start": 37,
       "end": 51
     },
     {
@@ -170,6 +170,11 @@
       "program": "gantt",
       "task": "task-priority",
       "page": 34
+    },
+    {
+      "program": "gantt",
+      "task": "dependent-milestone",
+      "page": 38
     }
   ]
 }

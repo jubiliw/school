@@ -46,7 +46,17 @@ export function previewPage(frame,state,start){
      }else if(/^(https?:\/\/|mailto:)/i.test(target))note('وجهة الرابط: '+n.getAttribute('href'),true);
      else note('ملف المشروع غير موجود: '+target,true);}};}
     if(['button','input'].includes(tag)&&n.hasAttribute('onclick'))node.onclick=()=>run(n.getAttribute('onclick'));
-    if(tag==='form')node.onsubmit=e=>e.preventDefault();parent.append(node);
+    if(tag==='form')node.onsubmit=e=>{
+     e.preventDefault();
+     const values=[];
+     for(const control of node.elements){
+      if(!control.name||control.disabled||['password','hidden','file','submit','button','reset','fieldset'].includes(control.type))continue;
+      if(['checkbox','radio'].includes(control.type)&&!control.checked)continue;
+      if(control.tagName==='SELECT'){for(const option of control.selectedOptions)values.push(control.name+' = '+option.value);}
+      else values.push(control.name+' = '+control.value);
+     }
+     note('معاينة الإرسال المحلي: '+(values.join('، ')||'لا توجد حقول مسمّاة للعرض.'),true);
+    };parent.append(node);
    }
    for(const child of n.childNodes)copy(child,node);
   }

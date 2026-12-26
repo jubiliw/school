@@ -285,6 +285,16 @@
       "program": "html",
       "task": "student-marks-table",
       "page": 303
+    },
+    {
+      "program": "html",
+      "task": "newsletter-header",
+      "page": 305
+    },
+    {
+      "program": "html",
+      "task": "newsletter-photo",
+      "page": 313
     }
   ]
 }

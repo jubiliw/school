@@ -2,6 +2,9 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'contact-fieldset',page:195,title:'تجميع حقول نموذج التواصل',instructions:'أنشئ مجموعة حقول بعنوان اتصل بنا تشمل الاسم واسم العائلة والبريد والرسالة. سمّ الحقول وأضف زر إرسال ثم جرّب النموذج ببيانات تدريبية.'},
+ {id:'newsletter-header',page:305,title:'ترويسة رسالة المشجعين',instructions:'أنشئ جدول الرسالة الإخبارية وضع شعارًا من ملفات المشروع في خلية، ثم أضف صفّ عنوان وصفّ نص تعريفي. اربط ملف تنسيق خارجيًا.'},
+ {id:'newsletter-photo',page:313,title:'صورة بين النص وتذييل الرسالة',instructions:'ضع فقرتين مختلفتين في جدول النشرة قبل صف الصورة، واختر صورة محلية بعرض 100% من خليتها، ثم أضف تذييلًا يحوي رابطًا.'},
  {id:'student-marks-table',page:303,title:'جدول درجات الطلاب',instructions:'أنشئ جدول HTML من ثلاثة أعمدة للاسم ودرجتي الرياضيات والتاريخ، مع صف عناوين وثلاثة صفوف بيانات. طبّق حدودًا على الخلايا.'},
  {id:'football-menu',page:175,title:'قائمة صفحة مشجعي كرة القدم',instructions:'أنشئ قائمة غير مرتبة لعناصر التنقل الخمسة: الصفحة الرئيسة، التاريخ، المعرض، نبذة، واتصل بنا.'},
  {id:'football-anchors',page:180,title:'التنقل بين أقسام صفحة المشجعين',instructions:'اربط عناصر القائمة بأقسام الصفحة ذات المعرّفات top وhistory وgallery وabout. اضغط الروابط في المعاينة لتجربة الانتقال.'},
@@ -26,7 +29,7 @@ export const tasks=[
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
 export const initial=()=>({name:'index.html',source:'',stdin:''});
-const selectors=['title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const selectors=['form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -52,15 +55,18 @@ async function tableRows(source){
  if(!source.trim())return [];
  if(typeof HTMLRewriter!=='function'){
   const template=document.createElement('template');template.innerHTML=source;
-  return [...template.content.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>({tag:cell.localName,text:cell.textContent.trim()}))));
+  return [...template.content.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>({tag:cell.localName,text:cell.textContent.trim(),photos:[...cell.querySelectorAll('img')].map(i=>({src:i.getAttribute('src'),width:i.getAttribute('width'),style:i.getAttribute('style')})),paragraphs:[...cell.querySelectorAll('p')].map(p=>p.textContent.trim()),links:[...cell.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))}))));
  }
  const tables=[],stack=[];
  const parser=new HTMLRewriter().on('table',{element(e){const rows=[];tables.push(rows);stack.push({rows});e.onEndTag(()=>stack.pop());}})
  .on('table tr',{element(){const table=stack.at(-1);table.row=[];table.rows.push(table.row);}});
  for(const tag of ['td','th'])parser.on('table tr '+tag,{
-  element(e){const table=stack.at(-1);table.cell={tag,text:''};table.row.push(table.cell);e.onEndTag(()=>{table.cell=null;});},
+  element(e){const table=stack.at(-1);table.cell={tag,text:'',photos:[],paragraphs:[],links:[]};table.row.push(table.cell);e.onEndTag(()=>{table.cell=null;});},
   text(chunk){const cell=stack.at(-1)?.cell;if(cell)cell.text+=chunk.text;}
  });
+ parser.on('table tr img',{element(e){stack.at(-1)?.cell?.photos.push({src:e.getAttribute('src'),style:e.getAttribute('style'),width:e.getAttribute('width')});}});
+ parser.on('table tr a[href]',{element(e){stack.at(-1)?.cell?.links.push(e.getAttribute('href'));}});
+ parser.on('table tr p',{element(){stack.at(-1)?.cell?.paragraphs.push('');},text(chunk){const ps=stack.at(-1)?.cell?.paragraphs;if(ps?.length)ps[ps.length-1]+=chunk.text;}});
  await parser.transform(new Response(source)).arrayBuffer();return tables;
 }
 export async function grade(state,id){
@@ -105,6 +111,28 @@ export async function grade(state,id){
  }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>resolveFile(current||'',l.href)).filter(k=>/\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
+ if(id==='contact-fieldset'){
+  const grouped=tags['form fieldset input'].filter(i=>i.name.trim());
+  return result([[tags['form fieldset legend'].some(l=>norm(l.text).includes('اتصل بنا')),'عنوان مجموعة التواصل'],[new Set(grouped.filter(i=>!i.type||i.type.toLowerCase()==='text').map(i=>i.name)).size>=2,'حقلا الاسم والعائلة'],[grouped.some(i=>i.type.toLowerCase()==='email'),'البريد'],[tags['form fieldset textarea'].some(t=>t.name.trim()),'نص الرسالة'],[submit,'إرسال النموذج']]);
+ }
+ if(id==='newsletter-header'||id==='newsletter-photo'){
+  const tables=await tableRows(files[current]??state.source);
+  const scores=tables.map(rows=>{
+   const local=img=>Object.hasOwn(state.assets||{},resolveFile(current||'',img.src));
+   if(id==='newsletter-header'){
+    const logo=rows.findIndex(row=>row.some(c=>c.photos.some(local)));
+    const title=rows.findIndex((row,i)=>i>logo&&row.some(c=>c.text.trim()));
+    return result([[logo>=0,'شعار محلي داخل خلية'],[logo>=0&&title>logo&&rows.slice(title+1).some(row=>row.some(c=>c.text.trim())),'صف عنوان يليه نص'],[localCSS.length>0,'ورقة أنماط خارجية']]);
+   }
+   const marks=rows.map((row,i)=>{
+    const photos=row.flatMap(c=>c.photos).filter(local);
+    const paras=rows.slice(0,i).flatMap(r=>r.flatMap(c=>c.paragraphs.map(norm))).filter(Boolean);
+    return result([[photos.length>0,'صورة من ملفات المشروع'],[photos.some(img=>img.width==='100%'||/width\s*:\s*100%/i.test(img.style||'')),'عرض الصورة الكامل'],[photos.length&&new Set(paras).size>=2,'فقرتان مختلفتان قبل الصورة'],[photos.length&&rows.slice(i+1).some(r=>r.some(c=>c.links.some(Boolean))),'تذييل مرتبط بعد الصورة']]);
+   });
+   return marks.sort((a,b)=>b.score-a.score)[0]||result([[false,'صفوف النشرة']]);
+  });
+  return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'جدول الرسالة الإخبارية']]);
+ }
  if(id==='student-marks-table'){
   const tables=await tableRows(files[current]??state.source);
   const scores=tables.map(rows=>{

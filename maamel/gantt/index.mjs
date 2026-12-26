@@ -40,7 +40,14 @@ export function mount(host,input,change){
     const choices=s.rows.filter(q=>q!==r&&(k!=='parent'||(!q.parent&&!s.rows.some(c=>c.parent===r.id))));
     const n=select(label,[['','بدون'],...choices.map(q=>[q.id,q.name])],v=>set(k,v));n.value=r[k];box.append(field(label,n));
    }
-   const mark=el('input');mark.type='checkbox';mark.checked=r.milestone;mark.onchange=()=>set('milestone',mark.checked);box.append(field('معلم رئيس',mark),button('حذف المهمة',()=>{s.rows=s.rows.filter(q=>q!==r);for(const q of s.rows){if(q.parent===r.id)q.parent='';if(q.after===r.id)q.after='';}save();draw();}));
+   const additional=el('details');additional.append(el('summary','مهام سابقة إضافية'));
+   for(const previous of s.rows.filter(q=>q!==r&&q.id!==r.after)){
+    const check=el('input');check.type='checkbox';check.checked=r.alsoAfter?.includes(previous.id)||false;
+    check.onchange=()=>set('alsoAfter',check.checked?[...(r.alsoAfter||[]),previous.id]:(r.alsoAfter||[]).filter(key=>key!==previous.id));
+    additional.append(field(previous.name,check));
+   }
+   box.append(additional);
+   const mark=el('input');mark.type='checkbox';mark.checked=r.milestone;mark.onchange=()=>set('milestone',mark.checked);box.append(field('معلم رئيس',mark),button('حذف المهمة',()=>{s.rows=s.rows.filter(q=>q!==r);for(const q of s.rows){if(q.parent===r.id)q.parent='';if(q.after===r.id)q.after='';if(q.alsoAfter)q.alsoAfter=q.alsoAfter.filter(key=>key!==r.id);}save();draw();}));
    root.append(box);
   }
   if(!times.size)return;
