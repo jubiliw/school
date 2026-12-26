@@ -1,7 +1,7 @@
 import {archive} from '../studio/workbook-write.mjs';
 import {showIndices} from './model.mjs';
 import {sequence,reorderEffect,motionStarts} from './animation-order.mjs';
-import {pictureFromFile} from '../word/picture.mjs';
+import {pictureFromFile,safeSource} from '../word/picture.mjs';
 import {graphicDialog,slideGraphic} from './graphics.mjs';
 import {el,button,command,field,group,select,shell} from '../office-common/ui.mjs';
 import {initial,slide} from './model.mjs';
@@ -110,9 +110,9 @@ export function mount(host,input,onChange,task){
   if(typeof background==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(background)){canvas.style.backgroundImage='url('+background+')';canvas.style.backgroundSize='cover';canvas.style.backgroundPosition='center';}
   if(master.caption){const label=el('small',master.caption);label.style.cssText='position:absolute;bottom:1%;inset-inline-start:4%;';canvas.append(label);}
   canvas.style.color=palette[1];canvas.style.fontFamily=s.font||master.font||state.body.font;
+  const custom=state.body.layouts?.find(layout=>layout.id===s.layout);
   function textBox(prop,label,top,height,big){
    const n=el(show?'div':'textarea');n.style.cssText='position:absolute;inset-inline:5%;width:90%;top:'+top+'%;height:'+height+'%;font:inherit;text-align:inherit;white-space:pre-line;overflow:auto;resize:none;border:1px '+(show?'solid transparent':'dashed #a9b8bb')+';color:inherit;background:transparent;padding:1%;font-size:'+(big?'clamp(15px,4.8cqw,42px)':'clamp(12px,3cqw,32px)')+';font-weight:'+(big?'700':'400');
-   const custom=state.body.layouts?.find(layout=>layout.id===s.layout);
    if(custom&&prop==='text'){
     n.style.insetInlineStart=custom.x+'%';n.style.insetInlineEnd='auto';n.style.top=custom.y+'%';n.style.width=custom.w+'%';n.style.height=custom.h+'%';
    }
@@ -123,7 +123,21 @@ export function mount(host,input,onChange,task){
    canvas.append(n);
   }
   if(s.layout!=='blank')textBox('title','عنوان الشريحة',s.layout==='title'?19:6,23,true);
-  if(!['blank','only'].includes(s.layout))textBox('text',s.layout==='title'?'العنوان الفرعي':'محتوى الشريحة',s.layout==='title'?51:35,s.layout==='title'?30:55,false);
+  if(custom?.kind==='picture'){
+   const area=el('div');area.style.cssText='position:absolute;inset-inline-start:'+custom.x+'%;top:'+custom.y+'%;width:'+custom.w+'%;height:'+custom.h+'%;';
+   if(safeSource(s.placeholderImage?.src)){const img=el('img');img.src=s.placeholderImage.src;img.alt=s.placeholderImage.alt||'صورة الشريحة';img.style.cssText='width:100%;height:100%;object-fit:contain';area.append(img);}
+   if(!show){
+    const picker=el('input');picker.type='file';picker.accept='image/png,image/jpeg,image/webp,image/gif';picker.hidden=true;
+    const choose=button(s.placeholderImage?'استبدال الصورة':'إدراج صورة في العنصر النائب',()=>picker.click());choose.style.cssText='position:absolute;inset-inline-start:0;top:0';
+    picker.onchange=async()=>{try{
+     if(!picker.files.length)return;
+     const pic=await pictureFromFile(picker.files[0]);
+     if(state.body.slides.includes(s)&&host.isConnected){s.placeholderImage=pic;touch();paint();}
+    }catch(err){ui.notify(err.message);}};
+    area.style.border='1px dashed #8598a0';area.append(choose,picker);
+   }
+   canvas.append(area);
+  }else if(!['blank','only'].includes(s.layout))textBox('text',s.layout==='title'?'العنوان الفرعي':'محتوى الشريحة',s.layout==='title'?51:35,s.layout==='title'?30:55,false);
   const footer=state.body.footer;
   if(footer&&!(footer.skipTitle&&s.layout==='title')){
    const text=[footer.date?new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'}):'',footer.number?String(state.body.slides.indexOf(s)+1):''].filter(Boolean).join(' · ');
@@ -187,19 +201,20 @@ export function mount(host,input,onChange,task){
  }
  function layoutDialog(){
   const entries=state.body.layouts||[],name=el('input'),notice=el('output');name.maxLength=48;
+  const kind=select('نوع العنصر النائب',[['text','نص'],['picture','صورة']],()=>{});
   const geometry=[['x','من اليمين'],['y','من الأعلى'],['w','العرض'],['h','الارتفاع']].map(([key,label])=>{
    const node=el('input');node.type='number';node.min=0;node.max=100;return {key,label,node};
   });
   const load=id=>{
    const layout=entries.find(l=>l.id===id)||{name:'',x:5,y:35,w:90,h:55};
-   name.value=layout.name;for(const {key,node} of geometry)node.value=layout[key];
+   kind.value=layout.kind||'text';name.value=layout.name;for(const {key,node} of geometry)node.value=layout[key];
   };
   const choice=select('اختر تخطيطًا',[['','تخطيط جديد'],...entries.map(l=>[l.id,l.name])],load);load('');
-  ui.dialog('تخطيط عنصر النص',[choice,field('اسم التخطيط',name),...geometry.map(({label,node})=>field(label+' ٪',node)),notice],[['حفظ التخطيط',()=>{
+  ui.dialog('تخطيط الشريحة',[choice,kind,field('اسم التخطيط',name),...geometry.map(({label,node})=>field(label+' ٪',node)),notice],[['حفظ التخطيط',()=>{
    const label=name.value.trim(),box=Object.fromEntries(geometry.map(({key,node})=>[key,node.valueAsNumber]));
    if(!label||Object.values(box).some(n=>!Number.isFinite(n)||n<0)||box.w<5||box.h<5||box.x+box.w>100||box.y+box.h>100){notice.textContent='أدخل اسمًا وأبعادًا تقع داخل الشريحة.';return false;}
    if(entries.some(l=>l.name===label&&l.id!==choice.value)||(!choice.value&&entries.length>=24)){notice.textContent='تحقق من اسم التخطيط وعدد التخطيطات.';return false;}
-   const saved={id:choice.value||crypto.randomUUID(),name:label,...box};
+   const saved={id:choice.value||crypto.randomUUID(),name:label,kind:kind.value,...box};
    state.body.layouts=[...entries.filter(l=>l.id!==choice.value),saved];touch();render();
   }]]);
  }
@@ -220,14 +235,28 @@ export function mount(host,input,onChange,task){
   }]]);
  }
  function customShow(){
-  const input=el('input');input.dir='ltr';
-  const slides=state.body.slides,prior=state.body.customShow||[];
-  input.value=prior.map(id=>slides.findIndex(s=>s.showId===id)+1).filter(Boolean).join(', ');
-  const name=el('input');name.maxLength=80;name.value=state.body.customShowName||'';
-  ui.dialog('إعداد عرض مخصص',[field('اسم العرض',name),field('أرقام الشرائح بترتيب العرض',input)],[['حفظ',()=>{
+  const body=state.body,slides=body.slides,items=(body.savedShows||[]).filter(item=>item.name!==body.customShowName);
+  if(body.customShow?.length)items.push({name:body.customShowName||'',order:body.customShow});
+  const input=el('input'),name=el('input'),notice=el('output');input.dir='ltr';name.maxLength=80;
+  function load(value){
+   const show=items[Number(value)];name.value=show?.name||'';
+   input.value=(show?.order||[]).map(id=>slides.findIndex(s=>s.showId===id)+1).filter(Boolean).join(', ');
+  }
+  const pick=select('العروض المحفوظة',[['-1','عرض جديد'],...items.map((show,k)=>[String(k),show.name||'عرض بلا اسم'])],load);
+  pick.value=String(items.length-1);load(pick.value);
+  function save(copy){
    const order=input.value.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).split(/[,، ]+/).filter(Boolean).map(Number);
-   if(!order.length||order.length>64||order.some(n=>!Number.isInteger(n)||n<1||n>slides.length)){ui.notify('راجع أرقام الشرائح.');return false;}
-   state.body.customShowName=name.value.trim();state.body.customShow=order.map(n=>slides[n-1].showId||=crypto.randomUUID());touch();
+   if(!order.length||order.length>64||order.some(n=>!Number.isInteger(n)||n<1||n>slides.length)){notice.textContent='راجع أرقام الشرائح.';return false;}
+   const index=Number(pick.value),title=name.value.trim(),updated=items.filter((_,k)=>copy||k!==index);
+   if(updated.some(show=>show.name===title)||updated.length>=24){notice.textContent='اختر اسمًا مختلفًا وتحقق من عدد العروض.';return false;}
+   const ids=order.map(n=>slides[n-1].showId||=crypto.randomUUID());
+   body.savedShows=[...updated,{name:title,order:ids}];body.customShowName=title;body.customShow=ids;touch();
+  }
+  ui.dialog('إعداد عرض مخصص',[pick,field('اسم العرض',name),field('أرقام الشرائح بترتيب العرض',input),notice],[['حفظ وتنشيط',()=>save(false)],['حفظ نسخة باسم جديد',()=>save(true)],['إزالة العرض المحدد',()=>{
+   const index=Number(pick.value);if(index<0)return false;
+   body.savedShows=items.filter((_,k)=>k!==index);
+   const active=body.savedShows.find(show=>show.name===body.customShowName)||body.savedShows.at(-1);
+   body.customShowName=active?.name||'';body.customShow=active?.order||[];touch();
   }]]);
  }
  function exportMeetingCards(){
@@ -242,8 +271,29 @@ export function mount(host,input,onChange,task){
   const indices=showIndices(state.body);
   if(!indices.length)return ui.notify('أظهر شريحة واحدة على الأقل.');
   const name=el('input');name.value=state.name||'عرضي';name.maxLength=60;
-  const notice=el('output');
-  ui.dialog('حزمة العرض للاستخدام دون اتصال',[field('اسم الحزمة',name),el('p','تتضمن الحزمة صفحات العرض وصورها ووسائطها. بعد فك الضغط افتح index.html.'),notice],[['تنزيل الحزمة',()=>{
+  const notice=el('output'),files=el('input'),list=el('ul'),attachments=new Map();
+  files.type='file';files.multiple=true;
+  function refresh(){
+   list.replaceChildren();
+   for(const [path] of attachments){
+    const row=el('li',path+' ');row.append(button('إزالة',()=>{attachments.delete(path);refresh();}));list.append(row);
+   }
+  }
+  files.onchange=async()=>{
+   files.disabled=true;
+   try{
+    for(const file of files.files){
+     const path=file.name.replace(/[^\p{L}\p{N} ._-]/gu,'_').replace(/^\.+/,'').slice(0,100).trim();
+     if(!path||attachments.has(path))continue;
+     const size=[...attachments.values()].reduce((sum,bytes)=>sum+bytes.length,0);
+     if(attachments.size>=12||size+file.size>16*1024*1024){notice.textContent='الحد 12 ملفًا بمجموع 16 ميغابايت.';break;}
+     attachments.set(path,new Uint8Array(await file.arrayBuffer()));
+    }
+   }catch{notice.textContent='تعذرت قراءة المرفق.';}
+   finally{files.value='';files.disabled=false;refresh();}
+  };
+  ui.dialog('حزمة العرض للاستخدام دون اتصال',[field('اسم الحزمة',name),field('إضافة مرفقات',files),list,el('p','بعد فك الضغط افتح index.html. تجد الملفات الإضافية في مجلد المرفقات.'),notice],[['تنزيل الحزمة',()=>{
+   if(files.disabled){notice.textContent='جارٍ تجهيز المرفقات.';return false;}
    const filename=name.value.trim().replace(/[^\p{L}\p{N} _-]/gu,'').trim();
    if(!filename){notice.textContent='أدخل اسمًا للحزمة.';return false;}
    const path=n=>n===0?'index.html':'slide-'+(n+1)+'.html';
@@ -263,9 +313,10 @@ export function mount(host,input,onChange,task){
     doc.body.append(nav);
     return [path(n),'<!doctype html>'+doc.documentElement.outerHTML];
    });
+   for(const [path,bytes] of attachments)entries.push(['المرفقات/'+path,bytes]);
    const url=URL.createObjectURL(archive(entries,'application/zip')),link=el('a');
    link.download=filename+'.zip';link.href=url;link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
-   state.body.packageExport={name:filename,count:entries.length};touch();
+   state.body.packageExport={name:filename,count:indices.length,attachments:[...attachments.keys()]};touch();
   }]]);
  }
  function exportPDF(){
@@ -284,7 +335,7 @@ export function mount(host,input,onChange,task){
   tools.append(button('السابق',prev),counter,button('التالي',next),button('ملاحظات المتحدث',()=>{speaker.hidden=!speaker.hidden;}),button('إنهاء العرض',()=>dlg.close()));dlg.append(board,tools,speaker);board.onclick=e=>{if(!['VIDEO','AUDIO'].includes(e.target.tagName))next();};ui.r.append(dlg);dlg.onclose=()=>{clearTimeout(timer);dlg.remove();};
   dlg.onkeydown=e=>{if(['ArrowRight','ArrowDown','Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}else if(['Backspace','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();prev();}};update();dlg.showModal();dlg.tabIndex=-1;dlg.focus();
  }
- function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('تصدير شرائح نصية للاجتماع',exportMeetingCards),button('فارز الشرائح',slideSorter),button('إعداد نطاق العرض',configureRange),button('إعداد عرض مخصص',customShow),button('تشغيل العرض المخصص',()=>present(0,true))))],['عرض',()=>ui.ribbon.append(group('العرض الرئيسي',button('الشريحة الرئيسة',masterDialog),button('إنشاء تخطيط نصي أو تعديله',layoutDialog),button('خلفية الشريحة الرئيسة',()=>background(true)),button('خلفية الشريحة الحالية',()=>background(false))),group('الشريحة',pick([['wide','شاشة عريضة'],['standard','قياسي'],['portrait','عمودي']],'حجم الشريحة',state.body.size||'wide',v=>{state.body.size=v;touch();paint();}),button('ألوان / تدرج رمادي',()=>{state.body.grayscale=!state.body.grayscale;touch();paint();}))) ]]);
+ function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('تصدير شرائح نصية للاجتماع',exportMeetingCards),button('فارز الشرائح',slideSorter),button('إعداد نطاق العرض',configureRange),button('إعداد عرض مخصص',customShow),button('تشغيل العرض المخصص',()=>present(0,true))))],['عرض',()=>ui.ribbon.append(group('العرض الرئيسي',button('الشريحة الرئيسة',masterDialog),button('إنشاء تخطيط أو تعديله',layoutDialog),button('خلفية الشريحة الرئيسة',()=>background(true)),button('خلفية الشريحة الحالية',()=>background(false))),group('الشريحة',pick([['wide','شاشة عريضة'],['standard','قياسي'],['portrait','عمودي']],'حجم الشريحة',state.body.size||'wide',v=>{state.body.size=v;touch();paint();}),button('ألوان / تدرج رمادي',()=>{state.body.grayscale=!state.body.grayscale;touch();paint();}))) ]]);
   thumbs=el('nav',null,'slide-nav');thumbs.setAttribute('aria-label','مصغرات الشرائح');stage=el('div');notes=el('textarea');notes.placeholder='ملاحظات المتحدث';notes.setAttribute('aria-label','ملاحظات المتحدث');notes.maxLength=1500;notes.className='notes-area';notes.oninput=()=>{active().notes=notes.value;touch();};const editor=el('div',null,'slide-editor'),body=el('div');body.append(stage,notes);editor.append(thumbs,body);ui.work.append(editor);paint();
  }
  ui=shell(host,'العروض التقديمية',state,onChange,()=>initial(task),render);ui.fileActions.push(['تصدير PDF',exportPDF],['حزمة عرض دون اتصال',exportPackage]);ui.r.addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();present(e.shiftKey?i:0);}});render();

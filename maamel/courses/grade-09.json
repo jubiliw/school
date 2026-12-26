@@ -898,6 +898,21 @@
       "program": "slides",
       "task": "portable-show",
       "page": 363
+    },
+    {
+      "program": "slides",
+      "task": "copy-custom-show",
+      "page": 362
+    },
+    {
+      "program": "slides",
+      "task": "package-files",
+      "page": 364
+    },
+    {
+      "program": "slides",
+      "task": "picture-placeholder",
+      "page": 358
     }
   ]
 }

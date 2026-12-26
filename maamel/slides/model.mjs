@@ -1,5 +1,8 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'picture-placeholder',page:358,title:'تخطيط شريحة بعنصر صورة نائب',instructions:'أنشئ تخطيطًا باسم «المعرض» واختر نوع صورة. حدّد موضع العنصر وحجمه، ثم طبّق التخطيط على شريحتين وأدرج صورة مختلفة في كل موضع.'},
+ {id:'package-files',page:364,title:'اختيار الملفات المصاحبة لحزمة العرض',instructions:'أنشئ شريحة معنونة. في نافذة الحزمة أضف ملفين تدريبيين ثم أزل أحدهما. نزّل الحزمة وتحقق من وجود ملف واحد داخل مجلد المرفقات.'},
+ {id:'copy-custom-show',page:362,title:'نسخ عرض مخصص وتعديل ترتيبه',instructions:'احفظ عرضًا مخصصًا باسم «الأصل» بالترتيب 1 ثم 2 ثم 3. اكتب اسم «الجولة» وعدّل الترتيب إلى 3 ثم 1 ثم اختر حفظ نسخة باسم جديد. شغّل النسخة وقارنها بالأصل.'},
  {id:'portable-show',page:363,title:'حزمة عرض دون اتصال',instructions:'أنشئ شريحتين بعناوين وأضف صورة إلى عرضك. من ملف نزّل حزمة العرض باسم «جولة». فك الضغط وافتح index.html وتصفّح العرض محليًا.'},
  {id:'custom-text-layout',page:358,title:'إنشاء تخطيط نصي مشترك',instructions:'من تبويب عرض أنشئ تخطيطًا باسم «بطاقة» بعنصر نص يشغل نصف عرض الشريحة. طبّقه على شريحتين واكتب نصًا مختلفًا في كل منهما. عدّل موضع العنصر من التخطيط ولاحظ أثره على الشريحتين.'},
  {id:'compare-operating-systems',page:54,title:'مقارنة أنظمة التشغيل',instructions:'ابحث مع فريقك عن نظامي تشغيل أو أكثر. خصص لكل نظام شريحة بعنوان اسمه، واكتب فيها سنة ظهوره ومزاياه وعيوبه، ثم اعرض المقارنة أمام الصف. يتحقق المعمل من وجود الشرائح والتواريخ، ويراجع المعلم دقة البحث والمقارنة والعرض الشفهي.'},
@@ -39,11 +42,15 @@ export function showIndices(body,custom=false){
  return slides.flatMap((s,i)=>!s.hidden&&i+1>=first&&i+1<=last?[i]:[]);
 }
 export function initial(task){
- const slides=['show-first-three','arrange-custom-show'].includes(taskId(task))?['جولة في الطبيعة','الغابات','الجبال','السواحل','الخاتمة'].map(title=>({...slide(),title})):[slide()];
+ const slides=['show-first-three','arrange-custom-show','copy-custom-show'].includes(taskId(task))?['جولة في الطبيعة','الغابات','الجبال','السواحل','الخاتمة'].map(title=>({...slide(),title})):[slide()];
  return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
  if(id==='show-first-three')return result([[b.showRange?.first===1&&b.showRange?.last===3,'اختيار النطاق من 1 إلى 3'],[ss.length>3&&showIndices(b).join(',')==='0,1,2','عرض الشرائح الثلاث وحدها']]);
+ if(id==='copy-custom-show'){
+  const sequence=name=>(b.savedShows||[]).find(show=>show.name===name)?.order.map(id=>ss.findIndex(s=>s.showId===id)+1).join(',');
+  return result([[sequence('الأصل')==='1,2,3','بقاء تسلسل الأصل'],[sequence('الجولة')==='3,1'&&b.customShowName==='الجولة','نسخة مستقلة بالترتيب الجديد']]);
+ }
  if(id==='arrange-custom-show')return result([[b.customShowName==='جولة مختصرة','اسم العرض المخصص'],[showIndices(b,true).join(',')==='0,3,1','ترتيب الشرائح المخصصة']]);
  if(id==='compare-operating-systems'){
   const systems=ss.filter(s=>filled(s.title)&&filled(s.text));
@@ -84,9 +91,15 @@ export function grade(state,task){
   const criteria=id==='computing-history'?[[years.length>=2&&new Set(years).size>=2&&years.every((y,i)=>!i||y>=years[i-1]),'أحداث مؤرخة مرتبة زمنيًا'],[/تشغيل/.test(text),'تطور أنظمة التشغيل'],[/عالِم|علماء|باحث|ساهم|مساهمة/.test(text),'قسم العلماء ومساهماتهم'],[media.some(m=>m.kind==='image'),'صور توضيحية']]:[[/شمس/.test(text)&&ss.length>=2,'مشروعات الطاقة الشمسية'],[/واط|وات|Wh|طاقة/i.test(text)&&/\d|[٠-٩]/.test(text),'بيانات الطاقة'],[/استهلاك/.test(text),'الاستهلاك'],[/نفط|بديل|بدائل/.test(text),'البدائل المقترحة']];
   return result([...criteria,[named(state),'حفظ العرض']]);
  }
+ if(id==='package-files')return result([[ss.some(s=>filled(s.title)),'عنوان الشريحة'],[b.packageExport?.attachments?.length===1,'تصدير مرفق واحد داخل الحزمة']]);
  if(id==='portable-show')return result([[ss.filter(s=>!s.hidden&&filled(s.title)).length>=2&&ss.some(s=>!s.hidden&&s.items?.some(o=>o.kind==='image')),'شرائح معنونة وصورة'],[b.packageExport?.name==='جولة'&&b.packageExport.count>=2,'تصدير الحزمة باسم جولة']]);
+ if(id==='picture-placeholder'){
+  const layout=b.layouts?.find(l=>l.name==='المعرض'&&l.kind==='picture');
+  const pictures=ss.filter(s=>layout&&s.layout===layout.id&&/^data:image\/jpeg;base64,/.test(s.placeholderImage?.src)).map(s=>s.placeholderImage.src);
+  return result([[!!layout,'تخطيط مشترك بعنصر صورة'],[new Set(pictures).size>=2,'صورتان مختلفتان في شريحتين']]);
+ }
  if(id==='custom-text-layout'){
-  const layout=b.layouts?.find(l=>l.name==='بطاقة'),texts=new Set(ss.filter(s=>layout&&s.layout===layout.id&&filled(s.text)).map(s=>s.text.trim()));
+  const layout=b.layouts?.find(l=>l.name==='بطاقة'&&(!l.kind||l.kind==='text')),texts=new Set(ss.filter(s=>layout&&s.layout===layout.id&&filled(s.text)).map(s=>s.text.trim()));
   return result([[layout?.w===50,'عنصر نص بعرض نصف الشريحة'],[texts.size>=2,'شريحتان بنصين مختلفين تستخدمان التخطيط نفسه']]);
  }
  if(id==='riyadh-art'){
