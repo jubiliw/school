@@ -1,3 +1,4 @@
+import {drawSchedule} from './io-schedule.mjs'
 import {displayDrive} from './maintenance.mjs'
 import {isScan,scanner} from './scanner.mjs'
 import {inventoryForm} from './inventory.mjs'
@@ -9,7 +10,7 @@ import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={...pinTargets,drives:"هذا الكمبيوتر الشخصي",processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={cpu:"محاكاة المعالج",schedule:"جدولة القرص والطابعة",...pinTargets,drives:"هذا الكمبيوتر الشخصي",processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -32,6 +33,9 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   let drawing=[],drawId='',color='#197060',calcValue='0',operand=null,operator=null,fresh=true
   if(Object.hasOwn(exercises,taskId))app='practice'
   let programmer=['binary-sum','hex-place','ascii-so'].includes(taskId);if(programmer)app='calc';
+  let parallelIO=taskId==='parallel-io';
+  if(taskId==='cpu-cycle')app='cpu';
+  if(['serial-io','parallel-io'].includes(taskId))app='schedule';
   if(taskId==='alarm')app='alarm'
   if(['display','restore-display'].includes(taskId))app='settings'
   let questionSet=Object.hasOwn(exercises,taskId)?taskId:'hardware',timer=0,unmounted=false,audioContext=null,lastAlarm=''
@@ -295,12 +299,20 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function settings(body){
     const panel=h('div',undefined,'wm-settings-frame'),nav=h('nav'),form=h('div',undefined,'wm-settings')
-    const sections={network:'الشبكة والإنترنت',security:'التحديث والأمان',mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
+    const sections={firewall:'جدار الحماية',network:'الشبكة والإنترنت',security:'التحديث والأمان',mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
     nav.setAttribute('aria-label','أقسام الإعدادات')
     for(const [key,text] of Object.entries(sections)){const b=btn(text,()=>{securityStep=0;settingsPane=key;render()});if(key===settingsPane)b.setAttribute('aria-current','page');nav.append(b)}
     form.append(h('h3',sections[settingsPane]));panel.append(nav,form);body.append(panel)
     function choice(label,opts,current,change){const l=h('label',label),s=h('select');for(const [value,text] of opts){const o=h('option',text);o.value=value;s.append(o)}s.value=current;s.onchange=()=>change(s.value);l.append(s);form.append(l)}
     function set(settings){if(commit({type:'settings',settings})){render();report('حُفظ الإعداد.')}}
+    if(settingsPane==='firewall'){
+      const options=[];
+      for(const [key,title] of [['privateFirewall','الشبكة الخاصة'],['publicFirewall','الشبكة العامة']]){
+        const toggle=h('input');toggle.type='checkbox';toggle.checked=state.settings[key]===true;
+        const label=h('label',title+' · '+(toggle.checked?'الحماية مفعّلة':'الحماية متوقفة'));label.prepend(toggle);form.append(label);options.push([key,toggle]);
+      }
+      form.append(btn('حفظ إعدادات الحماية',()=>set(Object.fromEntries(options.map(([key,node])=>[key,node.checked])))));
+    }
     if(settingsPane==='network'){
       const path=['مركز الشبكة والمشاركة','تغيير إعدادات المحول','خصائص Ethernet','خصائص TCP/IPv4'];
       if(securityStep>0)form.append(btn('رجوع',()=>{securityStep--;render()}));
@@ -392,7 +404,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function practice(body){
     const qs=h('div',undefined,'wm-settings');const group=h('select');group.setAttribute('aria-label','موضوع التصنيف')
-    for(const [id,name] of [['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء'],['uninstall','إزالة برنامج'],['eject','الإخراج الآمن']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
+    for(const [id,name] of [['von-neumann','معمارية فون نيومان'],['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء'],['uninstall','إزالة برنامج'],['eject','الإخراج الآمن']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
     body.append(group,qs)
     for(const q of exercises[questionSet]){
       const l=h('label',q.label),select=h('select');select.append(h('option','اختر إجابة'));select.firstChild.value=''
@@ -474,6 +486,20 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       if(app==='settings')settings(body)
       if(app==='calc')calculator(body)
       if(app==='alarm')alarm(body)
+      if(app==='cpu'){
+        const cpu=state.cpu||{step:0,memory:[]};
+        body.append(h('p','برنامج الذاكرة: ADD 5 ثم SUB 3. قيمة البدء: 7.'),
+          h('p','سجل التعليمة: '+(cpu.instruction||'—')+' | وحدة التحكم: '+(cpu.decoded||'—')+' | ناتج وحدة الحساب: '+(cpu.result??'—')),
+          h('p','النتائج المحفوظة في الذاكرة: '+(cpu.memory.join('، ')||'—')));
+        for(const [stage,label] of [['decode','فك ترميز التعليمة'],['store','حفظ الناتج'],['fetch','جلب التعليمة'],['execute','تنفيذ العملية']]){
+          const b=btn(label,()=>{if(commit({type:'cpu-step',stage})){report('');render();}});b.disabled=cpu.step>=8;body.append(b);
+        }
+        body.append(btn('إعادة التجربة',()=>{delete state.cpu;onChange(structuredClone(state));render();}));
+      }
+      if(app==='schedule'){
+        body.append(h('h3',parallelIO?'التنفيذ المتداخل':'التنفيذ المتتابع'),btn(parallelIO?'انتقل إلى المتتابع':'انتقل إلى المتداخل',()=>{parallelIO=!parallelIO;render();}));
+        drawSchedule(body,state,parallelIO,(mode,times)=>{state.ioTimes={...state.ioTimes,[mode]:times};onChange(structuredClone(state));},h);
+      }
       if(app==='practice')practice(body)
       if(app==='help'){
         const support=h('section'),p=state.printerHelp||{},stage=p.stage;

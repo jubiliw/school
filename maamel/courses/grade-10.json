@@ -11,6 +11,27 @@
     {
       "term": 1,
       "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "بنية جهاز الحاسب",
+      "start": 26,
+      "end": 34
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "أنظمة التشغيل",
+      "start": 35,
+      "end": 46
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "أساسيات الشبكات",
+      "start": 47,
+      "end": 58
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
       "lesson": "مشروع الوحدة",
       "start": 68,
       "end": 68
@@ -474,6 +495,41 @@
       "program": "logic",
       "task": "or-xor",
       "page": 18
+    },
+    {
+      "program": "windows",
+      "task": "cpu-cycle",
+      "page": 31
+    },
+    {
+      "program": "windows",
+      "task": "von-neumann",
+      "page": 34
+    },
+    {
+      "program": "windows",
+      "task": "serial-io",
+      "page": 42
+    },
+    {
+      "program": "windows",
+      "task": "parallel-io",
+      "page": 43
+    },
+    {
+      "program": "windows",
+      "task": "firewall-profiles",
+      "page": 52
+    },
+    {
+      "program": "gdrive",
+      "task": "create-drive-doc",
+      "page": 75
+    },
+    {
+      "program": "gdrive",
+      "task": "review-drive-link",
+      "page": 76
     }
   ]
 }

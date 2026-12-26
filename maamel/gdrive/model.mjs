@@ -1,4 +1,6 @@
 export const tasks=[
+ {id:'create-drive-doc',page:75,title:'إنشاء مستند في Drive',instructions:'أنشئ مستندًا جديدًا باسم «خطة المجموعة»، واكتب فيه جملة توضّح هدف الفريق. ارجع إلى ملفاتي ثم افتحه لمراجعة النص المحفوظ.'},
+ {id:'review-drive-link',page:76,title:'مراجعة مستند من رابط تدريبي',instructions:'افتح مستند الفريق وامنح الزميل الأول دور معلّق. انسخ الرابط داخل المعمل، وانتقل إلى معاينة الزميل الأول وافتح الرابط وأضف تعليقًا على الخطة.'},
  {id:'drive-upload-download',page:296,title:'رفع مستند وتنزيل نسخة منه',instructions:'أنشئ مجلدًا وارفع داخله مستندًا باستخدام اختيار الملف أو إسقاطه. افتح المستند ونزّل نسخة من الملف الأصلي.'},
  {id:'drive-share-folder',page:300,title:'تحديد دور كل مستلم',instructions:'أنشئ مجلدًا، وشاركه داخل المعمل مع الزميل الأول بدور مشاهد والثاني بدور معلّق. احفظ رسالة توضّح الغرض من المشاركة.'},
  {id:'drive-remove-access',page:304,title:'إزالة الوصول من مستند مشترك',instructions:'افتح ملف خطة الفريق وراجع صلاحياته. أزل وصول الزميل الأول فقط، واحتفظ بدور الزميل الثاني كمحرر.'},
@@ -11,6 +13,7 @@ export function initial(task){
   id:'national-day',name:'G10.S1.2.1_Saudi_Unification_day',shared:true,body:'',author:'المعلم',parent:null,
   access:Object.fromEntries(peers.map(p=>[p,'محرر'])),comments:[],images:[]
  }]:[];
+ if(task==='review-drive-link')files.push({id:'group-plan',name:'خطة المجموعة',body:'نقسّم مهام المشروع بين أعضاء المجموعة.',access:{},parent:null,author:'المالك',comments:[],images:[]});
  if(task==='drive-remove-access')files.push({id:'team-plan',name:'خطة الفريق.txt',body:'خطة عمل الفريق',parent:null,access:{[peers[0]]:'محرر',[peers[1]]:'محرر'},author:'المالك',comments:[],images:[]});
  return {folders:[],files};
 }
@@ -22,6 +25,15 @@ export function permission(s,item,user){
 }
 export function grade(s,id){
  const files=Array.isArray(s?.files)?s.files:[],folders=Array.isArray(s?.folders)?s.folders:[];
+ if(id==='create-drive-doc'){
+  const file=files.find(f=>f.name==='خطة المجموعة'&&f.native);
+  return {score:file?.body?.trim()?100:file?50:0,feedback:'تحقق من اسم المستند والنص المحفوظ فيه.'};
+ }
+ if(id==='review-drive-link'){
+  const f=files.find(f=>f.id==='group-plan');
+  const checks=[f?.access?.[peers[0]]==='معلّق',f?.linkVisits?.includes(peers[0]),f?.comments?.some(c=>c.author===peers[0]&&c.text.trim())];
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'تحقق من صلاحية التعليق وفتح الرابط وإضافة تعليق.'};
+ }
  if(id==='drive-remove-access'){
   const item=files.find(f=>f.id==='team-plan');
   return {score:item&&!permission(s,item,peers[0])&&permission(s,item,peers[1])==='محرر'?100:0,feedback:'راجع الوصول الفعلي للزميلين بعد التعديل.'};

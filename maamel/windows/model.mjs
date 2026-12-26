@@ -1,3 +1,4 @@
+import {schedule} from './io-schedule.mjs'
 import {fileBytes} from './archive.mjs'
 import {isScan} from './scanner.mjs'
 import {recordRow,tableComplete} from './inventory.mjs'
@@ -21,6 +22,11 @@ const prompts = {
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
 export const tasks = [
+  {id:'firewall-profiles',title:'التحقق من جدار الحماية',page:52,instructions:'افتح جدار الحماية في إعدادات النظام التدريبي. تحقّق من حالة الشبكتين العامة والخاصة وفعّل الحماية لكلتيهما ثم احفظ الإعدادات.'},
+  {id:'cpu-cycle',title:'دورة جلب التعليمة وتنفيذها',page:31,instructions:'افتح محاكاة المعالج. نفّذ تعليمة الجمع ثم تعليمة الطرح باختيار مراحل الدورة بالترتيب. تابع سجل التعليمة وقيمة الناتج المكتوبة في الذاكرة.'},
+  {id:'von-neumann',title:'تصنيف مكونات معمارية فون نيومان',page:34,instructions:'صنّف وحدتي المعالج وأجهزة التخزين والإدخال والإخراج في مجموعاتها الأربع.'},
+  {id:'serial-io',title:'جدولة القراءة والطباعة بالتتابع',page:42,instructions:'في محاكي الجدولة اختر التنفيذ المتتابع. حدّد متى يبدأ القرص والطابعة لكل برنامج، على أن ينتهي البرنامج قبل بدء التالي. اعرض المخطط الزمني وراجعه.'},
+  {id:'parallel-io',title:'تشغيل القرص والطابعة بالتوازي',page:43,instructions:'اختر التنفيذ المتداخل. ابدأ قراءة الملف التالي فور فراغ القرص، وابدأ طباعة الملف المقروء عند فراغ الطابعة. ارسم الجدول وحدّد متى تنتهي البرامج الأربعة.'},
   {id:'binary-sum',title:'التحويل بين الثنائي والعشري',page:20,instructions:'في وضع المبرمج بالآلة الحاسبة أدخل 10101010 بالثنائي وتوقّع قيمته بالعشري. أضف 85 إلى الناتج ثم حوّل المجموع من العشري إلى الثنائي. تحقّق من كل تحويل.'},
   {id:'hex-place',title:'التحويل من وإلى الستة عشري',page:22,instructions:'احسب قيمة 2A13 بالعشري باستخدام المنازل. تحقق من توقعك في حاسبة المبرمج، ثم حوّل 1234 من العشري إلى الستة عشري.'},
   {id:'ascii-so',title:'التحقق من ترميز S وO',page:23,instructions:'ابحث عن القيم العشرية للحرفين S وO في جدول ASCII. باستخدام حاسبة المبرمج، تحقق من تمثيل كل قيمة بالنظامين الثنائي والستة عشري.'},
@@ -172,7 +178,16 @@ export function convertedNumber(value,base){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='convert-number'){
+  if(type==='cpu-step'){
+    const cpu=s.cpu||={step:0,memory:[]};
+    if(cpu.step>=8||op.stage!==['fetch','decode','execute','store'][cpu.step%4])err('راجع المرحلة التالية في دورة التعليمة.');
+    const second=cpu.step>=4;
+    if(op.stage==='fetch'){cpu.instruction=second?'SUB 3':'ADD 5';delete cpu.decoded;delete cpu.result;}
+    if(op.stage==='decode')cpu.decoded=second?'طرح':'جمع';
+    if(op.stage==='execute')cpu.result=second?cpu.memory[0]-3:7+5;
+    if(op.stage==='store')cpu.memory.push(cpu.result);
+    cpu.step++;
+  }else if(type==='convert-number'){
     const number=convertedNumber(op.value,op.from),answer=convertedNumber(op.answer,op.to);
     if(number===null||answer===null||op.from===op.to)err('تحقق من الرقم والأساس والتوقع.');
     s.conversions=[...(s.conversions||[]),{from:op.from,to:op.to,number,correct:number===answer}].slice(-48);
@@ -295,7 +310,14 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(['binary-sum','hex-place','ascii-so'].includes(task)){
+  if(task==='firewall-profiles'){
+    add('حماية الشبكة العامة',s.settings.publicFirewall===true);add('حماية الشبكة الخاصة',s.settings.privateFirewall===true);
+  }else if(task==='cpu-cycle'){
+    add('حفظ ناتج الجمع',s.cpu?.memory?.[0]===12);add('حفظ ناتج الطرح',s.cpu?.memory?.[1]===9&&s.cpu?.step===8);
+  }else if(task==='serial-io'||task==='parallel-io'){
+    const parallel=task==='parallel-io',times=s.ioTimes?.[parallel?'parallel':'serial'];
+    for(const [i,r] of schedule(parallel).entries())add('جدولة البرنامج P'+(i+1),times?.[i]?.disk===r.disk&&times[i].printer===r.printer);
+  }else if(['binary-sum','hex-place','ascii-so'].includes(task)){
     const targets=task==='binary-sum'?[[2,10,170],[10,2,255]]:task==='hex-place'?[[16,10,10771],[10,16,1234]]:[[10,2,83],[10,16,83],[10,2,79],[10,16,79]];
     for(const [from,to,number] of targets)add('تحويل '+number.toString(from).toUpperCase()+' من أساس '+from+' إلى '+to,s.conversions?.some(r=>r.from===from&&r.to===to&&r.number===number&&r.correct));
   }else if(task==='optimize-drive'){
