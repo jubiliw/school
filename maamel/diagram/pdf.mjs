@@ -9,7 +9,7 @@ export function projectCopy(p){
   return {id:n.id,type:n.type,label:n.label,x:Math.min(880,Math.max(80,n.x)),y:Math.min(605,Math.max(35,n.y)),color:n.color,font:['Tahoma','Helvetica','Arial','serif'].includes(n.font)?n.font:'sans-serif',size:[12,14,18,24,32].includes(n.size)?n.size:14,bold:n.bold===true};
  });
  const ids=new Set(nodes.map(n=>n.id));if(ids.size!==nodes.length)throw Error('شكل مكرر');
- const edges=p.edges.map(({from,to})=>{if(!ids.has(from)||!ids.has(to)||from===to)throw Error('سهم غير صالح');return {from,to};});
+ const edges=p.edges.map(({from,to,kind,label})=>{if(!ids.has(from)||!ids.has(to)||from===to||(kind!==undefined&&!['forward','both','line'].includes(kind))||(label!==undefined&&!validText(label,80)))throw Error('سهم غير صالح');return {from,to,...(kind&&kind!=='forward'?{kind}:{}),...(label?{label}:{})};});
  return {name:p.name,nodes,edges};
 }
 export function diagramPDF(project,jpeg){

@@ -205,6 +205,26 @@
       "program": "gantt",
       "task": "print-project",
       "page": 49
+    },
+    {
+      "program": "diagram",
+      "task": "save-maintenance",
+      "page": 78
+    },
+    {
+      "program": "diagram",
+      "task": "color-start",
+      "page": 79
+    },
+    {
+      "program": "diagram",
+      "task": "connector-types",
+      "page": 82
+    },
+    {
+      "program": "diagram",
+      "task": "decision-paths",
+      "page": 85
     }
   ]
 }

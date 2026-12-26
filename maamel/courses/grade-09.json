@@ -843,6 +843,21 @@
       "program": "vex",
       "task": "annotated-drive",
       "page": 386
+    },
+    {
+      "program": "vex",
+      "task": "castle-stop",
+      "page": 382
+    },
+    {
+      "program": "vex",
+      "task": "castle-brake",
+      "page": 383
+    },
+    {
+      "program": "vex",
+      "task": "disk-pickup",
+      "page": 398
     }
   ]
 }

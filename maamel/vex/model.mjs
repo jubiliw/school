@@ -3,6 +3,9 @@ import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['castle-stop','التوقف أمام القلعة',382,'استخدم ساحة القلعة التدريبية. اقرأ المسافة إلى العائق وكرّر القياس والحركة حتى يتبقى 50 مم أو أقل. أوقف الروبوت قبل ملامسة العائق.'],
+ ['castle-brake','تباطؤ يتناسب مع المسافة',383,'في ساحة القلعة اقرأ المسافة بالمليمتر وداخل الحلقة اضبط السرعة على قيمة المسافة مقسومة على 6. توقف عندما تصبح المسافة 50 مم أو أقل.'],
+ ['disk-pickup','نقل القرص بالمغناطيس',398,'اختر متاهة القرص. تقدّم حتى تكتشف العين السفلية القرص، ثم فعّل المغناطيس وارجع بالقرص إلى نقطة البداية وحرره.'],
  ['distance-monitor','مراقبة المسافة الأمامية بوحدتين',380,'على شبكة الخريطة اقرأ المسافة إلى الحائط في متغير بالمليمتر واطبعه، ثم اقرأها في متغير بالبوصة واطبعه من الموضع نفسه. تقدّم 200 مم ثم أعد القياس بالمليمتر ولاحظ الفرق.'],
  ['distance-stop','إيقاف الحركة بحسب قراءة المسافة',380,'على شبكة الخريطة اقرأ المسافة الأمامية، ثم كرّر القيادة بخطوات 20 مم وتحديث قراءة المتغير حتى تقل المسافة عن 100 مم. اطبع القراءة النهائية.'],
  ['annotated-drive','شرح أمر القيادة بتعليق',386,'على شبكة الخريطة ضع تعليقًا يشرح التقدم مسافة 200 مم، ثم أضف أمر القيادة المطابق بعده وشغّل البرنامج.'],
@@ -48,6 +51,7 @@ export const tasks=[
  ['rectangle','رسم مستطيل على قماش الفن',342,'اختر قماش الفن وأنزل القلم وارسم مستطيلاً. تأكد من أن كل ضلعين متقابلين متساويان.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 export const commands={
+ untilUnder:['قد حتى ترصد العين السفلية القرص'],magnetOn:['التقط القرص بالمغناطيس'],magnetOff:['حرّر القرص'],
  untilDisk:['قد حتى ترصد العين الأمامية القرص الأخضر'],wait:['انتظر (ثوانٍ)',2],
  driveContact:['قد حتى الاصطدام أو علامة خضراء'],ifBumper:['إذا ضُغط مستشعر الاصطدام الأمامي'],ifGreen:['إذا رأت العين السفلية اللون الأخضر'],stop:['توقف عن التشغيل'],
  comment:['تعليق',''],distance:['اقرأ المسافة الأمامية بالمليمتر في متغير'],distanceInches:['اقرأ المسافة الأمامية بالبوصة في متغير'],ifNear:['إذا كانت المسافة الأمامية أقل من (مم)',200],ifFront:['إذا رأت العين الأمامية الحائط'],printBit:['اطبع قيمة العين السفلية'],
@@ -62,7 +66,8 @@ export const commands={
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
  const start=s?.field==='art'?0:-900;
- let [x,y]=s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:s?.field==='disk'?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
+ let [x,y]=s?.field==='tower'?[0,-450]:s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:s?.field==='disk'?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
+ let diskX=0,diskY=200,carrying=false;
  let headingOffset=0,rotationOffset=0;
  const headingReading=()=>((angle+headingOffset)%360+360)%360;
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
@@ -144,15 +149,27 @@ export function execute(s){
   if(op==='end'){const loop=loops.at(-1);if(loop.condition!==undefined){pc=loop.condition;loops.pop();}else if(--loop.n)pc=loop.pc;else loops.pop()}
   if(op==='resetHeading'||op==='resetRotation')trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});
   if(op==='wait'){if(v<0||v>10){error='مدة الانتظار من صفر إلى عشر ثوانٍ';break;}trace.push({op,v,from:[x,y],to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,ink:null});}
-  if(['untilDisk','driveContact','drive','back','left','right','heading','untilX','untilY'].includes(op)){
+  if(op==='magnetOn'||op==='magnetOff'){
+   if(s.field!=='disk'){error='اختر ساحة القرص';break;}
+   if(op==='magnetOn'&&Math.hypot(x-diskX,y-diskY)>35){error='القرص خارج مدى المغناطيس';break;}
+   if(op==='magnetOff'&&!carrying){error='المغناطيس لا يحمل قرصًا';break;}
+   carrying=op==='magnetOn';diskX=x;diskY=y;
+   readings.push({op,x,y});trace.push({op,from:[x,y],to:[x,y],angle,speed,turnSpeed,disk:[diskX,diskY]});
+  }
+  if(['untilUnder','untilDisk','driveContact','drive','back','left','right','heading','untilX','untilY'].includes(op)){
    const from=[x,y],a=angle*Math.PI/180;
    bumper=false;
-   if(op==='untilDisk'){
+   if(op==='untilUnder'){
+    if(s.field!=='disk'||carrying){error='يلزم قرص حر في الساحة';break;}
+    const dx=diskX-x,dy=diskY-y,along=dx*Math.sin(a)+dy*Math.cos(a),across=dx*Math.cos(a)-dy*Math.sin(a);
+    if(along<0||Math.abs(across)>35){error='القرص خارج مسار العين السفلية';break;}
+    v=along;x+=v*Math.sin(a);y+=v*Math.cos(a);readings.push({op,x,y});
+   }else if(op==='untilDisk'){
     if(s.field!=='disk'){error='اختر ملعب متاهة القرص';break;}
     const limit=Math.max(0,distance(s.field,x,y,angle)-85);
     let travel=0,detected=false;
     do{
-     const dx=-x,dy=200-y,forward=dx*Math.sin(a)+dy*Math.cos(a),side=dx*Math.cos(a)-dy*Math.sin(a);
+     const dx=diskX-x,dy=diskY-y,forward=dx*Math.sin(a)+dy*Math.cos(a),side=dx*Math.cos(a)-dy*Math.sin(a);
      if(forward>=0&&forward<=180&&Math.abs(side)<=65){detected=true;break;}
      if(travel>=limit)break;
      const step=Math.min(5,limit-travel);travel+=step;x+=step*Math.sin(a);y+=step*Math.cos(a);
@@ -176,7 +193,10 @@ export function execute(s){
    else angle=op==='heading'?v:angle+(op==='right'?v:-v);
    if(Math.max(Math.abs(x),Math.abs(y))>1000.01){error='وصل الروبوت إلى حدود الساحة';break}
    if(s.field==='maze'&&['drive','back','untilX','untilY'].includes(op)&&crossesWall(from,[x,y])){[x,y]=from;error='يصطدم المسار بجدار المتاهة';break;}
-   trace.push({op,v,from,to:[x,y],angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,width,ink:pen?color:null});
+   const travel=Math.hypot(x-from[0],y-from[1]);
+   if(s.field==='tower'&&travel>0&&distance('tower',...from,Math.atan2(x-from[0],y-from[1])*180/Math.PI)<=travel){error='لامس الروبوت جدار القلعة';break;}
+   if(carrying){diskX=x;diskY=y;}
+   trace.push({op,v,from,to:[x,y],...(s.field==='disk'?{disk:[diskX,diskY]}:{}),angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,width,ink:pen?color:null});
   }
  }
  return {trace,messages,readings,changes,error,x,y,angle,variables:Object.fromEntries(variables)};
@@ -190,6 +210,18 @@ export function grade(s,task){
   const [mm,inch,again]=readings.filter(r=>r.op==='distance'||r.op==='distanceInches');
   const pair=mm?.op==='distance'&&inch?.op==='distanceInches'&&close(mm.x,inch.x)&&close(mm.y,inch.y)&&close(mm.angle,inch.angle);
   return result([[s.field==='grid'&&pair,'قياس الموضع نفسه بالوحدتين'],[pair&&messages[0]===String(Math.round(mm.mm))&&messages[1]===String(Number((inch.mm/25.4).toFixed(2))),'طباعة القيم المقيسة'],[again?.op==='distance'&&pair&&close(mm.mm-again.mm,200)&&messages[2]===String(Math.round(again.mm)),'قياس المسافة بعد التقدم']]);
+ }
+ if(id==='castle-stop'||id==='castle-brake'){
+  const last=moves.at(-1),samples=readings.filter(r=>r.op==='distance');
+  const finish=last&&distance('tower',...last.to,last.angle);
+  const approach=s.field==='tower'&&last&&Math.abs(last.to[0])<=120&&last.to[1]<0&&last.angle%360===0&&finish>0&&finish<=50;
+  const checks=[[s.field==='tower'&&samples.length>=2&&new Set(samples.map(r=>r.mm)).size>=2,'تحديث قراءة المسافة أثناء الحركة'],[approach,'التوقف قبل القلعة ضمن 50 مم']];
+  if(id==='castle-brake')checks.push([moves.length>=2&&new Set(moves.map(m=>m.speed)).size>=2&&moves.every(m=>close(m.speed,distance('tower',...m.from,m.angle)/6)),'تغيير السرعة بالتناسب مع المسافة']);
+  return result(checks);
+ }
+ if(id==='disk-pickup'){
+  const at=trace.findIndex(m=>m.op==='untilUnder'),on=trace.findIndex(m=>m.op==='magnetOn'),off=trace.findIndex(m=>m.op==='magnetOff');
+  return result([[s.field==='disk'&&at>=0,'اكتشاف القرص بالعين السفلية'],[at>=0&&on>at,'التقاط القرص بعد اكتشافه'],[on>=0&&off>on&&Math.hypot(trace[off].to[0],trace[off].to[1]+800)<=80,'تحرير القرص عند نقطة الانطلاق']]);
  }
  if(id==='distance-stop'){
   const samples=readings.filter(r=>r.op==='distance'),last=samples.at(-1);

@@ -1,3 +1,4 @@
+import {drawMemory} from './memory-map.mjs'
 import {drawSchedule} from './io-schedule.mjs'
 import {displayDrive} from './maintenance.mjs'
 import {isScan,scanner} from './scanner.mjs'
@@ -10,7 +11,7 @@ import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={cpu:"محاكاة المعالج",schedule:"جدولة القرص والطابعة",...pinTargets,drives:"هذا الكمبيوتر الشخصي",processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={memory:'تعيين عناوين الذاكرة',cpu:"محاكاة المعالج",schedule:"جدولة القرص والطابعة",...pinTargets,drives:"هذا الكمبيوتر الشخصي",processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -34,6 +35,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   if(Object.hasOwn(exercises,taskId))app='practice'
   let programmer=['binary-sum','hex-place','ascii-so'].includes(taskId);if(programmer)app='calc';
   let parallelIO=taskId==='parallel-io';
+  if(taskId==='memory-map')app='memory';
   if(taskId==='cpu-cycle')app='cpu';
   if(['serial-io','parallel-io'].includes(taskId))app='schedule';
   if(taskId==='alarm')app='alarm'
@@ -496,6 +498,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         }
         body.append(btn('إعادة التجربة',()=>{delete state.cpu;onChange(structuredClone(state));render();}));
       }
+      if(app==='memory')drawMemory(body,state.memoryMap,rows=>{state.memoryMap=rows;onChange(structuredClone(state));},h);
       if(app==='schedule'){
         body.append(h('h3',parallelIO?'التنفيذ المتداخل':'التنفيذ المتتابع'),btn(parallelIO?'انتقل إلى المتتابع':'انتقل إلى المتداخل',()=>{parallelIO=!parallelIO;render();}));
         drawSchedule(body,state,parallelIO,(mode,times)=>{state.ioTimes={...state.ioTimes,[mode]:times};onChange(structuredClone(state));},h);

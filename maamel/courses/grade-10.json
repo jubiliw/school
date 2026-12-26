@@ -605,6 +605,16 @@
       "program": "cloud",
       "task": "share-file",
       "page": 74
+    },
+    {
+      "program": "windows",
+      "task": "memory-map",
+      "page": 45
+    },
+    {
+      "program": "windows",
+      "task": "directory-tree",
+      "page": 46
     }
   ]
 }

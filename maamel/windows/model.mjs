@@ -1,3 +1,4 @@
+import {validMapping} from './memory-map.mjs'
 import {schedule} from './io-schedule.mjs'
 import {fileBytes} from './archive.mjs'
 import {isScan} from './scanner.mjs'
@@ -25,6 +26,8 @@ export const tasks = [
   {id:'firewall-profiles',title:'التحقق من جدار الحماية',page:52,instructions:'افتح جدار الحماية في إعدادات النظام التدريبي. تحقّق من حالة الشبكتين العامة والخاصة وفعّل الحماية لكلتيهما ثم احفظ الإعدادات.'},
   {id:'cpu-cycle',title:'دورة جلب التعليمة وتنفيذها',page:31,instructions:'افتح محاكاة المعالج. نفّذ تعليمة الجمع ثم تعليمة الطرح باختيار مراحل الدورة بالترتيب. تابع سجل التعليمة وقيمة الناتج المكتوبة في الذاكرة.'},
   {id:'von-neumann',title:'تصنيف مكونات معمارية فون نيومان',page:34,instructions:'صنّف وحدتي المعالج وأجهزة التخزين والإدخال والإخراج في مجموعاتها الأربع.'},
+  {id:'memory-map',title:'تعيين العناوين المنطقية',page:45,instructions:'أكمل جدول الذاكرة بتعيين موقع متاح مستقل لكل عنوان من LA 1 إلى LA 9. التعيين الأول LA 0 ← PA 124 جاهز.'},
+  {id:'directory-tree',title:'إعادة بناء شجرة المجلدات',page:46,instructions:'أنشئ داخل المستندات مجلد G وبداخله N وQ وC. ضع B وH داخل Q، وضع D وF داخل C. اترك N وD بلا مجلدات فرعية.'},
   {id:'serial-io',title:'جدولة القراءة والطباعة بالتتابع',page:42,instructions:'في محاكي الجدولة اختر التنفيذ المتتابع. حدّد متى يبدأ القرص والطابعة لكل برنامج، على أن ينتهي البرنامج قبل بدء التالي. اعرض المخطط الزمني وراجعه.'},
   {id:'parallel-io',title:'تشغيل القرص والطابعة بالتوازي',page:43,instructions:'اختر التنفيذ المتداخل. ابدأ قراءة الملف التالي فور فراغ القرص، وابدأ طباعة الملف المقروء عند فراغ الطابعة. ارسم الجدول وحدّد متى تنتهي البرامج الأربعة.'},
   {id:'binary-sum',title:'التحويل بين الثنائي والعشري',page:20,instructions:'في وضع المبرمج بالآلة الحاسبة أدخل 10101010 بالثنائي وتوقّع قيمته بالعشري. أضف 85 إلى الناتج ثم حوّل المجموع من العشري إلى الثنائي. تحقّق من كل تحويل.'},
@@ -310,7 +313,15 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='firewall-profiles'){
+  if(task==='memory-map'){
+    const map=Array.isArray(s.memoryMap)?[124,...s.memoryMap.slice(1,10)]:[124];
+    for(let i=1;i<10;i++)add('عنوان مستقل لـ LA '+i,validMapping(map,i));
+  }else if(task==='directory-tree'){
+    const root=sub('docs','G'),q=root&&sub(root,'Q'),c=root&&sub(root,'C'),n=root&&sub(root,'N'),d=c&&sub(c,'D');
+    add('المجلد G داخل المستندات',root);add('فروع G الثلاثة',q&&c&&n);
+    add('فرعا Q',q&&sub(q,'B')&&sub(q,'H'));add('فرعا C',d&&sub(c,'F'));
+    add('N وD بلا مجلدات فرعية',n&&d&&[n,d].every(id=>!children(s,id).some(node=>node.kind==='folder')));
+  }else if(task==='firewall-profiles'){
     add('حماية الشبكة العامة',s.settings.publicFirewall===true);add('حماية الشبكة الخاصة',s.settings.privateFirewall===true);
   }else if(task==='cpu-cycle'){
     add('حفظ ناتج الجمع',s.cpu?.memory?.[0]===12);add('حفظ ناتج الطرح',s.cpu?.memory?.[1]===9&&s.cpu?.step===8);
