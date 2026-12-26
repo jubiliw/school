@@ -4,6 +4,7 @@ import {result} from '../office-common/model.mjs';
 export const tasks=[
  {id:'greeting-button',page:279,title:'تغيير التحية من زر',instructions:'ضع فقرة بمعرّف p_id ونص أولي، ثم أنشئ زرًا يستدعي دالة تغيّر نص الفقرة إلى «صباح الخير».'},
  {id:'time-greeting',page:282,title:'تحية تتغير بحسب الساعة',instructions:'اربط ملف JavaScript خارجيًا. اقرأ الساعة من Date واعرض تحية مختلفة للصباح وبعد الظهر والمساء في عنصر بمعرّف greeting.'},
+ {id:'menu-breakpoint',page:288,title:'اختبار القائمة عند حد 700 بكسل',instructions:'ضع رابطين على الأقل داخل menu وزرًا بالفئة icon. افحص ظهور الروابط عند 701 بكسل، ثم عند 700 بكسل قبل فتح القائمة وبعد فتحها بإضافة الفئة responsive.'},
  {id:'toggle-nav',page:285,title:'فتح قائمة التنقل وإغلاقها',instructions:'أنشئ قائمة بمعرّف menu وزرًا لتبديل فئة responsive. أضف تنسيقًا لهذه الفئة يغيّر عرض القائمة، ثم جرّب الضغط مرتين.'},
  {id:'verify-school-news',page:315,title:'اختبار صور النشرة المدرسية على الهاتف',instructions:'افتح الصفحة الرئيسية للنشرة وفيها صورة من مجلد images. قِس الصور في معاينتين بعرضين مختلفين للهاتف وتحقق من أن الصور تبقى داخل الصفحة، ثم دوّن النتيجة.'},
  {id:'newsletter-devices',page:314,title:'مقارنة صور النشرة على هاتفين',instructions:'ضع في نشرتك صورة ترويسة وصورة تتغير مع حجم الخلية. اختر عرضين مختلفين للهاتف وقِس الصور بعد كل معاينة، ثم اكتب ما لاحظته عن الفرق.'},
@@ -99,6 +100,10 @@ export async function grade(state,id){
  if(id==='football-resources'){
   const external=menu.filter(a=>a.text.trim()&&a.target.toLowerCase()==='_blank');
   return result([[menu.some(a=>/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(a.href)&&a.text.trim()),'رابط بريد تدريبي'],...['fifa.com','uefa.com'].map(host=>[external.some(a=>{try{const u=new URL(a.href);return u.protocol==='https:'&&[host,'www.'+host].includes(u.hostname);}catch{return false;}}),host])]);
+ }
+ if(id==='menu-breakpoint'){
+  const rows=state.menuReadings?.[current]||[];
+  return result([[rows.some(r=>r.width===701&&!r.icon&&r.total>=2&&r.shown===r.total),'روابط ظاهرة وزر مخفي عند 701 بكسل'],[rows.some(r=>r.width===700&&!r.open&&r.icon&&r.total>=2&&!r.shown),'قائمة مطوية عند 700 بكسل'],[rows.some(r=>r.width===700&&r.open&&r.icon&&r.total>=2&&r.shown===r.total),'ظهور الروابط بعد فتح القائمة']]);
  }
  if(id==='time-greeting'){
   const source=tags.script.filter(e=>e.src).map(e=>files[resolveFile(current||'',e.src)]).filter(x=>typeof x==='string');

@@ -11,7 +11,7 @@ export function mount(host,state,change,lang){
  source.oninput=name.oninput=sync;
  let previewWidth='';
  if(html){const select=document.createElement('select');select.setAttribute('aria-label','عرض معاينة الموقع');
-  for(const [w,label] of [['','عرض مساحة العمل'],['320','هاتف 320px'],['375','هاتف 375px'],['430','هاتف 430px'],['500','500px'],['768','لوحي 768px'],['1024','حاسب 1024px']])select.add(new Option(label,w));
+  for(const [w,label] of [['','عرض مساحة العمل'],['320','هاتف 320px'],['375','هاتف 375px'],['430','هاتف 430px'],['500','500px'],['700','700px'],['701','701px'],['768','لوحي 768px'],['1024','حاسب 1024px']])select.add(new Option(label,w));
   select.onchange=()=>{previewWidth=select.value;run();};host.querySelector('header').append(select);result.style.overflowX='auto';}
  if(html){
   const panel=document.createElement('details'),summary=document.createElement('summary'),measure=document.createElement('button'),log=document.createElement('output'),response=document.createElement('textarea');
@@ -27,6 +27,22 @@ export function mount(host,state,change,lang){
   };
   response.oninput=()=>{state.imageConclusion=response.value;sync();};
   panel.append(summary,measure,log,response);host.querySelector('header').after(panel);show();
+ }
+ if(html){
+  const measure=document.createElement('button'),status=document.createElement('output');
+  measure.textContent='فحص ظهور روابط القائمة';
+  measure.onclick=()=>{
+   const doc=frame?.contentDocument,menu=doc?.querySelector('.menu'),icon=menu?.querySelector('.icon');
+   if(!icon){status.textContent='أضف قائمة menu وعنصر icon ثم اعرض الصفحة.';return;}
+   const visible=node=>Array.from(node.getClientRects()).some(rect=>rect.width>0&&rect.height>0)&&doc.defaultView.getComputedStyle(node).visibility==='visible';
+   const links=[...menu.querySelectorAll('a')].filter(a=>!a.closest('.icon')&&a.textContent.trim());
+   const width=doc.defaultView.innerWidth,shown=links.filter(visible).length;
+   const reading={width,total:links.length,shown,icon:visible(icon),open:menu.classList.contains('responsive')};
+   const page=doc.title;
+   state.menuReadings={...state.menuReadings,[page]:[...(state.menuReadings?.[page]||[]).filter(r=>r.width!==width||r.open!==reading.open),reading].slice(-8)};
+   sync();status.textContent=width+'px — الروابط الظاهرة '+shown+' من '+links.length+'، زر القائمة '+(reading.icon?'ظاهر':'مخفي');
+  };
+  host.querySelector('header').append(measure,status);
  }
  if(html)projectTools(host.querySelector('header'),()=>state,patch=>{state={...state,...patch};sync();},(key,value)=>{source.value=value;name.value=key;sync();run();});
  let refreshTexts=()=>{};
