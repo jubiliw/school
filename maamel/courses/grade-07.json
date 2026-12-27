@@ -621,6 +621,11 @@
       "program": "web",
       "task": "internet-terms",
       "page": 189
+    },
+    {
+      "program": "web",
+      "task": "image-license",
+      "page": 188
     }
   ]
 }

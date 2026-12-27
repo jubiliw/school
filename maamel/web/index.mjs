@@ -1,3 +1,4 @@
+import {drawImageSearch,imageURL} from './image-search.mjs';
 import {drawTranslator,translatorURL} from './translator.mjs';
 import {drawShop,shopURL} from './shop.mjs';
 import {calculate,translate,exercises,vocabulary} from './search-tools.mjs';
@@ -77,6 +78,7 @@ export function mount(host,state,onChange,task){
   }
  }
  function draw(){privacySettings();drawFavorites();drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
+ if(url===imageURL){drawImageSearch(article,s.imageSearch||{},imageSearch=>{change({...s,imageSearch});draw();});return;}
  if(url===geoURL){
   txt('h3','استكشاف المنصة الجيومكانية الوطنية');
   const link=txt('a','فتح المنصة الرسمية في تبويب مستقل');link.href=geoURL;link.target='_blank';link.rel='noopener noreferrer';
@@ -93,7 +95,7 @@ export function mount(host,state,onChange,task){
  }
  if(url===translatorURL){drawTranslator(article,{...s.translator},translator=>change({...s,translator}));return;}
  if(url.startsWith(shopURL)){drawShop(article,url,s.shop||{},next=>{change({...s,shop:next});draw();},go);return;}
- if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');if(!q)btn(article,'استكشاف المنصة الجيومكانية',()=>go(geoURL));if(!q)btn(article,'فتح المترجم التدريبي',()=>go(translatorURL));if(!q)btn(article,'فتح المتجر التدريبي',()=>go(shopURL));const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;
+ if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');if(!q)btn(article,'بحث الصور التدريبية',()=>go(imageURL));if(!q)btn(article,'استكشاف المنصة الجيومكانية',()=>go(geoURL));if(!q)btn(article,'فتح المترجم التدريبي',()=>go(translatorURL));if(!q)btn(article,'فتح المتجر التدريبي',()=>go(shopURL));const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;
  const suggestions=document.createElement('datalist');suggestions.id='wb-search-suggestions';input.setAttribute('list',suggestions.id);
  input.oninput=()=>{suggestions.replaceChildren();for(const item of search(input.value).slice(0,8))suggestions.append(new Option(item.title));};
  f.append(input,suggestions);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){
