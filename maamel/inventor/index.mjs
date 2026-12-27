@@ -38,7 +38,11 @@ export function mount(host,input,change){
      const mic=button('استخدام ميكروفون الجهاز',()=>{stopListening();try{const rec=new Engine();recognition=rec;rec.processLocally=true;rec.lang=/[؀-ۿ]/.test(rule.question)?'ar-SA':'en-US';rec.onresult=e=>respond(e.results[0][0].transcript);rec.onerror=()=>{msg.append(el('p','تعذر التعرف المحلي. اكتب عبارة الاختبار.'));};rec.onend=()=>{recognition=null;};rec.start();}catch{msg.append(el('p','تعذر تشغيل الميكروفون المحلي'));}});msg.append(mic);
     }return;
    }
-   const target=destination(p,scr.id,widget.id,choice);if(target)go(target.id);}
+   const target=destination(p,scr.id,widget.id,choice);if(!target&&widget.type==='picker'){draw();return;}
+   if(target){
+    p.lastTransition={from:scr.id,source:widget.id,choice,to:target.id};
+    save();go(target.id);
+   }}
   function addWidget(type,parent=''){const w={id:crypto.randomUUID(),type,text:types[type],items:[]};if(!isContainer(w)&&parent)w.parent=parent;scr.components.push(w);selected=w.id;save();draw();}
   function dropZone(n,parent){n.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-maamel-widget'))e.preventDefault();};n.ondrop=e=>{const type=e.dataTransfer.getData('application/x-maamel-widget');if(!Object.hasOwn(types,type))return;e.preventDefault();e.stopPropagation();addWidget(type,parent);};}
   function phone(edit){const ph=el('div',null,'phone');if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(scr.background))ph.style.backgroundImage='url('+scr.background+')';ph.append(el('strong',scr.title||scr.name));if(edit)dropZone(ph,'');ph.style.justifyContent=scr.alignY||'start';ph.style.alignItems=scr.alignX||'stretch';
@@ -56,10 +60,18 @@ export function mount(host,input,change){
     else if(widget.type==='label')n=el('p',widget.text);
     else n=field(widget.text,select(widget.text,[['','اختر'],...pickerItems(p,widget,globals).map(v=>[v,v])],v=>fire(widget,v)));
     if(edit&&widget===c)n.style.outline='2px solid #067e75';if(['button','image'].includes(widget.type)&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(widget.image||'')){const pic=el('img');pic.src=widget.image;pic.alt=widget.alt||widget.text||'صورة';pic.style.cssText='max-width:100%;object-fit:contain';pic.width=widget.width||120;pic.height=widget.height||100;n.prepend(pic);}
-    if(widget.bold)n.style.fontWeight='bold';if(widget.bg)n.style.backgroundColor=widget.bg;if(widget.ink)n.style.color=widget.ink;(containers.get(widget.parent)||ph).append(n);
+    if(widget.textAlign)n.style.textAlign=widget.textAlign;if(widget.bold)n.style.fontWeight='bold';if(widget.bg)n.style.backgroundColor=widget.bg;if(widget.ink)n.style.color=widget.ink;(containers.get(widget.parent)||ph).append(n);
    }return ph;
   }
-  if(tab==='run'){body.append(phone(false));if(history.length)body.append(button('رجوع',()=>{running=history.pop();draw();}));return;}
+  if(tab==='run'){body.append(phone(false));
+   if(globals.size){
+    const snapshot=el('details');snapshot.append(el('summary','قيم المتغيرات أثناء التشغيل'));
+    for(const variable of p.variables||[]){
+     const value=globals.get(variable.id);snapshot.append(el('p',variable.name+' = '+JSON.stringify(value)));
+    }
+    body.append(snapshot);
+   }
+   if(history.length)body.append(button('رجوع',()=>{running=history.pop();draw();}));return;}
   if(tab==='blocks'){
    const vars=p.variables??=[];const newName=el('input'),kind=select('نوع القيمة',[['text','نص'],['list','قائمة']],()=>{}),value=el('textarea');
    body.append(field('اسم المتغير العام',newName),field('نوع القيمة الابتدائية',kind),field('القيمة، كل عنصر قائمة في سطر',value),button('تهيئة متغير عام',()=>{const name=newName.value.trim();if(!name||vars.some(v=>v.name===name)){msg.textContent='أدخل اسم متغير مميزًا';return;}vars.push({name,id:crypto.randomUUID(),value:kind.value==='list'?value.value.split('\n').map(v=>v.trim()).filter(Boolean):value.value});save();draw();}));
@@ -97,7 +109,10 @@ export function mount(host,input,change){
     const bold=el('input');bold.type='checkbox';bold.checked=!!c.bold;bold.onchange=()=>{c.bold=bold.checked;save();draw();};props.append(field('خط غامق',bold));}
    props.append(field('اسم المكون',textField(c.name||'',v=>c.name=v)));
    if(['button','image'].includes(c.type)){imageField('صورة المكون',c,'image');for(const [key,label] of [['width','عرض الصورة'],['height','ارتفاع الصورة']]){const n=el('input');n.type='number';n.min=1;n.max=640;n.value=c[key]||(key==='width'?120:100);n.onchange=()=>{c[key]=Math.max(1,Math.min(640,Math.round(Number(n.value)||100)));save();draw();};props.append(field(label,n));}}
-   if(['button','label'].includes(c.type)){for(const [key,label,def] of [['ink','لون النص','#17342d'],['bg','لون الخلفية','#ffffff']]){const color=el('input');color.type='color';color.value=c[key]||def;color.onchange=()=>{c[key]=color.value;save();draw();};props.append(field(label,color));}}
+   if(['button','label'].includes(c.type)){
+    const alignment=select('محاذاة النص',[['start','بداية'],['center','توسيط'],['end','نهاية']],v=>{c.textAlign=v;save();draw();});
+    alignment.value=c.textAlign||'start';props.append(field('محاذاة النص',alignment));
+    for(const [key,label,def] of [['ink','لون النص','#17342d'],['bg','لون الخلفية','#ffffff']]){const color=el('input');color.type='color';color.value=c[key]||def;color.onchange=()=>{c[key]=color.value;save();draw();};props.append(field(label,color));}}
    props.append(field('نص المكون',textField(c.text,v=>c.text=v)));if(c.type==='picker')props.append(field('عناصر القائمة، كل عنصر في سطر',textField(c.items.join('\n'),v=>{c.items=[...new Set(v.split('\n').map(x=>x.trim()).filter(Boolean))];p.rules=p.rules.filter(r=>r.source!==c.id||c.items.includes(r.choice));},true)));
    props.append(button('حذف المكون',()=>{for(const w of scr.components)if(w.parent===c.id)delete w.parent;scr.components=scr.components.filter(w=>w!==c);p.rules=p.rules.filter(r=>r.source!==c.id);selected='';save();draw();}));}
  }draw();return ()=>{stopListening();globalThis.speechSynthesis?.cancel();};

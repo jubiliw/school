@@ -252,6 +252,26 @@
       "program": "inventor",
       "task": "design-reflection",
       "page": 119
+    },
+    {
+      "program": "inventor",
+      "task": "home-appearance",
+      "page": 129
+    },
+    {
+      "program": "inventor",
+      "task": "tip-alignment",
+      "page": 132
+    },
+    {
+      "program": "inventor",
+      "task": "test-tips-navigation",
+      "page": 137
+    },
+    {
+      "program": "inventor",
+      "task": "meat-fish-route",
+      "page": 154
     }
   ]
 }

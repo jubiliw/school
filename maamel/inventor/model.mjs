@@ -2,6 +2,10 @@ import {startGlobals,pickerItems,pick} from './variables.mjs';
 import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'meat-fish-route',page:154,title:'اختبار شرط اختيار اللحوم والأسماك',instructions:'اربط خيار اللحوم والأسماك في منتقي الطعام بفتح شاشة تحمل اسم الصنف أو عنوانه. خزّن الاختيار في متغير نصي، ثم شغّل التطبيق واختر الصنف وافحص قيمة المتغير في الشاشة الجديدة.'},
+ {id:'home-appearance',page:129,title:'تنسيق شاشة البداية وزرها',instructions:'ضع عنوان Home للشاشة الأولى، ووسّط مكوناتها أفقيًا وعموديًا. أضف زرًا، وعدّل لون خلفيته ونصه واجعل خطه غامقًا.'},
+ {id:'tip-alignment',page:132,title:'محاذاة نصائح الإفطار',instructions:'ضع تسميتين مختلفتين داخل ترتيب عمودي يتوسط محتوياته في الاتجاهين. اجعل النص أبيض ووسّطه داخل كل تسمية.'},
+ {id:'test-tips-navigation',page:137,title:'اختبار الانتقال في محاكي الهاتف',instructions:'اربط زر الشاشة الأولى بشاشة النصائح. شغّل الهاتف واضغط الزر وانتقل إلى الشاشة التي تعرض التسميات.'},
  {id:'interface-experience',page:118,title:'تمييز الواجهة وتجربة المستخدم',instructions:'جرّب شاشة التطبيق ثم دوّن في خطة التطبيق وصفًا لعنصر مرئي وتقييمًا مختلفًا لسهولة إنجاز المهمة.'},
  {id:'design-reflection',page:119,title:'مراجعة طريقة تطوير التطبيق',instructions:'وضّح في خطة التطبيق أثر التخطيط في قرار تصميم، ثم قارن بناء تطبيق باللبنات بطريقة التطوير التقليدية.'},
  {id:'plan-prototype',page:120,title:'تخطيط التطبيق وتصميم شاشته المبدئية',instructions:'سجّل فكرة التطبيق وهدفه والفئة المستهدفة في خطة التطبيق. انتقل إلى المصمم، وضع عنوانًا للشاشة ومكوّنين يمثلان الواجهة التي تخطط لبنائها.'},
@@ -33,6 +37,19 @@ export function grade(p,task){
   const count=Number(first.length>0)+Number(second.length>0&&second!==first);
   return {score:count*50,feedback:'اكتمال الإجابات: '+count+' من 2. يراجع المعلم التفسير والمقارنة.'};
  }
+ if(id==='home-appearance'){
+  return result([[home?.title?.trim().toLowerCase()==='home','عنوان الشاشة'],[home?.alignX==='center'&&home?.alignY==='center','محاذاة الشاشة'],[controls.some(c=>c.type==='button'&&c.bold&&c.ink&&c.bg&&c.ink!==c.bg),'زر غامق بلونين مختلفين']]);
+ }
+ if(id==='tip-alignment'){
+  const groups=screens.flatMap(s=>s.components.filter(c=>c.type==='vertical').map(box=>({box,labels:s.components.filter(c=>c.parent===box.id&&c.type==='label')})));
+  const scores=groups.map(({box,labels})=>result([[box.alignX==='center'&&box.alignY==='center','توسيط عناصر الترتيب'],[new Set(labels.map(c=>c.text?.trim()).filter(Boolean)).size>=2,'نصيحتان مختلفتان'],[new Set(labels.filter(c=>c.ink?.toLowerCase()==='#ffffff'&&c.textAlign==='center').map(c=>c.text?.trim()).filter(Boolean)).size>=2,'تسميتان بنص أبيض في الوسط']]));
+  return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'أضف ترتيبًا عموديًا للنصائح']]);
+ }
+ if(id==='test-tips-navigation'){
+  const click=p?.lastTransition,buttons=controls.filter(c=>c.type==='button');
+  const routes=buttons.map(c=>({source:c.id,target:destination(p,home.id,c.id)})).filter(r=>r.target&&r.target.id!==home.id&&r.target.components.some(c=>c.type==='label'&&c.text?.trim()));
+  return result([[routes.length>0,'ربط زر بشاشة تحتوي نصيحة'],[routes.some(r=>click?.source===r.source&&click.from===home.id&&click.to===r.target.id),'اختبار الانتقال بالزر في الهاتف']]);
+ }
  if(id==='plan-prototype'){
   return result([[p?.plan?.idea?.trim(),'فكرة التطبيق'],[p?.plan?.goal?.trim(),'هدف التطبيق'],[p?.plan?.audience?.trim(),'الفئة المستهدفة'],[home?.title?.trim()&&controls.length>=2,'واجهة مبدئية بعنوان ومكوّنين']]);
  }
@@ -51,6 +68,17 @@ export function grade(p,task){
    return [true,g.fill&&g.alignX==='center'&&g.alignY==='center',children.some(c=>c.type==='label'&&/^name\s*[:：]?$/i.test(c.text.trim())),children.some(c=>c.type==='textbox'),children.some(c=>c.type==='button'&&c.bold&&/^save$/i.test(c.text.trim()))];
   }).sort((a,b)=>b.filter(Boolean).length-a.filter(Boolean).length)[0]||Array(5).fill(false);
   return result(checks.map((v,i)=>[v,['حاوية أفقية','العرض والمحاذاة','تسمية الاسم','مربع النص داخل الحاوية','زر حفظ غامق داخل الحاوية'][i]]));
+ }
+ if(id==='meat-fish-route'){
+  const matches=text=>/meat\s*(?:and|&)\s*fish|لحوم.*[أا]سماك/i.test(text||'');
+  const candidates=[];
+  for(const scr of screens)for(const picker of scr.components.filter(c=>c.type==='picker')){
+   for(const choice of pickerItems(p,picker).filter(matches)){
+    const globals=startGlobals(p),target=destination(p,scr.id,picker.id,choice),event=p.lastTransition;
+    candidates.push(result([[pick(p,picker,choice,globals)&&globals.get(picker.selectionVariable)===choice,'حفظ الصنف في متغير'],[target&&target.id!==scr.id&&[target.title,target.name].some(matches),'فتح شاشة الصنف المطابق'],[target&&event?.choice===choice&&event.source===picker.id&&event.from===scr.id&&event.to===target.id,'تجربة الاختيار في المحاكي']]));
+   }
+  }
+  return candidates.sort((a,b)=>b.score-a.score)[0]||result([[false,'أضف الصنف إلى منتقي الطعام']]);
  }
  if(id==='food-variable'){
   const vars=p.variables||[],list=vars.find(v=>v.name==='Foods'&&Array.isArray(v.value)&&v.value.length>=2),selection=vars.find(v=>v.name==='selection'&&v.value==='');
