@@ -74,8 +74,15 @@
     {
       "term": 2,
       "unit": "التسويق الإلكتروني",
+      "lesson": "التسويق عبر البريد الإلكتروني",
+      "start": 165,
+      "end": 180
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
       "lesson": "حملة التسويق عبر البريد الإلكتروني",
-      "start": 197,
+      "start": 181,
       "end": 198
     },
     {
@@ -350,6 +357,21 @@
       "program": "html",
       "task": "menu-breakpoint",
       "page": 288
+    },
+    {
+      "program": "campaign",
+      "task": "import-audience",
+      "page": 173
+    },
+    {
+      "program": "campaign",
+      "task": "tag-audience",
+      "page": 176
+    },
+    {
+      "program": "campaign",
+      "task": "festival-invitation",
+      "page": 191
     }
   ]
 }

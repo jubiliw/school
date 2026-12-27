@@ -116,6 +116,13 @@
     {
       "term": 2,
       "unit": "الاتصال بالإنترنت",
+      "lesson": "شبكة الإنترنت",
+      "start": 182,
+      "end": 193
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
       "lesson": "إرسال واستقبال رسائل البريد الإلكتروني",
       "start": 194,
       "end": 207
@@ -609,6 +616,11 @@
       "program": "windows",
       "task": "find-document",
       "page": 29
+    },
+    {
+      "program": "web",
+      "task": "internet-terms",
+      "page": 189
     }
   ]
 }

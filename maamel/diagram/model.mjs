@@ -1,6 +1,7 @@
 import {algorithmGrade} from './algorithms.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'system-use-cases',page:70,title:'مخطط حالات استخدام النظام',instructions:'مثّل مستخدم النظام بشكل الممثل. أضف حالتي استخدام مختلفتين، واكتب على كل شكل بيضاوي ما يريد المستخدم إنجازه. اربط الممثل بكل حالة بخط ارتباط.'},
  {id:'portable-diagram',page:86,title:'تصدير نسخة من مخطط سير العمل',instructions:'سمّ المخطط وأضف خطوتين مسمّاتين واربطهما. صدّره بصيغة PNG أو صفحة HTML مستقلة وافتح النسخة لمعاينتها.'},
  {id:'save-maintenance',page:78,title:'حفظ مخطط صيانة التطبيق',instructions:'سمّ مخطط صيانة التطبيق. أضف شكل بداية يحمل اسم الخطوة، ثم احفظ نسخة XML قابلة للتحرير.'},
  {id:'color-start',page:79,title:'تلوين بداية سير العمل',instructions:'اكتب تسمية للبداية في مستطيل مستدير وغيّر تعبئته إلى لون أخضر.'},
@@ -10,12 +11,18 @@ export const tasks=[
  {id:'three-grade-mean',page:128,title:'مخطط متوسط درجات ثلاث مواد',instructions:'ارسم تسلسل إدخال ثلاث درجات، ثم حساب مجموعها وقسمته على ثلاثة، ثم طباعة المتوسط. أضف البداية والنهاية ووصل الأسهم.'},
  {id:'km-to-miles',page:129,title:'مخطط التحويل من كيلومترات إلى أميال',instructions:'اكتب خطوات تحويل المسافة داخل الأشكال المناسبة. ابدأ بإدخال الكيلومترات ثم اقسمها على 1.61 واعرض الناتج بالأميال. صل الخطوات من البداية إلى النهاية.'},
 {id:'format-shape',page:80,title:'تنسيق نص الشكل',instructions:'أدخل نصًا في شكل مستدير. اختر خط Tahoma بحجم 24 وطبّق الغامق.'},{id:'farm-flow',page:88,title:'سير عمل الإنتاج الزراعي',instructions:'مثّل خطوات الإنتاج الزراعي بأشكال مناسبة واربطها بأسهم تبين ترتيبها.'},{id:'nutrition-analysis',page:109,title:'تحليل تطبيق غذائي',instructions:'ارسم سير تحليل متطلبات التطبيق لحساب السعرات واقتراح الخطط والنصائح. صدّر المخطط إلى PDF مع تضمين نسخة قابلة للتحرير.'}];
-export const shapes={terminal:'بداية أو نهاية',io:'إدخال أو إخراج',process:'عملية',decision:'قرار',document:'مستند',text:'مربع نص'};
+export const shapes={actor:'ممثل النظام',usecase:'حالة استخدام',terminal:'بداية أو نهاية',io:'إدخال أو إخراج',process:'عملية',decision:'قرار',document:'مستند',text:'مربع نص'};
 export const initial=()=>({name:'',nodes:[],edges:[]});
 export function grade(s,task){
  const nodes=Array.isArray(s?.nodes)?s.nodes:[],edges=Array.isArray(s?.edges)?s.edges:[];
  const used=nodes.filter(n=>Object.hasOwn(shapes,n.type)&&n.label?.trim()),ids=new Set(used.map(n=>n.id)),links=edges.filter(e=>e.from!==e.to&&ids.has(e.from)&&ids.has(e.to));
  const id=taskId(task);
+ if(id==='system-use-cases'){
+  const actors=used.filter(n=>n.type==='actor'),cases=used.filter(n=>n.type==='usecase');
+  const names=items=>new Set(items.map(n=>n.label.trim())).size;
+  const connected=actors.some(actor=>names(cases.filter(c=>links.some(e=>e.kind==='line'&&((e.from===actor.id&&e.to===c.id)||(e.to===actor.id&&e.from===c.id)))))>=2);
+  return result([[actors.length>0,'ممثل مسمّى'],[names(cases)>=2,'حالتا استخدام مختلفتان'],[connected,'ارتباط المستخدم بالحالتين']]);
+ }
  if(id==='portable-diagram')return result([[s?.name?.trim()&&links.length>0,'خطوتان مترابطتان في مخطط مسمى'],[['png','html'].includes(s.exportedDiagram?.format)&&s.exportedDiagram.snapshot===JSON.stringify([s.name,nodes,edges]),'تصدير النسخة الحالية']]);
  if(id==='save-maintenance')return result([[s?.name?.trim(),'اسم المخطط'],[used.some(n=>n.type==='terminal'),'بداية مسماة'],[s?.savedXML===JSON.stringify([s?.name,nodes,edges]),'حفظ النسخة الحالية']]);
  if(id==='color-start'){

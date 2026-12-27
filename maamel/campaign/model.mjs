@@ -1,12 +1,23 @@
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'import-audience',page:173,title:'استيراد جمهور الحملة',instructions:'افتح جهات الاتصال واختر ملف CSV تدريبيًا. طابق عمودي الاسم والبريد ثم أكمل الاستيراد واعرض السجلات.'},
+ {id:'tag-audience',page:176,title:'تنظيم المشتركين في الحملة',instructions:'استورد جهتين من ملف التدريب، واختر حالة مشترك وأدخل وسمًا للمجموعة قبل إكمال الاستيراد. راجع الوسم والحالة في دفتر الجمهور.'},
+ {id:'festival-invitation',page:191,title:'اختبار دعوة مهرجان التمور',instructions:'اختر قالب الدعوة. اكتب عنوانًا ونصًا يدعو إلى مهرجان التمور، وأضف ملصقًا. عاين الرسالة ثم أرسل نسخة إلى صندوق التدريب.'},
  {id:'computer-shop',title:'حملة متجر قطع الحاسب',page:198,instructions:'اختر قالب ترويج للمنتجات، وأضف شعار المتجر وملصقًا ونص الدعوة. عدّل كتل الرسالة وتنسيقها ثم عاينها وأرسل اختبارًا إلى صندوق التدريب.'},
  {id:'conference',title:'دعوة إلى مؤتمر التوعية بالسكري',page:199,instructions:'اختر قالب دعوة وأدرج شعار المؤتمر وملصقه. اكتب نص الدعوة إلى المؤتمر ثم أرسل رسالة اختبار إلى مستلم تدريبي.'}
 ];
 export const initial=()=>({template:'',subject:'',accent:'#176e68',blocks:[],delivery:null});
 export function snapshot(s){return {template:s.template,subject:s.subject,accent:s.accent,blocks:structuredClone(s.blocks)};}
 export function grade(s,task){
+ const id=taskId(task);
+ if(id==='import-audience'||id==='tag-audience'){
+  const contacts=s?.contacts||[],distinct=new Set(contacts.filter(c=>c.name?.trim()&&c.email?.includes('@')).map(c=>c.email)).size>=2;
+  const checks=[[distinct,'استيراد جهتين باسميهما وعنوانيهما']];
+  if(id==='tag-audience')checks.push([distinct&&contacts.some(c=>c.status==='subscribed'&&c.tag&&contacts.some(other=>other.email!==c.email&&other.status==='subscribed'&&other.tag===c.tag)),'وسم مشترك لجهتين بحالة مشترك']);
+  return result(checks);
+ }
  const blocks=Array.isArray(s?.blocks)?s.blocks:[],isStore=taskId(task)==='computer-shop',text=blocks.filter(b=>b.type==='text').map(b=>b.value).join(' ');
  const images=blocks.filter(b=>['logo','poster'].includes(b.type)&&/^data:image\/jpeg;base64,/.test(b.value));
+ if(id==='festival-invitation')return result([[s.template==='invite','قالب الدعوة'],[/مهرجان/.test(text)&&/تمور|تمر/.test(text),'نص عن مهرجان التمور'],[images.some(b=>b.type==='poster'),'ملصق الحدث'],[s.subject?.trim()&&s.delivery&&JSON.stringify(s.delivery.message)===JSON.stringify(snapshot(s)),'نسخة الاختبار الحالية']]);
  return result([[isStore?['products','seasonal'].includes(s.template):s.template==='invite','القالب المناسب'],[images.some(b=>b.type==='logo'),'شعار'],[images.some(b=>b.type==='poster')&&new Set(images.map(b=>b.value)).size>=2,'ملصق مستقل'],[text.trim().length>=10&&(isStore?/حاسب|قطعة|قطع|معالج|ذاكرة/.test(text):/مؤتمر/.test(text)&&/سكر/.test(text)),'دعوة مرتبطة بالحملة'],[!!s.delivery&&s.subject.trim()&&JSON.stringify(s.delivery.message)===JSON.stringify(snapshot(s)),'نسخة مطابقة في صندوق الاختبار']]);
 }

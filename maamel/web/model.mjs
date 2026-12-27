@@ -4,6 +4,17 @@ import {calculate,exercises,vocabulary} from './search-tools.mjs';
 export const HOME='https://بحث.test/';
 export const parkURL='https://حدائق.test/مشروع-حديقة-الملك-سلمان';
 export const ienURL='https://www.ien.edu.sa/';
+export const internetTerms=[
+ ['HTTP','Hypertext Transfer Protocol','بروتوكول نقل النص التشعبي'],
+ ['WWW','World Wide Web','الشبكة العنكبوتية العالمية'],
+ ['ISP','Internet Service Provider','مزود خدمة الإنترنت'],
+ ['URL','Uniform Resource Locator','محدد موقع الموارد الموحد'],
+ ['IP','Internet Protocol','بروتوكول الإنترنت'],
+ ['com','commercial','نطاق تجاري'],
+ ['edu','education','نطاق تعليمي'],
+ ['org','organization','نطاق المنظمات'],
+ ['HTTPS','Hypertext Transfer Protocol Secure','بروتوكول نقل النص التشعبي الآمن']
+];
 export const pages=[
  {url:'https://موسوعة.test/الروبوتات',title:'الروبوتات',publisher:'موسوعة معامل التعليمية',text:'الروبوت آلة تنفذ سلسلة أوامر. تستقبل المستشعرات معلومات عن البيئة وتستخدم المحركات للتحرك.'},
  {url:'https://معرفة.test/الأمن-الرقمي',title:'الأمن الرقمي',publisher:'مكتبة معامل التعليمية',text:'الأمن الرقمي هو حماية الأجهزة والحسابات والملفات. نستخدم كلمات مرور قوية ونستعين بشخص بالغ عند تلقي رسالة مريبة.'},
@@ -19,7 +30,8 @@ export const pages=[
  {url:'https://معرفة.test/عبور',title:'السلامة المرورية عند العبور',publisher:'مكتبة معامل التعليمية',text:'ننتظر عند ممر المشاة ونتأكد من توقف المركبات.'},
  {url:'https://معرفة.test/المرور',title:'السلامة المرورية في المملكة العربية السعودية',publisher:'مكتبة معامل التعليمية',text:'تجمع هذه البطاقة التدريبية أمثلة على سلامة المشاة والركاب وقراءة الإشارات.'},
  {url:parkURL,title:'مشروع حديقة الملك سلمان',publisher:'بطاقة تدريب محلية',text:'تدرّب على العثور على صفحة المشروع باستخدام اسمه ضمن نتائج البحث.'},
- {url:ienURL,title:'بوابة عين التعليمية',publisher:'بطاقة تدريب محلية',text:'صفحة تعليمية للتدرب على حفظ عنوان بوابة عين والعودة إليه من المفضلة.'}
+ {url:ienURL,title:'بوابة عين التعليمية',publisher:'بطاقة تدريب محلية',text:'صفحة تعليمية للتدرب على حفظ عنوان بوابة عين والعودة إليه من المفضلة.'},
+ ...internetTerms.map(([term,en,ar])=>({url:'https://معرفة.test/مصطلح/'+term,title:term,publisher:'قاموس الشبكات',text:en+' · '+ar}))
 ];
 export const safety=[
  {question:'أي اسم تختار لحسابك التدريبي؟',options:['رقمي الشخصي','اسم شخصية خيالية','عنوان منزلي'],correct:1},
@@ -38,6 +50,7 @@ export function toggleFavorite(state,url){
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const geoURL='https://www.geoportal.sa/';
 export const tasks=[
+ {id:'internet-terms',title:'البحث عن معاني مصطلحات الإنترنت',page:189,instructions:'ابحث عن كل اختصار في قاموس المتصفح، واكتب معناه العربي أو الإنجليزي في جدول النتائج.'},
  {id:'geoportal-survey',page:360,title:'استكشاف المنصة الجيومكانية الوطنية',instructions:'افتح بطاقة المنصة الجيومكانية من الصفحة الرئيسة للمتصفح التدريبي. زر الموقع الرسمي، ثم سجّل أنواع الخرائط التي وجدتها والميزة التي اخترتها وسبب اختيارها لعرضها على زملائك.'},
  {id:'browser-clear',title:'مسح بيانات التصفح التدريبية',page:30,instructions:'افتح إعدادات الخصوصية في المتصفح التدريبي، وحدد سجل التصفح وملفات الارتباط وكلمات المرور المحفوظة ثم احذف البيانات المحددة.'},
  {id:'browser-popups',title:'حظر النوافذ المنبثقة',page:32,instructions:'من إعدادات الخصوصية فعّل حظر النوافذ المنبثقة ثم اختبر طلب فتح نافذة تدريبية.'},
@@ -71,6 +84,10 @@ export function search(q){
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(id==='internet-terms'){
+  const correct=internetTerms.filter(([,en,ar],i)=>[en,ar].some(value=>norm(value)===norm(s.responses?.[i])));
+  return {score:Math.round(100*correct.length/internetTerms.length),feedback:'المعاني المطابقة للقاموس: '+correct.length+' من '+internetTerms.length};
+ }
  if(id==='geoportal-survey'){
   const note=s?.geo||{},types=new Set(String(note.types||'').split(/[,،\n]/).map(t=>t.trim()).filter(Boolean));
   const criteria=[note.visited===true,types.size>0,Boolean(note.feature?.trim()),Boolean(note.reason?.trim())];

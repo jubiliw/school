@@ -31,6 +31,7 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'system-user-roles',page:68,title:'دور المستخدم خلال دورة حياة النظام',instructions:'في العمود B، اكتب مثالًا لدور المستخدم في كل مرحلة من المراحل المبينة. يراجع المعلم أمثلتك عند التسليم.'},
  {id:'career-impact',page:65,title:'أثر التقنية في المهن',instructions:'اكتب مهنتين مختلفتين بدءًا من الصف الثاني، وضع + أو - لكل مهنة بحسب أثر التقنية فيها، وفسّر اختيارك. يراجع المعلم التفسير.'},
  {id:'mobile-generations',page:358,title:'مقارنة أجيال شبكات النقال',instructions:'أكمل جدول الأجيال الخمسة. دوّن سنة بدء كل جيل وميزة وسرعة تقريبية مع وحدة القياس ومرجع المقارنة. يراجع المعلم دقة القيم ومصادرها.'},
  {id:'data-study',title:'مشروع تحليل البيانات والتنبؤ',page:61,instructions:'اختر موضوعًا من الوحدة وادخل بياناتك المجمعة في ورقة عمل. حدّد السنوات بقائمة واضبط قياسات الدراسة على أعداد عشرية غير سالبة. استخدم فترات زمنية منتظمة ثم أنشئ تنبؤًا وارسمه. يراجع المعلم المصادر والاستنتاج.'},
@@ -144,6 +145,10 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='system-user-roles'){
+  ['المرحلة','التحليل','التصميم','التطوير والاختبار','التنفيذ','الصيانة','التوثيق','التقييم'].forEach((raw,i)=>cells['A'+(i+1)]={raw});
+  cells.B1={raw:'دور المستخدم'};
+ }
  if(id==='career-impact'){
   ['المهنة','أثر التقنية (+ أو -)','التفسير'].forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
  }
@@ -472,6 +477,10 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='system-user-roles'){
+  const answers=[2,3,4,5,6,7,8].map(row=>String(cells['B'+row]?.raw||'').trim());
+  return result(answers.map((answer,i)=>[answer.length>=5&&answers.indexOf(answer)===i,'مثال مستقل للمرحلة في الصف '+(i+2)]));
+ }
  if(id==='career-impact'){
   const value=address=>String(cells[address]?.raw??'').trim();
   const rows=Object.keys(cells).filter(a=>/^A[1-9][0-9]*$/.test(a)&&a!=='A1'&&value(a)).map(a=>a.slice(1));

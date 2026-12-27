@@ -25,8 +25,15 @@
     {
       "term": 1,
       "unit": "دورة حياة النظام",
+      "lesson": "دورة حياة النظام",
+      "start": 55,
+      "end": 68
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
       "lesson": "إنشاء المخططات",
-      "start": 75,
+      "start": 69,
       "end": 89
     },
     {
@@ -319,6 +326,21 @@
       "program": "windows",
       "task": "local-account",
       "page": 101
+    },
+    {
+      "program": "forms",
+      "task": "system-requirements",
+      "page": 62
+    },
+    {
+      "program": "sheets",
+      "task": "system-user-roles",
+      "page": 68
+    },
+    {
+      "program": "diagram",
+      "task": "system-use-cases",
+      "page": 70
     }
   ]
 }

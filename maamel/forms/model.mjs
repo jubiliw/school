@@ -1,6 +1,7 @@
 import {result,taskId} from '../office-common/model.mjs';
 import {column} from '../studio/workbook-write.mjs';
 export const tasks=[
+ {id:'system-requirements',page:62,title:'استبانة احتياجات مستخدمي النظام',instructions:'اختر نظامًا واكتب اسمه في عنوان الاستبانة. أضف سؤال اختيار عن مهمة يحتاجها المستخدم وسؤال نص عن تحسين يقترحه. استخدم المعاينة لإرسال رد تجريبي ثم راجعه.'},
  {id:'export-diet',title:'تصدير ردود استطلاع التغذية',page:214,instructions:'افتح استطلاع التغذية، وسجّل ردًا تدريبيًا باستخدام المعاينة. اعرض الردود ثم افتحها في Excel. يقارن التصحيح نسخة التصدير بآخر نسخة من النموذج.'},
  {id:'diet-survey',title:'استطلاع النظام الغذائي',page:212,instructions:'أنشئ نموذج «ما مدى صحة نظامك الغذائي؟» بالأسئلة الستة في الصفحات 206–211. قيّد العمر بأن يكون أكبر من 12، واختر أربع نجوم لسؤال الماء. عاين النموذج وأرسل ردًا ببيانات تدريبية.'},
  {id:'awareness',title:'حملة التوعية المدرسية',page:217,instructions:'صمّم استطلاع حملة التوعية المدرسية بالأسئلة الخمسة في ص٢١٧. عاينه وأجب ببيانات تدريبية، ثم صدّر الردود إلى إكسل.'},
@@ -45,6 +46,12 @@ export function grade(s,task){
  const qs=Array.isArray(s?.questions)?s.questions:[],[a,b,c,d,e]=qs;
  const norm=v=>String(v||'').replace(/[أإآ]/g,'ا').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
  const words=qs.map(q=>norm(q.title)).join(' '),reply=s?.responses?.some(r=>{try{return Object.keys(capture(s,r)).length>0}catch{return false}});
+ if(taskId(task)==='system-requirements'){
+  const choice=qs.find(q=>q.kind==='choice'&&q.title?.trim()&&new Set(q.options.filter(v=>v.trim())).size>=2);
+  const free=qs.find(q=>q.kind==='text'&&q.title?.trim()&&q.title.trim()!==choice?.title.trim());
+  const complete=choice&&free&&s.responses?.some(r=>{try{const answer=capture(s,r);return choice.options.includes(answer[choice.id])&&Boolean(answer[free.id]?.trim());}catch{return false;}});
+  return result([[s?.title?.trim(),'عنوان يحدد النظام'],[!!choice,'سؤال اختيار بخيارين مختلفين'],[!!free,'سؤال نصي مستقل'],[complete,'رد تجريبي يشمل الإجابتين']]);
+ }
  if(taskId(task)==='export-diet'){
   const receipt=s?.lastExport;
   return result([

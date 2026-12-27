@@ -1,3 +1,4 @@
+import {audience} from './audience.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
 import {initial,snapshot} from './model.mjs';
@@ -12,7 +13,7 @@ export function mount(host,input,change){
   return card;
  }
  function draw(){
-  body.replaceChildren();if(view==='inbox'){if(s.delivery)body.append(el('p','إلى '+s.delivery.to),preview(s.delivery.message));else body.append(el('p','صندوق الاختبار فارغ'));return;}
+  body.replaceChildren();if(view==='audience'){audience(body,s,save,draw);return;}if(view==='inbox'){if(s.delivery)body.append(el('p','إلى '+s.delivery.to),preview(s.delivery.message));else body.append(el('p','صندوق الاختبار فارغ'));return;}
   if(view==='preview'){body.append(preview(snapshot(s)));return;}
   const template=select('القالب',[['','اختر قالبًا'],...Object.entries(templates)],v=>{
    s.template=v;if(v&&!s.blocks.length)s.blocks=(v==='news'?['text','poster'] :v==='invite'?['logo','text','poster']:['logo','poster','text']).map(type=>({type,value:''}));save();draw();
@@ -32,6 +33,6 @@ export function mount(host,input,change){
    s.delivery={to:to.value,message:snapshot(s)};save();view='inbox';draw();
   }));
  }
- for(const [v,title] of [['edit','تحرير الحملة'],['preview','معاينة'],['inbox','صندوق الاختبار']])head.append(button(title,()=>{view=v;msg.textContent='';draw();}));
+ for(const [v,title] of [['audience','جهات الاتصال'],['edit','تحرير الحملة'],['preview','معاينة'],['inbox','صندوق الاختبار']])head.append(button(title,()=>{view=v;msg.textContent='';draw();}));
  root.append(el('h2','حملات البريد الإلكتروني'),head,body,msg);host.replaceChildren(root);draw();
 }

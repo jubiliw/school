@@ -2,7 +2,7 @@ import {drawTranslator,translatorURL} from './translator.mjs';
 import {drawShop,shopURL} from './shop.mjs';
 import {calculate,translate,exercises,vocabulary} from './search-tools.mjs';
 import {windowView} from './window.mjs';
-import {geoURL,HOME,pages,search,navigate,save,initial,safety,trafficQueries,tabAction,favorites,toggleFavorite} from './model.mjs';
+import {internetTerms,geoURL,HOME,pages,search,navigate,save,initial,safety,trafficQueries,tabAction,favorites,toggleFavorite} from './model.mjs';
 export function mount(host,state,onChange,task){
  let s={...initial(),...state};host.replaceChildren();const box=document.createElement('section');box.dir='rtl';box.className='wb-lab';host.append(box);
  box.innerHTML=windowView;
@@ -110,8 +110,8 @@ export function mount(host,state,onChange,task){
     input.oninput=()=>change({...s,traffic:{...s.traffic,[i]:{...s.traffic?.[i],[key]:input.value}}});row.insertCell().append(input);}
   });article.after(table);
  }
- if(['search-math','search-translation'].includes(task)){
-  const questions=task==='search-math'?exercises:vocabulary.map(pair=>pair[0]);
+ if(['search-math','search-translation','internet-terms'].includes(task)){
+  const questions=task==='search-math'?exercises:(task==='internet-terms'?internetTerms:vocabulary).map(pair=>pair[0]);
   const panel=document.createElement('fieldset'),legend=document.createElement('legend');
   legend.textContent='جدول النتائج';panel.append(legend);
   for(const [index,question] of questions.entries()){
