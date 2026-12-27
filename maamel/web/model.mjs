@@ -36,7 +36,9 @@ export function toggleFavorite(state,url){
  return {...state,favorites:saved.includes(url)?saved.filter(item=>item!==url):[...saved,url]};
 }
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
+export const geoURL='https://www.geoportal.sa/';
 export const tasks=[
+ {id:'geoportal-survey',page:360,title:'استكشاف المنصة الجيومكانية الوطنية',instructions:'افتح بطاقة المنصة الجيومكانية من الصفحة الرئيسة للمتصفح التدريبي. زر الموقع الرسمي، ثم سجّل أنواع الخرائط التي وجدتها والميزة التي اخترتها وسبب اختيارها لعرضها على زملائك.'},
  {id:'browser-clear',title:'مسح بيانات التصفح التدريبية',page:30,instructions:'افتح إعدادات الخصوصية في المتصفح التدريبي، وحدد سجل التصفح وملفات الارتباط وكلمات المرور المحفوظة ثم احذف البيانات المحددة.'},
  {id:'browser-popups',title:'حظر النوافذ المنبثقة',page:32,instructions:'من إعدادات الخصوصية فعّل حظر النوافذ المنبثقة ثم اختبر طلب فتح نافذة تدريبية.'},
  {id:'park-search',title:'البحث عن مشروع حديقة الملك سلمان',page:246,instructions:'ابحث عن مشروع حديقة الملك سلمان. افتح بطاقة المشروع ثم أدرج عنوانها في حقل المصدر.'},
@@ -69,6 +71,11 @@ export function search(q){
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(id==='geoportal-survey'){
+  const note=s?.geo||{},types=new Set(String(note.types||'').split(/[,،\n]/).map(t=>t.trim()).filter(Boolean));
+  const criteria=[note.visited===true,types.size>0,Boolean(note.feature?.trim()),Boolean(note.reason?.trim())];
+  return {score:Math.round(criteria.filter(Boolean).length*25),feedback:'اكتمال سجل الاستكشاف '+criteria.filter(Boolean).length+' من 4. يراجع المعلم دقة الملاحظات.'};
+ }
  if(id==='browser-clear'){
   const cleared=['history','cookies','passwords'].filter(k=>s?.privacy?.cleared?.includes(k));
   return {score:Math.round(100*cleared.length/3),feedback:'فئات البيانات التي مُسحت: '+cleared.length+' من 3'};

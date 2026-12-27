@@ -14,7 +14,14 @@ export function mount(host,input,change){
  function go(id){if(id!==running){history.push(running);running=id;draw();}}
  function stopListening(){if(recognition){recognition.onresult=null;recognition.onend=null;recognition.onerror=null;recognition.abort();recognition=null;}}
  function draw(){stopListening();
-  nav.replaceChildren();body.replaceChildren();for(const [key,label] of [['designer','المصمم'],['blocks','اللبنات'],['run','تشغيل الهاتف']])nav.append(button(label,()=>{tab=key;if(key==='run'){running=p.screens[0].id;history=[];inputs={};globals=startGlobals(p);msg.replaceChildren();}draw();}));
+  nav.replaceChildren();body.replaceChildren();for(const [key,label] of [['plan','خطة التطبيق'],['designer','المصمم'],['blocks','اللبنات'],['run','تشغيل الهاتف']])nav.append(button(label,()=>{tab=key;if(key==='run'){running=p.screens[0].id;history=[];inputs={};globals=startGlobals(p);msg.replaceChildren();}draw();}));
+  if(tab==='plan'){
+   p.plan||={};
+   for(const [key,label] of [['idea','فكرة التطبيق'],['goal','هدف التطبيق'],['audience','الفئة المستهدفة'],['interface','واجهة المستخدم: صف عنصرًا ظاهرًا ووظيفته'],['experience','تجربة المستخدم: ما الذي سهّل أو صعّب إنجاز المهمة؟'],['planning','كيف ساعدك التخطيط في اتخاذ قرار تصميم؟'],['comparison','قارن بين بناء التطبيق باللبنات وبكتابته بلغة برمجة']]){
+    body.append(field(label,textField(p.plan[key]||'',value=>p.plan[key]=value,true)));
+   }
+   body.append(button('بناء الشكل المبدئي للشاشة',()=>{tab='designer';draw();}));return;
+  }
   const scr=p.screens.find(q=>q.id===(tab==='run'?running:current)),c=scr.components.find(x=>x.id===selected);
   if(tab!=='run'){
    const chooser=select('الشاشة',p.screens.map(q=>[q.id,q.name]),id=>{current=id;selected='';draw();});chooser.value=current;body.append(field('الشاشة',chooser));

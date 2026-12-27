@@ -2,6 +2,9 @@ import {startGlobals,pickerItems,pick} from './variables.mjs';
 import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'interface-experience',page:118,title:'تمييز الواجهة وتجربة المستخدم',instructions:'جرّب شاشة التطبيق ثم دوّن في خطة التطبيق وصفًا لعنصر مرئي وتقييمًا مختلفًا لسهولة إنجاز المهمة.'},
+ {id:'design-reflection',page:119,title:'مراجعة طريقة تطوير التطبيق',instructions:'وضّح في خطة التطبيق أثر التخطيط في قرار تصميم، ثم قارن بناء تطبيق باللبنات بطريقة التطوير التقليدية.'},
+ {id:'plan-prototype',page:120,title:'تخطيط التطبيق وتصميم شاشته المبدئية',instructions:'سجّل فكرة التطبيق وهدفه والفئة المستهدفة في خطة التطبيق. انتقل إلى المصمم، وضع عنوانًا للشاشة ومكوّنين يمثلان الواجهة التي تخطط لبنائها.'},
  {id:'tips-screen',page:132,title:'شاشة النصائح الصحية',instructions:'اضبط عنوان الشاشة إلى النصائح وأضف ترتيبًا عموديًا. أدرج تسمية مستقلة لكل نصيحة داخل الترتيب.'},
  {id:'food-image',page:148,title:'إدراج صورة في شاشة الطعام',instructions:'أضف مكوّن صورة إلى شاشة الصنف وحمّل صورة من جهازك.'},
  {id:'name-row',page:167,title:'تنسيق صف إدخال الاسم',instructions:'أضف ترتيبًا أفقيًا بعرض الشاشة ووسّط محتوياته أفقيًا وعموديًا. ضع داخله تسمية Name: ومربع نص وزر Save بخط غامق.'},
@@ -24,6 +27,15 @@ export function destination(project,screenId,componentId,choice=''){
 export function grade(p,task){
  const screens=p?.screens||[],home=screens[0],controls=home?.components||[],labels=controls.filter(c=>c.type==='button').map(c=>c.text);
  const id=taskId(task);
+ if(id==='interface-experience'||id==='design-reflection'){
+  const fields=id==='interface-experience'?['interface','experience']:['planning','comparison'];
+  const [first,second]=fields.map(k=>p?.plan?.[k]?.trim()||'');
+  const count=Number(first.length>0)+Number(second.length>0&&second!==first);
+  return {score:count*50,feedback:'اكتمال الإجابات: '+count+' من 2. يراجع المعلم التفسير والمقارنة.'};
+ }
+ if(id==='plan-prototype'){
+  return result([[p?.plan?.idea?.trim(),'فكرة التطبيق'],[p?.plan?.goal?.trim(),'هدف التطبيق'],[p?.plan?.audience?.trim(),'الفئة المستهدفة'],[home?.title?.trim()&&controls.length>=2,'واجهة مبدئية بعنوان ومكوّنين']]);
+ }
  if(id==='tips-screen'){
   const target=screens.find(q=>/نصائح/.test(q.title||q.name))||home,components=target?.components||[];
   const arranged=components.filter(c=>c.type==='vertical');

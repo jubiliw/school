@@ -39,6 +39,13 @@
     {
       "term": 1,
       "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "مقدمة عن تطبيقات الهواتف الذكية",
+      "start": 114,
+      "end": 119
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
       "lesson": "تصميم واجهة المستخدم",
       "start": 120,
       "end": 138
@@ -230,6 +237,21 @@
       "program": "diagram",
       "task": "portable-diagram",
       "page": 86
+    },
+    {
+      "program": "inventor",
+      "task": "plan-prototype",
+      "page": 120
+    },
+    {
+      "program": "inventor",
+      "task": "interface-experience",
+      "page": 118
+    },
+    {
+      "program": "inventor",
+      "task": "design-reflection",
+      "page": 119
     }
   ]
 }
