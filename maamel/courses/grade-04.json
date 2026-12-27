@@ -890,6 +890,11 @@
       "program": "web",
       "task": "neom-visit",
       "page": 93
+    },
+    {
+      "program": "windows",
+      "task": "desktop-calculation",
+      "page": 27
     }
   ]
 }

@@ -748,6 +748,11 @@
       "program": "siteslab",
       "task": "social-footer",
       "page": 291
+    },
+    {
+      "program": "cad",
+      "task": "stretch-box",
+      "page": 24
     }
   ]
 }

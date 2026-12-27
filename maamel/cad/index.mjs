@@ -7,7 +7,7 @@ export function mount(host,input,onChange){
  root.innerHTML='<style>.cad-lab{background:#eff6f7;color:#16313c;padding:12px}.cad-lab nav,.cad-lab aside{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cad-lab label{display:grid}.cad-lab input{width:6em}.cad-lab canvas{display:block;width:100%;height:auto;background:#dbf1f5;touch-action:none;margin-block:10px}</style><nav aria-label="الأشكال الأساسية"></nav><canvas width="900" height="500" aria-label="لوحة العمل ثلاثية الأبعاد"></canvas><aside></aside><output role="status"></output>';
  host.replaceChildren(root);
  const nav=root.querySelector('nav'),canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),panel=root.querySelector('aside');
- let targetId=null,selected=state.objects.at(-1)?.id,drag=null,hits=[],clipboard=null,selectAll=false;
+ let targetId=null,selected=state.objects.at(-1)?.id,drag=null,lengthHandle=null,hits=[],clipboard=null,selectAll=false;
  const chosen=o=>selectAll?state.objects:members(state.objects,o);
  const palette={red:[353,'أحمر'],orange:[29,'برتقالي'],green:[107,'أخضر'],pink:[325,'وردي'],blue:[206,'أزرق'],purple:[277,'بنفسجي']};
  function button(parent,title,fn){const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;parent.append(b);}
@@ -21,6 +21,15 @@ export function mount(host,input,onChange){
   const polys=state.objects.flatMap(o=>faces(o).map((f,i)=>({o,f,i,depth:f.reduce((s,point)=>s+project(point)[2],0)/f.length}))).sort((a,b)=>a.depth-b.depth);
   const active=state.objects.find(item=>item.id===selected);const highlighted=new Set(active?chosen(active):[]);
   for(const {o,f,i} of polys){const p=path(f);p.closePath();ctx.fillStyle='hsl('+palette[o.color||defaultColors[o.kind]][0]+' 68% '+(i===1?60:40+Math.round(8*Math.cos(i)))+'%)';ctx.globalAlpha=o.hole ? .35 : 1;ctx.fill(p);ctx.globalAlpha=1;ctx.strokeStyle=highlighted.has(o)?'#204956':'#46737e';ctx.lineWidth=highlighted.has(o)?1.2:.5;ctx.stroke(p);hits.push({id:o.id,p});}
+  lengthHandle=null;
+  if(active&&!active.group&&!selectAll&&!active.rx&&!active.ry&&!active.rz){
+   const [x,y]=project([active.x+active.length/2,active.y,active.z+active.height]);
+   const [ax,ay]=project([active.x+active.length/2+1,active.y,active.z+active.height]);
+   if(Math.hypot(ax-x,ay-y)>.01){
+    lengthHandle={x,y,dx:ax-x,dy:ay-y,part:active};
+    ctx.fillStyle='white';ctx.fillRect(x-5,y-5,10,10);ctx.strokeStyle='#124c68';ctx.strokeRect(x-5,y-5,10,10);
+   }
+  }
  }
  function controls(){
   panel.replaceChildren();const o=state.objects.find(s=>s.id===selected);if(!o)return;
@@ -65,8 +74,19 @@ export function mount(host,input,onChange){
  for(const [id,[label]] of Object.entries(views))view.add(new Option(label,id));
  view.value=state.view||'iso';view.onchange=()=>{state.view=view.value;save();draw();};nav.append(view);
  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*500/r.height];}
- canvas.onpointerdown=e=>{const [x,y]=point(e),hit=hits.findLast(h=>ctx.isPointInPath(h.p,x,y));if(!hit)return;selectAll=false;selected=hit.id;const o=state.objects.find(s=>s.id===selected);drag={x,y,parts:chosen(o).map(part=>({part,ox:part.x,oy:part.y,oz:part.z}))};canvas.setPointerCapture(e.pointerId);controls();draw();};
- canvas.onpointermove=e=>{if(!drag)return;const [x,y]=point(e),[dx,dy,dz]=movement(x-drag.x,y-drag.y,state.view);for(const {part,ox,oy,oz} of drag.parts){part.x=ox+Math.round(dx);part.y=oy+Math.round(dy);part.z=oz+Math.round(dz);}draw();};
+ canvas.onpointerdown=e=>{const [x,y]=point(e),handle=lengthHandle;
+  if(handle&&Math.hypot(x-handle.x,y-handle.y)<=12){
+   drag={handle,x,y,length:handle.part.length,origin:handle.part.x};canvas.setPointerCapture(e.pointerId);return;
+  }
+  const hit=hits.findLast(h=>ctx.isPointInPath(h.p,x,y));if(!hit)return;selectAll=false;selected=hit.id;const o=state.objects.find(s=>s.id===selected);drag={x,y,parts:chosen(o).map(part=>({part,ox:part.x,oy:part.y,oz:part.z}))};canvas.setPointerCapture(e.pointerId);controls();draw();};
+ canvas.onpointermove=e=>{if(!drag)return;const [x,y]=point(e);
+  if(drag.handle){
+   const {dx,dy,part}=drag.handle;
+   const delta=((x-drag.x)*dx+(y-drag.y)*dy)/(dx*dx+dy*dy);
+   part.length=Math.max(1,Math.min(200,Math.round(drag.length+delta)));part.x=drag.origin+(part.length-drag.length)/2;
+   root.querySelector('output').textContent='الطول '+part.length+' مم';draw();return;
+  }
+  const [dx,dy,dz]=movement(x-drag.x,y-drag.y,state.view);for(const {part,ox,oy,oz} of drag.parts){part.x=ox+Math.round(dx);part.y=oy+Math.round(dy);part.z=oz+Math.round(dz);}draw();};
  canvas.onlostpointercapture=()=>{if(drag){drag=null;save();controls();}};
  controls();draw();
 }

@@ -4,7 +4,7 @@ import {displayDrive} from './maintenance.mjs'
 import {isScan,scanner} from './scanner.mjs'
 import {inventoryForm} from './inventory.mjs'
 import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
-import {pinTargets,raceRoutes,projectImages,resolutions,properties} from './model.mjs'
+import {detailColumns,pinTargets,raceRoutes,projectImages,resolutions,properties} from './model.mjs'
 import {exercises} from './exercises.mjs'
 import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 
@@ -41,7 +41,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   if(taskId==='alarm')app='alarm'
   if(['display','restore-display'].includes(taskId))app='settings'
   let questionSet=Object.hasOwn(exercises,taskId)?taskId:'hardware',timer=0,unmounted=false,audioContext=null,lastAlarm=''
-  let securityStep=0,view='icons',settingsPane='display',brush='pen',paintFile=false,backStack=[],forwardStack=[]
+  let securityStep=0,view=state.columns?'details':'icons',settingsPane='display',brush='pen',paintFile=false,backStack=[],forwardStack=[]
   const gridNumbers=new Intl.NumberFormat('ar-SA')
   const lookup=id=>state.nodes.find(n=>n.id===id)
   function visibleChildren(parent){return children(state,parent).filter(n=>!n.hidden||state.settings.showHidden)}
@@ -218,6 +218,24 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     if(taskId==='green-project')top.append(btn('جدول خصائص المشروع',()=>showInventory(dir)))
     const display=h('div',undefined,'wm-tools');display.hidden=true
     for(const [key,label] of [['icons','أيقونات'],['rows','قائمة'],['details','تفاصيل']])display.append(btn(label,()=>{view=key;render()}))
+    display.append(btn('اختيار أعمدة التفاصيل',()=>dialog('أعمدة عرض الملفات',(form,dismiss)=>{
+      const active=new Set(state.columns||Object.keys(detailColumns));
+      const order=[...active,...Object.keys(detailColumns).filter(k=>!active.has(k))];
+      const list=h('section');
+      function drawColumns(){
+        list.replaceChildren();
+        order.forEach((key,i)=>{
+          const row=h('div'),label=h('label'),check=h('input');check.type='checkbox';check.checked=active.has(key);
+          check.onchange=()=>check.checked?active.add(key):active.delete(key);label.append(check,detailColumns[key]);row.append(label);
+          for(const [delta,title] of [[-1,'أعلى'],[1,'أسفل']]){
+            const j=i+delta,b=btn(title,()=>{[order[i],order[j]]=[order[j],order[i]];drawColumns();});
+            b.disabled=j<0||j>=order.length;b.setAttribute('aria-label',detailColumns[key]+' '+title);row.append(b);
+          }
+          list.append(row);
+        });
+      }
+      drawColumns();form.append(list,btn('موافق',()=>{if(commit({type:'detail-columns',columns:order.filter(k=>active.has(k)),folder:dir})){view='details';closeModal();render();}}),dismiss);
+    })));
     const hidden=btn('العناصر المخفية',()=>{
       if(commit({type:'settings',settings:{showHidden:!state.settings.showHidden}})){selected='';render()}
     });hidden.setAttribute('aria-pressed',String(!!state.settings.showHidden));display.append(hidden)
@@ -254,7 +272,8 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         const kinds={text:'مستند نصي',drawing:'رسم',image:'صورة',archive:'مجلد مضغوط',folder:'مجلد',shortcut:'اختصار'}
         const date=time=>Number.isFinite(time)?new Date(time).toLocaleString('ar-SA'):'غير مسجل'
         const size=fileBytes(n)
-        tile.append(h('small',[kinds[n.kind],size===null?'':size+' بايت','الإنشاء '+date(n.createdAt),'التعديل '+date(n.modifiedAt)].filter(Boolean).join(' · ')))
+        const values={kind:kinds[n.kind],size:size===null?'':size+' بايت',created:'الإنشاء '+date(n.createdAt),modified:'التعديل '+date(n.modifiedAt)};
+        tile.append(h('small',(state.columns||Object.keys(detailColumns)).map(k=>values[k]).filter(Boolean).join(' · ')))
       }
       tile.ondblclick=()=>openFile(n.id);tile.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openFile(n.id)}}
       tile.oncontextmenu=e=>{selected=n.id;render();popup(e,cmds())};tile.draggable=dir!=='bin';tile.ondragstart=e=>e.dataTransfer.setData('application/x-maamel-node',n.id)
@@ -436,14 +455,18 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       else if(k==='⌫'){calcValue=calcValue.slice(0,-1)||'0'}
       else if(k==='±'){calcValue=String(-Number(calcValue))}
       else if(k==='='||math[k]){
-        if(operator&&(!fresh||k==='=')){const v=math[operator](operand,Number(calcValue));calcValue=Number.isFinite(v)?String(Number(v.toPrecision(12))):'خطأ'}
+        if(operator&&(!fresh||k==='=')){const right=Number(calcValue),v=math[operator](operand,right);if(k==='='&&Number.isFinite(v))commit({type:'calculation',operator,left:operand,right});calcValue=Number.isFinite(v)?String(Number(v.toPrecision(12))):'خطأ'}
         operand=Number(calcValue);operator=k==='='?null:k;fresh=true
       }else if(fresh||calcValue==='خطأ'){calcValue=k==='.'?'0.':k;fresh=false}
       else if(calcValue.length<15&&!(k==='.'&&calcValue.includes('.')))calcValue=calcValue==='0'&&k!=='.'?k:calcValue+k
       val.textContent=calcValue
     }
     for(const k of ['C','±','⌫','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='])pad.append(btn(k,()=>input(k)))
-    wrap.append(val,pad);body.append(wrap)
+    wrap.tabIndex=0;wrap.setAttribute('aria-label','الحاسبة القياسية');wrap.onkeydown=e=>{
+      const key=({'Enter':'=','*':'×','/':'÷','-':'−','Backspace':'⌫','Escape':'C'})[e.key]||e.key;
+      if(e.key==='Enter'&&e.target.tagName==='BUTTON')return;
+      if(/^[0-9.+×÷−=⌫C]$/.test(key)){e.preventDefault();input(key);}
+    };wrap.append(val,pad);body.append(wrap)
   }
   function render(){
     if(unmounted)return;closeMenu();bench.replaceChildren();bar.replaceChildren();const bg=state.settings.background

@@ -22,7 +22,11 @@ const prompts = {
 }
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
+export const detailColumns={kind:'النوع',size:'الحجم',created:'الإنشاء',modified:'التعديل'};
+function validColumns(keys){return Array.isArray(keys)&&keys.length<=4&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(detailColumns,k));}
 export const tasks = [
+  {id:'desktop-calculation',title:'تشغيل الحاسبة وإجراء عملية',page:27,instructions:'افتح الحاسبة من قائمة بدء أو من البحث. احسب مجموع 18 و7 واضغط علامة المساواة.'},
+  {id:'document-columns',title:'اختيار أعمدة تفاصيل المستندات',page:45,instructions:'افتح المستندات، ومن عرض اختر أعمدة التفاصيل. اعرض تاريخ التعديل أولًا ثم الحجم، وأخفِ بقية التفاصيل واضغط موافق.'},
   {id:'firewall-profiles',title:'التحقق من جدار الحماية',page:52,instructions:'افتح جدار الحماية في إعدادات النظام التدريبي. تحقّق من حالة الشبكتين العامة والخاصة وفعّل الحماية لكلتيهما ثم احفظ الإعدادات.'},
   {id:'cpu-cycle',title:'دورة جلب التعليمة وتنفيذها',page:31,instructions:'افتح محاكاة المعالج. نفّذ تعليمة الجمع ثم تعليمة الطرح باختيار مراحل الدورة بالترتيب. تابع سجل التعليمة وقيمة الناتج المكتوبة في الذاكرة.'},
   {id:'von-neumann',title:'تصنيف مكونات معمارية فون نيومان',page:34,instructions:'صنّف وحدتي المعالج وأجهزة التخزين والإدخال والإخراج في مجموعاتها الأربع.'},
@@ -160,6 +164,7 @@ export function valid(s){
       if(pins!==undefined&&(!Array.isArray(pins)||pins.length!==new Set(pins).size||pins.some(id=>!Object.hasOwn(pinTargets,id))))return false
     }
     if(s.settings.primaryButton!==undefined&&!['left','right'].includes(s.settings.primaryButton))return false
+    if(s.columns!==undefined&&!validColumns(s.columns))return false;
     if(s.mouseNotes!==undefined&&(typeof s.mouseNotes!=='string'||s.mouseNotes.length>1000))return false
     const alarm=s.settings.alarm
     if(alarm&&(!/^([01]\d|2[0-3]):[0-5]\d$/.test(alarm.time)||!['wave','bell','bird'].includes(alarm.tone)||typeof alarm.enabled!=='boolean'))return false
@@ -181,7 +186,13 @@ export function convertedNumber(value,base){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='cpu-step'){
+  if(type==='detail-columns'){
+    if(!validColumns(op.columns)||node(s,op.folder)?.kind!=='folder')err('تحقق من المجلد والأعمدة.');
+    s.columns=[...op.columns];s.columnsFolder=op.folder;
+  }else if(type==='calculation'){
+    if(!Number.isFinite(op.left)||!Number.isFinite(op.right)||!['÷','×','−','+'].includes(op.operator))err('عملية غير صالحة.');
+    s.lastCalculation={left:op.left,right:op.right,operator:op.operator};
+  }else if(type==='cpu-step'){
     const cpu=s.cpu||={step:0,memory:[]};
     if(cpu.step>=8||op.stage!==['fetch','decode','execute','store'][cpu.step%4])err('راجع المرحلة التالية في دورة التعليمة.');
     const second=cpu.step>=4;
@@ -313,7 +324,12 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='memory-map'){
+  if(task==='desktop-calculation'){
+    const calc=s.lastCalculation;
+    add('إجراء الجمع في الحاسبة',calc?.operator==='+');add('جمع العددين المطلوبين',calc?.operator==='+'&&[calc.left,calc.right].sort((a,b)=>a-b).join(',')==='7,18');
+  }else if(task==='document-columns'){
+    add('تخصيص عرض المستندات',s.columnsFolder==='docs');add('اختيار العمودين فقط',s.columns?.length===2&&s.columns.includes('size')&&s.columns.includes('modified'));add('تقديم تاريخ التعديل على الحجم',s.columns?.join(',')==='modified,size');
+  }else if(task==='memory-map'){
     const map=Array.isArray(s.memoryMap)?[124,...s.memoryMap.slice(1,10)]:[124];
     for(let i=1;i<10;i++)add('عنوان مستقل لـ LA '+i,validMapping(map,i));
   }else if(task==='directory-tree'){
