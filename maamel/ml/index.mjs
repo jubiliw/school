@@ -1,5 +1,5 @@
 import {el,field,button,select} from '../office-common/ui.mjs';
-import {initial,train,predict} from './model.mjs';
+import {initial,train,classify} from './model.mjs';
 import {classifierFile} from './exchange.mjs';
 async function readImage(file){
  if(!['image/png','image/jpeg'].includes(file.type)||file.size>8*1024*1024)throw Error('اختر صورة PNG أو JPEG أصغر من 8 ميغابايت');
@@ -34,8 +34,10 @@ export function mount(host,data,change){
    const blob=new Blob([JSON.stringify(classifierFile(s))],{type:'application/json'}),url=URL.createObjectURL(blob);
    const a=el('a');a.href=url;a.download='image-classifier.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }),el('h3','اختبار النموذج'),field('التسمية المتوقعة',expected),picker('صورة جديدة للاختبار',false,([p])=>{if(s.tests.length>=40) s.tests.shift();s.tests.push({expected:expected.value,vector:p.vector});commit(false);}));
-  for(const trial of s.tests){const actual=predict(s.model,trial.vector);testing.append(el('p','المتوقع: '+trial.expected+' · تصنيف النموذج: '+actual));}
+  for(const trial of s.tests){const actual=classify(s.model,trial.vector);testing.append(el('p','المتوقع: '+trial.expected+' · تصنيف النموذج: '+actual.label+' · مؤشر الثقة النسبي: '+actual.confidence+'٪'));}
  }
- root.append(el('h2','تعلم الآلة بالصور'),field('اسم الفئة',label),button('إضافة فئة',()=>{const name=label.value.trim();if(!name||s.groups.length>=8||s.groups.some(g=>g.label===name)){msg.textContent='اختر اسمًا مختلفًا في حدود ثماني فئات';return;}s.groups.push({label:name,samples:[]});label.value='';commit(true);}),groups,button('تدريب النموذج',()=>{try{s.model=train(s.groups);s.tests=[];msg.textContent='اكتمل التدريب';commit(false);}catch(e){msg.textContent=e.message;}}),msg,testing);
+ const name=el('input');name.maxLength=80;name.value=s.projectName||'';
+ name.oninput=()=>{s.projectName=name.value;change(structuredClone(s));};
+ root.append(el('h2','تعلم الآلة بالصور'),field('اسم مشروع الصور',name),field('اسم الفئة',label),button('إضافة فئة',()=>{const name=label.value.trim();if(!name||s.groups.length>=8||s.groups.some(g=>g.label===name)){msg.textContent='اختر اسمًا مختلفًا في حدود ثماني فئات';return;}s.groups.push({label:name,samples:[]});label.value='';commit(true);}),groups,button('تدريب النموذج',()=>{try{s.model=train(s.groups);s.tests=[];msg.textContent='اكتمل التدريب';commit(false);}catch(e){msg.textContent=e.message;}}),msg,testing);
  host.replaceChildren(root);draw();
 }

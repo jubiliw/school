@@ -1,5 +1,7 @@
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'transport-project',page:78,title:'إنشاء مشروع المواصـلات بالصور',instructions:'سمّ مشروع الصور «المواصلات» أو Transportation وأضف فئتي سيارات وطائرات.'},
+ {id:'cars-planes',page:85,title:'تدريب مصنّف السيارات والطائرات واختباره',instructions:'أضف فئتي سيارات وطائرات واجمع صورًا مختلفة لكل فئة. درّب النموذج، ثم اختبر صورة مستقلة وقارن التصنيف المتوقع بالنتيجة ومؤشر الثقة.'},
  {id:'transport',page:86,title:'تعليم النموذج فئة القطار',instructions:'اجمع صور سيارات وطائرات وقطارات، وصنّفها في ثلاث تسميات. درّب النموذج واختبره بصورة قطار جديدة.'},
  {id:'wildlife',page:93,title:'تدريب نموذج للحيوانات',instructions:'اختر حيوانين يعيشان في المملكة، وأضف لكل تسمية صورًا مختلفة يسمح لك باستخدامها. درّب النموذج ثم اختبره بصور أخرى قبل مرحلة الفرز في سكراتش.'}
 ];
@@ -19,15 +21,22 @@ export function train(groups){
   }return {label:name,center};
  });
 }
-export function predict(model,vector){
+export function classify(model,vector){
  if(!Array.isArray(model)||!model.length||!validVector(vector))throw Error('درّب النموذج واختر صورة للاختبار');
  const distances=model.map(g=>({label:g.label,d:g.center.reduce((sum,x,i)=>sum+(x-vector[i])**2,0)})).sort((a,b)=>a.d-b.d);
- return distances[0].label;
+ const first=distances[0],next=distances[1];
+ const confidence=next&&next.d+first.d>0?next.d/(next.d+first.d):0.5;
+ return {label:first.label,confidence:Math.round(100*confidence)};
+}
+export function predict(model,vector){
+ return classify(model,vector).label;
 }
 export function grade(s,id){
  const groups=Array.isArray(s?.groups)?s.groups:[],labels=groups.map(g=>String(g?.label||'').trim());
+ const vehicleNames=[/^(cars?|سيارات|السيارات|سيارة)$/i,/^(planes?|طائرات|الطائرات|طائرة)$/i].every(re=>labels.some(label=>re.test(label)));
+ if(id==='transport-project')return result([[/^(المواصلات|مواصلات|transportation)$/i.test(String(s?.projectName||'').trim()),'اسم المشروع'],[vehicleNames&&groups.length===2,'فئتا السيارات والطائرات']]);
  const transport=id==='transport',expected=transport?3:2;
- const correctLabels=transport?[/cars?|سيار/i,/planes?|طائر|طيران/i,/trains?|قطار/i].every(re=>labels.some(n=>re.test(n))):new Set(labels.filter(Boolean)).size===2;
+ const correctLabels=transport?[/cars?|سيار/i,/planes?|طائر|طيران/i,/trains?|قطار/i].every(re=>labels.some(n=>re.test(n))):id==='cars-planes'?vehicleNames:new Set(labels.filter(Boolean)).size===2;
  let model=null;try{model=train(groups);}catch{}
  const trained=!!model&&JSON.stringify(model)===JSON.stringify(s?.model);
  const different=Array.isArray(s?.tests)?s.tests.filter(t=>validVector(t.vector)&&!groups.some(g=>g.samples?.some(p=>String(p.vector)===String(t.vector)))):[];

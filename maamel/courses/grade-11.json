@@ -25,6 +25,20 @@
     {
       "term": 1,
       "unit": "الذكاء الاصطناعي",
+      "lesson": "مفاهيم الذكاء الاصطناعي",
+      "start": 65,
+      "end": 74
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "تطبيقات الذكاء الاصطناعي",
+      "start": 75,
+      "end": 85
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
       "lesson": "إنشاء نموذج تعلم الآلة",
       "start": 86,
       "end": 86
@@ -372,6 +386,41 @@
       "program": "campaign",
       "task": "festival-invitation",
       "page": 191
+    },
+    {
+      "program": "web",
+      "task": "sdaia-research",
+      "page": 72
+    },
+    {
+      "program": "web",
+      "task": "product-recommendations",
+      "page": 72
+    },
+    {
+      "program": "notebook",
+      "task": "learning-types",
+      "page": 73
+    },
+    {
+      "program": "ml",
+      "task": "transport-project",
+      "page": 78
+    },
+    {
+      "program": "ml",
+      "task": "cars-planes",
+      "page": 85
+    },
+    {
+      "program": "freeplane",
+      "task": "ml-careers",
+      "page": 74
+    },
+    {
+      "program": "notebook",
+      "task": "future-city",
+      "page": 74
     }
   ]
 }
