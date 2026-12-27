@@ -207,6 +207,13 @@
     {
       "term": 2,
       "unit": "وسائل التواصل الاجتماعي",
+      "lesson": "وسائل التواصل الاجتماعي",
+      "start": 320,
+      "end": 325
+    },
+    {
+      "term": 2,
+      "unit": "وسائل التواصل الاجتماعي",
       "lesson": "التدوين",
       "start": 326,
       "end": 346
@@ -1096,6 +1103,16 @@
       "program": "windows",
       "task": "document-columns",
       "page": 45
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-323",
+      "page": 323
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-324",
+      "page": 324
     }
   ]
 }
