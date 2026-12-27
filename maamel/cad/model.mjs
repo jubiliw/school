@@ -4,6 +4,8 @@ export const dimensions={box:[40,20,20],cylinder:[30,30,20],roof:[20,20,30]};
 export const labels={box:'صندوق',cylinder:'أسطوانة',roof:'سقف',sphere:'كرة',cone:'مخروط',wedge:'وتد',polygon:'مضلع سداسي',parabola:'قطاع مكافئ'};
 export const defaultColors={box:'red',cylinder:'orange',roof:'green',sphere:'pink',cone:'purple',wedge:'blue',polygon:'purple',parabola:'green'};
 export const tasks=[
+ {id:'lift-roof',title:'رفع السقف عن مستوى العمل',page:25,instructions:'أضف سقفًا وارفعه بمقبض السهم إلى 20 مم فوق مستوى العمل. حافظ على ارتفاع المجسّم نفسه.'},
+ {id:'chimney-size',title:'ضبط أبعاد المدخنة',page:28,instructions:'أضف أسطوانة وحدّد طولها وعرضها بمقدار 2 مم، واضبط ارتفاعها بمقبض الارتفاع أو الحقل إلى 10 مم.'},
  {id:'stretch-box',title:'إطالة صندوق على محور X',page:24,instructions:'أضف صندوقًا ثم اسحب المقبض الأبيض لزيادة طوله إلى 40 مم. حافظ على عرض 20 مم وارتفاع 20 مم.'},
  {id:'roof-house',title:'نمذجة المنزل والمدخنتين',page:31,instructions:'أنشئ قاعدة صندوق ٤٠ × ٢٠ × ٢٠ مم، وضع سقفين متجاورين فوقها برفع ٢٠ مم. دوّر السقفين ٩٠ درجة. انسخ أسطوانة قطرها ٢ مم وارتفاعها ١٠ مم والصقها لتصنع مدخنتين بين السقفين على ارتفاع ٢٠ مم.'},
  {id:'finish-organizer',title:'تجميع حامل المستلزمات المكتبية',page:52,instructions:'رتّب الحوامل الثلاثة فوق القاعدة دون تداخل، ثم حدّد الأجزاء الأربعة ولوّنها بالأزرق واجمعها لتتحرك كقطعة واحدة.'},
@@ -74,6 +76,8 @@ export function grade(state,task){
  const solids=(Array.isArray(state?.objects)?state.objects:[]).filter(o=>o&&!o.hole);
  if(task==='finish-organizer')return {score:organizerScore(solids),feedback:'تُفحص مواضع الحوامل فوق القاعدة وتباعدها ولونها وانتماؤها إلى المجموعة نفسها.'};
  if(task==='organizer-view')return {score:state.view==='top'&&solids.some(o=>o.kind==='cylinder'&&o.bore)?100:0,feedback:'اعرض حامل الأقلام المجوف من الأعلى.'};
+ if(task==='lift-roof')return {score:solids.some(o=>o.kind==='roof'&&o.z===20&&o.height===20)?100:0,feedback:'ارفع السقف إلى مستوى 20 مم مع إبقاء ارتفاع المجسم 20 مم.'};
+ if(task==='chimney-size')return {score:solids.some(o=>o.kind==='cylinder'&&o.length===2&&o.width===2&&o.height===10)?100:0,feedback:'اضبط الأسطوانة إلى 2 × 2 × 10 مم.'};
  if(task==='stretch-box')return {score:solids.some(o=>o.kind==='box'&&o.length===40&&o.width===20&&o.height===20)?100:0,feedback:'أبعاد الصندوق المطلوبة 40 × 20 × 20 مم.'};
  if(task==='roof-house'){
   const base=solids.find(o=>o.kind==='box'&&o.length===40&&o.width===20&&o.height===20&&o.z===0&&!o.rx&&!o.ry&&!o.rz);

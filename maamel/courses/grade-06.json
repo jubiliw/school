@@ -753,6 +753,16 @@
       "program": "cad",
       "task": "stretch-box",
       "page": 24
+    },
+    {
+      "program": "cad",
+      "task": "lift-roof",
+      "page": 25
+    },
+    {
+      "program": "cad",
+      "task": "chimney-size",
+      "page": 28
     }
   ]
 }

@@ -25,6 +25,8 @@ export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصا
 export const detailColumns={kind:'النوع',size:'الحجم',created:'الإنشاء',modified:'التعديل'};
 function validColumns(keys){return Array.isArray(keys)&&keys.length<=4&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(detailColumns,k));}
 export const tasks = [
+  {id:'copy-usb-animals',title:'نسخ وسائط الحيوانات من ذاكرة USB',page:24,instructions:'افتح ذاكرة USB على سطح المكتب ثم مجلد G8.S3.1.1_Animals. انسخ الصور إلى المستندات، واكتب خطوات النقل في ملف نصي داخل المستندات.'},
+  {id:'find-document',title:'البحث عن ملف ومعاينته',page:29,instructions:'افتح المستندات وابحث عن «خطة الرحلة». فعّل جزء المعاينة واختر الملف من نتائج البحث لقراءة محتواه.'},
   {id:'desktop-calculation',title:'تشغيل الحاسبة وإجراء عملية',page:27,instructions:'افتح الحاسبة من قائمة بدء أو من البحث. احسب مجموع 18 و7 واضغط علامة المساواة.'},
   {id:'document-columns',title:'اختيار أعمدة تفاصيل المستندات',page:45,instructions:'افتح المستندات، ومن عرض اختر أعمدة التفاصيل. اعرض تاريخ التعديل أولًا ثم الحجم، وأخفِ بقية التفاصيل واضغط موافق.'},
   {id:'firewall-profiles',title:'التحقق من جدار الحماية',page:52,instructions:'افتح جدار الحماية في إعدادات النظام التدريبي. تحقّق من حالة الشبكتين العامة والخاصة وفعّل الحماية لكلتيهما ثم احفظ الإعدادات.'},
@@ -73,7 +75,7 @@ export function initial(task='animals'){
   const time=Date.now()
   return {version:1,task:tasks.some(t=>t.id===task)?task:'animals',answers:{},nodes:[
     folder('desktop',null,'سطح المكتب'),folder('docs',null,'المستندات'),folder('bin',null,'سلة المحذوفات'),
-    ...(task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
+    ...(task==='copy-usb-animals'?[folder('usb','desktop','ذاكرة USB'),folder('usb-animals','usb','G8.S3.1.1_Animals'),...animals.map(a=>({id:a.id,asset:a.id,kind:'image',name:a.name+'.png',parent:'usb-animals'}))]:task==='find-document'?[folder('trips','docs','الأنشطة'),{id:'trip-plan',kind:'text',name:'خطة الرحلة.txt',content:'نلتقي عند بوابة المدرسة في الساعة الثامنة.',parent:'trips'}]:task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
       {id:'plan',kind:'text',name:'G5.S1.1.3_Green_Riyadh_project.txt',content:'يسهم التشجير في تحسين بيئة المدينة وتظليل الطرق.',parent:'docs'},
       {id:'species',kind:'text',name:'G5.S1.1.3_Tree_Types.txt',content:'تختار الأشجار المحلية الملائمة للمناخ.',parent:'docs'},
       ...[['trees','الأشجار','🌳'],['park','الحديقة','🌿']].map(([id,name])=>({id,kind:'image',asset:id,parent:'docs',name:name+'.png'}))
@@ -186,7 +188,10 @@ export function convertedNumber(value,base){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='detail-columns'){
+  if(type==='search-preview'){
+    if(!op.query?.trim()||op.query.length>96||!n||!n.name.toLowerCase().includes(op.query.trim().toLowerCase())||!ancestors(s,n.id).includes(op.folder)||!s.settings.preview)err('حدد ملفًا من نتائج البحث لمعاينته.');
+    s.searchPreview={id:n.id,folder:op.folder};
+  }else if(type==='detail-columns'){
     if(!validColumns(op.columns)||node(s,op.folder)?.kind!=='folder')err('تحقق من المجلد والأعمدة.');
     s.columns=[...op.columns];s.columnsFolder=op.folder;
   }else if(type==='calculation'){
@@ -324,7 +329,15 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='desktop-calculation'){
+  if(task==='copy-usb-animals'){
+    for(const animal of animals){
+      const source=node(s,animal.id);
+      add('نسخة '+animal.name,source?.parent==='usb-animals'&&s.nodes.some(n=>n.kind==='image'&&n.asset===animal.id&&n.id!==source.id&&ancestors(s,n.id).includes('docs')));
+    }
+    add('ملف يضم خطوات النسخ للمراجعة',s.nodes.some(n=>n.kind==='text'&&n.content?.trim()&&ancestors(s,n.id).includes('docs')));
+  }else if(task==='find-document'){
+    add('معاينة خطة الرحلة من نتائج بحث المستندات',s.searchPreview?.id==='trip-plan'&&s.searchPreview.folder==='docs');
+  }else if(task==='desktop-calculation'){
     const calc=s.lastCalculation;
     add('إجراء الجمع في الحاسبة',calc?.operator==='+');add('جمع العددين المطلوبين',calc?.operator==='+'&&[calc.left,calc.right].sort((a,b)=>a-b).join(',')==='7,18');
   }else if(task==='document-columns'){

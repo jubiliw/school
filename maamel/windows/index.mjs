@@ -30,7 +30,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   const status=h('div','','wm-status');status.setAttribute('role','status')
   const bench=h('div',undefined,'wm-bench'),bar=h('div',undefined,'wm-bar')
   desk.append(bench,bar,status);host.append(link,desk)
-  let state=valid(previous)?structuredClone(previous):initial(taskId),app='explorer',dir='docs',selected='',clip=null,start=false,menu=null,modal=null,minimized=false,maximized=false
+  let state=valid(previous)?structuredClone(previous):initial(taskId),app='explorer',dir='docs',fileQuery='',selected='',clip=null,start=false,menu=null,modal=null,minimized=false,maximized=false
   let drawing=[],drawId='',color='#197060',calcValue='0',operand=null,operator=null,fresh=true
   if(Object.hasOwn(exercises,taskId))app='practice'
   let programmer=['binary-sum','hex-place','ascii-so'].includes(taskId);if(programmer)app='calc';
@@ -71,7 +71,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   function paste(){if(!clip)return;const success=commit({type:clip.action,id:clip.id,parent:dir});if(success){if(clip.action==='move')clip=null;render();report('تم اللصق.')}}
   function clipboard(action){if(!selected)return;clip={id:selected,action};render();report(action==='move'?'تم القص. افتح المجلد المطلوب ثم الصق.':'تم النسخ. افتح المجلد المطلوب ثم الصق.')}
   function take(type){if(commit({type,id:selected})){selected='';render();report(type==='trash'?'نُقل العنصر إلى السلة.':'استُعيد العنصر.')}} 
-  function openDir(id,history=true){if(id!==dir&&history){backStack.push(dir);forwardStack=[]}dir=id;selected='';app='explorer';minimized=false;start=false;render()}
+  function openDir(id,history=true){fileQuery='';if(id!==dir&&history){backStack.push(dir);forwardStack=[]}dir=id;selected='';app='explorer';minimized=false;start=false;render()}
   function launch(id){
     if(['web','slides','word','sheets'].includes(id)){location.hash='lab/'+id;return}
     paintFile=false;app=id;minimized=start=false;render()}
@@ -209,6 +209,16 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     back.ariaLabel='السابق';forward.ariaLabel='التالي';back.disabled=!backStack.length;forward.disabled=!forwardStack.length
     const trail=h('div',undefined,'wm-trail');trail.append(h('span','▰'),h('span',pathOf(state,dir)))
     top.append(back,forward,up,trail,btn('هذا الكمبيوتر الشخصي',()=>launch('drives')))
+    const search=h('input');search.type='search';search.maxLength=96;search.placeholder='بحث في هذا المجلد';search.ariaLabel=search.placeholder;search.value=fileQuery;
+    search.oninput=()=>{fileQuery=search.value;selected='';render();const next=bench.querySelector('.wm-path input[type=search]');next?.focus();};
+    top.append(search);
+    const matches=[];
+    if(fileQuery.trim()){
+      const queue=[dir];for(let i=0;i<queue.length;i++)for(const item of visibleChildren(queue[i])){
+        if(item.kind==='folder')queue.push(item.id);
+        if(item.name.toLowerCase().includes(fileQuery.trim().toLowerCase()))matches.push(item);
+      }
+    }else matches.push(...visibleChildren(dir));
     const tabs=h('div',undefined,'wm-tabs')
     const home=btn('الشريط الرئيسي',()=>{ribbon.hidden=false;display.hidden=true;home.setAttribute('aria-pressed','true');layout.setAttribute('aria-pressed','false')})
     const layout=btn('عرض',()=>{ribbon.hidden=true;display.hidden=false;home.setAttribute('aria-pressed','false');layout.setAttribute('aria-pressed','true')})
@@ -243,9 +253,10 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     function drawPreview(){
       preview.replaceChildren();preview.hidden=!state.settings.preview
       if(preview.hidden)return
-      const n=children(state,dir).find(file=>file.id===selected)
+      const n=matches.find(file=>file.id===selected)
       if(!n){preview.append(h('p','حدّد ملفًا لمعاينته'));return}
       preview.append(h('strong',n.name))
+      if(fileQuery.trim()&&n.kind==='text')commit({type:'search-preview',id:n.id,folder:dir,query:fileQuery});
       if(n.kind==='image'&&isScan(n.asset)){
         const img=h('img');img.src=n.asset;img.alt=n.name;img.style.cssText='display:block;max-width:100%;max-height:170px';preview.append(img)
         if(state.previewed!==n.id)commit({type:'preview',id:n.id})
@@ -265,7 +276,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     grid.ondragover=e=>e.preventDefault();grid.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('application/x-maamel-node');if(id&&dir!=='bin'&&commit({type:'move',id,parent:dir}))render()}
     function dropInto(el,id){el.ondragover=e=>e.preventDefault();el.ondrop=e=>{e.stopPropagation();e.preventDefault();const item=e.dataTransfer.getData('application/x-maamel-node');if(item&&commit(id==='bin'?{type:'trash',id:item}:{type:'move',id:item,parent:id}))render()}}
     ;[...side.children].forEach((el,i)=>dropInto(el,roots[i]))
-    for(const n of visibleChildren(dir)){
+    for(const n of matches){
       const tile=btn('',()=>{selected=n.id;grid.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));tile.setAttribute('aria-pressed','true');ribbon.replaceChildren();buttons(cmds(),ribbon);drawPreview()},'wm-tile')
       tile.setAttribute('aria-pressed',String(n.id===selected));tile.append(h('span',icons[n.kind],'wm-ico'),h('span',n.name))
       if(view==='details'){
@@ -280,7 +291,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       if(n.kind==='folder'&&dir!=='bin')dropInto(tile,n.id);grid.append(tile)
     }
     if(!grid.children.length)grid.append(h('p','المجلد فارغ','wm-empty'))
-    split.append(side,grid);body.append(split,preview,h('div',gridNumbers.format(visibleChildren(dir).length)+' عناصر','wm-footer'))
+    split.append(side,grid);body.append(split,preview,h('div',gridNumbers.format(matches.length)+' عناصر','wm-footer'))
   }
   function saveDrawing(){
     if(!drawing.length){report('ارسم في اللوحة أولًا.');return}
@@ -302,6 +313,16 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     })
   }
   function paint(body){
+    const search=h('input');search.type='search';search.maxLength=96;search.placeholder='بحث في هذا المجلد';search.ariaLabel=search.placeholder;search.value=fileQuery;
+    search.oninput=()=>{fileQuery=search.value;selected='';render();const next=bench.querySelector('.wm-path input[type=search]');next?.focus();};
+    top.append(search);
+    const matches=[];
+    if(fileQuery.trim()){
+      const queue=[dir];for(let i=0;i<queue.length;i++)for(const item of visibleChildren(queue[i])){
+        if(item.kind==='folder')queue.push(item.id);
+        if(item.name.toLowerCase().includes(fileQuery.trim().toLowerCase()))matches.push(item);
+      }
+    }else matches.push(...visibleChildren(dir));
     const tabs=h('div',undefined,'wm-tabs');const file=btn('ملف',()=>{paintFile=!paintFile;render()});file.setAttribute('aria-expanded',String(paintFile))
     tabs.append(file,btn('الشريط الرئيسي',()=>{paintFile=false;render()}));body.append(tabs)
     if(paintFile){const menu=h('div',undefined,'wm-paint-file');menu.append(btn('حفظ',()=>{paintFile=false;render();saveDrawing()}),btn('فتح رسم محفوظ',()=>{paintFile=false;openDir('docs')}));body.append(menu);return}

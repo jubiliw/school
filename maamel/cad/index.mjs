@@ -7,7 +7,7 @@ export function mount(host,input,onChange){
  root.innerHTML='<style>.cad-lab{background:#eff6f7;color:#16313c;padding:12px}.cad-lab nav,.cad-lab aside{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cad-lab label{display:grid}.cad-lab input{width:6em}.cad-lab canvas{display:block;width:100%;height:auto;background:#dbf1f5;touch-action:none;margin-block:10px}</style><nav aria-label="الأشكال الأساسية"></nav><canvas width="900" height="500" aria-label="لوحة العمل ثلاثية الأبعاد"></canvas><aside></aside><output role="status"></output>';
  host.replaceChildren(root);
  const nav=root.querySelector('nav'),canvas=root.querySelector('canvas'),ctx=canvas.getContext('2d'),panel=root.querySelector('aside');
- let targetId=null,selected=state.objects.at(-1)?.id,drag=null,lengthHandle=null,hits=[],clipboard=null,selectAll=false;
+ let targetId=null,selected=state.objects.at(-1)?.id,drag=null,lengthHandle=null,axisHandles=[],hits=[],clipboard=null,selectAll=false;
  const chosen=o=>selectAll?state.objects:members(state.objects,o);
  const palette={red:[353,'أحمر'],orange:[29,'برتقالي'],green:[107,'أخضر'],pink:[325,'وردي'],blue:[206,'أزرق'],purple:[277,'بنفسجي']};
  function button(parent,title,fn){const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;parent.append(b);}
@@ -22,6 +22,20 @@ export function mount(host,input,onChange){
   const active=state.objects.find(item=>item.id===selected);const highlighted=new Set(active?chosen(active):[]);
   for(const {o,f,i} of polys){const p=path(f);p.closePath();ctx.fillStyle='hsl('+palette[o.color||defaultColors[o.kind]][0]+' 68% '+(i===1?60:40+Math.round(8*Math.cos(i)))+'%)';ctx.globalAlpha=o.hole ? .35 : 1;ctx.fill(p);ctx.globalAlpha=1;ctx.strokeStyle=highlighted.has(o)?'#204956':'#46737e';ctx.lineWidth=highlighted.has(o)?1.2:.5;ctx.stroke(p);hits.push({id:o.id,p});}
   lengthHandle=null;
+  axisHandles=[];
+  if(active&&!active.group&&!selectAll){
+   const [cx,cy]=project([active.x,active.y,active.z+active.height]);
+   function handle(kind,x,y,label){
+    axisHandles.push({kind,x,y,cx,cy,part:active});
+    ctx.fillStyle='#164a62';ctx.beginPath();ctx.arc(x,y,9,0,2*Math.PI);ctx.fill();
+    ctx.fillStyle='white';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(label,x,y+4);
+   }
+   if(!['top','bottom'].includes(state.view)){
+    handle('lift',cx,cy-24,'↑');
+    if(!active.rx&&!active.ry)handle('height',cx,cy,'↕');
+   }
+   handle('rotate',cx+34,cy-28,'↻');
+  }
   if(active&&!active.group&&!selectAll&&!active.rx&&!active.ry&&!active.rz){
    const [x,y]=project([active.x+active.length/2,active.y,active.z+active.height]);
    const [ax,ay]=project([active.x+active.length/2+1,active.y,active.z+active.height]);
@@ -75,11 +89,26 @@ export function mount(host,input,onChange){
  view.value=state.view||'iso';view.onchange=()=>{state.view=view.value;save();draw();};nav.append(view);
  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*500/r.height];}
  canvas.onpointerdown=e=>{const [x,y]=point(e),handle=lengthHandle;
+  const axis=axisHandles.find(h=>Math.hypot(x-h.x,y-h.y)<=11);
+  if(axis){
+   drag={axis,x,y,z:axis.part.z,height:axis.part.height,angle:axis.part.rz,start:Math.atan2(y-axis.cy,x-axis.cx)};
+   canvas.setPointerCapture(e.pointerId);return;
+  }
   if(handle&&Math.hypot(x-handle.x,y-handle.y)<=12){
    drag={handle,x,y,length:handle.part.length,origin:handle.part.x};canvas.setPointerCapture(e.pointerId);return;
   }
   const hit=hits.findLast(h=>ctx.isPointInPath(h.p,x,y));if(!hit)return;selectAll=false;selected=hit.id;const o=state.objects.find(s=>s.id===selected);drag={x,y,parts:chosen(o).map(part=>({part,ox:part.x,oy:part.y,oz:part.z}))};canvas.setPointerCapture(e.pointerId);controls();draw();};
  canvas.onpointermove=e=>{if(!drag)return;const [x,y]=point(e);
+  if(drag.axis){
+   const {kind,part,cx,cy}=drag.axis,delta=Math.round((drag.y-y)/3);
+   let message;
+   if(kind==='rotate'){
+    const degrees=(Math.atan2(y-cy,x-cx)-drag.start)*180/Math.PI;
+    part.rz=Math.round((drag.angle+degrees)/5)*5%360;message='دوران Z '+part.rz+'°';
+   }else if(kind==='lift'){part.z=Math.max(-360,Math.min(360,drag.z+delta));message='الرفع '+part.z+' مم';}
+   else{part.height=Math.max(1,Math.min(360,drag.height+delta));message='الارتفاع '+part.height+' مم';}
+   root.querySelector('output').textContent=message;draw();return;
+  }
   if(drag.handle){
    const {dx,dy,part}=drag.handle;
    const delta=((x-drag.x)*dx+(y-drag.y)*dy)/(dx*dx+dy*dy);

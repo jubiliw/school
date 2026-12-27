@@ -1,6 +1,7 @@
 import {queryRows} from './query.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'grade-field-rule',page:54,title:'ضبط خصائص حقل الدرجة',instructions:'في جدول درجات الطلبة أنشئ حقلًا رقميًا باسم الدرجة التجريبية. اجعله مطلوبًا وحدد قيمته الافتراضية 50، وأدخل قاعدة <=50 ثم اختبر إدخال 51 و49.'},
  {id:'school-report',page:86,title:'تقرير بيانات الطلبة',instructions:'أنشئ تقرير بيانات الطلبة من جميع حقول جدول الطلبة عدا رقم الطالب. جمّع حسب رقم الفصل ثم الاسم، وافرز بالعناوين الوطنية تصاعديًا واختر التخطيط المفصّل.'},
  {id:'school-under95',page:80,title:'استعلام الدرجات الأقل من 95',instructions:'في قاعدة التدريب أنشئ استعلامًا يعرض اسم الطالب واسم المادة والدرجة النهائية من الجداول المرتبطة. حدّد معيار الدرجة أقل من 95 ثم احفظ الاستعلام وشغّله.'},
  {id:'school-tables',page:50,title:'تصميم قاعدة درجات المدرسة',instructions:'أنشئ قاعدة بيانات وجداول بيانات الطلبة والمواد الدراسية ودرجات الطلبة. عرّف حقلي رقم الطالب ورقم المادة كمفتاحين أساسيين في جدولي الطلبة والمواد، واضبط الاسم ليكون نصًا مطلوبًا.'},
@@ -21,7 +22,7 @@ const definitions=[
 export function initial(task){
  const db={name:'',tables:[],relationships:[],forms:[],queries:[],reports:[]};
  const id=taskId(task);
- if(['school-links','school-form','school-under95','school-report'].includes(id)){
+ if(['grade-field-rule','school-links','school-form','school-under95','school-report'].includes(id)){
   db.name='درجات المدرسة';
   for(const [name,key,textFields,numbers] of [
    ['بيانات الطلبة','رقم الطالب',['الاسم','اسم العائلة','الصف الدراسي'],['رقم الفصل']],
@@ -63,6 +64,10 @@ export function grade(s,task){
  const id=taskId(task);
  const runs=(spec,min=1)=>{try{return queryRows(s,spec).length>=min;}catch{return false;}};
  const hasColumns=(q,cols)=>cols.every(col=>q.fields?.some(([,f])=>normalize(f)===normalize(col)));
+ if(id==='grade-field-rule'){
+  const f=find('درجات الطلبة')?.fields?.find(field=>normalize(field.name)===normalize('الدرجة التجريبية'));
+  return result([[f?.type==='رقم','حقل رقمي'],[f?.required===true,'إلزام إدخال الدرجة'],[String(f?.defaultValue)==='50','قيمة افتراضية 50'],[/^<=\s*50$/.test(f?.rule||''),'حد أعلى للدرجة']]);
+ }
  if(id==='school-tables'||id==='school-links'||id==='school-form'){
   const pupils=find('بيانات الطلبة'),subjects=find('المواد الدراسية'),marks=find('درجات الطلبة');
   const field=(table,name)=>table?.fields?.find(f=>normalize(f.name)===normalize(name));

@@ -2,6 +2,13 @@
   "grade": 8,
   "lessons": [
     {
+      "unit": "إنتاج مقطع فيديو",
+      "term": 1,
+      "lesson": "الوسائط المتعددة",
+      "start": 12,
+      "end": 24
+    },
+    {
       "term": 1,
       "unit": "إنتاج مقطع فيديو",
       "lesson": "إنشاء فيلم",
@@ -954,6 +961,11 @@
       "program": "vex",
       "task": "flower-garden",
       "page": 391
+    },
+    {
+      "program": "windows",
+      "task": "copy-usb-animals",
+      "page": 24
     }
   ]
 }
