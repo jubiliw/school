@@ -1,5 +1,5 @@
 import {videoSearch,videoURL} from './video-search.mjs';
-import {drawImageSearch,imageURL} from './image-search.mjs';
+import {drawImageSearch,imageURL,savedPicture} from './image-search.mjs';
 import {drawTranslator,translatorURL} from './translator.mjs';
 import {drawShop,shopURL} from './shop.mjs';
 import {calculate,translate,exercises,vocabulary} from './search-tools.mjs';
@@ -19,9 +19,13 @@ export function mount(host,state,onChange,task){
  const btn=(parent,label,click)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=click;parent.append(b);return b;};
  const txt=(el,val)=>{const node=document.createElement(el);node.textContent=val;article.append(node);return node;};
  const panel=document.createElement('details'),summary=document.createElement('summary'),settings=document.createElement('div');
- summary.textContent='إعدادات الخصوصية';panel.append(summary,settings);article.before(panel);
+ summary.textContent='إعدادات المتصفح والخصوصية';panel.append(summary,settings);article.before(panel);
  function privacySettings(){
   settings.replaceChildren();
+  const current=s.history[s.cursor];
+  const homeLabel=document.createElement('p');homeLabel.textContent='الصفحة الرئيسة · '+(s.homePage||HOME);settings.append(homeLabel);
+  btn(settings,'تعيين الصفحة الحالية كرئيسة',()=>{change({...s,homePage:current,homeVisit:null});draw();}).disabled=!(current===HOME||pages.some(p=>p.url===current));
+  btn(settings,'فتح صفحة البحث',()=>go(HOME));
   const privacy=s.privacy||{},chosen=new Set();
   for(const [key,title] of [['history','سجل التصفح'],['cookies','ملفات الارتباط التدريبية'],['passwords','كلمات المرور التدريبية المحفوظة']]){
    const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';
@@ -126,11 +130,27 @@ export function mount(host,state,onChange,task){
   }
   article.after(panel);
  }
- $('form').onsubmit=e=>{e.preventDefault();visit(address.value);};$('[data-back]').onclick=()=>{change({...s,cursor:s.cursor-1});draw();};$('[data-next]').onclick=()=>{change({...s,cursor:s.cursor+1});draw();};$('[data-home]').onclick=()=>go(HOME);
+ $('form').onsubmit=e=>{e.preventDefault();visit(address.value);};$('[data-back]').onclick=()=>{change({...s,cursor:s.cursor-1});draw();};$('[data-next]').onclick=()=>{change({...s,cursor:s.cursor+1});draw();};$('[data-home]').onclick=()=>{const home=s.homePage||HOME;change({...navigate(s,home),homeVisit:home});draw();};
  for(const [key,sel]of [['filename','[data-file]'],['source','[data-source]'],['note','textarea']]){const el=$(sel);el.value=s[key];el.oninput=()=>change({...s,[key]:el.value});}
  $('[data-paste]').onclick=()=>{if(!clip)return status('انسخ مقتطفًا من الصفحة أولًا.');const a=$('details textarea');a.setRangeText(clip,a.selectionStart,a.selectionEnd,'end');change({...s,note:a.value});status('أُلصق النص.');};
+ const imagePreview=document.createElement('div');$('footer').before(imagePreview);
+ function showDocumentPicture(){imagePreview.replaceChildren();const image=savedPicture(s.documentPicture);if(!image)return;
+  const img=document.createElement('img');img.src=image.url;img.alt=image.title;img.width=160;imagePreview.append(img);
+  btn(imagePreview,'إزالة الصورة',()=>{change({...s,documentPicture:null});showDocumentPicture();});
+ }
+ showDocumentPicture();
+ btn($('footer'),'إدراج آخر صورة محفوظة',()=>{
+  const receipt=s.imageSearch?.saved;if(!savedPicture(receipt))return status('احفظ صورة من نتائج البحث أولًا.');
+  change({...s,documentPicture:structuredClone(receipt)});showDocumentPicture();
+ });
  btn($('footer'),'تنزيل المستند المحفوظ',()=>{const doc=s.saved;if(!doc?.filename)return status('احفظ المستند أولًا.');
-  const blob=new Blob(['\uFEFF',doc.note,'\n\n',doc.source],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=doc.filename.replace(/[\/\\]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  const image=savedPicture(doc.picture);let blob,extension;
+  if(image){
+   const file=document.implementation.createHTMLDocument(doc.filename);file.documentElement.lang='ar';file.documentElement.dir='rtl';const meta=file.createElement('meta');meta.charset='utf-8';file.head.prepend(meta);
+   for(const value of [doc.note,doc.source]){const p=file.createElement('p');p.textContent=value;p.style.whiteSpace='pre-wrap';file.body.append(p);}
+   const img=file.createElement('img');img.alt=image.title;img.src=image.url;file.body.append(img);blob=new Blob(['<!doctype html>',file.documentElement.outerHTML],{type:'text/html;charset=utf-8'});extension='.html';
+  }else{blob=new Blob(['\uFEFF',doc.note,'\n\n',doc.source],{type:'text/plain;charset=utf-8'});extension='.txt';}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=doc.filename.replace(/[\/\\]/g,'_')+extension;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
  });
  $('[data-save]').onclick=()=>{if(!s.filename.trim())return status('اكتب اسم الملف أولًا.');change(save(s));status('حُفظ المستند باسم '+s.filename);};draw();
 }

@@ -2,6 +2,7 @@ import {el,button,select,field} from '../office-common/ui.mjs';
 
 export const imageURL='https://صور.test/';
 const images=[
+ {id:'support',title:'التنمر الإلكتروني · طلب المساندة',kind:'drawing',size:320,color:'blue',reuse:true,shape:'message'},
  {id:'cycle',title:'مخطط دورة',kind:'diagram',size:720,color:'blue',reuse:true,shape:'cycle'},
  {id:'tree',title:'مخطط شجرة',kind:'diagram',size:960,color:'green',reuse:false,shape:'tree'},
  {id:'steps',title:'مخطط خطوات',kind:'diagram',size:320,color:'grey',reuse:true,shape:'steps'},
@@ -19,7 +20,11 @@ function picture(p){
  const canvas=el('canvas');canvas.width=p.size;canvas.height=p.size/2;canvas.style.cssText='width:100%;height:auto';canvas.setAttribute('aria-label',p.title);
  const c=canvas.getContext('2d');c.scale(p.size/320,p.size/320);c.fillStyle='#f7faf9';c.fillRect(0,0,320,160);c.strokeStyle=c.fillStyle={blue:'#2865a1',green:'#327550',grey:'#53606b'}[p.color];c.lineWidth=4;
  const points={cycle:[[160,28],[228,112],[92,112],[160,28]],tree:[[160,32],[75,117],[160,32],[245,117]],steps:[[50,115],[145,80],[245,45]]};
- if(p.shape==='leaf'){c.beginPath();c.moveTo(78,120);c.bezierCurveTo(75,36,174,26,241,31);c.bezierCurveTo(223,113,159,142,78,120);c.fill();c.strokeStyle='#eef7ed';c.beginPath();c.moveTo(89,116);c.lineTo(225,42);c.stroke();}
+ if(p.shape==='message'){
+  c.fillRect(50,37,122,55);c.beginPath();c.moveTo(66,90);c.lineTo(66,105);c.lineTo(88,90);c.fill();
+  c.fillStyle='#43956f';c.fillRect(153,74,105,54);c.beginPath();c.moveTo(235,127);c.lineTo(251,140);c.lineTo(250,127);c.fill();
+  c.strokeStyle='white';c.beginPath();c.moveTo(185,101);c.lineTo(198,112);c.lineTo(221,86);c.stroke();
+ }else if(p.shape==='leaf'){c.beginPath();c.moveTo(78,120);c.bezierCurveTo(75,36,174,26,241,31);c.bezierCurveTo(223,113,159,142,78,120);c.fill();c.strokeStyle='#eef7ed';c.beginPath();c.moveTo(89,116);c.lineTo(225,42);c.stroke();}
  else{const nodes=points[p.shape];c.beginPath();nodes.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke();for(const [x,y] of nodes){c.beginPath();c.arc(x,y,15,0,Math.PI*2);c.fill();}}
  return canvas;
 }
@@ -45,4 +50,9 @@ export function drawImageSearch(host,state,update){
   const link=el('a'),url=URL.createObjectURL(blob);link.href=url;link.download=chosen.title+'.png';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   update({...state,saved:{id:chosen.id,filters:{...filters}}});
  },'image/png')));
+}
+
+export function savedPicture(receipt){
+ const item=results(receipt?.filters||{}).find(p=>p.id===receipt?.id&&p.reuse);
+ return item?{id:item.id,title:item.title,url:picture(item).toDataURL('image/png')}:null;
 }

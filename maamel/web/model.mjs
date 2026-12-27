@@ -33,6 +33,7 @@ export const pages=[
  {url:'https://معرفة.test/المرور',title:'السلامة المرورية في المملكة العربية السعودية',publisher:'مكتبة معامل التعليمية',text:'تجمع هذه البطاقة التدريبية أمثلة على سلامة المشاة والركاب وقراءة الإشارات.'},
  {url:parkURL,title:'مشروع حديقة الملك سلمان',publisher:'بطاقة تدريب محلية',text:'تدرّب على العثور على صفحة المشروع باستخدام اسمه ضمن نتائج البحث.'},
  {url:ienURL,title:'بوابة عين التعليمية',publisher:'بطاقة تدريب محلية',text:'صفحة تعليمية للتدرب على حفظ عنوان بوابة عين والعودة إليه من المفضلة.'},
+ {url:'https://معرفة.test/التنمر',title:'التنمر الإلكتروني',publisher:'مكتبة معامل التعليمية',text:'التنمر الإلكتروني هو استخدام وسائل التواصل الرقمي لإيذاء شخص أو تهديده أو إحراجه بصورة متكررة. يمكن طلب المساندة من شخص موثوق.'},
  ...internetTerms.map(([term,en,ar])=>({url:'https://معرفة.test/مصطلح/'+term,title:term,publisher:'قاموس الشبكات',text:en+' · '+ar}))
 ];
 export const safety=[
@@ -52,6 +53,8 @@ export function toggleFavorite(state,url){
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const geoURL='https://www.geoportal.sa/';
 export const tasks=[
+ {id:'neom-home',page:192,title:'تعيين صفحة بدء المتصفح',instructions:'زر صفحة نيوم في متصفح معامل. من إعدادات المتصفح اجعلها صفحتك الرئيسة. انتقل إلى البحث ثم اضغط الرئيسة واختبر العنوان.'},
+ {id:'bullying-document',page:193,title:'مستند توعوي عن التنمر الإلكتروني',instructions:'ابحث عن التنمر الإلكتروني. انسخ تعريفه وأدرج مصدره في مستند البحث. من بحث الصور اختر رسمًا صغيرًا متاحًا للمشاركة واحفظه، ثم أدرجه في المستند واحفظ المستند باسم تختاره.'},
  {id:'video-search',title:'البحث عن فيديو وتشغيله',page:188,instructions:'افتح بحث الفيديوهات التدريبية وابحث عن جدة، ثم اختر أحد المقاطع وشغّله.'},
  {id:'image-license',title:'تصفية الصور ومعاينتها وحفظها',page:188,instructions:'افتح بحث الصور التدريبية وابحث عن مخطط. رشّح النتائج إلى الصور المتاحة للتعديل والمشاركة، ثم عاين إحدى الصور واحفظها بصيغة PNG.'},
  {id:'internet-terms',title:'البحث عن معاني مصطلحات الإنترنت',page:189,instructions:'ابحث عن كل اختصار في قاموس المتصفح، واكتب معناه العربي أو الإنجليزي في جدول النتائج.'},
@@ -86,8 +89,17 @@ export function search(q){
  return terms.length?pages.filter(p=>terms.every(term=>norm(p.title+' '+p.text+' '+p.publisher).includes(term))):[];
 }
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
-export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
+export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim(),...(s.documentPicture?{picture:structuredClone(s.documentPicture)}:{})}};}
 export function grade(s,id){
+ if(id==='neom-home'){
+  const correct=s.homePage==='https://www.neom.com/ar-sa';
+  return {score:correct?(s.homeVisit===s.homePage?100:50):0,feedback:'استخدم زر الرئيسة للعودة إلى عنوان نيوم الذي حفظته.'};
+ }
+ if(id==='bullying-document'){
+  const doc=s.saved,source=pages.find(p=>p.title==='التنمر الإلكتروني');
+  const checks=[!!doc?.filename,doc?.source===source.url,doc?.note?.includes('وسائل التواصل الرقمي')&&doc.note.includes('لإيذاء'),doc?.picture?.id==='support'&&doc.picture.filters?.size==='320'&&savedFilteredImage({saved:doc.picture})];
+  return {score:Math.round(checks.filter(Boolean).length*25),feedback:'احفظ النص مع عنوان مصدره والرسم الصغير من نتائج التصفية.'};
+ }
  if(id==='video-search')return {score:playedResult(s?.videoSearch?.played)?100:0,feedback:'يُسجّل تشغيل المقطع من نتائج البحث.'};
  if(id==='image-license')return {score:savedFilteredImage(s?.imageSearch)?100:0,feedback:'يُفحص سجل حفظ الصورة من نتائج البحث بعد تطبيق ترخيص إعادة الاستخدام.'};
  if(id==='internet-terms'){
