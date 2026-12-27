@@ -25,6 +25,8 @@ export const tasks=[
  {id:'civic-page',page:212,title:'آداب الذوق العام',instructions:'أنشئ عنوان آداب الذوق العام وفقرة منسّقة تصف السلوكيات، ثم أضف صورة مناسبة بحد ظاهر.'},
  {id:'internal-css',page:230,title:'تنسيق الفقرات بصفحة أنماط داخلية',instructions:'طبّق قاعدة داخل عنصر style تجعل لون جميع الفقرات أحمر، ثم عاين النتيجة.'},
  {id:'external-css',page:231,title:'ورقة الأنماط الخارجية',instructions:'اربط الصفحة بملف mystyle.css في المشروع، وطبّق اللون الأزرق على عناصر الفئة colortext.'},
+ {id:'narrow-background',page:271,title:'تغيير خلفية الصفحة على الهاتف',instructions:'أنشئ صفحة عربية فيها عنوان وفقرة وخلفية رمادية. استخدم استعلام وسائط لتغيير لون خلفية body عند عرض 600 بكسل فأقل. جرّب عرض الهاتف والحاسوب.'},
+ {id:'pink-breakpoint',page:274,title:'خلفية وردية عند 600 بكسل',instructions:'استخدم وسم viewport وأنماطًا داخلية. اجعل خلفية الصفحة رمادية فاتحة، ثم غيّرها إلى وردي فاتح عند عرض 600 بكسل فأقل.'},
  {id:'responsive-image',page:269,title:'صورة تتكيّف مع عرض الجهاز',instructions:'أضف وسم viewport واستعلام وسائط للشاشات بعرض 500 بكسل فأقل. اضبط عرض الصورة على 60% وارتفاعها تلقائيًا، وقارن المعاينة عند 375 و768 بكسل.'},
  {id:'tourism-media',page:187,title:'دليل السفر المصوّر',instructions:'افتح مشروعك السياحي. اربط عناصر قائمة التنقل الأربعة بأقسام الصفحة، وأدرج صورًا وفيديو من ملفات المشروع وقائمة روابط مفيدة في الأسفل.'},
  {id:'tourism-contact',page:198,title:'صفحة اتصل بنا',instructions:'أضف إلى موقع السفر صفحة نموذج بالاسم والبريد والموضوع والرسالة وزر إرسال. اربطها من شريط تنقل الصفحة الرئيسية ثم احفظ الصفحتين.'},
@@ -210,6 +212,17 @@ export async function grade(state,id){
  if(id==='internal-css')return result([[paragraphs.length>0,'فقرة ذات محتوى'],[/(?:^|})\s*p\s*\{[^{}]*\bcolor\s*:\s*(?:red|#f00|#ff0000)\s*(?:;|})/.test(inside),'قاعدة داخلية للفقرات باللون الأحمر']]);
  if(id==='external-css')return result([[localCSS.includes('mystyle.css'),'ربط ملف mystyle.css'],[tags['[class]'].some(n=>n.class.split(/\s+/).includes('colortext')),'استخدام الفئة في الصفحة'],[localCSS.includes('mystyle.css')&&/\.colortext\s*\{[^{}]*\bcolor\s*:\s*(?:blue|#00f|#0000ff)\s*(?:;|})/.test(clean(files['mystyle.css'])),'لون الفئة في الملف المرتبط']]);
  if(id==='civic-page')return result([[heading.some(h=>h.includes(norm('آداب الذوق العام'))),'العنوان'],[paragraphs.length>0&&['p strong','p em','p i','p b','p mark'].some(k=>tags[k].some(t=>t.text.trim())),'فقرة منسقة'],[tags.img.some(i=>i.src&&/border\s*:/i.test(i.style))||tags.img.length>0&&/img\s*\{[^}]*border\s*:/.test(css),'صورة بحد']]);
+ if(id==='narrow-background'||id==='pink-breakpoint'){
+  const styles=id==='pink-breakpoint'?inside:css;
+  const mediaBlocks=/@media\s*(?:only\s+)?(?:screen\s+and\s+)?\(\s*max-width\s*:\s*600px\s*\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;
+  const background=rules=>{
+   const body=[...rules.matchAll(/(?:^|\})\s*body\s*\{([^{}]*)\}/g)].map(match=>match[1]).join(';');
+   return [...body.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/g)].at(-1)?.[1].trim()||'';
+  };
+  const wide=background(styles.replace(mediaBlocks,'')), narrow=background([...styles.matchAll(mediaBlocks)].map(m=>m[1]).join('\n'));
+  if(id==='pink-breakpoint')return result([[tags.meta.some(m=>m.name==='viewport'&&m.content.includes('width=device-width')),'وسم إطار العرض'],[['lightgrey','lightgray','#d3d3d3'].includes(wide),'خلفية رمادية فاتحة'],[['lightpink','#ffb6c1'].includes(narrow),'خلفية وردية فاتحة داخل استعلام الوسائط']]);
+  return result([[heading.length&&paragraphs.length,'عنوان وفقرة'],[['gray','grey','#808080'].includes(wide),'خلفية رمادية'],[!!narrow&&!['gray','grey','#808080'].includes(narrow),'خلفية مختلفة عند عرض 600 بكسل فأقل']]);
+ }
  if(id==='responsive-image'){
   const media=css.match(/@media[^{}]*\(\s*max-width\s*:\s*500px\s*\)\s*\{\s*img\s*\{([^{}]*)}/)?.[1]||'';
   return result([[tags.meta.some(m=>m.name.toLowerCase()==='viewport'&&/width\s*=\s*device-width/i.test(m.content)),'إطار العرض'],[tags.img.some(i=>i.src),'صورة الصفحة'],[/\bwidth\s*:\s*60%/.test(media),'العرض عند 500 بكسل وأقل'],[/\bheight\s*:\s*auto/.test(media),'الارتفاع التلقائي']]);

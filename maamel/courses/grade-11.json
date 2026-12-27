@@ -258,6 +258,16 @@
     },
     {
       "program": "html",
+      "task": "narrow-background",
+      "page": 271
+    },
+    {
+      "program": "html",
+      "task": "pink-breakpoint",
+      "page": 274
+    },
+    {
+      "program": "html",
       "task": "old-info-alert",
       "page": 298
     },
