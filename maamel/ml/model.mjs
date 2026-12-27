@@ -1,5 +1,6 @@
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'collect-images',page:82,title:'جمع عينات الصور وتصنيفها',instructions:'أنشئ فئتي سيارات وطائرات. افتح مكتبة الصور وانسخ رابط صورة ثم الصقه في الفئة المناسبة. أضف صورًا أخرى بالرابط أو بالسحب من جهازك حتى تصبح لكل فئة عينتان مختلفتان على الأقل. يمكنك تنزيل عينات لاستخدامها في سكراتش.'},
  {id:'transport-project',page:78,title:'إنشاء مشروع المواصـلات بالصور',instructions:'سمّ مشروع الصور «المواصلات» أو Transportation وأضف فئتي سيارات وطائرات.'},
  {id:'cars-planes',page:85,title:'تدريب مصنّف السيارات والطائرات واختباره',instructions:'أضف فئتي سيارات وطائرات واجمع صورًا مختلفة لكل فئة. درّب النموذج، ثم اختبر صورة مستقلة وقارن التصنيف المتوقع بالنتيجة ومؤشر الثقة.'},
  {id:'transport',page:86,title:'تعليم النموذج فئة القطار',instructions:'اجمع صور سيارات وطائرات وقطارات، وصنّفها في ثلاث تسميات. درّب النموذج واختبره بصورة قطار جديدة.'},
@@ -34,6 +35,11 @@ export function predict(model,vector){
 export function grade(s,id){
  const groups=Array.isArray(s?.groups)?s.groups:[],labels=groups.map(g=>String(g?.label||'').trim());
  const vehicleNames=[/^(cars?|سيارات|السيارات|سيارة)$/i,/^(planes?|طائرات|الطائرات|طائرة)$/i].every(re=>labels.some(label=>re.test(label)));
+ if(id==='collect-images'){
+  const samples=groups.flatMap(g=>g.samples||[]);
+  const distinct=new Set(samples.filter(p=>validVector(p?.vector)).map(p=>p.vector.join(',')));
+  return result([[vehicleNames&&groups.length===2,'فئتا المركبات'],[groups.length===2&&groups.every(g=>g.samples?.length>=2)&&distinct.size===samples.length,'عينات صالحة ومختلفة لكل فئة']]);
+ }
  if(id==='transport-project')return result([[/^(المواصلات|مواصلات|transportation)$/i.test(String(s?.projectName||'').trim()),'اسم المشروع'],[vehicleNames&&groups.length===2,'فئتا السيارات والطائرات']]);
  const transport=id==='transport',expected=transport?3:2;
  const correctLabels=transport?[/cars?|سيار/i,/planes?|طائر|طيران/i,/trains?|قطار/i].every(re=>labels.some(n=>re.test(n))):id==='cars-planes'?vehicleNames:new Set(labels.filter(Boolean)).size===2;

@@ -230,7 +230,7 @@
       "unit": "مستشعرات الروبوت",
       "lesson": "مشروع الوحدة",
       "start": 423,
-      "end": 423
+      "end": 424
     }
   ],
   "activities": [
@@ -928,6 +928,16 @@
       "program": "windows",
       "task": "atm-protection",
       "page": 22
+    },
+    {
+      "program": "vex",
+      "task": "route-rules",
+      "page": 423
+    },
+    {
+      "program": "vex",
+      "task": "route-counter",
+      "page": 424
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {routeScore} from './route-rules.mjs';
 import {distance,redDisks,inDepot,floorBit,encodedColumns,marker} from './sensors.mjs';
 import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
@@ -13,6 +14,8 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ['route-counter','تصحيح المسار في ساحة متغيرة',424,'برمج القواعد الأربع للمستشعرات. اجعل تصحيح المسار يتراجع ثم ينعطف يمينًا عند العداد ١ ويسارًا عند العداد ٢. شغّل البرنامج حتى تزيل الكتل الأربع ثم اختبره في توزيع ثانٍ.'],
+ ['route-rules','برمجة تصحيح المسار بالمستشعرات',423,'افتح لوحة تصحيح المسار. برمج استجابة الروبوت للعين السفلية الحمراء والمصد الأيسر والمسافة والمسار الخالي. شغّل البرنامج وراجع أثر كل قراءة في الحركة ثم غيّر مواقع الكتل وأعد التجربة.'],
  ['red-delivery','إعادة قرصين إلى مربع البداية',405,'اختر ساحة نقل القرصين. ادخل من فتحة الجدار وابحث بالعين السفلية عن قرص أحمر. التقطه بالمغناطيس وعد إلى مربع البداية بمستشعر الموقع. كرّر النقل للقرص الآخر.'],
  ['down-blue','إيقاف الحركة فوق القرص الأزرق',406,'في مسار الألوان انعطف عند الأخضر ثم قد الروبوت حتى تكتشف العين السفلية اللون الأزرق. لاحظ الفرق بين موضع التوقف بالعين الأمامية وموضع العين السفلية.'],
  ['eye-route','توجيه الروبوت بألوان الأقراص',401,'في مسار الألوان تقدّم حتى ترى العين الأمامية قرصًا. اختبر لونه وانعطف يمينًا 90 درجة للأخضر ويسارًا 90 درجة للأزرق، ثم توقف أمام الأحمر.'],
@@ -254,6 +257,7 @@ export function execute(s){
 }
 const close=(a,b)=>Math.abs(a-b)<.01;
 export function grade(s,task){
+ if(['route-rules','route-counter'].includes(taskId(task)))return routeScore(s?.routeRules,taskId(task));
  const id=taskId(task),{trace,messages,readings,error}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');

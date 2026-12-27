@@ -1,3 +1,4 @@
+import {imageFromAddress,renderGallery} from './gallery.mjs';
 import {el,field,button,select} from '../office-common/ui.mjs';
 import {initial,train,classify} from './model.mjs';
 import {classifierFile} from './exchange.mjs';
@@ -24,7 +25,25 @@ export function mount(host,data,change){
   };return field(title,input);
  }
  function draw(){
-  groups.replaceChildren();for(const g of s.groups){const box=el('fieldset');box.append(el('legend',g.label),picker('أضف صور التدريب',true,pics=>{if(g.samples.length+pics.length>24)throw Error('الحد 24 صورة لكل فئة');g.samples.push(...pics);commit(true);}));
+  groups.replaceChildren();for(const g of s.groups){const box=el('fieldset');
+   const add=pics=>{
+    if(!host.contains(box))return;
+    if(g.samples.length+pics.length>24)throw Error('الحد 24 صورة لكل فئة');
+    g.samples.push(...pics);commit(true);
+   };
+   box.append(el('legend',g.label+' · '+g.samples.length+' صورة'),picker('أضف صور التدريب أو اسحبها إلى هذه الفئة',true,add));
+   box.ondragover=e=>e.preventDefault();
+   box.ondrop=async e=>{
+    e.preventDefault();
+    try{const files=Array.from(e.dataTransfer.files);if(!files.length)return;
+     if(files.length+g.samples.length>24)throw Error('الحد 24 صورة لكل فئة');
+     add(await Promise.all(files.map(readImage)));
+    }catch(error){msg.textContent=error.message;}
+   };
+   const address=el('input');address.placeholder='الصق رابط الصورة';
+   box.append(field('رابط صورة من مكتبة المعمل',address),button('إضافة من الرابط',async()=>{
+    try{const pic=await readImage(await imageFromAddress(address.value.trim()));add([pic]);}catch(error){msg.textContent=error.message;}
+   }));
    for(const sample of g.samples){const b=button('',()=>{g.samples=g.samples.filter(v=>v!==sample);commit(true);});b.title='حذف الصورة';b.setAttribute('aria-label','حذف صورة من '+g.label);const thumb=el('img');thumb.src=sample.thumb;thumb.alt='';b.append(thumb);box.append(b);}
    box.append(button('حذف الفئة',()=>{s.groups=s.groups.filter(v=>v!==g);commit(true);}));groups.append(box);
   }
@@ -39,5 +58,5 @@ export function mount(host,data,change){
  const name=el('input');name.maxLength=80;name.value=s.projectName||'';
  name.oninput=()=>{s.projectName=name.value;change(structuredClone(s));};
  root.append(el('h2','تعلم الآلة بالصور'),field('اسم مشروع الصور',name),field('اسم الفئة',label),button('إضافة فئة',()=>{const name=label.value.trim();if(!name||s.groups.length>=8||s.groups.some(g=>g.label===name)){msg.textContent='اختر اسمًا مختلفًا في حدود ثماني فئات';return;}s.groups.push({label:name,samples:[]});label.value='';commit(true);}),groups,button('تدريب النموذج',()=>{try{s.model=train(s.groups);s.tests=[];msg.textContent='اكتمل التدريب';commit(false);}catch(e){msg.textContent=e.message;}}),msg,testing);
- host.replaceChildren(root);draw();
+ renderGallery(root);host.replaceChildren(root);draw();
 }

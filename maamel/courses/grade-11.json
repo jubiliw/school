@@ -421,6 +421,11 @@
       "program": "notebook",
       "task": "future-city",
       "page": 74
+    },
+    {
+      "program": "ml",
+      "task": "collect-images",
+      "page": 82
     }
   ]
 }
