@@ -446,12 +446,16 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function practice(body){
     const qs=h('div',undefined,'wm-settings');const group=h('select');group.setAttribute('aria-label','موضوع التصنيف')
-    for(const [id,name] of [['von-neumann','معمارية فون نيومان'],['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء'],['uninstall','إزالة برنامج'],['eject','الإخراج الآمن']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
+    for(const [id,name] of [['atm-protection','حماية الصراف الآلي'],['media-terms','مصطلحات الوسائط'],['media-formats','الضغط والترميز'],['von-neumann','معمارية فون نيومان'],['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء'],['uninstall','إزالة برنامج'],['eject','الإخراج الآمن']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
     body.append(group,qs)
     for(const q of exercises[questionSet]){
       const l=h('label',q.label),select=h('select');select.append(h('option','اختر إجابة'));select.firstChild.value=''
       for(const v of q.options){const o=h('option',v);o.value=v;select.append(o)}
       select.value=state.answers?.[q.id]??'';select.onchange=()=>{if(select.value&&commit({type:'answer',question:q.id,value:select.value}))report('حُفظ اختيارك.')};l.append(select);qs.append(l)
+    }
+    if(questionSet==='atm-protection'){
+      const label=h('label','شرح تطبيق المبادئ الثلاثة'),input=h('textarea');input.maxLength=1200;input.value=state.atmExplanation||'';
+      input.oninput=()=>commit({type:'atm-explanation',value:input.value});label.append(input);qs.append(label);
     }
   }
   function calculator(body){

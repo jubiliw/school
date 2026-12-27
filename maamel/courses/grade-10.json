@@ -32,6 +32,13 @@
     {
       "term": 1,
       "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "تقنية المعلومات والاتصالات والمجتمع",
+      "start": 59,
+      "end": 67
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
       "lesson": "مشروع الوحدة",
       "start": 68,
       "end": 68
@@ -273,6 +280,11 @@
       "program": "media",
       "task": "bitmap-size",
       "page": 24
+    },
+    {
+      "program": "sheets",
+      "task": "career-impact",
+      "page": 65
     },
     {
       "program": "slides",

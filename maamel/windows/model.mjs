@@ -25,6 +25,9 @@ export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصا
 export const detailColumns={kind:'النوع',size:'الحجم',created:'الإنشاء',modified:'التعديل'};
 function validColumns(keys){return Array.isArray(keys)&&keys.length<=4&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(detailColumns,k));}
 export const tasks = [
+ {id:'atm-protection',title:'مثلث الحماية في الصراف الآلي',page:22,instructions:'حدّد المبدأ الذي يحميه كل إجراء في الصراف الآلي. اشرح بأسلوبك كيف تحمي هذه المبادئ بيانات العميل وتضمن استمرار الخدمة.'},
+ {id:'media-terms',title:'مصطلحات الوسائط الرقمية',page:22,instructions:'صنّف الأوصاف المرتبطة بملفات الصوت والرسم والفيديو في نشاط التصنيف.'},
+ {id:'media-formats',title:'الضغط والترميز والبكسلات',page:23,instructions:'حدّد أثر ضغط الفيديو بفقد، وميّز ترميز الفيديو وأنواع ملفات الصوت ووحدة الصورة النقطية.'},
   {id:'copy-usb-animals',title:'نسخ وسائط الحيوانات من ذاكرة USB',page:24,instructions:'افتح ذاكرة USB على سطح المكتب ثم مجلد G8.S3.1.1_Animals. انسخ الصور إلى المستندات، واكتب خطوات النقل في ملف نصي داخل المستندات.'},
   {id:'find-document',title:'البحث عن ملف ومعاينته',page:29,instructions:'افتح المستندات وابحث عن «خطة الرحلة». فعّل جزء المعاينة واختر الملف من نتائج البحث لقراءة محتواه.'},
   {id:'desktop-calculation',title:'تشغيل الحاسبة وإجراء عملية',page:27,instructions:'افتح الحاسبة من قائمة بدء أو من البحث. احسب مجموع 18 و7 واضغط علامة المساواة.'},
@@ -188,7 +191,10 @@ export function convertedNumber(value,base){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='search-preview'){
+  if(type==='atm-explanation'){
+    if(typeof op.value!=='string'||op.value.length>1200)err('تجاوز الشرح المساحة المتاحة.');
+    s.atmExplanation=op.value;
+  }else if(type==='search-preview'){
     if(!op.query?.trim()||op.query.length>96||!n||!n.name.toLowerCase().includes(op.query.trim().toLowerCase())||!ancestors(s,n.id).includes(op.folder)||!s.settings.preview)err('حدد ملفًا من نتائج البحث لمعاينته.');
     s.searchPreview={id:n.id,folder:op.folder};
   }else if(type==='detail-columns'){
@@ -400,6 +406,7 @@ export function grade(state,task='animals'){
     add('تشخيص وصف مشكلة الطباعة',['confirm','topics','guide'].includes(p.stage));add('تأكيد نوع المشكلة',['topics','guide'].includes(p.stage));add('اختيار دليل الطابعة',p.stage==='guide');add('صفحة اختبار مطبوعة في المعمل',p.testPage==='printed'&&p.online);
   }else if(exercises[task]&&Array.isArray(exercises[task])){
     for(const q of exercises[task])add(q.label,s.answers?.[q.id]===q.answer)
+    if(task==='atm-protection')add('كتابة شرح يراجعه المعلم',typeof s.atmExplanation==='string'&&s.atmExplanation.trim())
   }else if(task==='storage-project'){
     const old=sub('desktop','أجهزة التخزين السابقة'),future=sub('desktop','أجهزة التخزين المستقبلية')
     const has=(parent,asset)=>!!parent&&children(s,parent).some(n=>n.asset===asset)

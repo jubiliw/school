@@ -31,6 +31,7 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'career-impact',page:65,title:'أثر التقنية في المهن',instructions:'اكتب مهنتين مختلفتين بدءًا من الصف الثاني، وضع + أو - لكل مهنة بحسب أثر التقنية فيها، وفسّر اختيارك. يراجع المعلم التفسير.'},
  {id:'mobile-generations',page:358,title:'مقارنة أجيال شبكات النقال',instructions:'أكمل جدول الأجيال الخمسة. دوّن سنة بدء كل جيل وميزة وسرعة تقريبية مع وحدة القياس ومرجع المقارنة. يراجع المعلم دقة القيم ومصادرها.'},
  {id:'data-study',title:'مشروع تحليل البيانات والتنبؤ',page:61,instructions:'اختر موضوعًا من الوحدة وادخل بياناتك المجمعة في ورقة عمل. حدّد السنوات بقائمة واضبط قياسات الدراسة على أعداد عشرية غير سالبة. استخدم فترات زمنية منتظمة ثم أنشئ تنبؤًا وارسمه. يراجع المعلم المصادر والاستنتاج.'},
  {id:'lodging-forecast',title:'تنبؤ عائد وحدات الإقامة',page:60,instructions:'استخدم أرقام التعريف وعوائد 2018 من ص٤٦. قارن المخطط الخطي والعمودي، ثم احفظ المخطط العمودي بنهاية 48 ومستوى ثقة 75%. اشرح اختلاف النتائج. يستخدم المعمل تقدير الاتجاه الخطي.'},
@@ -143,6 +144,9 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='career-impact'){
+  ['المهنة','أثر التقنية (+ أو -)','التفسير'].forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
+ }
  if(id==='mobile-generations'){
   ['الجيل','السنة','المميزات','السرعة','المرجع'].forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
   for(let g=1;g<=5;g++)cells['A'+(g+1)]={raw:g+'G'};
@@ -468,6 +472,12 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='career-impact'){
+  const value=address=>String(cells[address]?.raw??'').trim();
+  const rows=Object.keys(cells).filter(a=>/^A[1-9][0-9]*$/.test(a)&&a!=='A1'&&value(a)).map(a=>a.slice(1));
+  const distinct=new Set(rows.map(r=>value('A'+r))).size>=2;
+  return result([[distinct,'إدخال مهنتين مختلفتين'],[distinct&&rows.every(r=>['+','-','−'].includes(value('B'+r))),'تحديد أثر التقنية لكل مهنة'],[distinct&&rows.every(r=>value('C'+r).length>=4),'كتابة تفسير لكل اختيار']]);
+ }
  if(id==='mobile-generations'){
   const rows=[2,3,4,5,6],get=(col,r)=>arabicDigits(String(cells[col+r]?.raw||'').trim()),years=rows.map(r=>Number(get('B',r)));
   return result([[years.every((v,i)=>Number.isInteger(v)&&v>=1970&&v<=2030&&(!i||v>years[i-1])),'تسلسل سنوات الأجيال'],[rows.every(r=>get('C',r).length>=4)&&new Set(rows.map(r=>get('C',r))).size===5,'ميزة مميزة لكل جيل'],[rows.every(r=>/\d/.test(get('D',r))&&/[a-zء-ي]/i.test(get('D',r))),'السرعة ووحدتها'],[rows.every(r=>get('E',r).length>=4),'توثيق المصادر']]);
