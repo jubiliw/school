@@ -272,6 +272,21 @@
       "program": "inventor",
       "task": "meat-fish-route",
       "page": 154
+    },
+    {
+      "program": "inventor",
+      "task": "assistant-images",
+      "page": 168
+    },
+    {
+      "program": "inventor",
+      "task": "assistant-state",
+      "page": 171
+    },
+    {
+      "program": "inventor",
+      "task": "verify-blocks",
+      "page": 158
     }
   ]
 }

@@ -2,6 +2,9 @@ import {startGlobals,pickerItems,pick} from './variables.mjs';
 import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'verify-blocks',page:158,title:'تجربة لبنات التهيئة والتعيين وفتح شاشة',instructions:'هيّئ متغيرًا نصيًا بقيمة أولية. أضف منتقي قائمة واجعل الاختيار يعيّن قيمة مختلفة للمتغير ويفتح شاشة أخرى. شغّل الهاتف واختبر الاختيار ثم افحص القيمة الجديدة.'},
+ {id:'assistant-images',page:168,title:'واجهة المساعد وزر الميكروفون',instructions:'أضف صورة إلى ترتيب أفقي بعرض الشاشة ومحاذاة وسطية. أدرج تسمية فارغة وزرًا بصورة ميكروفون من جهازك، واضبط أبعاد صورة الزر وامسح نصه.'},
+ {id:'assistant-state',page:171,title:'حفظ الاسم والرسالة أثناء التشغيل',instructions:'هيّئ name وmessage كنصين فارغين. اربط تحية زر الحفظ بمربع الاسم ومتغير name، وحدّد تسمية تعرض دعوة لطرح سؤال. اربط زر السؤال بمتغير message ثم اختبر تغير القيم في الهاتف.'},
  {id:'meat-fish-route',page:154,title:'اختبار شرط اختيار اللحوم والأسماك',instructions:'اربط خيار اللحوم والأسماك في منتقي الطعام بفتح شاشة تحمل اسم الصنف أو عنوانه. خزّن الاختيار في متغير نصي، ثم شغّل التطبيق واختر الصنف وافحص قيمة المتغير في الشاشة الجديدة.'},
  {id:'home-appearance',page:129,title:'تنسيق شاشة البداية وزرها',instructions:'ضع عنوان Home للشاشة الأولى، ووسّط مكوناتها أفقيًا وعموديًا. أضف زرًا، وعدّل لون خلفيته ونصه واجعل خطه غامقًا.'},
  {id:'tip-alignment',page:132,title:'محاذاة نصائح الإفطار',instructions:'ضع تسميتين مختلفتين داخل ترتيب عمودي يتوسط محتوياته في الاتجاهين. اجعل النص أبيض ووسّطه داخل كل تسمية.'},
@@ -36,6 +39,24 @@ export function grade(p,task){
   const [first,second]=fields.map(k=>p?.plan?.[k]?.trim()||'');
   const count=Number(first.length>0)+Number(second.length>0&&second!==first);
   return {score:count*50,feedback:'اكتمال الإجابات: '+count+' من 2. يراجع المعلم التفسير والمقارنة.'};
+ }
+ if(id==='verify-blocks'){
+  const variables=p.variables||[],event=p.lastTransition;
+  const source=screens.find(s=>s.id===event?.from);
+  const picker=source?.components.find(c=>c.type==='picker'&&c.id===event.source);
+  const globals=startGlobals(p),variable=variables.find(v=>v.id===picker?.selectionVariable&&typeof v.value==='string');
+  const assigned=variable&&event.choice!==variable.value&&pick(p,picker,event.choice,globals)&&globals.get(variable.id)===event.choice;
+  const next=picker&&destination(p,source.id,picker.id,event.choice);
+  return result([[variables.some(v=>typeof v.value==='string'),'تهيئة متغير نصي'],[assigned,'تعيين قيمة جديدة عند الاختيار'],[next&&next.id!==source.id&&next.id===event.to,'تنفيذ لبنة فتح شاشة']]);
+ }
+ if(id==='assistant-images'){
+  const uploaded=c=>/^data:image\/jpeg;base64,[\w+/=]+$/.test(c.image||'');
+  return result([[controls.some(c=>c.type==='horizontal'&&c.fill&&c.alignX==='center'&&uploaded(c)),'ترتيب بصورة في وسط الشاشة'],[controls.some(c=>c.type==='label'&&!c.text?.trim()),'تسمية فارغة'],[controls.some(c=>c.type==='button'&&!c.text?.trim()&&uploaded(c)&&c.width>0&&c.height>0),'زر مصوّر بأبعاد محددة']]);
+ }
+ if(id==='assistant-state'){
+  const name=p.variables?.find(v=>v.name==='name'&&v.value===''),message=p.variables?.find(v=>v.name==='message'&&v.value==='');
+  const rules=(p.rules||[]).filter(r=>controls.some(c=>c.type==='button'&&c.id===r.source));
+  return result([[!!name&&!!message,'تهيئة متغيرَي النص'],[name&&rules.some(r=>r.action==='greet'&&r.variable===name.id&&controls.some(c=>c.type==='textbox'&&c.id===r.input)&&r.greeting?.includes('{name}')&&controls.some(c=>c.type==='label'&&c.id===r.caption)&&r.prompt?.trim()),'حفظ الاسم والتحية وتغيير التسمية'],[message&&rules.some(r=>r.action==='listen'&&r.variable===message.id),'تخزين العبارة بعد التعرف']]);
  }
  if(id==='home-appearance'){
   return result([[home?.title?.trim().toLowerCase()==='home','عنوان الشاشة'],[home?.alignX==='center'&&home?.alignY==='center','محاذاة الشاشة'],[controls.some(c=>c.type==='button'&&c.bold&&c.ink&&c.bg&&c.ink!==c.bg),'زر غامق بلونين مختلفين']]);
