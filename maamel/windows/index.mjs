@@ -4,7 +4,7 @@ import {displayDrive} from './maintenance.mjs'
 import {isScan,scanner} from './scanner.mjs'
 import {inventoryForm} from './inventory.mjs'
 import {packEntry,unpackEntry,fileBytes} from './archive.mjs'
-import {detailColumns,pinTargets,raceRoutes,projectImages,resolutions,properties} from './model.mjs'
+import {detailColumns,pinTargets,raceRoutes,projectImages,resolutions,properties,accessRule} from './model.mjs'
 import {exercises} from './exercises.mjs'
 import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 
@@ -172,6 +172,22 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         form.append(h('p',label+' · '+values[key]))
         if(record){const field=h('input');field.maxLength=200;field.ariaLabel='سجّل '+label;field.placeholder=field.ariaLabel;field.value=state.propertyRecord?.id===n.id?state.propertyRecord.values[key]:'';form.append(field);inputs[key]=field}
       }
+      if(dir!=='bin')form.append(btn('الأمان',()=>dialog('أذونات '+n.name,(panel,dismiss)=>{
+        function choice(title,options){
+          const label=h('label',title),select=h('select');
+          for(const [key,name] of options)select.add(new Option(name,key));
+          label.append(select);panel.append(label);return select;
+        }
+        const account=choice('حساب تدريبي',[['guest','الضيف'],['student','الطالب'],...(state.localAccounts||[]).map(a=>[a.id,a.name])]);
+        const rule=choice('التحكم الكامل',[['inherit','توريث'],['allow','سماح'],['deny','رفض']]),output=h('output');
+        function refresh(){rule.value=lookup(n.id)?.acl?.[account.value]||'inherit';output.textContent='';}
+        account.onchange=refresh;refresh();
+        panel.append(btn('تطبيق الإذن',()=>{if(commit({type:'access-rule',id:n.id,account:account.value,rule:rule.value}))output.textContent='حُفظ الإذن.';}),btn('فحص الوصول',()=>{
+          if(!commit({type:'check-access',id:n.id,account:account.value}))return;
+          const effective=accessRule(state,n.id,account.value);
+          output.textContent=(effective.rule==='deny'?'الوصول مرفوض':'الوصول مسموح')+(effective.source&&effective.source!==n.id?' · موروث من '+lookup(effective.source).name:'');
+        }),output,dismiss);
+      })));
       if(n.kind!=='folder'&&dir!=='bin'){
         const fields={}
         for(const [key,text] of [['hidden','مخفي'],['readOnly','للقراءة فقط']]){
@@ -313,16 +329,6 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     })
   }
   function paint(body){
-    const search=h('input');search.type='search';search.maxLength=96;search.placeholder='بحث في هذا المجلد';search.ariaLabel=search.placeholder;search.value=fileQuery;
-    search.oninput=()=>{fileQuery=search.value;selected='';render();const next=bench.querySelector('.wm-path input[type=search]');next?.focus();};
-    top.append(search);
-    const matches=[];
-    if(fileQuery.trim()){
-      const queue=[dir];for(let i=0;i<queue.length;i++)for(const item of visibleChildren(queue[i])){
-        if(item.kind==='folder')queue.push(item.id);
-        if(item.name.toLowerCase().includes(fileQuery.trim().toLowerCase()))matches.push(item);
-      }
-    }else matches.push(...visibleChildren(dir));
     const tabs=h('div',undefined,'wm-tabs');const file=btn('ملف',()=>{paintFile=!paintFile;render()});file.setAttribute('aria-expanded',String(paintFile))
     tabs.append(file,btn('الشريط الرئيسي',()=>{paintFile=false;render()}));body.append(tabs)
     if(paintFile){const menu=h('div',undefined,'wm-paint-file');menu.append(btn('حفظ',()=>{paintFile=false;render();saveDrawing()}),btn('فتح رسم محفوظ',()=>{paintFile=false;openDir('docs')}));body.append(menu);return}
@@ -341,12 +347,17 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function settings(body){
     const panel=h('div',undefined,'wm-settings-frame'),nav=h('nav'),form=h('div',undefined,'wm-settings')
-    const sections={firewall:'جدار الحماية',network:'الشبكة والإنترنت',security:'التحديث والأمان',mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
+    const sections={accounts:'الحسابات المحلية',firewall:'جدار الحماية',network:'الشبكة والإنترنت',security:'التحديث والأمان',mouse:'الفأرة',desktop:'سطح المكتب وشريط المهام',display:'جهاز العرض',background:'الخلفية',sound:'الصوت',time:'التاريخ والوقت'}
     nav.setAttribute('aria-label','أقسام الإعدادات')
     for(const [key,text] of Object.entries(sections)){const b=btn(text,()=>{securityStep=0;settingsPane=key;render()});if(key===settingsPane)b.setAttribute('aria-current','page');nav.append(b)}
     form.append(h('h3',sections[settingsPane]));panel.append(nav,form);body.append(panel)
     function choice(label,opts,current,change){const l=h('label',label),s=h('select');for(const [value,text] of opts){const o=h('option',text);o.value=value;s.append(o)}s.value=current;s.onchange=()=>change(s.value);l.append(s);form.append(l)}
     function set(settings){if(commit({type:'settings',settings})){render();report('حُفظ الإعداد.')}}
+    if(settingsPane==='accounts'){
+      const name=h('input');name.maxLength=48;name.ariaLabel='اسم حساب تدريبي';name.placeholder=name.ariaLabel;
+      form.append(name,btn('إضافة حساب محلي',()=>{if(commit({type:'local-account',name:name.value}))render();}));
+      for(const account of state.localAccounts||[])choice(account.name,[['standard','مستخدم قياسي'],['admin','مسؤول']],account.role,role=>{if(commit({type:'local-role',id:account.id,role}))render();});
+    }
     if(settingsPane==='firewall'){
       const options=[];
       for(const [key,title] of [['privateFirewall','الشبكة الخاصة'],['publicFirewall','الشبكة العامة']]){

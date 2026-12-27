@@ -263,6 +263,16 @@
     },
     {
       "program": "html",
+      "task": "responsive-section",
+      "page": 272
+    },
+    {
+      "program": "html",
+      "task": "responsive-thumbnail",
+      "page": 273
+    },
+    {
+      "program": "html",
       "task": "pink-breakpoint",
       "page": 274
     },

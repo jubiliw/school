@@ -17,6 +17,15 @@ export function mount(host,input,change){
   if(s.file)root.append(button('تنزيل الملف المحفوظ',()=>{const blob=new Blob([encode(s.file)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(blob);a.download=s.file.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}));
   if(s.closed){root.append(button('فتح '+s.file.name,()=>{Object.assign(s,structuredClone(s.file),{closed:false});save();draw();}));return;}
   root.append(field('اسم المشروع',control('text',s.name,v=>{s.name=v;save();})),field('المتطلبات',control('text',s.requirements,v=>{s.requirements=v;save();})));
+  const calendar=el('fieldset');calendar.append(el('legend','تقويم المشروع'),field('المؤسسة',control('text',s.organization,v=>{s.organization=v;save();})),field('تاريخ بدء المشروع',control('date',s.startDate,v=>{s.startDate=v;save();draw();})));
+  ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].forEach((label,index)=>{
+   const box=el('input');box.type='checkbox';box.checked=s.weekend.includes(index);
+   box.onchange=()=>{
+    if(box.checked&&s.weekend.length===6){box.checked=false;msg.textContent='اترك يوم عمل واحدًا على الأقل';return;}
+    s.weekend=box.checked?[...s.weekend,index].sort():s.weekend.filter(day=>day!==index);save();draw();
+   };
+   calendar.append(field('عطلة '+label,box));
+  });root.append(calendar);
   root.append(button('حفظ المشروع',()=>{if(!s.name.trim()){msg.textContent='أدخل اسم المشروع';return;}s.file=snapshot(s);save();msg.textContent='تم الحفظ';}),button('إغلاق الملف',()=>{if(JSON.stringify(s.file)!==JSON.stringify(snapshot(s))){msg.textContent='احفظ التغييرات أولًا';return;}s.closed=true;msg.textContent='';save();draw();}));
   const roleName=el('input');roleName.maxLength=500;
   root.append(field('دور جديد للمشروع',roleName),button('حفظ الدور',()=>{
@@ -39,11 +48,11 @@ export function mount(host,input,change){
    s.shift=Object.fromEntries(s.rows.map(r=>[r.id,r.start]));
    for(const r of s.rows){r.start=nextYear(r.start);if(r.deadline)r.deadline=nextYear(r.deadline);}save();draw();
   }));
-  root.append(button('إضافة مهمة',()=>{if(s.rows.length>=250){msg.textContent='الحد 250 مهمة';return;}s.rows.push({id:crypto.randomUUID(),name:'مهمة جديدة',start:new Date().toISOString().slice(0,10),days:1,parent:'',after:'',owner:'',progress:0,milestone:false});save();draw();}));
-  const times=schedule(s.rows);
+  root.append(button('إضافة مهمة',()=>{if(s.rows.length>=250){msg.textContent='الحد 250 مهمة';return;}s.rows.push({id:crypto.randomUUID(),name:'مهمة جديدة',start:s.startDate||new Date().toISOString().slice(0,10),days:1,parent:'',after:'',owner:'',progress:0,milestone:false});save();draw();}));
+  const times=schedule(s.rows,s);
   for(const r of s.rows){
    const box=el('fieldset');box.append(el('legend',(r.parent?'↳ ':'')+r.name));
-   function set(k,v){const old=r[k];r[k]=v;try{schedule(s.rows);msg.textContent='';save();}catch(e){r[k]=old;msg.textContent=e.message;}draw();}
+   function set(k,v){const old=r[k];r[k]=v;try{schedule(s.rows,s);msg.textContent='';save();}catch(e){r[k]=old;msg.textContent=e.message;}draw();}
    for(const [k,label,type] of [['name','المهمة','text'],['start','أقرب بداية','date'],['deadline','الموعد النهائي','date'],['days','المدة بالأيام','number'],['owner','المسؤول','text'],['progress','الإنجاز ٪','number']])box.append(field(label,control(type,r[k]??'',v=>set(k,k==='days'?Number(v):k==='progress'?Math.min(100,Math.max(0,Number(v))):v))));
    const priority=select('الأولوية',priorities,v=>set('priority',v));priority.value=r.priority||'normal';box.append(field('أولوية المهمة',priority));
    if(s.members.length){const n=select('تعيين عضو',[['','اختر عضوًا'],...s.members.map(m=>[m.name,m.name+' · '+m.role])],v=>set('owner',v));n.value=r.owner;box.append(field('عضو الفريق',n));}
@@ -75,6 +84,14 @@ export function mount(host,input,change){
    for(const id of new Set([r.after,...(r.alsoAfter||[])].filter(Boolean))){
     const picker=select('نوع العلاقة',linkTypes,v=>set('linkTypes',{...r.linkTypes,[id]:v}));picker.value=r.linkTypes?.[id]||'FS';
     box.append(field('العلاقة مع '+s.rows.find(row=>row.id===id).name,picker));
+   }
+   const position=s.rows.indexOf(r);
+   for(const [offset,label] of [[-1,'نقل المهمة لأعلى'],[1,'نقل المهمة لأسفل']]){
+    const target=position+offset,move=button(label,()=>{
+     [s.rows[position],s.rows[target]]=[s.rows[target],s.rows[position]];
+     save();draw();
+    });
+    move.disabled=target<0||target>=s.rows.length;box.append(move);
    }
    const mark=el('input');mark.type='checkbox';mark.checked=r.milestone;mark.onchange=()=>set('milestone',mark.checked);box.append(field('معلم رئيس',mark),button('حذف المهمة',()=>{s.rows=s.rows.filter(q=>q!==r);for(const q of s.rows){if(q.parent===r.id)q.parent='';if(q.after===r.id)q.after='';if(q.alsoAfter)q.alsoAfter=q.alsoAfter.filter(key=>key!==r.id);}save();draw();}));
    root.append(box);

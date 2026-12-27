@@ -14,7 +14,8 @@ export function decode(source){
   if(!text(r.id,100)||!r.id||!text(r.name,500)||!date(r.start)||(r.deadline&&!date(r.deadline))||!text(r.owner,500)||!Number.isInteger(r.progress)||r.progress<0||r.progress>100||typeof r.milestone!=='boolean')throw Error('بيانات مهمة غير صالحة');
   if(r.parent&&(r.parent===r.id||!ids.has(r.parent)||p.rows.find(q=>q.id===r.parent).parent))throw Error('تسلسل المهام غير صالح');
  }
- schedule(p.rows);
+ if((p.organization!==undefined&&!text(p.organization,500))||(p.startDate&&!date(p.startDate)))throw Error('خصائص المشروع غير صالحة');
+ schedule(p.rows,p);
  if(p.shift&&(!Object.values(p.shift).every(date)||Array.isArray(p.shift)))throw Error('تاريخ غير صالح');
  return snapshot(p);
 }

@@ -2,6 +2,9 @@ import {result,taskId} from '../office-common/model.mjs';
 export const linkTypes=[['FS','نهاية ثم بداية'],['FF','نهايتان'],['SS','بدايتان'],['SF','بداية ثم نهاية']];
 export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'project-calendar',page:26,title:'تقويم خطة المسرحية',instructions:'سمّ المشروع والمؤسسة وحدد تاريخ البدء. اختر الجمعة والسبت عطلة أسبوعية ثم أضف مهمة وراجع تاريخها واحفظ الخطة.'},
+ {id:'production-date',page:30,title:'تاريخ الإنتاج ومدته',instructions:'أنشئ خطة للمسرحية، وأضف مهمة الإنتاج بتاريخ بدء من اختيارك ومدتها يوم واحد. احفظ الخطة.'},
+ {id:'production-subtasks',page:32,title:'تقسيم الإنتاج إلى ثلاث مهام فرعية',instructions:'أضف مهمة الإنتاج في خطة المسرحية. سمّ ثلاث مهام فرعية بأسماء مختلفة واختر الإنتاج مهمةً رئيسة لكل منها. رتّبها بالأسهم حسب خطتك واحفظ المشروع.'},
  {id:'premiere-team',page:43,title:'توزيع الموارد على العرض الأول',instructions:'أضف شخصين إلى الفريق. كلّفهما بمهمة العرض الأول وحدّد نسبة وقت كل منهما، بحيث يشارك أحدهما بدوام جزئي.'},
  {id:'print-project',page:49,title:'إعداد تقرير المشروع بصيغة PDF',instructions:'سمّ المشروع وجدول مهمتين بعناوين مختلفة. افتح تقرير الطباعة وراجعه ثم استخدم نافذة الطباعة لحفظه بصيغة PDF.'},
  {id:'linked-rehearsals',page:45,title:'تغيير نوع العلاقة بين مهمتين',instructions:'جدول ثلاث مهام في خطة المسرحية. اربط اثنتين بعلاقة بداية لبداية، ثم اربط المهمة الثالثة بإحداهما بعلاقة نهاية لنهاية.'},
@@ -17,15 +20,29 @@ export const tasks=[
  {id:'recycling-team',page:51,title:'فريق منصة إعادة التدوير',instructions:'افتح خطة المنصة، وأضف أعضاء الفريق وأدوارهم وعيّن المهام والتبعيات. أجّل المشروع عامًا واحفظه.'},
  {id:'infrastructure',page:52,title:'خطة مشروع تنموي',instructions:'اختر محطات الشحن أو شبكة النقل أو المستشفى. اكتب المتطلبات وحدد المهام والأدوار والمعالم والتتابع والتزامن.'}
 ];
-export const initial=()=>({name:'',requirements:'',rows:[],members:[],shift:null,image:null,file:null,closed:false});
+export const initial=()=>({name:'',requirements:'',organization:'',startDate:'',weekend:[],rows:[],members:[],shift:null,image:null,file:null,closed:false});
 export const day=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?Date.parse(date+'T00:00:00Z')/86400000:NaN;
-export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,rows:s.rows,members:s.members||[],shift:s.shift||null,...(s.roles?.length?{roles:s.roles}:{})});
-export function schedule(rows){
+export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,...(s.organization?{organization:s.organization}:{}),...(s.startDate?{startDate:s.startDate}:{}),...(s.weekend?.length?{weekend:s.weekend}:{}),rows:s.rows,members:s.members||[],shift:s.shift||null,...(s.roles?.length?{roles:s.roles}:{})});
+export function schedule(rows,project={}){
+ const days=project.weekend??[];
+ if(!Array.isArray(days)||days.some(n=>!Number.isInteger(n)||n<0||n>6)||new Set(days).size>=7)throw Error('يجب أن يتضمن الأسبوع يوم عمل');
+ const off=new Set(days),first=project.startDate?day(project.startDate):-Infinity;
+ if(Number.isNaN(first))throw Error('راجع تاريخ بدء المشروع');
+ const workday=(date,step=1)=>{
+  while(off.has(((date+4)%7+7)%7))date+=step;
+  return date;
+ };
+ function advance(date,steps,direction){
+  const week=7-off.size;
+  date+=direction*7*Math.floor(steps/week);
+  for(let remaining=steps%week;remaining>0;remaining--)date=workday(date+direction,direction);
+  return date;
+ }
  const map=new Map(rows.map(r=>[r.id,r])),dates=new Map();
  function visit(r,path){
   if(dates.has(r.id))return dates.get(r.id);
   if(path.has(r.id))throw Error('توجد حلقة بين المهام');
-  let start=day(r.start);
+  let start=Math.max(first,day(r.start));
   if(!Number.isFinite(start)||!Number.isInteger(r.days)||r.days<1||r.days>3650)throw Error('راجع تاريخ البداية والمدة');
   if(r.alsoAfter!==undefined&&!Array.isArray(r.alsoAfter))throw Error('قائمة تبعيات غير صالحة');
   for(const predecessor of new Set([r.after,...(r.alsoAfter||[])].filter(Boolean))){
@@ -34,17 +51,26 @@ export function schedule(rows){
    if(!linkTypes.some(([key])=>key===type))throw Error('نوع علاقة غير صالح');
    const previous=visit(map.get(predecessor),new Set([...path,r.id]));
    const boundary=type[0]==='F'?previous.end:previous.start;
-   start=Math.max(start,boundary-(type[1]==='F'&&!r.milestone?r.days:0));
+   const earliest=type[1]==='F'&&!r.milestone?advance(workday(boundary-1),r.days-1,-1):boundary;
+   start=Math.max(start,earliest);
   }
-  const span={start,end:start+(r.milestone?0:r.days)};dates.set(r.id,span);return span;
+  start=workday(start);
+  const span={start,end:r.milestone?start:advance(start,r.days-1,1)+1};dates.set(r.id,span);return span;
  }
  for(const r of rows)visit(r,new Set());return dates;
 }
 export function grade(s,task){
  const rows=Array.isArray(s?.rows)?s.rows:[],id=taskId(task);
- let spans;try{spans=schedule(rows)}catch{spans=new Map()}
+ let spans;try{spans=schedule(rows,s)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
+ if(id==='project-calendar')return result([[title.trim()&&s.organization?.trim(),'اسم المشروع والمؤسسة'],[Number.isFinite(day(s.startDate)),'تاريخ بدء المشروع'],[s.weekend?.length===2&&s.weekend.includes(5)&&s.weekend.includes(6),'عطلة الجمعة والسبت'],[named.length>0&&s.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'جدولة المهمة وحفظ الخطة']]);
+ if(id==='production-date'||id==='production-subtasks'){
+  const production=parents.find(r=>/إنتاج|انتاج/.test(r.name)),saved=s?.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s));
+  if(id==='production-date')return result([[!!production,'مهمة الإنتاج بتاريخ صالح'],[production?.days===1&&!production.milestone,'مدة الإنتاج يوم واحد'],[!!title.trim()&&saved,'حفظ الخطة باسم']]);
+  const children=production?named.filter(r=>r.parent===production.id&&r.name.trim()!=='مهمة جديدة'):[];
+  return result([[!!production,'مهمة الإنتاج الرئيسة'],[new Set(children.map(r=>r.name.trim())).size>=3,'ثلاث مهام مسمّاة مرتبطة بالإنتاج'],[!!title.trim()&&saved,'حفظ هيكل المهام']]);
+ }
  if(id==='premiere-team'){
   const members=new Set((s?.members||[]).map(m=>m.name));
   const scores=named.filter(r=>/العرض الا?ول/.test(r.name.replace(/[أإآ]/g,'ا'))).map(r=>{

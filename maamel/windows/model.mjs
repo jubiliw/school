@@ -25,6 +25,8 @@ export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصا
 export const detailColumns={kind:'النوع',size:'الحجم',created:'الإنشاء',modified:'التعديل'};
 function validColumns(keys){return Array.isArray(keys)&&keys.length<=4&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(detailColumns,k));}
 export const tasks = [
+ {id:'local-account',title:'إضافة مستخدم محلي وتغيير نوع الحساب',page:101,instructions:'افتح الحسابات المحلية في إعدادات المعمل. أنشئ حسابًا تدريبيًا باسم مستعار، ثم غيّر نوعه من مستخدم قياسي إلى مسؤول.'},
+ {id:'folder-permissions',title:'رفض وصول حساب تدريبي إلى مجلد',page:104,instructions:'أنشئ مجلدًا داخل المستندات. افتح خصائصه ثم الأمان، وحدد حساب الضيف وارفض التحكم الكامل. أنشئ ملفًا داخل المجلد وافحص وصول الضيف إليه لترى الأثر الموروث.'},
  {id:'atm-protection',title:'مثلث الحماية في الصراف الآلي',page:22,instructions:'حدّد المبدأ الذي يحميه كل إجراء في الصراف الآلي. اشرح بأسلوبك كيف تحمي هذه المبادئ بيانات العميل وتضمن استمرار الخدمة.'},
  {id:'media-terms',title:'مصطلحات الوسائط الرقمية',page:22,instructions:'صنّف الأوصاف المرتبطة بملفات الصوت والرسم والفيديو في نشاط التصنيف.'},
  {id:'media-formats',title:'الضغط والترميز والبكسلات',page:23,instructions:'حدّد أثر ضغط الفيديو بفقد، وميّز ترميز الفيديو وأنواع ملفات الصوت ووحدة الصورة النقطية.'},
@@ -98,6 +100,13 @@ function ancestors(s,id){
   const path=[];let n=node(s,id)
   while(n){if(path.includes(n.id))err('اكتُشف مسار دائري.');path.unshift(n.id);n=node(s,n.parent)}
   return path
+}
+export function accessRule(s,id,account){
+ for(const key of ancestors(s,id).reverse()){
+  const rule=node(s,key)?.acl?.[account];
+  if(rule==='allow'||rule==='deny')return {rule,source:key};
+ }
+ return {rule:'allow',source:null};
 }
 export function pathOf(s,id){return ancestors(s,id).map(k=>node(s,k).name).join(' / ')}
 export function properties(s,n){
@@ -191,7 +200,21 @@ export function convertedNumber(value,base){
 }
 export function apply(state,op){
   const s=structuredClone(state), n=node(s,op.id), type=op.type
-  if(type==='atm-explanation'){
+  if(type==='local-account'){
+    const name=String(op.name??'').trim(),accounts=s.localAccounts||[];
+    if(!name||name.length>48||accounts.length>=16||['الطالب','الضيف',...accounts.map(a=>a.name)].some(v=>v.toLowerCase()===name.toLowerCase()))err('أدخل اسمًا مختلفًا للحساب التدريبي.');
+    s.localAccounts=[...accounts,{id:generate(),name,role:'standard'}];
+  }else if(type==='local-role'){
+    const account=s.localAccounts?.find(a=>a.id===op.id);
+    if(!account||!['standard','admin'].includes(op.role))err('اختر حسابًا ونوعًا صحيحين.');
+    account.role=op.role;
+  }else if(type==='access-rule'||type==='check-access'){
+    if(!n||!['guest','student',...(s.localAccounts||[]).map(a=>a.id)].includes(op.account)||ancestors(s,n.id).includes('bin'))err('اختر حسابًا وملفًا متاحين.');
+    if(type==='access-rule'){
+      if(!['allow','deny','inherit'].includes(op.rule))err('إذن غير صالح.');
+      n.acl={...n.acl};if(op.rule==='inherit')delete n.acl[op.account];else n.acl[op.account]=op.rule;
+    }else s.accessCheck={id:n.id,account:op.account,...accessRule(s,n.id,op.account)};
+  }else if(type==='atm-explanation'){
     if(typeof op.value!=='string'||op.value.length>1200)err('تجاوز الشرح المساحة المتاحة.');
     s.atmExplanation=op.value;
   }else if(type==='search-preview'){
@@ -335,7 +358,14 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='copy-usb-animals'){
+  if(task==='local-account'){
+    add('إنشاء حساب محلي',s.localAccounts?.some(a=>a.name.trim()));add('تعيين نوع الحساب إلى مسؤول',s.localAccounts?.some(a=>a.role==='admin'));
+  }else if(task==='folder-permissions'){
+    const folders=s.nodes.filter(n=>n.kind==='folder'&&n.id!=='docs'&&ancestors(s,n.id).includes('docs')&&n.acl?.guest==='deny');
+    add('رفض التحكم الكامل للضيف في مجلد داخل المستندات',folders.length);
+    const check=s.accessCheck,file=node(s,check?.id);
+    add('اختبار وصول موروث إلى ملف داخل المجلد',file&&file.kind!=='folder'&&check.account==='guest'&&check.rule==='deny'&&folders.some(f=>f.id===check.source&&accessRule(s,file.id,'guest').source===f.id));
+  }else if(task==='copy-usb-animals'){
     for(const animal of animals){
       const source=node(s,animal.id);
       add('نسخة '+animal.name,source?.parent==='usb-animals'&&s.nodes.some(n=>n.kind==='image'&&n.asset===animal.id&&n.id!==source.id&&ancestors(s,n.id).includes('docs')));

@@ -26,6 +26,8 @@ export const tasks=[
  {id:'internal-css',page:230,title:'تنسيق الفقرات بصفحة أنماط داخلية',instructions:'طبّق قاعدة داخل عنصر style تجعل لون جميع الفقرات أحمر، ثم عاين النتيجة.'},
  {id:'external-css',page:231,title:'ورقة الأنماط الخارجية',instructions:'اربط الصفحة بملف mystyle.css في المشروع، وطبّق اللون الأزرق على عناصر الفئة colortext.'},
  {id:'narrow-background',page:271,title:'تغيير خلفية الصفحة على الهاتف',instructions:'أنشئ صفحة عربية فيها عنوان وفقرة وخلفية رمادية. استخدم استعلام وسائط لتغيير لون خلفية body عند عرض 600 بكسل فأقل. جرّب عرض الهاتف والحاسوب.'},
+ {id:'responsive-section',page:272,title:'تنسيق قسم الفقرات على الهاتف',instructions:'نسّق القسم paragraph_2 بهامش 20px ونص أخضر وحد أسود متصل بعرض 3px. غيّر خلفية القسم باستعلام وسائط للشاشات الصغيرة عند 600px وعاين الفرق.'},
+ {id:'responsive-thumbnail',page:273,title:'أبعاد الصورة وزواياها على الهاتف',instructions:'أضف صورة إلى المشروع. اجعل أبعادها 150×100 بكسل ونصف قطر زواياها 5px، ثم غيّر حجمها باستعلام وسائط عند 500px. جرّب عرض الهاتف والحاسوب.'},
  {id:'pink-breakpoint',page:274,title:'خلفية وردية عند 600 بكسل',instructions:'استخدم وسم viewport وأنماطًا داخلية. اجعل خلفية الصفحة رمادية فاتحة، ثم غيّرها إلى وردي فاتح عند عرض 600 بكسل فأقل.'},
  {id:'responsive-image',page:269,title:'صورة تتكيّف مع عرض الجهاز',instructions:'أضف وسم viewport واستعلام وسائط للشاشات بعرض 500 بكسل فأقل. اضبط عرض الصورة على 60% وارتفاعها تلقائيًا، وقارن المعاينة عند 375 و768 بكسل.'},
  {id:'tourism-media',page:187,title:'دليل السفر المصوّر',instructions:'افتح مشروعك السياحي. اربط عناصر قائمة التنقل الأربعة بأقسام الصفحة، وأدرج صورًا وفيديو من ملفات المشروع وقائمة روابط مفيدة في الأسفل.'},
@@ -37,8 +39,12 @@ export const tasks=[
  {id:'favorite-sport-form',title:'اختيار الرياضة المفضلة',page:198,instructions:'أنشئ نموذجًا يتيح اختيار كرة القدم أو الفروسية أو كرة اليد، مع زر إرسال وخيار واحد فقط لكل إجابة.'},
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
-export const initial=()=>({name:'index.html',source:'',stdin:''});
-const selectors=['form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+export function initial(task){
+ const sections={'responsive-section':'<div class="paragraph_2"><p>الفصل الأول</p><p>الفصل الثاني</p></div>','responsive-thumbnail':'<img src="picture.png" alt="صورة المشروع">'};
+ const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
+ return {name:'index.html',source,stdin:''};
+}
+const selectors=['div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -80,6 +86,7 @@ async function tableRows(source){
 }
 export async function grade(state,id){
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
+ if((id==='responsive-section'||id==='responsive-thumbnail')&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'أضف قواعد التنسيق إلى صفحة التدريب']]);
  const files={...state.pages,[state.name]:state.source};
  const current=/\.(?:css|js)$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
  const tags=await inspect(files[current]??state.source),norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' '),heading=['h1','h2','h3','h4','h5','h6'].flatMap(k=>tags[k]).map(x=>norm(x.text)).filter(Boolean);
@@ -212,6 +219,32 @@ export async function grade(state,id){
  if(id==='internal-css')return result([[paragraphs.length>0,'فقرة ذات محتوى'],[/(?:^|})\s*p\s*\{[^{}]*\bcolor\s*:\s*(?:red|#f00|#ff0000)\s*(?:;|})/.test(inside),'قاعدة داخلية للفقرات باللون الأحمر']]);
  if(id==='external-css')return result([[localCSS.includes('mystyle.css'),'ربط ملف mystyle.css'],[tags['[class]'].some(n=>n.class.split(/\s+/).includes('colortext')),'استخدام الفئة في الصفحة'],[localCSS.includes('mystyle.css')&&/\.colortext\s*\{[^{}]*\bcolor\s*:\s*(?:blue|#00f|#0000ff)\s*(?:;|})/.test(clean(files['mystyle.css'])),'لون الفئة في الملف المرتبط']]);
  if(id==='civic-page')return result([[heading.some(h=>h.includes(norm('آداب الذوق العام'))),'العنوان'],[paragraphs.length>0&&['p strong','p em','p i','p b','p mark'].some(k=>tags[k].some(t=>t.text.trim())),'فقرة منسقة'],[tags.img.some(i=>i.src&&/border\s*:/i.test(i.style))||tags.img.length>0&&/img\s*\{[^}]*border\s*:/.test(css),'صورة بحد']]);
+ if(id==='responsive-section'||id==='responsive-thumbnail'){
+  const section=id==='responsive-section',limit=section?600:500;
+  const blocks=[...css.matchAll(/@media\s*(?:only\s+)?(?:screen\s+and\s+)?\(\s*max-width\s*:\s*(\d+)px\s*\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)];
+  const selector=section?/^(?:div)?\.paragraph_2$/:/^img$/;
+  const properties=rules=>{
+   const values={};
+   for(const match of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+    if(!match[1].split(',').some(key=>selector.test(key.trim())))continue;
+    for(const declaration of match[2].split(';')){
+     const colon=declaration.indexOf(':');
+     if(colon>0)values[declaration.slice(0,colon).trim()]=declaration.slice(colon+1).trim();
+    }
+   }
+   return values;
+  };
+  let wide=css;
+  for(const block of blocks)wide=wide.replace(block[0],'');
+  const base=properties(wide),narrow=properties(blocks.filter(b=>[limit,limit-1].includes(+b[1])).map(b=>b[2]).join('\n'));
+  if(section){
+   const border=(base.border||'').split(/\s+/),background=narrow['background-color']||narrow.background;
+   return result([[tags['div.paragraph_2'].some(n=>n.text.trim()),'قسم فقرات بالفئة المطلوبة'],[base.margin==='20px'&&['green','#008000'].includes(base.color),'الهامش ولون النص'],[border.includes('3px')&&border.includes('solid')&&border.some(v=>['black','#000','#000000'].includes(v)),'حد أسود متصل بعرض 3 بكسل'],[!!background&&background!==(base['background-color']||base.background),'تغيير خلفية القسم على الهاتف']]);
+  }
+  const image=tags.img.some(n=>/^data:image\//.test(state.assets?.[resolveFile(current||'',n.src)]||n.src));
+  const changed=['width','height','max-width'].some(k=>narrow[k]&&narrow[k]!==base[k]);
+  return result([[image,'صورة من ملفات المشروع'],[base.width==='150px'&&base.height==='100px','الأبعاد الأصلية'],[base['border-radius']==='5px','نصف قطر الزوايا'],[changed,'تغيير الحجم عند عرض الهاتف']]);
+ }
  if(id==='narrow-background'||id==='pink-breakpoint'){
   const styles=id==='pink-breakpoint'?inside:css;
   const mediaBlocks=/@media\s*(?:only\s+)?(?:screen\s+and\s+)?\(\s*max-width\s*:\s*600px\s*\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g;

@@ -4,8 +4,8 @@
     {
       "term": 1,
       "unit": "تخطيط المشروعات",
-      "lesson": "جدولة المهام",
-      "start": 34,
+      "lesson": "بناء وأتمتة خطة المشروع",
+      "start": 23,
       "end": 36
     },
     {
@@ -27,7 +27,14 @@
       "unit": "دورة حياة النظام",
       "lesson": "إنشاء المخططات",
       "start": 75,
-      "end": 88
+      "end": 89
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "الأمن السيبراني",
+      "start": 90,
+      "end": 108
     },
     {
       "term": 1,
@@ -73,6 +80,21 @@
     }
   ],
   "activities": [
+    {
+      "program": "gantt",
+      "task": "project-calendar",
+      "page": 26
+    },
+    {
+      "program": "gantt",
+      "task": "production-date",
+      "page": 30
+    },
+    {
+      "program": "gantt",
+      "task": "production-subtasks",
+      "page": 32
+    },
     {
       "program": "gantt",
       "task": "robot-plan",
@@ -287,6 +309,16 @@
       "program": "inventor",
       "task": "verify-blocks",
       "page": 158
+    },
+    {
+      "program": "windows",
+      "task": "folder-permissions",
+      "page": 104
+    },
+    {
+      "program": "windows",
+      "task": "local-account",
+      "page": 101
     }
   ]
 }
