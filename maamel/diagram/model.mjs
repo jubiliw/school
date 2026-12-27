@@ -1,6 +1,7 @@
 import {algorithmGrade} from './algorithms.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'internet-path',page:190,title:'مخطط اتصال أجهزة الحاسب بالإنترنت',instructions:'أضف شكلين لجهازي حاسب وشكلًا لجهاز التوجيه وآخر للإنترنت. صل كل حاسب بجهاز التوجيه وسمّ الوصلة اتصالًا سلكيًا، ثم صل جهاز التوجيه بالإنترنت وسمّ الوصلة خط هاتف.'},
  {id:'system-use-cases',page:70,title:'مخطط حالات استخدام النظام',instructions:'مثّل مستخدم النظام بشكل الممثل. أضف حالتي استخدام مختلفتين، واكتب على كل شكل بيضاوي ما يريد المستخدم إنجازه. اربط الممثل بكل حالة بخط ارتباط.'},
  {id:'portable-diagram',page:86,title:'تصدير نسخة من مخطط سير العمل',instructions:'سمّ المخطط وأضف خطوتين مسمّاتين واربطهما. صدّره بصيغة PNG أو صفحة HTML مستقلة وافتح النسخة لمعاينتها.'},
  {id:'save-maintenance',page:78,title:'حفظ مخطط صيانة التطبيق',instructions:'سمّ مخطط صيانة التطبيق. أضف شكل بداية يحمل اسم الخطوة، ثم احفظ نسخة XML قابلة للتحرير.'},
@@ -17,6 +18,17 @@ export function grade(s,task){
  const nodes=Array.isArray(s?.nodes)?s.nodes:[],edges=Array.isArray(s?.edges)?s.edges:[];
  const used=nodes.filter(n=>Object.hasOwn(shapes,n.type)&&n.label?.trim()),ids=new Set(used.map(n=>n.id)),links=edges.filter(e=>e.from!==e.to&&ids.has(e.from)&&ids.has(e.to));
  const id=taskId(task);
+ if(id==='internet-path'){
+  const named=pattern=>used.filter(node=>pattern.test(node.label));
+  const computers=named(/حاسب|حاسوب|كمبيوتر|computer|^pc/i);
+  const routers=named(/توجيه|راوتر|router/i),internet=named(/[إا]نترنت|internet/i);
+  const joined=(a,b,label)=>links.some(edge=>((edge.from===a.id&&edge.to===b.id)||(edge.to===a.id&&edge.from===b.id))&&label.test(edge.label||''));
+  const checks=routers.map(router=>[computers.length>=2&&internet.length>0,
+   computers.filter(pc=>joined(pc,router,/سلك|wired/i)).length>=2,
+   internet.some(net=>joined(net,router,/هاتف|تلفون|phone/i))]);
+  const best=checks.sort((a,b)=>b.filter(Boolean).length-a.filter(Boolean).length)[0]||[false,false,false];
+  return result(best.map((ok,i)=>[ok,['عناصر الشبكة','وصلتان سلكيتان إلى الموجّه','خط هاتف من الموجّه إلى الإنترنت'][i]]));
+ }
  if(id==='system-use-cases'){
   const actors=used.filter(n=>n.type==='actor'),cases=used.filter(n=>n.type==='usecase');
   const names=items=>new Set(items.map(n=>n.label.trim())).size;

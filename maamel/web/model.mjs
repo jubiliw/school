@@ -1,3 +1,4 @@
+import {studies,studyScore} from './source-study.mjs';
 import {playedResult} from './video-search.mjs';
 import {savedFilteredImage} from './image-search.mjs';
 import {translatorResult} from './translator.mjs';
@@ -34,6 +35,7 @@ export const pages=[
  {url:parkURL,title:'مشروع حديقة الملك سلمان',publisher:'بطاقة تدريب محلية',text:'تدرّب على العثور على صفحة المشروع باستخدام اسمه ضمن نتائج البحث.'},
  {url:ienURL,title:'بوابة عين التعليمية',publisher:'بطاقة تدريب محلية',text:'صفحة تعليمية للتدرب على حفظ عنوان بوابة عين والعودة إليه من المفضلة.'},
  {url:'https://معرفة.test/التنمر',title:'التنمر الإلكتروني',publisher:'مكتبة معامل التعليمية',text:'التنمر الإلكتروني هو استخدام وسائل التواصل الرقمي لإيذاء شخص أو تهديده أو إحراجه بصورة متكررة. يمكن طلب المساندة من شخص موثوق.'},
+ ...studies.map(study=>({url:'https://معرفة.test/'+study.id,title:study.title,text:study.keywords,publisher:'بطاقة بحث ميداني',study:study.id})),
  ...internetTerms.map(([term,en,ar])=>({url:'https://معرفة.test/مصطلح/'+term,title:term,publisher:'قاموس الشبكات',text:en+' · '+ar}))
 ];
 export const safety=[
@@ -53,6 +55,7 @@ export function toggleFavorite(state,url){
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const geoURL='https://www.geoportal.sa/';
 export const tasks=[
+ ...studies,
  {id:'neom-home',page:192,title:'تعيين صفحة بدء المتصفح',instructions:'زر صفحة نيوم في متصفح معامل. من إعدادات المتصفح اجعلها صفحتك الرئيسة. انتقل إلى البحث ثم اضغط الرئيسة واختبر العنوان.'},
  {id:'bullying-document',page:193,title:'مستند توعوي عن التنمر الإلكتروني',instructions:'ابحث عن التنمر الإلكتروني. انسخ تعريفه وأدرج مصدره في مستند البحث. من بحث الصور اختر رسمًا صغيرًا متاحًا للمشاركة واحفظه، ثم أدرجه في المستند واحفظ المستند باسم تختاره.'},
  {id:'video-search',title:'البحث عن فيديو وتشغيله',page:188,instructions:'افتح بحث الفيديوهات التدريبية وابحث عن جدة، ثم اختر أحد المقاطع وشغّله.'},
@@ -91,6 +94,8 @@ export function search(q){
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim(),...(s.documentPicture?{picture:structuredClone(s.documentPicture)}:{})}};}
 export function grade(s,id){
+ const study=studies.find(item=>item.id===id);
+ if(study)return studyScore(study,s?.studies?.[id]);
  if(id==='neom-home'){
   const correct=s.homePage==='https://www.neom.com/ar-sa';
   return {score:correct?(s.homeVisit===s.homePage?100:50):0,feedback:'استخدم زر الرئيسة للعودة إلى عنوان نيوم الذي حفظته.'};

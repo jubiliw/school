@@ -1,3 +1,4 @@
+import {studies,renderStudy} from './source-study.mjs';
 import {videoSearch,videoURL} from './video-search.mjs';
 import {drawImageSearch,imageURL,savedPicture} from './image-search.mjs';
 import {drawTranslator,translatorURL} from './translator.mjs';
@@ -107,9 +108,14 @@ export function mount(host,state,onChange,task){
  f.append(input,suggestions);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){
  const answer=calculate(q)??translate(q);
  if(answer!==null)txt('p','النتيجة · '+answer);
- const results=search(q);txt('p',results.length+' نتائج');results.forEach(p=>{btn(article,p.title+' · '+p.publisher,()=>go(p.url)).className='result';txt('small',p.url).className='site-source';});}return;}
+ const results=search(q);txt('p',results.length+' نتائج');results.forEach(p=>{btn(article,p.title+' · '+p.publisher,()=>{
+   if(p.study){const record=s.studies?.[p.study]||{};change({...s,studies:{...s.studies,[p.study]:{...record,query:q,opened:record.query===q&&record.opened}}});}
+   go(p.url);
+ }).className='result';txt('small',p.url).className='site-source';});}return;}
  const page=pages.find(p=>p.url===url);if(!page){txt('p','هذا العنوان خارج مكتبة التدريب. استخدم البحث للعثور على صفحة متاحة.');return;}
- txt('h3',page.title);txt('small',page.publisher);txt('p',page.text);btn(article,'نسخ مقتطف',()=>{clip=window.getSelection()?.toString().trim()||page.text;status('نُسخ المقتطف.');});btn(article,'إدراج عنوان المصدر',()=>{$('[data-source]').value=page.url;change({...s,source:page.url});});for(const i of page.links||[])btn(article,pages[i].title,()=>go(pages[i].url));}
+ txt('h3',page.title);txt('small',page.publisher);txt('p',page.text);
+ if(page.study){renderStudy(article,studies.find(item=>item.id===page.study),s.studies?.[page.study],record=>change({...s,studies:{...s.studies,[page.study]:record}}));return;}
+ btn(article,'نسخ مقتطف',()=>{clip=window.getSelection()?.toString().trim()||page.text;status('نُسخ المقتطف.');});btn(article,'إدراج عنوان المصدر',()=>{$('[data-source]').value=page.url;change({...s,source:page.url});});for(const i of page.links||[])btn(article,pages[i].title,()=>go(pages[i].url));}
  if(task==='keyword-counts'){
   const table=document.createElement('table'),head=table.createTHead().insertRow();
   for(const title of ['كلمات البحث','توقعي','عدد النتائج المحلية']){const th=document.createElement('th');th.textContent=title;head.append(th);}
