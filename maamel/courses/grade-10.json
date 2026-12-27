@@ -88,6 +88,13 @@
     {
       "term": 1,
       "unit": "التقنية والحياة",
+      "lesson": "الذكاء الاصطناعي",
+      "start": 128,
+      "end": 135
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
       "lesson": "الصحة والبيئة",
       "start": 145,
       "end": 153
@@ -273,6 +280,20 @@
       "lesson": "الذكاء الاصطناعي رفيقًا دراسيًا",
       "start": 455,
       "end": 457
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "المراقبة والتحكم",
+      "start": 121,
+      "end": 127
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "التقنيات الناشئة",
+      "start": 136,
+      "end": 144
     }
   ],
   "activities": [
@@ -765,6 +786,21 @@
       "program": "web",
       "task": "geoportal-survey",
       "page": 360
+    },
+    {
+      "program": "sheets",
+      "task": "ml-applications",
+      "page": 134
+    },
+    {
+      "program": "sheets",
+      "task": "daily-sensors",
+      "page": 126
+    },
+    {
+      "program": "sheets",
+      "task": "storage-year",
+      "page": 144
     }
   ]
 }

@@ -626,6 +626,11 @@
       "program": "web",
       "task": "image-license",
       "page": 188
+    },
+    {
+      "program": "web",
+      "task": "video-search",
+      "page": 188
     }
   ]
 }

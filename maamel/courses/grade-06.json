@@ -46,6 +46,13 @@
     {
       "term": 1,
       "unit": "قواعد البيانات",
+      "lesson": "مقدمة عن قواعد البيانات",
+      "start": 97,
+      "end": 107
+    },
+    {
+      "term": 1,
+      "unit": "قواعد البيانات",
       "lesson": "إنشاء قاعدة بيانات",
       "start": 108,
       "end": 117
@@ -763,6 +770,11 @@
       "program": "cad",
       "task": "chimney-size",
       "page": 28
+    },
+    {
+      "program": "sheets",
+      "task": "animal-cards",
+      "page": 102
     }
   ]
 }

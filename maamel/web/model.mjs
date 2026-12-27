@@ -1,3 +1,4 @@
+import {playedResult} from './video-search.mjs';
 import {savedFilteredImage} from './image-search.mjs';
 import {translatorResult} from './translator.mjs';
 import {totals} from './shop.mjs';
@@ -51,6 +52,7 @@ export function toggleFavorite(state,url){
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const geoURL='https://www.geoportal.sa/';
 export const tasks=[
+ {id:'video-search',title:'البحث عن فيديو وتشغيله',page:188,instructions:'افتح بحث الفيديوهات التدريبية وابحث عن جدة، ثم اختر أحد المقاطع وشغّله.'},
  {id:'image-license',title:'تصفية الصور ومعاينتها وحفظها',page:188,instructions:'افتح بحث الصور التدريبية وابحث عن مخطط. رشّح النتائج إلى الصور المتاحة للتعديل والمشاركة، ثم عاين إحدى الصور واحفظها بصيغة PNG.'},
  {id:'internet-terms',title:'البحث عن معاني مصطلحات الإنترنت',page:189,instructions:'ابحث عن كل اختصار في قاموس المتصفح، واكتب معناه العربي أو الإنجليزي في جدول النتائج.'},
  {id:'geoportal-survey',page:360,title:'استكشاف المنصة الجيومكانية الوطنية',instructions:'افتح بطاقة المنصة الجيومكانية من الصفحة الرئيسة للمتصفح التدريبي. زر الموقع الرسمي، ثم سجّل أنواع الخرائط التي وجدتها والميزة التي اخترتها وسبب اختيارها لعرضها على زملائك.'},
@@ -86,6 +88,7 @@ export function search(q){
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim()}};}
 export function grade(s,id){
+ if(id==='video-search')return {score:playedResult(s?.videoSearch?.played)?100:0,feedback:'يُسجّل تشغيل المقطع من نتائج البحث.'};
  if(id==='image-license')return {score:savedFilteredImage(s?.imageSearch)?100:0,feedback:'يُفحص سجل حفظ الصورة من نتائج البحث بعد تطبيق ترخيص إعادة الاستخدام.'};
  if(id==='internet-terms'){
   const correct=internetTerms.filter(([,en,ar],i)=>[en,ar].some(value=>norm(value)===norm(s.responses?.[i])));
