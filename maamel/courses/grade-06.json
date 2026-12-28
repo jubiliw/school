@@ -845,6 +845,16 @@
       "program": "review",
       "task": "table-edit-actions",
       "page": 117
+    },
+    {
+      "program": "review",
+      "task": "scratch-coordinate-tools",
+      "page": 169
+    },
+    {
+      "program": "review",
+      "task": "scratch-conditions",
+      "page": 177
     }
   ]
 }

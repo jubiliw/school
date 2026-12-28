@@ -1210,6 +1210,11 @@
       "program": "robot",
       "task": "opposite-wheel-arcs",
       "page": 406
+    },
+    {
+      "program": "robot",
+      "task": "hexagon-step-order",
+      "page": 403
     }
   ]
 }

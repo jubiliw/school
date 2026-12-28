@@ -490,6 +490,11 @@
       "program": "sheets",
       "task": "forecast-next-year",
       "page": 47
+    },
+    {
+      "program": "notebook",
+      "task": "marketing-channels",
+      "page": 179
     }
   ]
 }

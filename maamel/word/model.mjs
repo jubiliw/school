@@ -1,3 +1,4 @@
+import {surveyDocument,surveyGrade} from './format-survey.mjs';
 import {documentText} from './text-export.mjs';
 import {validPageBorder} from './page-border.mjs';
 import {inspectionDocument,inspectionKeys} from './inspection.mjs';
@@ -9,6 +10,8 @@ import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 import {practiceGrade} from './practice-panel.mjs';
 export const tasks=[...fourthTasks,
+ {id:'ai-document-restyle',page:66,title:'إعادة تنسيق مستند الذكاء الاصطناعي',instructions:'احفظ المستند الفارغ باسم الذكاء الاصطناعي، وافتح النص التدريبي من ملف ← فتح. انسخ الفقرات الثلاث ثم افتح مستندك والصق النص فقط. اضبط خط الفقرات وحجمها وميّز كلمة بتباعد الأحرف ومقياس عرضها. اضبط مسافات الفقرات وحدودها وأضف حدود الصفحة ثم احفظ.'},
+ {id:'ai-paragraph-survey',page:65,title:'استكشاف تنسيق مستند الذكاء الاصطناعي',instructions:'افحص الفقرات الثلاث في المستند التدريبي البديل. ضع المؤشر في الفقرة أو الكلمة ثم اختر «فحص التنسيق». سجّل خصائص الفقرات والخط والكلمتين المختلفتين في جدول الملاحظات.'},
  {id:'document-format-copies',page:64,title:'تصدير مستند بنسختين',instructions:'اكتب عنوانًا وفقرة قصيرة ثم افتح ملف ← تصدير نسخة. صدّر النص نفسه مرة كصفحة HTML ومرة كملف نص عادي، وافتح النسختين لمقارنة مظهرهما.'},
  {id:'staff-invitation',page:285,title:'كتابة دعوة رسمية للموظفين',instructions:'اكتب مسودة بريد إلكتروني في معالج النصوص. ضع سطر الموضوع والتحية وفقرة تدعو الموظفين إلى مناسبة محددة مع موعدها ومكانها، ثم اختم الرسالة ووقّعها واحفظ المستند باسم واضح.'},
  {id:'environment-poster',title:'ملصق حول مشكلة بيئية',page:227,instructions:'اختر مع مجموعتك مشكلة بيئية وابحث عنها عبر الإنترنت أو في مكتبة المدرسة. اصنع ملصقًا بعنوان وفقرات قصيرة تشرح المشكلة والحلول، وأدرج صورة مناسبة من جهازك. احفظ الملصق واعرضه للمناقشة مع الصف.'},
@@ -59,7 +62,8 @@ export const tasks=[...fourthTasks,
  {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
 ];
 const paragraph=text=>({runs:[{text}]});
-export function initial(task){const id=taskId(task);if(['nature-bullets','numbered-start','nature-outline'].includes(id)){
+export function initial(task){const id=taskId(task);if(id==='ai-document-restyle')return {version:1,name:'',files:[{name:'الذكاء الاصطناعي والمجتمع · نص تدريبي',folder:'docs',body:surveyDocument().body}],body:{paragraphs:[paragraph('')]}};
+ if(id==='ai-paragraph-survey')return surveyDocument();if(['nature-bullets','numbered-start','nature-outline'].includes(id)){
  const lines=id==='nature-outline'?['البيئات','الغابات','الصحارى','المياه']:['الغابات','الصحارى','البحار'];
  return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};
 }if(id==='nature-contents'||id==='refresh-nature-contents'){
@@ -81,6 +85,17 @@ function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
  const practice=practiceGrade(id,state?.body?.practice);if(practice)return practice;
+ if(id==='ai-document-restyle'){
+  const expected=surveyDocument().body.paragraphs.map(plain);
+  const copied=expected.every((v,i)=>plain(ps[i]).trim()===v);
+  const runs=ps.flatMap(p=>p.runs||[]).filter(r=>r.text?.trim());
+  return result([[copied,'نص الفقرات الثلاث'],[copied&&runs.every(r=>r.font&&r.size>0),'نوع الخط وحجمه'],[runs.some(r=>r.bold||r.italic||r.underline),'تمييز النص'],
+   [runs.some(r=>r.spacing>0)&&runs.some(r=>r.scale>0&&r.scale!==100),'تباعد الأحرف ومقياس العرض'],
+   [copied&&ps.slice(0,3).every(p=>p.layout?.start>0&&p.layout.end>0&&(p.layout.before>0||p.layout.after>0)),'هوامش الفقرات والتباعد'],
+   [copied&&ps.slice(0,3).every(p=>p.border||Object.keys(p.borderStyles||{}).length),'حدود الفقرات'],[validPageBorder(state.body.page?.border),'إطار الصفحة'],
+   [named(state)&&normalize(state.name)==='الذكاء الاصطناعي','حفظ المستند المطلوب']]);
+ }
+ if(id==='ai-paragraph-survey')return surveyGrade(state?.body);
  if(id==='document-format-copies'){
   const content=documentText(state.body),records=state.body.formatCopies||{};
   return result([[lines.filter(Boolean).length>=2,'عنوان وفقرة'],...['html','txt'].map(format=>[content.trim()&&records[format]===content,'تصدير النص الحالي بصيغة '+format])]);

@@ -74,13 +74,16 @@ function assignmentEditor(classes){
   select('الفصل الدراسي','term','')+select('البرنامج','lab','')+select('التدريب','task','')+
   field('اسم الواجب','title')+'<label class="field">بداية الواجب بتوقيت السعودية<input type="datetime-local" required name="start"></label><label class="field">نهاية الواجب بتوقيت السعودية<input type="datetime-local" required name="due"></label><label class="field">نقاط تقييم المعلم من ١٠٠ (الباقي تلقائي)<input required type="number" min="0" max="100" name="manualMax" value="20"></label>';
  form('إنشاء واجب',options,'نشر الواجب',async data=>{
-  await api('assignments','POST',{lab:data.lab,task:data.task,grade:+data.grade,term:+data.term,classId:classes[0].id,title:data.title,manualMax:Number(data.manualMax),startsAt:new Date(data.start+'+03:00').toISOString(),dueAt:new Date(data.due+'+03:00').toISOString()});
+  await api('assignments','POST',{lab:data.lab,task:JSON.parse(data.task)[0],page:JSON.parse(data.task)[1],grade:+data.grade,term:+data.term,classId:classes[0].id,title:data.title,manualMax:Number(data.manualMax),startsAt:new Date(data.start+'+03:00').toISOString(),dueAt:new Date(data.due+'+03:00').toISOString()});
   await render();
  });
  const inputs=dialogBody.querySelector('form').elements;
  const updateTasks=()=>{
   const lab=programsFor(catalog,inputs.grade.value,inputs.term.value).find(l=>l.id===inputs.lab.value);
-  inputs.task.innerHTML=lab.tasks.map(t=>opt(t.id,t.title)).join('');
+  inputs.task.innerHTML=lab.tasks.map(t=>{
+   const pages=t.placements.filter(p=>p.grade===+inputs.grade.value&&p.term===+inputs.term.value);
+   return pages.map(p=>opt(JSON.stringify([t.id,p.page]),t.title+' · '+p.lesson+' ص '+p.page)).join('');
+  }).join('');
  };
  const updatePrograms=()=>{
   inputs.lab.innerHTML=programsFor(catalog,inputs.grade.value,inputs.term.value).map(l=>opt(l.id,names[l.id])).join('');updateTasks();
@@ -107,11 +110,12 @@ dialogBody.querySelectorAll('[data-act]').forEach((b,n)=>b.onclick=async()=>{
 })}catch(e){notify(e.message)}})})}
 import {mountSharedPages} from './shared-pages.mjs';
 import {mountDiscussion} from './discussion.mjs';
-async function workspace(lab,taskId,assignmentId,epoch,grade,term){
- let detail=null;if(assignmentId){detail=await api('assignments/'+assignmentId);lab=detail.assignment.lab;taskId=detail.assignment.task;grade=detail.assignment.grade;term=detail.assignment.term}
+async function workspace(lab,taskId,assignmentId,epoch,grade,term,page){
+ let detail=null;if(assignmentId){detail=await api('assignments/'+assignmentId);lab=detail.assignment.lab;taskId=detail.assignment.task;grade=detail.assignment.grade;term=detail.assignment.term;page=detail.assignment.page}
  if(!assignmentId&&(!user||!(await api('programs')).programs.includes(lab)))throw Error('يلزم الحصول على صلاحية المعمل.');
  const task=lessonTask(lab,taskId);if(!task)throw Error('تعذر العثور على التدريب.');const [ui,model]=await Promise.all([import('/'+lab+'/index.mjs'),import('/'+lab+'/model.mjs')]);if(epoch!==routeEpoch)return;
- const place=task.placements.find(p=>p.grade===+grade&&p.term===+term)??task.placements[0];
+ const scoped=task.placements.filter(p=>p.grade===+grade&&p.term===+term);
+ const place=scoped.find(p=>p.page===Number(page))??scoped[0]??task.placements[0];
  const key=assignmentId?'maamel-work:'+user.id+':'+assignmentId:'maamel-practice:'+user.id+':'+lab+':'+task.id;const storage=assignmentId?sessionStorage:localStorage;let cached=null;try{cached=JSON.parse(storage.getItem(key))}catch{}
  let version=detail?.work.version??0,locked=detail?.work.status==='submitted',dirty=false,busy=false,timer=null,changeNo=0,dead=false,conflict=false;
  const revision=locked&&detail?.assignment.startsAt&&Date.parse(detail.assignment.dueAt)>Date.now();
@@ -147,6 +151,10 @@ async function openDesktop(lab,epoch,fileId){
  let state=model.initial(standalone?lab:'free');
  try{const saved=localStorage.getItem(key);if(saved)state=JSON.parse(saved)}catch{}
  main.innerHTML='<div class="workspace-head"><a href="#home">‹ المعامل</a><h1>'+escape(names[lab])+'</h1><span role="status">مساحة العمل على هذا الجهاز</span></div><div id="sim" class="workspace"></div>';
+ const program=catalog.find(p=>p.id===lab),first=program&&placements([program])[0];
+ if(first){
+  const link=document.createElement('a');link.href='#program/'+first.grade+'/'+first.term+'/'+lab;link.textContent='أنشطة الكتب';main.querySelector('.workspace-head').append(link);
+ }
  const status=main.querySelector('[role=status]');
  const drive=['word','windows'].includes(lab)?(await import('/office-common/word-drive.mjs')).wordDrive(localStorage,'maamel-desktop:'+user.id+':windows'):null;
  if(epoch!==routeEpoch)return;
@@ -156,7 +164,7 @@ async function openDesktop(lab,epoch,fileId){
  },standalone?lab:'free',drive);
  destroy=()=>{if(typeof cleanup==='function')cleanup();else cleanup?.destroy?.()};
 }
-async function render(){const epoch=++routeEpoch;destroy?.();destroy=null;const [view='home',id,task,extra,term]=(location.hash.slice(1)||'home').split('/').map(decodeURIComponent);document.body.classList.toggle('desktop-home',['home','course'].includes(view));main.innerHTML='<p class="lead" role="status">جارٍ الفتح…</p>';document.querySelectorAll('.bar nav a').forEach(a=>a.setAttribute('aria-current',(a.hash==='#home'?['home','course','program','lab','practice']:['dashboard','assignment','results']).includes(view)?'page':'false'));const nav=document.querySelector('.bar nav');nav.innerHTML=user?.role==='teacher'?'<a href="#dashboard">فصولي</a><a href="#programs">المعامل</a>':'<a href="#home">المعامل</a><a href="#dashboard">الواجبات</a>';
+async function render(){const epoch=++routeEpoch;destroy?.();destroy=null;const [view='home',id,task,extra,term,page]=(location.hash.slice(1)||'home').split('/').map(decodeURIComponent);document.body.classList.toggle('desktop-home',['home','course'].includes(view));main.innerHTML='<p class="lead" role="status">جارٍ الفتح…</p>';document.querySelectorAll('.bar nav a').forEach(a=>a.setAttribute('aria-current',(a.hash==='#home'?['home','course','program','lab','practice']:['dashboard','assignment','results']).includes(view)?'page':'false'));const nav=document.querySelector('.bar nav');nav.innerHTML=user?.role==='teacher'?'<a href="#dashboard">فصولي</a><a href="#programs">المعامل</a>':'<a href="#home">المعامل</a><a href="#dashboard">الواجبات</a>';
 try{if(!user){
  nav.innerHTML='<a href="#home">الرئيسية</a><button class="nav-link" type="button">المعامل</button>';
  nav.querySelector('button').onclick=()=>{const list=main.querySelector('#program-list');if(list)list.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});else location.hash='programs'};
@@ -181,5 +189,10 @@ try{if(!user){
 else if(view==='home'||view==='course'||view==='programs'){
  const allowed=user?(await api('programs')).programs:desktopPrograms(catalog);
  if(epoch===routeEpoch)showLibrary(main,catalog,allowed,null,user.role==='teacher');
-}else if(view==='class')await classroom(id,epoch);else if(view==='program')showProgram(main,catalog,extra,id,task);else if(view==='lab')await openDesktop(id,epoch,task);else if(view==='practice')await workspace(id,task,null,epoch,extra,term);else if(view==='dashboard')await dashboard(epoch);else if(['assignment','results'].includes(view)){if(!user)return dashboard(epoch);if(view==='results')await results(id,epoch);else await workspace(null,null,id,epoch)}else showLibrary(main,catalog)}catch(e){if(epoch===routeEpoch){main.innerHTML='<section class="box"><p role="alert">'+escape(e.message)+'</p>'+button('إعادة المحاولة','retry','outline')+' <a href="#home">المختبرات</a></section>';connect('retry',render)}}window.scrollTo(0,0)}
+}else if(view==='class')await classroom(id,epoch);else if(view==='program'){
+ const allowed=(await api('programs')).programs;
+ if(epoch!==routeEpoch)return;
+ if(!allowed.includes(extra))throw Error('لم يُتح لك هذا المعمل.');
+ showProgram(main,catalog,extra,id,task);
+}else if(view==='lab')await openDesktop(id,epoch,task);else if(view==='practice')await workspace(id,task,null,epoch,extra,term,page);else if(view==='dashboard')await dashboard(epoch);else if(['assignment','results'].includes(view)){if(!user)return dashboard(epoch);if(view==='results')await results(id,epoch);else await workspace(null,null,id,epoch)}else showLibrary(main,catalog)}catch(e){if(epoch===routeEpoch){main.innerHTML='<section class="box"><p role="alert">'+escape(e.message)+'</p>'+button('إعادة المحاولة','retry','outline')+' <a href="#home">المختبرات</a></section>';connect('retry',render)}}window.scrollTo(0,0)}
 try{const [data,session]=await Promise.all([fetch('/catalog.json').then(r=>r.json()),api('me').catch(()=>({user:null}))]);catalog=data;user=session.user;account.textContent=user?.name||'دخول الحساب';window.addEventListener('hashchange',render);await render()}catch{main.textContent='تعذر تحميل قائمة المختبرات. أعد تحميل الصفحة.'}

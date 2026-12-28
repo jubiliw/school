@@ -1000,6 +1000,16 @@
       "program": "notebook",
       "task": "sheet-capabilities",
       "page": 221
+    },
+    {
+      "program": "av",
+      "task": "microphone-distance",
+      "page": 246
+    },
+    {
+      "program": "review",
+      "task": "roberta-environment",
+      "page": 290
     }
   ]
 }

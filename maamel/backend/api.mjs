@@ -81,7 +81,7 @@ function workView(row,defaultState){
 }
 function parseAssignment(row){
  const saved=JSON.parse(row.task);
- if(saved?.format==='course-v1')return {...row,task:saved.task,grade:saved.grade,term:saved.term,startsAt:saved.startsAt??null,manualMax:saved.manualMax??100};
+ if(saved?.format==='course-v1')return {...row,task:saved.task,grade:saved.grade,term:saved.term,page:saved.page,startsAt:saved.startsAt??null,manualMax:saved.manualMax??100};
  return {...row,task:saved};
 }
 const unrecognized=()=>fail(404,'لم يُعثر على المورد المطلوب.');
@@ -236,12 +236,12 @@ export function createApi({grade,initial,validateLab,isAssigned}){
   if(JSON.stringify(task).length>4000)fail(400,'وصف النشاط طويل.');
   try{if((validateLab && !validateLab(lab,task)) || !initial(lab,task))throw Error();}catch{fail(400,'المختبر أو النشاط غير متاح.');}
   const scoped=b.grade!==undefined||b.term!==undefined;
-  if(scoped&&!isAssigned?.(lab,task,b.grade,b.term))fail(400,'التدريب غير موجود في الصف والفصل المختارين.');
+  if(scoped&&!isAssigned?.(lab,task,b.grade,b.term,b.page))fail(400,'التدريب غير موجود في الصف والفصل المختارين.');
   const startsAt=iso(b.startsAt),due=iso(b.dueAt),manualMax=b.manualMax??100;
   if(startsAt&&(!due||startsAt>=due))fail(400,'يجب أن تكون النهاية بعد البداية.');
   if(!Number.isInteger(manualMax)||manualMax<0||manualMax>100)fail(400,'حصة المعلم من الدرجة غير صالحة.');
-  const persisted=scoped?{format:'course-v1',task,grade:b.grade,term:b.term,startsAt,manualMax}:task;
-  const assignment={id:id(),title,classId:c.id,lab,task,...(scoped?{grade:b.grade,term:b.term}:{}),dueAt:iso(b.dueAt),createdAt:today()};
+  const persisted=scoped?{format:'course-v1',task,grade:b.grade,term:b.term,page:b.page,startsAt,manualMax}:task;
+  const assignment={id:id(),title,classId:c.id,lab,task,...(scoped?{grade:b.grade,term:b.term,page:b.page}:{}),dueAt:iso(b.dueAt),createdAt:today()};
   await db.batch([query('INSERT INTO assignments VALUES(?,?,?,?,?,?,?)',assignment.id,c.id,title,lab,JSON.stringify(persisted),assignment.dueAt,assignment.createdAt),query("UPDATE class_settings SET programs=json_insert(programs,'$[#]',?) WHERE classId=? AND programs IS NOT NULL AND NOT EXISTS(SELECT 1 FROM json_each(programs) WHERE value=?)",lab,c.id,lab),audit(user.id,'assignment.create',assignment.id)]);
   return json({assignment,id:assignment.id},201);
  }

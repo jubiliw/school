@@ -26,6 +26,7 @@ export const tasks=[
  ['stop-on-yellow','توقّف عند اللون الأصفر',347,'حرّك الروبوت للأمام حتى يكتشف المستشعر المساحة الصفراء ثم أوقفه.'],
 
  ['house-tree','مشروع المنزل والشجرة',409,'ارسم سقفًا مثلثًا وجدران المنزل، ثم الأرض وجذع الشجرة وتاجها الدائري بسرعة منخفضة. فعّل المسار واعرض قبل رسم كل جزء رسالته: السطح، المبنى، الأرض، جذع الشجرة، أوراق الشجرة. يعتمد فحص السرعة في المعمل حدًا تدريبيًا قدره ٤٠٪.'],
+ ['hexagon-step-order','ترتيب تعليمات المضلع السداسي',403,'في القالب لبنات للحركة والاستدارة وحلقة فارغة. ضع الحركة داخل التكرار قبل الاستدارة: تقدّم مسافة ضلع، ثم استدر يمينًا 60 درجة. كرر الزوج ست مرات واختبر إغلاق المسار.'],
  ['hexagon-message-order','قارن برنامجي السداسي',404,'شغّل البرنامج الأول ولاحظ الرسالة وعدد النغمات. عدّله ليعرض «المضلع السداسي» مرة واحدة لمدة ثانيتين ثم يمسح الشاشة قبل الرسم. أبق الحركة في حلقة من ست دورات، وانقل النغمة إلى ما بعد نهاية الحلقة. شغّل النسخة الثانية وقارن النتيجة.'],
  ['square-right-diagonal','مسار المربع يمين نقطة البداية',406,'من الأصل استدر يسارًا 45 درجة، ثم كرر أربع مرات: تقدم 56.5 سم وانعطف يمينًا 90 درجة. استخدم سرعة 30٪ وراقب أي رسم في الصفحة يطابق المسار.'],
  ['opposite-wheel-arcs','مسار الدائرتين المتجاورتين',406,'من الأصل استدر يمينًا 90 درجة بسرعة 30٪. وجّه المحركين للأمام بسرعتي 75 و47 لمسافة 246 سم، ثم بدّل سرعتيهما للمسافة نفسها. شغّل البرنامج وقارن اتجاه المسار بالصورة.'],
@@ -57,6 +58,7 @@ export const tasks=[
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 function starterBlocks(task){
+ if(task==='hexagon-step-order')return [{op:'turn',direction:'right',n:60,speed:30},{op:'repeat',n:6,body:[]},{op:'drive',direction:'forward',speed:30,distance:40}];
  if(task==='hexagon-message-order')return [{op:'repeat',n:6,body:[
   {op:'lcd',text:'تقدم إلى الأمام وانعطف'},{op:'pauseMs',ms:2000},{op:'clearLCD'},
   {op:'drive',speed:30,distance:40,direction:'forward'},{op:'turn',speed:30,n:60,direction:'right'},{op:'tone',hz:300,ms:100}
@@ -124,6 +126,14 @@ export function grade(s,id){
  let c;
  switch(id){
  case 'house-tree':c=houseChecks(r,s.trail);break;
+ case 'hexagon-step-order':{
+  const edges=tr.filter((_,i)=>i%2===0),turns=tr.filter((_,i)=>i%2===1);
+  const loop=s.blocks?.find(b=>b.op==='repeat'&&b.n===6);
+  c=[['القيادة ثم الاستدارة داخل التكرار',loop?.body?.[0]?.op==='drive'&&loop.body[1]?.op==='turn'],
+     ['ستة أضلاع مستقيمة متساوية',edges.length===6&&edges.every(e=>forward(e)&&near(e.distance,edges[0].distance))],
+     ['العودة إلى البداية بعد ست استدارات',r.valid&&back&&turns.length===6&&turns.every(e=>e.op==='turn'&&near(e.toAngle-e.angle,60))]];
+  break;
+ }
  case 'hexagon-message-order':{
   const sequence=r.trace.filter(e=>e.op!=='repeat'),[label,wait,clear]=sequence;
   const ring=tr.length===12&&tr.every((e,i)=>i%2?e.op==='turn'&&e.n===60&&e.direction==='right'&&e.speed===30:drive(e,40,30,'forward'));

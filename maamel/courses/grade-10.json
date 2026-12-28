@@ -838,6 +838,16 @@
       "program": "review",
       "task": "cpu-fetch-execute",
       "page": 32
+    },
+    {
+      "program": "review",
+      "task": "disk-timing",
+      "page": 33
+    },
+    {
+      "program": "review",
+      "task": "software-groups",
+      "page": 41
     }
   ]
 }

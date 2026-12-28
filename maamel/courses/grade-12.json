@@ -383,6 +383,16 @@
       "program": "gantt",
       "task": "resource-task-list",
       "page": 44
+    },
+    {
+      "program": "review",
+      "task": "system-stage-actions",
+      "page": 66
+    },
+    {
+      "program": "notebook",
+      "task": "digital-footprints",
+      "page": 106
     }
   ]
 }

@@ -1001,6 +1001,16 @@
       "program": "video",
       "task": "riyadh-timeline-export",
       "page": 61
+    },
+    {
+      "program": "python",
+      "task": "absolute-branch",
+      "page": 136
+    },
+    {
+      "program": "diagram",
+      "task": "absolute-value-flow",
+      "page": 136
     }
   ]
 }

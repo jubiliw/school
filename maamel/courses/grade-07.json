@@ -720,6 +720,21 @@
       "program": "word",
       "task": "document-format-copies",
       "page": 64
+    },
+    {
+      "program": "word",
+      "task": "ai-paragraph-survey",
+      "page": 65
+    },
+    {
+      "program": "notebook",
+      "task": "merge-wizard-steps",
+      "page": 76
+    },
+    {
+      "program": "word",
+      "task": "ai-document-restyle",
+      "page": 66
     }
   ]
 }

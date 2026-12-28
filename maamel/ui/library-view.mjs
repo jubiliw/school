@@ -1,4 +1,4 @@
-import {placements,programsFor,gradeNames,termNames} from './course-catalog.mjs';
+import {placements,gradeNames,termNames} from './course-catalog.mjs';
 export const names={windows:'سطح المكتب · Windows',word:'معالجة النصوص · Word',sheets:'الجداول الإلكترونية · Excel',slides:'العروض التقديمية · PowerPoint',scratch:'البرمجة المرئية · Scratch',robot:'مختبر الروبوت · Open Roberta',web:'متصفح الويب',av:'مسجل الصوت ومشغل الفيديو',media:'محرر الصور',ai:'أداة القصاصة',review:'تقويم الوحدة'};
 Object.assign(names,{inventor:"تطوير تطبيقات الهاتف",diagram:"رسم المخططات",gantt:"مخطط المشروعات",campaign:"حملات البريد · Mailchimp",inkscape:"الرسم المتجهي · Inkscape",ml:"تعلّم الآلة بالصور",microbit:"برمجة المايكروبت",network:"محاكاة الشبكات",scribus:'النشر المكتبي · Scribus',pencil2d:'الرسوم المتحركة · Pencil2D',gimp:'تحرير الصور بالطبقات · GIMP',notebook:'دفتر الملاحظات · OneNote',freeplane:'الخرائط الذهنية · Freeplane',logic:'الدارات المنطقية',gdrive:'الملفات · Google Drive',localwp:'إدارة المتاجر · LocalWP',access:'قواعد البيانات · Access',forms:'النماذج · Forms',canva:'التصميم · Canva',vex:'برمجة روبوت VEXcode VR',mail:'البريد والتقويم · Mail',kodu:'تصميم الألعاب · Kodu',siteslab:'إنشاء المواقع · Google Sites',cad:'التصميم ثلاثي الأبعاد · Tinkercad',clipchamp:'إنشاء فيلم · Clipchamp',blog:'التدوين · Blogger',cloud:'محرك الملفات · OneDrive',teams:'التواصل · Teams',audacity:'تحرير الصوت · Audacity',python:'محرر Python',html:'محرر HTML',video:'مونتاج الفيديو · Shotcut',av:'مسجل الصوت'});
 const glyph={inventor:"▣",diagram:"◇",gantt:"▥",campaign:"✉",inkscape:"◇",ml:"ML",microbit:"µ",network:"LAN",scribus:'S',pencil2d:'P',gimp:'G',notebook:'N',freeplane:'⑂',logic:'01',gdrive:'D',localwp:'W',access:'A',forms:'F',canva:'C',vex:'VR',mail:'✉',kodu:'◆',siteslab:'▦',cad:'⬡',clipchamp:'▷',blog:'✎',cloud:'☁',teams:'◌',audacity:'∿',python:'Py',html:'</>',video:'▷',windows:'▤',word:'Aa',sheets:'ƒx',slides:'▧',scratch:'{ }',robot:'⌁',web:'◎',av:'◖))',media:'◩',ai:'⌗',review:'✓'};
@@ -16,7 +16,7 @@ const families=[
 ];
 const appTitles={inventor:"تطوير تطبيقات الهاتف",diagram:"رسم المخططات",gantt:"مخطط المشروعات",campaign:"حملات البريد",inkscape:"الرسم المتجهي",ml:"تعلّم الآلة",microbit:"لوحة المايكروبت",network:"الشبكة المحلية",scribus:'النشر المكتبي',pencil2d:'التحريك ثنائي الأبعاد',gimp:'محرر الصور بالطبقات',notebook:'دفتر الملاحظات',freeplane:'الخرائط الذهنية',logic:'الدارات المنطقية',gdrive:'الملفات المشتركة',localwp:'إدارة متجر',access:'قواعد البيانات',forms:'النماذج',canva:'تصميم المخططات',vex:'روبوت فيكس',mail:'البريد والتقويم',kodu:'تصميم الألعاب',siteslab:'إنشاء المواقع',cad:'التصميم ثلاثي الأبعاد',clipchamp:'إنشاء فيلم',blog:'التدوين',cloud:'محرك الملفات',teams:'التواصل',audacity:'محرر الصوت',word:'معالج النصوص',sheets:'الجداول الإلكترونية',slides:'العروض التقديمية',windows:'سطح المكتب',python:'محرر بايثون',html:'محرر الويب',scratch:'البرمجة المرئية',robot:'مختبر الروبوت',media:'محرر الصور',video:'مونتاج الفيديو',av:'مسجل الصوت',ai:'أداة القصاصة',web:'المتصفح'};
 const english={inventor:"App Inventor",diagram:"draw.io",gantt:"GanttProject",campaign:"Mailchimp",inkscape:"Inkscape",ml:"Machine Learning",microbit:"micro:bit",network:"Network Lab",scribus:'Scribus',pencil2d:'Pencil2D',gimp:'GIMP',notebook:'OneNote',freeplane:'Freeplane',logic:'Logic Lab',gdrive:'Google Drive',localwp:'LocalWP',access:'Access',forms:'Forms',canva:'Canva',vex:'VEXcode VR',mail:'Mail',kodu:'Kodu Game Lab',siteslab:'Google Sites',cad:'Tinkercad',clipchamp:'Clipchamp',blog:'Blogger',cloud:'OneDrive',teams:'Teams',audacity:'Audacity',word:'Word',sheets:'Excel',slides:'PowerPoint',windows:'Windows',python:'Python',html:'HTML',scratch:'Scratch',robot:'Open Roberta',media:'Photo Editor',video:'Shotcut',av:'Audio Recorder',ai:'Snipping Tool',web:'Web Browser'};
-const strokes={logic:'M2 7h7v14H2 M9 7c12 0 12 14 0 14 M18 14h8',forms:'M5 3h19v22H5z M8 8h12 M8 13h2 M14 13h6 M8 18h2 M14 18h6',canva:'M5 3h18v22H5z M8 8h12 M8 13h5 M8 17h5 M16 12h4v7h-4z',vex:'M4 8h20v13H4z M8 14h3 M18 14h2 M8 21v3 M21 21v3',mail:'M3 6h22v16H3z M3 7l11 9L25 7',kodu:'M3 16l11-7 11 7-11 8z M14 4v5 M7 14v-3',siteslab:'M3 4h22v19H3z M3 10h22 M17 10v13',cad:'M3 8l11-6 11 6v12l-11 6-11-6z M3 8l11 6 11-6 M14 14v12',clipchamp:'M3 4h22v20H3z M11 9l8 5-8 5z',blog:'M4 4h20v20H4z M8 10h12 M8 15h10 M8 20h8',cloud:'M4 19c-4-5 0-10 5-9 2-8 12-7 13 0 7 0 7 10 0 10H6z',teams:'M3 4h22v14H12l-7 6v-6H3z',audacity:'M2 14h4l2-9 4 17 4-18 3 16 2-6h5',
+const strokes={access:'M4 7c0-5 20-5 20 0s-20 5-20 0v13c0 5 20 5 20 0V7 M4 14c0 5 20 5 20 0',logic:'M2 7h7v14H2 M9 7c12 0 12 14 0 14 M18 14h8',forms:'M5 3h19v22H5z M8 8h12 M8 13h2 M14 13h6 M8 18h2 M14 18h6',canva:'M5 3h18v22H5z M8 8h12 M8 13h5 M8 17h5 M16 12h4v7h-4z',vex:'M4 8h20v13H4z M8 14h3 M18 14h2 M8 21v3 M21 21v3',mail:'M3 6h22v16H3z M3 7l11 9L25 7',kodu:'M3 16l11-7 11 7-11 8z M14 4v5 M7 14v-3',siteslab:'M3 4h22v19H3z M3 10h22 M17 10v13',cad:'M3 8l11-6 11 6v12l-11 6-11-6z M3 8l11 6 11-6 M14 14v12',clipchamp:'M3 4h22v20H3z M11 9l8 5-8 5z',blog:'M4 4h20v20H4z M8 10h12 M8 15h10 M8 20h8',cloud:'M4 19c-4-5 0-10 5-9 2-8 12-7 13 0 7 0 7 10 0 10H6z',teams:'M3 4h22v14H12l-7 6v-6H3z',audacity:'M2 14h4l2-9 4 17 4-18 3 16 2-6h5',
  word:'M7 3h10l5 5v17H7z M16 3v6h6 M10 13h9 M10 17h9 M10 21h6',
  sheets:'M3 5h22v19H3z M3 11h22 M3 17h22 M10 11v13 M17 11v13',
  slides:'M3 4h22v15H3z M14 19v5 M8 26l6-3 6 3 M8 15v-4 M13 15V8 M18 15v-6',
@@ -36,10 +36,10 @@ function hero(guest,teacher,featured){
  return '<section class="portal-hero"><div class="hero-text"><h1>'+(guest?'معملك الرقمي،<br><em>بين يديك.</em>':'معامل الحاسب')+'</h1><p>'+(guest?'جرّب برامج الحاسب وطبّق دروسك من المدرسة أو البيت.':'اختر معملك وابدأ تطبيق مهاراتك.')+'</p><div class="hero-actions"><a class="main-action" href="'+(guest?'#student':'#dashboard')+'">'+(guest?'دخول الطالب':teacher?'فصولي':'واجباتي')+'</a><a class="browse-action" href="#programs">استكشف المعامل</a></div></div><div class="live-scene"><div class="scene-stage"><div class="scene-shadow"></div><div class="scene-model">'+art+'</div></div>'+(buttons?'<div class="preview-dock" role="group" aria-label="معاينة البرامج">'+buttons+'</div>':'')+'</div></section>';
 }
 export function showLibrary(main,catalog,allowed=desktopPrograms(catalog),guestEntry=false,teacher=false){
- const order=['inventor','diagram','gantt','campaign','inkscape','ml','microbit','network','canva','cad','scribus','word','sheets','slides','python','windows','html','scratch','kodu','media','pencil2d','gimp','video','clipchamp','vex','robot','av','audacity','web','teams','cloud','mail','forms','notebook','freeplane','logic','siteslab','gdrive','localwp','blog','ai'];
+ const order=['inventor','diagram','gantt','campaign','inkscape','ml','microbit','network','canva','cad','scribus','word','sheets','slides','access','python','windows','html','scratch','kodu','media','pencil2d','gimp','video','clipchamp','vex','robot','av','audacity','web','teams','cloud','mail','forms','notebook','freeplane','logic','siteslab','gdrive','localwp','blog','ai'];
  const programs=order.filter(id=>allowed.includes(id));
  const groups=families.filter(([, ,ids])=>ids.some(id=>programs.includes(id)));
- const featured=['scribus','word','sheets','python'].filter(id=>programs.includes(id));
+ const featured=['word','sheets','python'].filter(id=>programs.includes(id));
  main.innerHTML=hero(Boolean(guestEntry),teacher,featured)+'<section id="program-list" class="app-library"><div class="library-heading"><h2>'+(guestEntry?'استكشف المعامل':'المعامل المتاحة')+'</h2><span>'+new Intl.NumberFormat('ar-SA').format(programs.length)+' معمل</span></div><div class="family-filter" aria-label="تصفية المعامل">'+[['all','الكل'],...groups].map(([key,title],i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-family="'+key+'">'+title+'</button>').join('')+'</div><div class="launch-grid"></div></section>';
  const grid=main.querySelector('.launch-grid');
  function paint(family){
@@ -69,11 +69,16 @@ export function showLibrary(main,catalog,allowed=desktopPrograms(catalog),guestE
 
 }
 export function showProgram(main,catalog,id,grade,term){
- const scoped=grade&&term,lab=(scoped?programsFor(catalog,grade,term):catalog).find(l=>l.id===id);
- if(!lab)throw Error('لا يوجد تدريب لهذا البرنامج ضمن الفصل المحدد.');
- const context=scoped?'/'+grade+'/'+term:'';
- main.innerHTML='<div class="lead"><a href="'+(scoped?'#course'+context:'#home')+'">البرامج العملية</a><h1>'+names[id]+'</h1></div><div class="box">'+lab.tasks.map(task=>{
-  const p=scoped?task.placements.find(p=>p.grade===+grade&&p.term===+term):task.placements[0];
-  return '<div class="listrow"><div><strong>'+esc(task.title)+'</strong><small class="meta">'+esc(p.unit)+' · '+esc(p.lesson)+' · ص '+esc(p.page)+'</small></div><a class="primary" href="#practice/'+id+'/'+encodeURIComponent(task.id)+context+'">فتح التدريب</a></div>'
- }).join('')+'</div>';
+ const lab=catalog.find(program=>program.id===id);
+ if(!lab)throw Error('لم يتم العثور على المعمل.');
+ const scopes=placements([lab]);
+ const selected=scopes.find(p=>p.grade===Number(grade)&&p.term===Number(term))||scopes[0];
+ if(!selected)throw Error('لا توجد أنشطة مرتبطة بهذا المعمل.');
+ const courseLink=p=>'#program/'+p.grade+'/'+p.term+'/'+id;
+ const options=scopes.map(p=>'<option value="'+courseLink(p)+'"'+(p===selected?' selected':'')+'>'+gradeNames[p.grade]+' · '+termNames[p.term]+'</option>').join('');
+ const rows=lab.tasks.flatMap(task=>task.placements.filter(p=>p.grade===selected.grade&&p.term===selected.term).map(p=>({task,p}))).sort((a,b)=>a.p.page-b.p.page);
+ main.innerHTML='<div class="lead"><a href="#lab/'+id+'">العمل الحر</a><h1>'+esc(names[id])+'</h1><label>أنشطة الكتاب <select>'+options+'</select></label></div><div class="box">'+rows.map(({task,p})=>
+  '<div class="listrow"><div><strong>'+esc(task.title)+'</strong><small class="meta">'+esc(p.unit)+' · '+esc(p.lesson)+' · ص '+esc(p.page)+'</small></div><a class="primary" href="#practice/'+id+'/'+encodeURIComponent(task.id)+'/'+p.grade+'/'+p.term+'/'+p.page+'">فتح التدريب</a></div>'
+ ).join('')+'</div>';
+ main.querySelector('select').onchange=e=>{location.hash=e.target.value};
 }
