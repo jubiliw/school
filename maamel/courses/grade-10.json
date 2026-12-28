@@ -823,6 +823,11 @@
       "program": "logic",
       "task": "convert-bases",
       "page": 19
+    },
+    {
+      "program": "review",
+      "task": "computer-roles",
+      "page": 29
     }
   ]
 }

@@ -470,6 +470,11 @@
       "program": "review",
       "task": "validation-methods",
       "page": 42
+    },
+    {
+      "program": "review",
+      "task": "forecast-protection",
+      "page": 59
     }
   ]
 }

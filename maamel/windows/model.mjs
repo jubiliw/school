@@ -1,3 +1,4 @@
+import {geographyNodes,geographyChecks} from './geography.mjs'
 import {validMapping} from './memory-map.mjs'
 import {schedule} from './io-schedule.mjs'
 import {fileBytes} from './archive.mjs'
@@ -22,8 +23,8 @@ const prompts = {
 }
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
 export const raceRoutes={direct:'مستكشف الملفات',folder:'اختصار مجلد الوقت',desktop:'اختصار سطح المكتب'}
-export const detailColumns={kind:'النوع',size:'الحجم',created:'الإنشاء',modified:'التعديل'};
-function validColumns(keys){return Array.isArray(keys)&&keys.length<=4&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(detailColumns,k));}
+export const detailColumns={kind:'النوع',size:'الحجم',created:'الإنشاء',modified:'التعديل',width:'العرض بالبكسل',height:'الارتفاع بالبكسل'};
+function validColumns(keys){return Array.isArray(keys)&&keys.length<=Object.keys(detailColumns).length&&new Set(keys).size===keys.length&&keys.every(k=>Object.hasOwn(detailColumns,k));}
 export const tasks = [
  {id:'local-account',title:'إضافة مستخدم محلي وتغيير نوع الحساب',page:101,instructions:'افتح الحسابات المحلية في إعدادات المعمل. أنشئ حسابًا تدريبيًا باسم مستعار، ثم غيّر نوعه من مستخدم قياسي إلى مسؤول.'},
  {id:'folder-permissions',title:'رفض وصول حساب تدريبي إلى مجلد',page:104,instructions:'أنشئ مجلدًا داخل المستندات. افتح خصائصه ثم الأمان، وحدد حساب الضيف وارفض التحكم الكامل. أنشئ ملفًا داخل المجلد وافحص وصول الضيف إليه لترى الأثر الموروث.'},
@@ -70,7 +71,8 @@ export const tasks = [
   {id:'picture-shortcuts',title:'إنشاء اختصارات للصور',page:'٤٨',instructions:'افتح مجلد الصور في المستندات. اختر صورتين وأنشئ لكل منهما اختصارًا بجوارها وآخر على سطح المكتب. افتح أحد الاختصارات ثم احذف الاختصارات الأربعة وتحقق من بقاء الصورتين.'},
   {id:'hardware',title:'مكونات الحاسب واستخداماتها',page:'١٨–١٩',instructions:'افتح نشاط التصنيف. صنّف الأجهزة ثم اختر الأداة المناسبة لكل استخدام.'},
   {id:'synchronize-clock',title:'مطابقة ساعة الحاسب بالوقت المرجعي',page:36,instructions:'غيّر دقة الشاشة إلى 1920×1200. من إعدادات الوقت قارن ساعة المعمل بالساعة المرجعية المعروضة وصحّح التاريخ والوقت إلى أقرب دقيقة.'},
-  {id:'hidden-world-map',title:'الكشف عن خريطة مخفية واختيار عارضها',page:49,instructions:'افتح G7.S1.1.3_Maps داخل المستندات. أظهر العناصر المخفية من تبويب عرض، وافحص خصائص خريطة العالم. اختر تطبيق الصور لفتح ملفات PNG ثم افتح الصورة.'},
+  {id:'continent-archives',page:40,title:'استخراج الخرائط وتنظيم أعلام الدول',instructions:'أنشئ اختصارًا لمجلد G7.S1.1.2_Continents على سطح المكتب وافتحه. استخرج Maps بجواره. عاين بطاقات الخرائط، وأعد تسمية كل صورة ثم انقلها إلى قارتها واحذف المجلد الفارغ. استخرج Four_Asian_Countries داخل آسيا وسمّ المجلد «أربع دول آسيوية». اعرض أعمدة العرض والارتفاع وسجّل أبعاد كل علم بالبكسل، وافتح عرض الأعلام ثم انسخ كل علم إلى مجلد دولته.'},
+  {id:'hidden-world-map',title:'الكشف عن خريطة مخفية واختيار عارضها',page:49,instructions:'ابحث في التعليمات عن الملفات المخفية ثم افتح G7.S1.1.3_Maps داخل المستندات. أظهر العناصر المخفية من تبويب عرض، وافحص خصائص خريطة العالم. اختر تطبيق الصور لفتح ملفات PNG ثم افتح الصورة.'},
   {id:'desktop-folder',title:'إنشاء مجلد على سطح المكتب',page:30,instructions:'من سطح المكتب افتح قائمة الزر الأيمن، ثم اختر جديد ومجلد. اكتب «العطلة» وأكّد الاسم.'},
   {id:'filetypes',title:'الملفات والمجلدات والبرامج',page:'٢٩–٣٠',instructions:'افتح نشاط التصنيف. ميّز بين أنواع العناصر ثم تحقق من صلاحية أسماء المجلدات.'},
   {id:'display',title:'إعدادات جهاز الحاسب',page:'٣٤–٣٨',instructions:'اضبط دقة الشاشة الافتراضية إلى 1920×1200 واحتفظ بها، ثم اختر خلفية جديدة وجرّب تعديل مستوى الصوت.'},
@@ -84,7 +86,7 @@ export function initial(task='animals'){
   const time=Date.now()
   return {version:1,task:tasks.some(t=>t.id===task)?task:'animals',answers:{},nodes:[
     folder('desktop',null,'سطح المكتب'),folder('docs',null,'المستندات'),folder('bin',null,'سلة المحذوفات'),
-    ...(task==='hidden-world-map'?[folder('maps','docs','G7.S1.1.3_Maps'),{id:'world-map',name:'خريطة العالم.png',parent:'maps',kind:'image',asset:'worldMap',hidden:true}]:task==='copy-usb-animals'?[folder('usb','desktop','ذاكرة USB'),folder('usb-animals','usb','G8.S3.1.1_Animals'),...animals.map(a=>({id:a.id,asset:a.id,kind:'image',name:a.name+'.png',parent:'usb-animals'}))]:task==='find-document'?[folder('trips','docs','الأنشطة'),{id:'trip-plan',kind:'text',name:'خطة الرحلة.txt',content:'نلتقي عند بوابة المدرسة في الساعة الثامنة.',parent:'trips'}]:task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
+    ...(task==='continent-archives'?geographyNodes():task==='hidden-world-map'?[folder('maps','docs','G7.S1.1.3_Maps'),{id:'world-map',name:'خريطة العالم.png',parent:'maps',kind:'image',asset:'worldMap',hidden:true}]:task==='copy-usb-animals'?[folder('usb','desktop','ذاكرة USB'),folder('usb-animals','usb','G8.S3.1.1_Animals'),...animals.map(a=>({id:a.id,asset:a.id,kind:'image',name:a.name+'.png',parent:'usb-animals'}))]:task==='find-document'?[folder('trips','docs','الأنشطة'),{id:'trip-plan',kind:'text',name:'خطة الرحلة.txt',content:'نلتقي عند بوابة المدرسة في الساعة الثامنة.',parent:'trips'}]:task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
       {id:'plan',kind:'text',name:'G5.S1.1.3_Green_Riyadh_project.txt',content:'يسهم التشجير في تحسين بيئة المدينة وتظليل الطرق.',parent:'docs'},
       {id:'species',kind:'text',name:'G5.S1.1.3_Tree_Types.txt',content:'تختار الأشجار المحلية الملائمة للمناخ.',parent:'docs'},
       ...[['trees','الأشجار','🌳'],['park','الحديقة','🌿']].map(([id,name])=>({id,kind:'image',asset:id,parent:'docs',name:name+'.png'}))
@@ -491,6 +493,7 @@ export function grade(state,task='animals'){
     }
     const both=targets.filter(id=>['pictures','desktop'].every(parent=>removed.some(n=>n.target===id&&n.originalParent===parent)))
     add('بقاء الصورتين الأصليتين بعد حذف اختصاراتهما',both.filter(id=>node(s,id)?.parent==='pictures').length>=2)
+  }else if(task==='continent-archives'){geographyChecks(s,add)
   }else if(task==='hidden-world-map'){
     add('إظهار العناصر المخفية',s.settings.showHidden||node(s,'world-map')?.hidden===false)
     add('اختيار تطبيق الصور لملفات PNG',s.settings.pngViewer==='photos')

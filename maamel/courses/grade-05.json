@@ -1160,6 +1160,16 @@
       "program": "review",
       "task": "blog-publishing-actions",
       "page": 345
+    },
+    {
+      "program": "review",
+      "task": "protect-account-secret",
+      "page": 279
+    },
+    {
+      "program": "review",
+      "task": "phrase-workshop",
+      "page": 280
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {workshopGrade} from './password-workshop.mjs';
 import {lessonExercises} from './lesson-exercises.mjs';
 import {dataProjects} from './data-projects.mjs';
 import {ninth} from './ninth.mjs';
@@ -15,8 +16,10 @@ import {seventhTools} from "./seventh-tools.mjs";
 import {eighthFilm} from "./eighth-film.mjs";
 export const reviews=[...lessonExercises,...dataProjects,...ninth,...eighthData,...eighthFilm,...seventhTools,sixthOrder,...fifthFirstReview,...fifthDevices,...fifthHardware,...term1,...term2,...fifthProgramming,...fifthFinal,...sixthTerm1];
 export const tasks=reviews.map(({id,title,page})=>({id,title,page,instructions:'اختر إجابة لكل سؤال. تُحسَب الدرجة من عدد الإجابات الصحيحة، ويمكنك مراجعة اختياراتك قبل التسليم.'}));
+tasks.push({id:'phrase-workshop',page:280,title:'تركيب عبارات تدريبية وفحص الأمثلة',instructions:'ركّب خمس عبارات مختلفة من المفردات التدريبية فقط. اختر أربع كلمات مختلفة لكل عبارة، ثم حدّد نقطة ضعف كل مثال مطبوع. العبارات للتمرين وليست لحساب حقيقي.'});
 export function initial(){return {answers:{}}}
 export function grade(state,task){
+ if(task==='phrase-workshop')return workshopGrade(state);
  const review=reviews.find(item=>item.id===task);
  if(!review)throw Error('التقويم غير موجود');
  const answers=state?.answers??{},missing=[],incorrect=[];

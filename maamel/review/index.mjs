@@ -1,5 +1,7 @@
+import {workshop} from './password-workshop.mjs';
 import {reviews} from './model.mjs';
 export function mount(host,state,onChange,task){
+ if(task==='phrase-workshop')return workshop(host,state,onChange);
  const entry=reviews.find(r=>r.id===task), form=document.createElement('form');
  let answers={...state?.answers};
  form.className='stack'; form.onsubmit=e=>e.preventDefault();

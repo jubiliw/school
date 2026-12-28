@@ -705,6 +705,11 @@
       "program": "windows",
       "task": "hidden-world-map",
       "page": 49
+    },
+    {
+      "program": "windows",
+      "task": "continent-archives",
+      "page": 40
     }
   ]
 }

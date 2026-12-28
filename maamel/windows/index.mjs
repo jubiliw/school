@@ -1,3 +1,4 @@
+import {countries,pngDimensions} from './geography.mjs'
 import {protectionPanel} from './protection.mjs'
 import {drawMemory} from './memory-map.mjs'
 import {drawSchedule} from './io-schedule.mjs'
@@ -87,6 +88,20 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     }
     if(n.kind==='folder')return openDir(id)
     if(n.kind==='archive')return showArchive(n)
+    if(n.extractedFrom==='flag-guide'){
+      const flags=children(state,n.parent).filter(f=>/^flag-[0-3]$/.test(f.extractedFrom)).sort((a,b)=>a.extractedFrom.localeCompare(b.extractedFrom));
+      return dialog('آسيا الحالية',(form,close)=>{
+        if(!flags.length){form.append(h('p','استخرج الأعلام بجوار الدليل لعرضها.'),close);return;}
+        let slide=0;const area=h('section');
+        function drawSlide(){
+          const f=flags[slide],country=countries[Number(f.extractedFrom.slice(-1))],img=h('img');img.src=f.asset;img.alt='علم '+country;
+          const prev=btn('السابق',()=>{slide--;drawSlide()}),next=btn('التالي',()=>{slide++;drawSlide()});
+          prev.disabled=slide===0;next.disabled=slide===flags.length-1;
+          area.replaceChildren(h('h3',country),img,h('p','الشريحة '+(slide+1)+' من '+flags.length),prev,next);
+        }
+        form.append(area,close);drawSlide();
+      })
+    }
     if(taskId==='shortcut-race'&&id==='timing-file'&&raceStarted!==null){
       const elapsed=Math.max(1,Math.round(performance.now()-raceStarted))
       if(commit({type:'race-open',id:via,elapsed})){
@@ -251,11 +266,25 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     home.setAttribute('aria-pressed','true');layout.setAttribute('aria-pressed','false')
     tabs.append(home,layout);body.append(tabs)
     const ribbon=h('div',undefined,'wm-tools');buttons(cmds(),ribbon)
+    if(taskId==='continent-archives'&&matches.some(n=>/^flag-[0-3]$/.test(n.extractedFrom))){
+      top.append(btn('تسجيل أبعاد الأعلام',()=>dialog('أبعاد الأعلام بالبكسل',(form,close)=>{
+        const inputs={};
+        for(let i=0;i<4;i++){
+          const id='flag-'+i,group=h('fieldset');group.append(h('legend','Flag_'+(i+1)+'.png'));inputs[id]=[];
+          for(const [j,title] of ['العرض','الارتفاع'].entries()){
+            const label=h('label',title),input=h('input');input.type='number';input.min='1';input.max='10000';input.value=state.flagSizes?.[id]?.[j]??'';
+            label.append(input);group.append(label);inputs[id].push(input);
+          }
+          form.append(group);
+        }
+        form.append(btn('حفظ القياسات',()=>{state.flagSizes=Object.fromEntries(Object.entries(inputs).map(([key,pair])=>[key,pair.map(input=>input.value)]));onChange(structuredClone(state));closeModal();}),close);
+      })));
+    }
     if(taskId==='green-project')top.append(btn('جدول خصائص المشروع',()=>showInventory(dir)))
     const display=h('div',undefined,'wm-tools');display.hidden=true
     for(const [key,label] of [['icons','أيقونات'],['rows','قائمة'],['details','تفاصيل']])display.append(btn(label,()=>{view=key;render()}))
     display.append(btn('اختيار أعمدة التفاصيل',()=>dialog('أعمدة عرض الملفات',(form,dismiss)=>{
-      const active=new Set(state.columns||Object.keys(detailColumns));
+      const active=new Set(state.columns||['kind','size','created','modified']);
       const order=[...active,...Object.keys(detailColumns).filter(k=>!active.has(k))];
       const list=h('section');
       function drawColumns(){
@@ -309,8 +338,9 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         const kinds={text:'مستند نصي',drawing:'رسم',image:'صورة',archive:'مجلد مضغوط',folder:'مجلد',shortcut:'اختصار'}
         const date=time=>Number.isFinite(time)?new Date(time).toLocaleString('ar-SA'):'غير مسجل'
         const size=fileBytes(n)
-        const values={kind:kinds[n.kind],size:size===null?'':size+' بايت',created:'الإنشاء '+date(n.createdAt),modified:'التعديل '+date(n.modifiedAt)};
-        tile.append(h('small',(state.columns||Object.keys(detailColumns)).map(k=>values[k]).filter(Boolean).join(' · ')))
+        const dims=pngDimensions(n.asset);
+        const values={width:dims?'العرض '+dims[0]:'',height:dims?'الارتفاع '+dims[1]:'',kind:kinds[n.kind],size:size===null?'':size+' بايت',created:'الإنشاء '+date(n.createdAt),modified:'التعديل '+date(n.modifiedAt)};
+        tile.append(h('small',(state.columns||['kind','size','created','modified']).map(k=>values[k]).filter(Boolean).join(' · ')))
       }
       tile.ondblclick=()=>openFile(n.id);tile.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();openFile(n.id)}}
       tile.oncontextmenu=e=>{selected=n.id;render();popup(e,cmds())};tile.draggable=dir!=='bin';tile.ondragstart=e=>e.dataTransfer.setData('application/x-maamel-node',n.id)
@@ -601,10 +631,11 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
           support.append(btn('مشكلة جديدة',()=>update({kind:'reset'})));
         }
         body.append(support);
-        const tips=[['إنشاء مجلد','افتح مكان الحفظ. اضغط مجلد جديد، ثم اكتب الاسم وأكده.'],['نقل ملف','حدد الملف، ثم قص. افتح وجهته واضغط لصق.'],['نسخ مجلد','حدد المجلد ثم انسخه والصقه في الوجهة.'],['استعادة ملف','افتح سلة المحذوفات، حدد الملف واضغط استعادة.'],['التخصيص','افتح الإعدادات واختر دقة الشاشة والخلفية.']]
+        const tips=[['إظهار الملفات المخفية','افتح مجلد الملفات، ثم عرض ← العناصر المخفية. حدد الملف وافتح خصائصه لمعرفة النوع أو تغيير تطبيق الفتح.'],['إنشاء مجلد','افتح مكان الحفظ. اضغط مجلد جديد، ثم اكتب الاسم وأكده.'],['نقل ملف','حدد الملف، ثم قص. افتح وجهته واضغط لصق.'],['نسخ مجلد','حدد المجلد ثم انسخه والصقه في الوجهة.'],['استعادة ملف','افتح سلة المحذوفات، حدد الملف واضغط استعادة.'],['التخصيص','افتح الإعدادات واختر دقة الشاشة والخلفية.']]
         const query=h('input');query.placeholder='ابحث عن تعليمات';query.setAttribute('aria-label',query.placeholder);const results=h('div')
-        function find(){results.replaceChildren();for(const [t,msg] of tips.filter(row=>row.join(' ').includes(query.value.trim()))){results.append(h('strong',t),h('p',msg))}if(!results.childElementCount)results.append(h('p','لا توجد تعليمات مطابقة.'))}
-        query.oninput=find;body.append(query,results);find()
+        function find(){results.replaceChildren();for(const [t,msg] of tips.filter(row=>query.value.trim().split(/\s+/).every(word=>row.join(' ').includes(word.replace(/^ال/,''))))){results.append(h('strong',t),h('p',msg))}if(!results.childElementCount)results.append(h('p','لا توجد تعليمات مطابقة.'))}
+        query.value=state.helpQuery||'';
+        query.oninput=()=>{state.helpQuery=query.value.slice(0,160);onChange(structuredClone(state));find()};body.append(query,results);find()
       }
     }
     const first=btn('⊞  بدء',()=>{start=!start;render()});first.setAttribute('aria-expanded',String(start));bar.append(first,btn('الملفات',()=>openDir('docs')))
