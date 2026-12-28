@@ -6,7 +6,7 @@ import {listOptions,accepts,keepRule} from './validation.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
 import {diagramEditor,drawDiagrams} from './diagram.mjs';
 import {sparkColumns,sparkValues,matchesRule,drawSpark} from './cell-charts.mjs';
-import {bounds,rowVisible,sortRecords} from './table.mjs';
+import {bounds,rowVisible,sortRecords,visibleTableValues} from './table.mjs';
 import {measurementBoard} from './ruler.mjs';
 import {defaults,preview} from './printing.mjs';
 import {shiftSheet,mergedRow,fillDown,fillAcross,copyFormula} from './structure.mjs';
@@ -444,6 +444,13 @@ export function mount(host,input,onChange,task){
   const sheetTab=el('nav');sheetTab.setAttribute('aria-label','أوراق المصنف');
   const switchTo=(pages,index)=>{state.body=activate(pages,index);active=anchor='A1';firstRow=1;ui.touch();render();};
   worksheets(state.body).forEach((p,i)=>{const current=i===(state.body.sheetIndex||0),b=button(p.sheetName,()=>current?rename():switchTo(worksheets(state.body),i));b.className='sheet-tab';if(current){b.setAttribute('aria-current','page');b.title='إعادة تسمية ورقة العمل';}sheetTab.append(b);});
+  if(state.body.table)sheetTab.append(button('نسخ الجدول الظاهر إلى ورقة جديدة',()=>{
+   const pages=worksheets(state.body),rows=visibleTableValues(state.body),cells={};
+   if(!rows.length)return;
+   rows.forEach((row,i)=>row.forEach((raw,j)=>{if(raw!=='')cells[String.fromCharCode(65+j)+(i+1)]={raw};}));
+   pages.push({...initial('free').body,sheetName:nextName(pages),cells});
+   switchTo(pages,pages.length-1);
+  }));
   sheetTab.append(button('إضافة ورقة',()=>{const pages=worksheets(state.body);pages.push({...initial('free').body,sheetName:nextName(pages)});switchTo(pages,pages.length-1);}));
   const removeSheet=button('حذف ورقة العمل',()=>{
    const pages=worksheets(state.body),index=state.body.sheetIndex||0;

@@ -8,7 +8,7 @@ import {forecast} from './forecast.mjs';
 import {sparkValues} from './cell-charts.mjs';
 import {chartData} from './charts.mjs';
 import {copyFormula} from './structure.mjs';
-import {headers as rosterHeaders,rows as rosterRows,bounds,rowVisible} from './table.mjs';
+import {headers as rosterHeaders,rows as rosterRows,bounds,rowVisible,visibleTableValues} from './table.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 const surveyRecords=[['نورة أحمد',14],['بدر فهد',13],['أحمد سالم',14],['ريم علي',13],['مها خالد',15]];
 const surveyTask=id=>['survey-sort','survey-contains'].includes(id);
@@ -139,6 +139,9 @@ export const tasks=[
  {id:'treasure-route',page:222,title:'اعثر على الكنز',instructions:'ابدأ من A1 في ورقة من اليمين لليسار. استخدم الأسهم بالترتيب: يسار، أسفل مرتين، يسار، أعلى مرتين، يسار، أسفل ثلاثًا، أسفل، يمين مرتين، أعلى، يمين. اكتب «الكنز» في خلية الوصول. هذه ورقة تدريب بديلة لملف الكتاب.'},
  {id:'school-sums',page:228,title:'أعداد طلبة المدرستين',instructions:'أدخل ١٠ في B2 وC2، و١٢ في B3 وC3. اجمع عدد طلبة الفصلين لكل مدرسة بصيغة في العمود D.'},
  {id:'school-styles',page:231,title:'تنسيق جدول المدارس',instructions:'أنشئ جدول المدرسة والفصلين أ وب في A1:C4. للمدارس ١، ٢، ٣ أدخل الأعداد ١٠ و١٠، ١٢ و١٢، ١١ و٩. اجعل العناوين غامقة وميّز كل عمود بلون تعبئة.'},
+ {id:'student-filter-copy',page:125,title:'تصفية بيانات الطلبة ونسخ النتائج',instructions:'اكتب الاسم والتقدير والعمر في A1:C1. أدخل أربعة سجلات افتراضية أو أكثر تشمل تقديري A وB لطلبة أعمارهم 11 سنة فأكثر، وطالبًا أصغر وتقديرًا آخر. نسّق النطاق كجدول، ثم صفِّ العمر ليكون 11 فأكثر والتقدير ليكون A أو B. انسخ الجدول الظاهر إلى ورقة جديدة واحفظ المصنف باسم Student data.xlsx.'},
+ {id:'destination-entry',page:232,title:'إدخال أصوات الوجهات',instructions:'ابدأ بورقة فارغة واكتب في A1:C1 الوجهة، الفصل أ، الفصل ب. أدخل أصوات الفصلين من الصف الثاني بالترتيب: الحجر (1، 3)، قلعة مارد (9، 3)، قصر المصمك (3، 7)، الدرعية التاريخية (7، 7)، حصن نجران (2، 6).'},
+ {id:'fruit-operations',page:236,title:'حساب مشتريات الفواكه',instructions:'احسب مجموع سعر البرتقال والطماطم في D3 وD4 بضرب الكمية في سعر الوحدة. احسب مجموع كميات الفواكه الأربع في B8. استخدم مجموع سعر التفاح وكميته لحساب سعر التفاحة في B9. اكتب صيغًا تعتمد على خلايا الجدول.'},
  {id:'field-trip-budget',page:235,title:'حساب تكلفة الرحلتين الميدانيتين',instructions:'أكمل بيانات الفصلين: ١٠ و١٠ للمدرسة الأولى، و١٢ و١٢ للثانية. أدخل تكلفة الفرد ٣٠ و٤٠ ريالًا في E2 وE3. احسب عدد الطلبة لكل مدرسة وتكلفتها ثم إجماليات المدرستين في B4 وC4 وD4 وF4 باستخدام صيغ مرتبطة بالخلايا.'},
  {id:'fruit-prices',page:230,title:'ماذا يحدث لسعر الفواكه الإجمالي؟',instructions:'افتح جدول الفواكه التدريبي المبني على صورة الكتاب. غيّر سعر التفاح في B2 وسجّل الإجمالي الجديد في D2 بعد أن يتغير المجموع والمخطط.'},
  {id:'continent-capitals',page:239,title:'سكان القارات وعواصم الدول',instructions:'سمِّ الورقة باسم القارة. في الأعمدة A إلى D أدخل البلد وعاصمته وعدد سكان العاصمة وإجمالي سكان البلد، بدءًا من الصف الثاني. اجمع سكان البلدان بصيغة في F2 واكتب اسم العاصمة الأكثر سكانًا في G2. قارن النتائج مع المجموعات؛ يراجع المعلم صحة بيانات البحث واكتمالها.'},
@@ -223,6 +226,11 @@ export function initial(task){
    put('A'+row,i+1);put('B'+row,word);
    words.forEach((synonym,j)=>{put('C'+(row+j),j+1);put('D'+(row+j),synonym);});
   });put('B13','عدد المترادفات الكلي');
+ }
+ if(id==='fruit-operations'){
+  const rows=[['الفواكه','الكمية','السعر','المجموع'],['البرتقال',3,2],['الطماطم',5,2.5],['الأناناس',4,1.6],['التفاح',2,'',6]];
+  rows.forEach((row,i)=>row.forEach((value,j)=>{cells['ABCD'[j]+(i+2)]={raw:String(value)};}));
+  cells.A8={raw:'إجمالي الكمية'};cells.A9={raw:'سعر التفاحة'};
  }
  if(id==='fruit-prices'){
   [['المواد','السعر'],['التفاح','2.5'],['البرتقال','3.5'],['الكمثرى','1.5'],['الليمون','4'],['الموز','3.5'],['المجموع','=SUM(B2:B6)']].forEach((row,i)=>row.forEach((raw,j)=>cells['AB'[j]+(i+1)]={raw}));
@@ -500,6 +508,30 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='student-filter-copy'){
+  const pages=worksheets(state.body);
+  const source=pages.find(p=>p.table&&p.cells.A1?.raw==='الاسم'&&p.cells.B1?.raw==='التقدير'&&p.cells.C1?.raw==='العمر');
+  const range=bounds(source?.table?.source);
+  const rows=range?.left==='A'&&range.right==='C'&&range.top===1?Array.from({length:range.bottom-1},(_,i)=>i+2):[];
+  const eligible=r=>['A','B'].includes(source.cells['B'+r]?.raw)&&evaluate(source.cells,'C'+r)>=11;
+  const selected=rows.filter(eligible);
+  const valid=rows.length>=4&&rows.every(r=>source.cells['A'+r]?.raw?.trim()&&Number.isInteger(evaluate(source.cells,'C'+r)))&&['A','B'].every(g=>selected.some(r=>source.cells['B'+r]?.raw===g))&&rows.some(r=>evaluate(source.cells,'C'+r)<11)&&rows.some(r=>!['A','B'].includes(source.cells['B'+r]?.raw));
+  const filters=source?.table?.filters,filtered=valid&&filters?.B&&filters?.C&&rows.every(r=>rowVisible(source,r)===eligible(r));
+  const visible=filtered?visibleTableValues(source):[];
+  const copied=filtered&&pages.some(p=>p!==source&&Object.values(p.cells).filter(c=>c.raw?.trim()).length===visible.length*3&&visible.every((row,i)=>row.every((v,j)=>String(evaluate(p.cells,'ABC'[j]+(i+1)))===v)));
+  return result([[valid,'جدول الطلبة والأعمار والتقديرات'],[filtered,'تصفية العمر والتقدير معًا'],[copied,'ورقة تحتوي النتائج الظاهرة فقط'],[named(state)&&/^Student data(?:\.xlsx)?$/i.test(state.name.trim()),'اسم المصنف']]);
+ }
+ if(id==='destination-entry'){
+  const normalize=value=>String(value??'').trim().replace(/[ً-ْ]/g,'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ');
+  return result(trip.slice(0,6).map((row,i)=>[row.slice(0,3).every((value,j)=>{
+   const address='ABC'[j]+(i+1);
+   return typeof value==='number'?evaluate(cells,address)===value:normalize(cells[address]?.raw)===normalize(value);
+  }),i===0?'عناوين الأعمدة':'بيانات '+row[0]]));
+ }
+ if(id==='fruit-operations'){
+  return result([...['3','4'].map(r=>[formulaWorks(cells,'D'+r,['B'+r,'C'+r],([quantity,price])=>quantity*price),'مجموع سعر '+cells['A'+r]?.raw]),
+   [formulaWorks(cells,'B8',['B3','B4','B5','B6'],sum),'مجموع الكميات'],[formulaWorks(cells,'B9',['D6','B6'],([cost,quantity])=>cost/quantity),'سعر التفاحة الواحدة']]);
+ }
  if(id==='storage-year'){
   const rows=[2,3],labels=rows.map(r=>cells['A'+r]?.raw?.trim());
   return result([[labels.every(Boolean)&&new Set(labels).size===2,'نوعان من البيانات'],[rows.every(r=>Number.isFinite(evaluate(cells,'B'+r))&&evaluate(cells,'B'+r)>0&&formulaWorks(cells,'C'+r,['B'+r],([monthly])=>monthly*12)),'صيغ السعة السنوية المعتمدة على الشهر'],[formulaWorks(cells,'C4',['C2','C3'],sum),'إجمالي سنوي مرتبط بالسجلين'],[rows.every(r=>cells['D'+r]?.raw?.trim()),'وسيلة التخزين']]);

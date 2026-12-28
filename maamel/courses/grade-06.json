@@ -810,6 +810,21 @@
       "program": "review",
       "task": "store-records",
       "page": 107
+    },
+    {
+      "program": "review",
+      "task": "database-filter-or-sort",
+      "page": 123
+    },
+    {
+      "program": "review",
+      "task": "database-sort-order",
+      "page": 124
+    },
+    {
+      "program": "sheets",
+      "task": "student-filter-copy",
+      "page": 125
     }
   ]
 }

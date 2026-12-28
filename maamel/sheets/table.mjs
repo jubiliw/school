@@ -37,6 +37,20 @@ export function rowVisible(body,row){
   return matches(v,criterion);
  });
 }
+export function visibleTableValues(body){
+ const range=bounds(body.table?.source),rows=[];
+ if(!range)return rows;
+ for(let row=range.top;row<=range.bottom;row++){
+  if(!rowVisible(body,row))continue;
+  const values=[];
+  for(let code=range.left.charCodeAt(0);code<=range.right.charCodeAt(0);code++){
+   const address=String.fromCharCode(code)+row;
+   values.push(body.cells[address]?.raw?String(evaluate(body.cells,address)):'');
+  }
+  rows.push(values);
+ }
+ return rows;
+}
 export function sortRecords(body,col,descending,secondary){
  const b=bounds(body.table?.source);
  if(!b||col<b.left||col>b.right)return;

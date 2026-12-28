@@ -975,6 +975,21 @@
       "program": "review",
       "task": "present-clearly",
       "page": 209
+    },
+    {
+      "program": "sheets",
+      "task": "destination-entry",
+      "page": 232
+    },
+    {
+      "program": "sheets",
+      "task": "fruit-operations",
+      "page": 236
+    },
+    {
+      "program": "review",
+      "task": "cell-address-parts",
+      "page": 223
     }
   ]
 }
