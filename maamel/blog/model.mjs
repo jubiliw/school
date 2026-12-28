@@ -1,4 +1,5 @@
 export const tasks=[
+ {id:'city-history',title:'تدوينة مصوّرة عن تاريخ مدينتي',page:346,instructions:'اختر اسمًا للمدونة يتعلق بمدينتك. ابحث عن تاريخها واكتب تدوينة بعنوان وصفي. أدرج صورتين مختلفتين للمدينة من الفترة المختارة، واذكر المصدر وأضف رابط فيديو يوتيوب مناسبًا. عاين المشاركة ثم انشرها داخل المعمل وأضف تعليقًا تدريبيًا وردًا عليه.'},
  {id:'blog-video',title:'إدراج فيديو في التدوينة',page:338,instructions:'أضف إلى المشاركة مقطع فيديو من الجهاز أو رابط مقطع من يوتيوب. عاين النتيجة ثم انشرها داخل المعمل.'},
  {id:'profile-visibility',title:'خصوصية اسم العرض',page:333,instructions:'أنشئ المدونة باسم مستعار ثم افتح الملف الشخصي وأخفِ اسم العرض عن القرّاء واحفظ التغيير.'},
  {id:'blog-format',title:'تنسيق نص المشاركة',page:335,instructions:'اكتب عنوانًا ونصًا ثم حدد عبارة واجعلها غامقة. عاين المشاركة وانشرها.'},
@@ -26,6 +27,14 @@ export function localVideo(value){
 export function initial(){return {title:'',slug:'',author:'',posts:[],selected:null};}
 export function grade(s,task){
  const setup=[s?.title?.trim(),/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(s?.slug||''),s?.author?.trim()];
+ if(task==='city-history'){
+  const scores=(s?.posts||[]).filter(post=>post.published).map(post=>{
+   const p=post.published,roots=new Set((post.comments||[]).filter(c=>!c.parent&&c.body?.trim()).map(c=>c.id));
+   const pictures=[p.image,p.secondImage].filter(v=>/^data:image\/(png|jpeg|webp);base64,/.test(v||''));
+   return [setup.every(Boolean)&&p.title?.trim()&&p.body?.trim(),pictures.length>0,new Set(pictures).size===2,p.source?.trim(),youtubeLink(p.video),roots.size>0,(post.comments||[]).some(c=>roots.has(c.parent)&&c.body?.trim())].filter(Boolean).length;
+  });
+  return {score:Math.round(100*Math.max(0,...scores)/7),feedback:'تُفحص المشاركة المنشورة وصورتاها ومصدرها والفيديو والتعليقات. يراجع المعلم الفترة التاريخية ومناسبة الأدلة.'};
+ }
  if(task==='blog-video'){
   const published=(s?.posts||[]).map(p=>p.published).filter(Boolean);
   return {score:Math.max(0,...published.map(p=>50*Number(!!p.title?.trim()&&!!p.body?.trim())+50*Number(localVideo(p.clip)||!!youtubeLink(p.video)))),feedback:'تُفحص المشاركة المنشورة ومصدر الفيديو المدرج.'};

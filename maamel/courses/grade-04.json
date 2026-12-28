@@ -940,6 +940,21 @@
       "program": "review",
       "task": "online-conduct",
       "page": 110
+    },
+    {
+      "program": "web",
+      "task": "count-article-links",
+      "page": 91
+    },
+    {
+      "program": "review",
+      "task": "chat-etiquette",
+      "page": 111
+    },
+    {
+      "program": "review",
+      "task": "protect-device-messages",
+      "page": 113
     }
   ]
 }

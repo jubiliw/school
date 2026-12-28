@@ -1,3 +1,4 @@
+import {linkExercise,linkPage} from './link-count.mjs';
 import {studies,renderStudy} from './source-study.mjs';
 import {videoSearch,videoURL} from './video-search.mjs';
 import {drawImageSearch,imageURL,savedPicture} from './image-search.mjs';
@@ -84,6 +85,9 @@ export function mount(host,state,onChange,task){
   }
  }
  function draw(){privacySettings();drawFavorites();drawTabs();const url=s.history[s.cursor];address.value=url;article.replaceChildren();$('[data-back]').disabled=s.cursor===0;$('[data-next]').disabled=s.cursor>=s.history.length-1;
+ if(url===linkPage){
+  linkExercise(article,s,patch=>change({...s,...patch}),url=>{change({...s,followedLink:url});go(url);});return;
+ }
  if(url===videoURL){videoSearch(article,s.videoSearch||{},videoSearch=>change({...s,videoSearch}));return;}
  if(url===imageURL){drawImageSearch(article,s.imageSearch||{},imageSearch=>{change({...s,imageSearch});draw();});return;}
  if(url===geoURL){
@@ -102,7 +106,7 @@ export function mount(host,state,onChange,task){
  }
  if(url===translatorURL){drawTranslator(article,{...s.translator},translator=>change({...s,translator}));return;}
  if(url.startsWith(shopURL)){drawShop(article,url,s.shop||{},next=>{change({...s,shop:next});draw();},go);return;}
- if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');if(!q)btn(article,'بحث الفيديوهات التدريبية',()=>go(videoURL));if(!q)btn(article,'بحث الصور التدريبية',()=>go(imageURL));if(!q)btn(article,'استكشاف المنصة الجيومكانية',()=>go(geoURL));if(!q)btn(article,'فتح المترجم التدريبي',()=>go(translatorURL));if(!q)btn(article,'فتح المتجر التدريبي',()=>go(shopURL));const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;
+ if(url.startsWith(HOME)){let q='';try{q=decodeURIComponent((url.split('?q=')[1]||''));}catch{}txt('h3','البحث في المكتبة التعليمية');if(!q&&task==='count-article-links')btn(article,'فتح مجلّة الصف',()=>go(linkPage));if(!q)btn(article,'بحث الفيديوهات التدريبية',()=>go(videoURL));if(!q)btn(article,'بحث الصور التدريبية',()=>go(imageURL));if(!q)btn(article,'استكشاف المنصة الجيومكانية',()=>go(geoURL));if(!q)btn(article,'فتح المترجم التدريبي',()=>go(translatorURL));if(!q)btn(article,'فتح المتجر التدريبي',()=>go(shopURL));const f=document.createElement('form'),input=document.createElement('input');input.placeholder='اكتب كلمات البحث';input.setAttribute('aria-label','كلمات البحث');input.value=q;
  const suggestions=document.createElement('datalist');suggestions.id='wb-search-suggestions';input.setAttribute('list',suggestions.id);
  input.oninput=()=>{suggestions.replaceChildren();for(const item of search(input.value).slice(0,8))suggestions.append(new Option(item.title));};
  f.append(input,suggestions);const sub=document.createElement('button');sub.textContent='بحث';f.append(sub);f.onsubmit=e=>{e.preventDefault();if(input.value.trim())go(HOME+'?q='+encodeURIComponent(input.value.trim()));};article.append(f);if(q){

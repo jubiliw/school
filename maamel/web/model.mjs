@@ -1,3 +1,4 @@
+import {gradeLinks} from './link-count.mjs';
 import {studies,studyScore} from './source-study.mjs';
 import {playedResult} from './video-search.mjs';
 import {savedFilteredImage} from './image-search.mjs';
@@ -55,6 +56,7 @@ export function toggleFavorite(state,url){
 export const trafficQueries=['السلامة','السلامة المرورية','السلامة المرورية في المملكة العربية السعودية'];
 export const geoURL='https://www.geoportal.sa/';
 export const tasks=[
+ {id:'count-article-links',page:91,title:'تمييز المتصفح والارتباطات',instructions:'افتح مجلّة الصف من رئيسة المتصفح. حدّد التطبيق المناسب للتصفح وعدّ الارتباطات في نص المجلة ثم افتح أحدها واستخدم الرجوع.'},
  ...studies,
  {id:'neom-home',page:192,title:'تعيين صفحة بدء المتصفح',instructions:'زر صفحة نيوم في متصفح معامل. من إعدادات المتصفح اجعلها صفحتك الرئيسة. انتقل إلى البحث ثم اضغط الرئيسة واختبر العنوان.'},
  {id:'bullying-document',page:193,title:'مستند توعوي عن التنمر الإلكتروني',instructions:'ابحث عن التنمر الإلكتروني. انسخ تعريفه وأدرج مصدره في مستند البحث. من بحث الصور اختر رسمًا صغيرًا متاحًا للمشاركة واحفظه، ثم أدرجه في المستند واحفظ المستند باسم تختاره.'},
@@ -94,6 +96,7 @@ export function search(q){
 export function navigate(s,url){return {...s,history:[...s.history.slice(0,s.cursor+1),url].slice(-64),cursor:Math.min(s.cursor+1,63)};}
 export function save(s){return {...s,saved:{filename:s.filename.trim(),source:s.source.trim(),note:s.note.trim(),...(s.documentPicture?{picture:structuredClone(s.documentPicture)}:{})}};}
 export function grade(s,id){
+ if(id==='count-article-links')return gradeLinks(s);
  const study=studies.find(item=>item.id===id);
  if(study)return studyScore(study,s?.studies?.[id]);
  if(id==='neom-home'){

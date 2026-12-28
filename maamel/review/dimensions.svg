@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="104" viewBox="0 0 144 104">
+ <view id="pentagon" viewBox="0 0 144 104"/><path d="m72 12 42 31-16 48H46L30 43z" fill="none" stroke="#116459" stroke-width="4"/>
+ <view id="cube" viewBox="144 0 144 104"/><g transform="translate(144)" stroke="#194977" stroke-width="2"><path d="m72 10 40 20-40 21-40-21z" fill="#a7d6fc"/><path d="m32 30 40 21v42L32 72z" fill="#559bd2"/><path d="m72 51 40-21v42L72 93z" fill="#266c9d"/></g>
+ <view id="pyramid" viewBox="288 0 144 104"/><g transform="translate(288)"><path d="M68 8 22 77l61 16z" fill="#a96040"/><path d="m68 8 15 85 39-20z" fill="#773e31"/></g>
+ <view id="arrow" viewBox="432 0 144 104"/><path transform="translate(432)" d="M24 37h50V16l42 35-42 36V65H24z" fill="none" stroke="#a52f53" stroke-width="4"/>
+ <view id="hemisphere" viewBox="576 0 144 104"/><g transform="translate(576) rotate(-15 72 54)"><path d="M28 63a44 44 0 0 1 88 0z" fill="#dfaa48"/><ellipse cx="72" cy="63" rx="44" ry="12" fill="#926326"/></g>
+ <view id="tube" viewBox="720 0 144 104"/><g transform="translate(720) rotate(-26 72 52)"><path d="M37 33h68a10 19 0 0 1 0 38H37z" fill="#588ca9"/><ellipse cx="37" cy="52" rx="11" ry="19" fill="#81b5c8"/><ellipse cx="37" cy="52" rx="6" ry="13" fill="#284c63"/></g>
+</svg>

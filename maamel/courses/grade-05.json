@@ -1145,6 +1145,21 @@
       "program": "review",
       "task": "sheet-pointer-tools",
       "page": 313
+    },
+    {
+      "program": "blog",
+      "task": "city-history",
+      "page": 346
+    },
+    {
+      "program": "review",
+      "task": "blog-editorial-rules",
+      "page": 344
+    },
+    {
+      "program": "review",
+      "task": "blog-publishing-actions",
+      "page": 345
     }
   ]
 }
