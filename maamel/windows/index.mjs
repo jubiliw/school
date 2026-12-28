@@ -110,6 +110,10 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     }
     if(drive?.documentOf(n)){location.hash='lab/word/'+encodeURIComponent(n.id);return}
     if(n.kind==='drawing'){drawId=id;drawing=structuredClone(n.strokes);return launch('paint')}
+    if(n.id==='map-process-file'){
+      if(commit({type:'launch-map-viewer',id:n.id})){app='mapViewer';minimized=false;render();}
+      return;
+    }
     if(n.kind==='image'){
       if(n.asset==='worldMap'){
         if(state.settings.pngViewer!=='photos'){report('افتح خصائص الصورة لتعيين تطبيق الصور لملفات PNG.');return;}
@@ -569,20 +573,21 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     shortcuts.dataset.size=state.settings.iconSize||'medium'
     if(state.settings.barSide==='top')desk.insertBefore(bar,bench);else desk.insertBefore(bench,bar)
     if(app&&!minimized){
-      const win=h('section',undefined,'wm-window'+(maximized?' wm-max':'')),title=h('div',undefined,'wm-title');title.append(h('strong',apps[app]))
+      const win=h('section',undefined,'wm-window'+(maximized?' wm-max':'')),title=h('div',undefined,'wm-title');title.append(h('strong',(app==='mapViewer'?'عارض الصور · خريطة العالم':apps[app])))
       for(const [txt,hint,fn] of [['−','تصغير',()=>{minimized=true;render()}],['□','تكبير أو استعادة',()=>{maximized=!maximized;render()}],['×','إغلاق',()=>{app='';render()}]]){
         const b=btn(txt,fn);b.setAttribute('aria-label',hint);title.append(b)
       }
       const body=h('div',undefined,'wm-body');win.append(title,body);bench.append(win)
       if(app==='explorer')explorer(body)
       if(app==='drives')displayDrive(body,state,h,btn,commit,render)
+      if(app==='mapViewer')body.append(h('p','خريطة العالم.png'),h('div','🗺️','wm-picture'));
       if(app==='processes'){
         const processes=[['editor','محرر النصوص'],['viewer','عارض الصور'],['browser','المتصفح']];
-        const remaining=processes.filter(([id])=>!state.endedProcesses?.includes(id));
+        const remaining=processes.filter(([id])=>!state.endedProcesses?.includes(id)&&(taskId!=='end-map-viewer'||id!=='viewer'||state.mapViewer==='running'));
         body.append(h('h3','العمليات'));
         if(remaining.length){
           const select=h('select');select.setAttribute('aria-label','البرنامج والحالة');
-          for(const [id,name] of remaining)select.add(new Option(name+' · '+(id==='viewer'?'لا يستجيب':'قيد التشغيل'),id));
+          for(const [id,name] of remaining)select.add(new Option(name+' · '+(id==='viewer'?(taskId==='end-map-viewer'?'خريطة العالم.png':'لا يستجيب'):'قيد التشغيل'),id));
           body.append(select,btn('إنهاء المهمة',()=>{if(commit({type:'end-process',process:select.value}))render();}));
         }else body.append(h('p','انتهت جميع البرامج التدريبية.'));
         if(state.endedProcesses?.length)body.append(btn('بدء المحاكاة مجددًا',()=>{const next=structuredClone(state);delete next.endedProcesses;state=next;onChange(structuredClone(next));render();}));
@@ -651,7 +656,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       return button
     }
     for(const id of state.settings.barPins??[])bar.append(shortcutButton(id))
-    if(app)bar.append(btn(apps[app],()=>{minimized=!minimized;render()}))
+    if(app)bar.append(btn((app==='mapViewer'?'عارض الصور · خريطة العالم':apps[app]),()=>{minimized=!minimized;render()}))
     function settingsAt(key){settingsPane=key;launch('settings')}
     const clock=btn('',()=>settingsAt('time'),'wm-clock')
     function tick(){const now=new Date(Date.now()+state.settings.clockOffset),hhmm=[now.getHours(),now.getMinutes()].map(v=>String(v).padStart(2,'0')).join(':'),key=now.toDateString()+hhmm

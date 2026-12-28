@@ -48,6 +48,7 @@ export const tasks = [
   {id:'ascii-so',title:'التحقق من ترميز S وO',page:23,instructions:'ابحث عن القيم العشرية للحرفين S وO في جدول ASCII. باستخدام حاسبة المبرمج، تحقق من تمثيل كل قيمة بالنظامين الثنائي والستة عشري.'},
   {id:'optimize-drive',title:'تحسين القرص الثابت',page:281,instructions:'من مستكشف الملفات افتح هذا الكمبيوتر الشخصي ثم خصائص القرص المحلي وأدواته. افحص توزيع أجزاء الملفات، وشغّل التحسين ثم قارن ترتيبها.'},
   {id:'adapter-auto',title:'ضبط عنوان الشبكة تلقائيًا',page:287,instructions:'من إعدادات الشبكة افتح خصائص IPv4 لمحول Ethernet. اختر الحصول على عنوان IP وخادم DNS تلقائيًا ثم احفظ الإعدادات وتحقق من حالة الاتصال.'},
+  {id:'end-map-viewer',page:52,title:'إغلاق خريطة العالم بمدير المهام',instructions:'افتح صورة خريطة العالم من المستندات. انتقل إلى مدير المهام من شريط المهام وأنهِ مهمة عارض الخريطة مع إبقاء سائر البرامج مفتوحة.'},
   {id:'frozen-process',title:'إنهاء برنامج لا يستجيب',page:279,instructions:'افتح مدير المهام من قائمة شريط المهام أو بالاختصار Ctrl+Shift+Esc. حدّد البرنامج الذي لا يستجيب وأنهِ مهمته مع إبقاء البرامج الأخرى قيد التشغيل.'},
   {id:'edge-smartscreen',title:'تشغيل الحماية المستندة إلى السمعة',page:34,instructions:'افتح إعدادات النظام ثم التحديث والأمان. من أمن Windows افتح التحكم في التطبيقات والمستعرض، ثم إعدادات الحماية حسب السمعة. شغّل SmartScreen لـ Microsoft Edge.'},
   {id:'photo-scan',title:'معاينة صورة ومسحها وحفظها',page:106,instructions:'من بدء افتح الفاكس والمسح الضوئي. اختر صورة من جهازك بدل ورقة الماسح، ثم عاينها وامسحها بصيغة JPG واحفظها باسم في المستندات.'},
@@ -86,7 +87,7 @@ export function initial(task='animals'){
   const time=Date.now()
   return {version:1,task:tasks.some(t=>t.id===task)?task:'animals',answers:{},nodes:[
     folder('desktop',null,'سطح المكتب'),folder('docs',null,'المستندات'),folder('bin',null,'سلة المحذوفات'),
-    ...(task==='continent-archives'?geographyNodes():task==='hidden-world-map'?[folder('maps','docs','G7.S1.1.3_Maps'),{id:'world-map',name:'خريطة العالم.png',parent:'maps',kind:'image',asset:'worldMap',hidden:true}]:task==='copy-usb-animals'?[folder('usb','desktop','ذاكرة USB'),folder('usb-animals','usb','G8.S3.1.1_Animals'),...animals.map(a=>({id:a.id,asset:a.id,kind:'image',name:a.name+'.png',parent:'usb-animals'}))]:task==='find-document'?[folder('trips','docs','الأنشطة'),{id:'trip-plan',kind:'text',name:'خطة الرحلة.txt',content:'نلتقي عند بوابة المدرسة في الساعة الثامنة.',parent:'trips'}]:task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
+    ...(task==='end-map-viewer'?[{id:'map-process-file',parent:'docs',kind:'image',asset:'worldMap',name:'خريطة العالم.png'}]:task==='continent-archives'?geographyNodes():task==='hidden-world-map'?[folder('maps','docs','G7.S1.1.3_Maps'),{id:'world-map',name:'خريطة العالم.png',parent:'maps',kind:'image',asset:'worldMap',hidden:true}]:task==='copy-usb-animals'?[folder('usb','desktop','ذاكرة USB'),folder('usb-animals','usb','G8.S3.1.1_Animals'),...animals.map(a=>({id:a.id,asset:a.id,kind:'image',name:a.name+'.png',parent:'usb-animals'}))]:task==='find-document'?[folder('trips','docs','الأنشطة'),{id:'trip-plan',kind:'text',name:'خطة الرحلة.txt',content:'نلتقي عند بوابة المدرسة في الساعة الثامنة.',parent:'trips'}]:task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
       {id:'plan',kind:'text',name:'G5.S1.1.3_Green_Riyadh_project.txt',content:'يسهم التشجير في تحسين بيئة المدينة وتظليل الطرق.',parent:'docs'},
       {id:'species',kind:'text',name:'G5.S1.1.3_Tree_Types.txt',content:'تختار الأشجار المحلية الملائمة للمناخ.',parent:'docs'},
       ...[['trees','الأشجار','🌳'],['park','الحديقة','🌿']].map(([id,name])=>({id,kind:'image',asset:id,parent:'docs',name:name+'.png'}))
@@ -245,7 +246,14 @@ export function apply(state,op){
     const number=convertedNumber(op.value,op.from),answer=convertedNumber(op.answer,op.to);
     if(number===null||answer===null||op.from===op.to)err('تحقق من الرقم والأساس والتوقع.');
     s.conversions=[...(s.conversions||[]),{from:op.from,to:op.to,number,correct:number===answer}].slice(-48);
+  }else if(type==='launch-map-viewer'){
+    if(n?.id!=='map-process-file'||s.task!=='end-map-viewer')err('اختر ملف الخريطة.');
+    s.mapViewer='running';s.endedProcesses=(s.endedProcesses||[]).filter(id=>id!=='viewer');
   }else if(type==='end-process'){
+    if(s.task==='end-map-viewer'&&op.process==='viewer'){
+      if(s.mapViewer!=='running')err('افتح ملف الخريطة أولاً.');
+      s.mapViewer='ended';
+    }
     if(!['editor','viewer','browser'].includes(op.process))err('حدد برنامجًا من القائمة.');
     s.endedProcesses=[...new Set([...(s.endedProcesses||[]),op.process])];
   }else if(type==='mouse-notes'){
@@ -417,6 +425,9 @@ export function grade(state,task='animals'){
     add('تحسين القرص المحلي',s.settings.driveOptimized===true)
   }else if(task==='adapter-auto'){
     add('عنوان IP تلقائي',s.settings.autoIP===true);add('خادم DNS تلقائي',s.settings.autoDNS===true)
+  }else if(task==='end-map-viewer'){
+    add('فتح ملف الخريطة',s.mapViewer==='running'||s.mapViewer==='ended')
+    add('إنهاء عارض الخريطة وحده',s.mapViewer==='ended'&&s.endedProcesses?.length===1&&s.endedProcesses[0]==='viewer')
   }else if(task==='frozen-process'){
     add('إنهاء البرنامج المتوقف وحده',s.endedProcesses?.length===1&&s.endedProcesses[0]==='viewer');
   }else if(task==='edge-smartscreen'){

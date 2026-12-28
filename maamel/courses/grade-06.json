@@ -785,6 +785,31 @@
       "program": "review",
       "task": "shape-dimensions",
       "page": 33
+    },
+    {
+      "program": "review",
+      "task": "data-meaning",
+      "page": 103
+    },
+    {
+      "program": "sheets",
+      "task": "data-type-examples",
+      "page": 104
+    },
+    {
+      "program": "notebook",
+      "task": "correct-data-definitions",
+      "page": 105
+    },
+    {
+      "program": "review",
+      "task": "database-structure",
+      "page": 106
+    },
+    {
+      "program": "review",
+      "task": "store-records",
+      "page": 107
     }
   ]
 }

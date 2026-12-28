@@ -1170,6 +1170,26 @@
       "program": "review",
       "task": "phrase-workshop",
       "page": 280
+    },
+    {
+      "program": "review",
+      "task": "robot-mobility",
+      "page": 365
+    },
+    {
+      "program": "review",
+      "task": "robot-everyday",
+      "page": 366
+    },
+    {
+      "program": "notebook",
+      "task": "robot-impact",
+      "page": 366
+    },
+    {
+      "program": "review",
+      "task": "robot-command-roles",
+      "page": 379
     }
   ]
 }

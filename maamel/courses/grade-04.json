@@ -955,6 +955,26 @@
       "program": "review",
       "task": "protect-device-messages",
       "page": 113
+    },
+    {
+      "program": "slides",
+      "task": "slide-text-types",
+      "page": 186
+    },
+    {
+      "program": "slides",
+      "task": "four-layouts",
+      "page": 187
+    },
+    {
+      "program": "slides",
+      "task": "picture-handles",
+      "page": 196
+    },
+    {
+      "program": "review",
+      "task": "present-clearly",
+      "page": 209
     }
   ]
 }

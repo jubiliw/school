@@ -31,6 +31,7 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'data-type-examples',page:104,title:'تصنيف قيم الجدول',instructions:'اقرأ القيم المعروضة كما كُتبت. حدّد كل خلية من B2 إلى B7 واختر من القائمة نوع البيانات المناسب للقيمة المجاورة.'},
  {id:'storage-year',page:144,title:'تقدير سعة التخزين الشهرية والسنوية',instructions:'اختر نوعين من بياناتك. لكل نوع أدخل مقدار ما تضيفه شهريًا بالميغابايت في B، واحسب احتياجات سنة في C بصيغة تعتمد على B. اجمع الاحتياج السنوي في C4 واكتب وسيلة التخزين في D.'},
  {id:'daily-sensors',page:126,title:'سجل المستشعرات اليومية',instructions:'اكتب ثلاثة أمثلة لأجهزة تستخدمها. بيّن نوع المستشعر في كل منها، وما يقيسه، وكيف يستفيد الجهاز من القراءة. يراجع المعلم أمثلتك.'},
  {id:'animal-cards',page:102,title:'مقارنة بيانات ثلاثة حيوانات',instructions:'أدخل بيانات ثلاثة حيوانات مختلفة في الصفوف 2 إلى 4. استخدم كم/س للسرعة وكجم للوزن. قارن سجلاتك ببيانات زملائك.'},
@@ -153,6 +154,12 @@ export function initial(task){
   const headers=id==='storage-year'?['نوع البيانات','الإضافة الشهرية (MB)','السعة السنوية (MB)','وسيلة التخزين']:['الجهاز','نوع المستشعر','ما يقيسه','استخدام القراءة'];
   headers.forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
   if(id==='storage-year')cells.A4={raw:'المجموع السنوي'};
+ }
+ if(id==='data-type-examples'){
+  cells.A1={raw:'القيمة'};cells.B1={raw:'نوع البيانات'};
+  ['30.25','الرياض','إيرباص A380','الفصول الأربعة','سعد','10:25 م'].forEach((value,i)=>{
+   cells['A'+(i+2)]={raw:value};cells['B'+(i+2)]={raw:'',choices:['أبجدية','عددية','أبجدية عددية']};
+  });
  }
  if(id==='animal-cards'){
   ['الحيوان','الموطن','اللون','عدد الأرجل','السرعة القصوى (كم/س)','الوزن (كجم)'].forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
@@ -501,6 +508,7 @@ export function grade(state,task){
   const rows=[2,3,4],field=(c,r)=>cells[c+r]?.raw?.trim();
   return result([[rows.every(r=>field('A',r))&&new Set(rows.map(r=>field('A',r))).size===3,'ثلاثة أجهزة مختلفة'],...['B','C','D'].map((c,i)=>[rows.every(r=>field(c,r)),['أنواع المستشعرات','القياسات','استخدام القراءات'][i]])]);
  }
+ if(id==='data-type-examples')return result(['عددية','أبجدية','أبجدية عددية','أبجدية','أبجدية','أبجدية عددية'].map((type,i)=>[cells['B'+(i+2)]?.raw===type,'تصنيف القيمة في الصف '+(i+2)]));
  if(id==='animal-cards'||id==='ml-applications'){
   const rows=[2,3,4],value=(column,row)=>String(cells[column+row]?.raw??'').trim();
   const distinct=column=>rows.every(r=>value(column,r))&&new Set(rows.map(r=>value(column,r))).size===rows.length;

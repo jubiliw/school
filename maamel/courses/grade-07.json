@@ -710,6 +710,11 @@
       "program": "windows",
       "task": "continent-archives",
       "page": 40
+    },
+    {
+      "program": "windows",
+      "task": "end-map-viewer",
+      "page": 52
     }
   ]
 }

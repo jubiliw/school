@@ -1,5 +1,8 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'slide-text-types',page:186,title:'العنوان ومربع النص وWordArt',instructions:'اكتب عنوانًا للشريحة في موضعه. أدرج مربع نص مستقلًا يصف موضوعك، ثم أدرج كلمة فنية باستخدام WordArt. اكتب محتوى مختلفًا في كل موضع.'},
+ {id:'four-layouts',page:187,title:'مطابقة تخطيطات الشرائح',instructions:'طابق الصور الأربع في الكتاب من الأعلى إلى الأسفل. من الشريط الرئيسي أضف أربع شرائح إجمالًا. اختر للأولى عنوانًا ومحتوى، وللثانية عنوانًا فقط، واترك الثالثة فارغة، واختر للرابعة عنوان المقطع.'},
+ {id:'picture-handles',page:196,title:'استخدام أدوات الصورة في العرض',instructions:'أدرج صورة من المكتبة. حدّدها ثم اسحب مقبض الزاوية لتكبيرها ومقبض التدوير لإمالتها. يمكنك أيضًا ضبط الحجم والزاوية في تبويب تنسيق العنصر.'},
  {id:'configure-playback',page:366,title:'تقديم الشرائح يدويًا وتكرارها',instructions:'أعد شريحتين بعناوين. من خيارات تقديم الشرائح اختر ملء الشاشة والتقدم اليدوي والتكرار بلا حركات. شغّل العرض وانتقل بعد آخر شريحة لتعود إلى الأولى.'},
  {id:'picture-placeholder',page:358,title:'تخطيط شريحة بعنصر صورة نائب',instructions:'أنشئ تخطيطًا باسم «المعرض» واختر نوع صورة. حدّد موضع العنصر وحجمه، ثم طبّق التخطيط على شريحتين وأدرج صورة مختلفة في كل موضع.'},
  {id:'package-files',page:364,title:'اختيار الملفات المصاحبة لحزمة العرض',instructions:'أنشئ شريحة معنونة. في نافذة الحزمة أضف ملفين تدريبيين ثم أزل أحدهما. نزّل الحزمة وتحقق من وجود ملف واحد داخل مجلد المرفقات.'},
@@ -47,6 +50,15 @@ export function initial(task){
  return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='slide-text-types'){
+  const box=first.items?.find(o=>o.kind==='text'&&filled(o.text)&&o.text.trim()!==first.title?.trim());
+  return result([[filled(first.title),'العنوان في مكانه'],[!!box,'مربع نص مستقل'],[first.items?.some(o=>o.kind==='art'&&filled(o.text)&&![first.title?.trim(),box?.text.trim()].includes(o.text.trim())),'كلمة فنية مستقلة']]);
+ }
+ if(id==='four-layouts')return result(['content','only','blank','section'].map((layout,i)=>[ss[i]?.layout===layout,'تخطيط الشريحة '+(i+1)]));
+ if(id==='picture-handles'){
+  const pics=media.filter(o=>o.kind==='image'),best=Math.max(0,...pics.map(o=>1+Number(o.w>28)+Number(Math.abs(o.angle)>0)));
+  return {score:Math.round(100*best/3),feedback:'تُفحص الصورة نفسها بعد إدراجها وتكبيرها وتدويرها.'};
+ }
  if(id==='show-first-three')return result([[b.showRange?.first===1&&b.showRange?.last===3,'اختيار النطاق من 1 إلى 3'],[ss.length>3&&showIndices(b).join(',')==='0,1,2','عرض الشرائح الثلاث وحدها']]);
  if(id==='copy-custom-show'){
   const sequence=name=>(b.savedShows||[]).find(show=>show.name===name)?.order.map(id=>ss.findIndex(s=>s.showId===id)+1).join(',');
