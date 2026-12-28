@@ -27,6 +27,7 @@ function validColumns(keys){return Array.isArray(keys)&&keys.length<=4&&new Set(
 export const tasks = [
  {id:'local-account',title:'إضافة مستخدم محلي وتغيير نوع الحساب',page:101,instructions:'افتح الحسابات المحلية في إعدادات المعمل. أنشئ حسابًا تدريبيًا باسم مستعار، ثم غيّر نوعه من مستخدم قياسي إلى مسؤول.'},
  {id:'folder-permissions',title:'رفض وصول حساب تدريبي إلى مجلد',page:104,instructions:'أنشئ مجلدًا داخل المستندات. افتح خصائصه ثم الأمان، وحدد حساب الضيف وارفض التحكم الكامل. أنشئ ملفًا داخل المجلد وافحص وصول الضيف إليه لترى الأثر الموروث.'},
+ {id:'scan-and-update',title:'فحص الملفات قبل تحديث الحماية وبعده',page:225,instructions:'من بدء افتح الحماية من الفيروسات. افحص الملفات التدريبية ودوّن النتيجة، ثم حدّث التعريفات وأعد الفحص. قارن السجل واعزل العينات المكتشفة وأعد الفحص للتحقق.'},
  {id:'atm-protection',title:'مثلث الحماية في الصراف الآلي',page:22,instructions:'حدّد المبدأ الذي يحميه كل إجراء في الصراف الآلي. اشرح بأسلوبك كيف تحمي هذه المبادئ بيانات العميل وتضمن استمرار الخدمة.'},
  {id:'media-terms',title:'مصطلحات الوسائط الرقمية',page:22,instructions:'صنّف الأوصاف المرتبطة بملفات الصوت والرسم والفيديو في نشاط التصنيف.'},
  {id:'media-formats',title:'الضغط والترميز والبكسلات',page:23,instructions:'حدّد أثر ضغط الفيديو بفقد، وميّز ترميز الفيديو وأنواع ملفات الصوت ووحدة الصورة النقطية.'},
@@ -358,7 +359,14 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='local-account'){
+  if(task==='scan-and-update'){
+    const scans=Array.isArray(s.protection?.history)?s.protection.history:[];
+    const first=scans.findIndex(row=>row.version===1&&row.found?.length===1);
+    const second=scans.findIndex((row,i)=>i>first&&row.version===2&&row.found?.length===2);
+    add('الفحص الأول بالتعريفات الأصلية',first>=0);
+    add('إعادة الفحص بعد تحديث التعريفات',first>=0&&second>first);
+    add('عزل العينتين والتحقق بفحص جديد',second>=0&&scans.slice(second+1).some(row=>row.version===2&&row.found?.length===0));
+  }else if(task==='local-account'){
     add('إنشاء حساب محلي',s.localAccounts?.some(a=>a.name.trim()));add('تعيين نوع الحساب إلى مسؤول',s.localAccounts?.some(a=>a.role==='admin'));
   }else if(task==='folder-permissions'){
     const folders=s.nodes.filter(n=>n.kind==='folder'&&n.id!=='docs'&&ancestors(s,n.id).includes('docs')&&n.acl?.guest==='deny');

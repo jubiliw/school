@@ -4,6 +4,13 @@
     {
       "term": 1,
       "unit": "تعلم الأساسيات",
+      "lesson": "أجهزة الحاسب",
+      "start": 14,
+      "end": 23
+    },
+    {
+      "term": 1,
+      "unit": "تعلم الأساسيات",
       "lesson": "نظام التشغيل",
       "start": 24,
       "end": 40
@@ -133,6 +140,13 @@
       "lesson": "تنظيم البريد الإلكتروني",
       "start": 208,
       "end": 217
+    },
+    {
+      "term": 2,
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "الاستخدام الآمن للإنترنت",
+      "start": 218,
+      "end": 226
     },
     {
       "term": 2,
@@ -656,6 +670,21 @@
       "program": "web",
       "task": "energy-research",
       "page": 192
+    },
+    {
+      "program": "notebook",
+      "task": "storage-choices",
+      "page": 22
+    },
+    {
+      "program": "notebook",
+      "task": "peripheral-report",
+      "page": 23
+    },
+    {
+      "program": "windows",
+      "task": "scan-and-update",
+      "page": 225
     }
   ]
 }

@@ -4,6 +4,13 @@
     {
       "term": 1,
       "unit": "تخطيط المشروعات",
+      "lesson": "أساسيات تخطيط المشروع",
+      "start": 9,
+      "end": 22
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
       "lesson": "بناء وأتمتة خطة المشروع",
       "start": 23,
       "end": 36
@@ -341,6 +348,16 @@
       "program": "diagram",
       "task": "system-use-cases",
       "page": 70
+    },
+    {
+      "program": "notebook",
+      "task": "robot-project-manager",
+      "page": 20
+    },
+    {
+      "program": "notebook",
+      "task": "recycling-plan",
+      "page": 22
     }
   ]
 }

@@ -7,6 +7,7 @@ import {mergedPages,envelopeSize} from './mail-merge.mjs';
 import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[...fourthTasks,
+ {id:'staff-invitation',page:285,title:'كتابة دعوة رسمية للموظفين',instructions:'اكتب مسودة بريد إلكتروني في معالج النصوص. ضع سطر الموضوع والتحية وفقرة تدعو الموظفين إلى مناسبة محددة مع موعدها ومكانها، ثم اختم الرسالة ووقّعها واحفظ المستند باسم واضح.'},
  {id:'environment-poster',title:'ملصق حول مشكلة بيئية',page:227,instructions:'اختر مع مجموعتك مشكلة بيئية وابحث عنها عبر الإنترنت أو في مكتبة المدرسة. اصنع ملصقًا بعنوان وفقرات قصيرة تشرح المشكلة والحلول، وأدرج صورة مناسبة من جهازك. احفظ الملصق واعرضه للمناقشة مع الصف.'},
  {id:'page-ornament',page:61,title:'إطار مزخرف للصفحة',instructions:'اكتب نصًا قصيرًا ثم افتح تخطيط ← حدود الصفحة. اختر نقشًا واضبط لونه وعرضه. تحقق من الإطار في معاينة الطباعة.'},
  {id:'green-riyadh-format',page:67,title:'تنسيق مشروع الرياض الخضراء',instructions:'اكتب عنوان مشروع الرياض الخضراء وفقراته الثلاث بالرجوع إلى نموذج ص67. وسّط العنوان وظلله بالبرتقالي، ثم ظلّل الفقرات بالأخضر الفاتح وأضف حدودها. راجع مواضع تمييز الكلمات وناقش خيارات التنسيق مع معلمك.'},
@@ -77,6 +78,10 @@ function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
  const fourth=assess(state,id);if(fourth)return fourth;
+ if(id==='staff-invitation'){
+  const check=result([[lines.filter(Boolean).length>=4,'فقرات مستقلة للموضوع والتحية والمتن والخاتمة'],[lines.some(line=>/موضوع/.test(line)),'سطر الموضوع'],[named(state),'تسمية ملف الرسالة']]);
+  return {...check,feedback:check.feedback+' يراجع المعلم تفاصيل الدعوة وملاءمة الأسلوب للجمهور.'};
+ }
  if(id==='environment-poster'){
   const written=lines.filter(Boolean);
   const assessment=result([[written.length>=3,'عنوان وفقرتان للمشكلة والحلول'],[ps.some(p=>p.runs?.some(r=>r.kind==='picture'&&safeSource(r.src))),'صورة مضمّنة في الملصق'],[named(state),'حفظ الملصق باسم']]);

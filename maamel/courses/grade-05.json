@@ -221,6 +221,13 @@
     {
       "term": 2,
       "unit": "وسائل التواصل الاجتماعي",
+      "lesson": "الملكية الفكرية",
+      "start": 347,
+      "end": 351
+    },
+    {
+      "term": 2,
+      "unit": "وسائل التواصل الاجتماعي",
       "lesson": "مشروع الوحدة",
       "start": 352,
       "end": 352
@@ -1118,6 +1125,21 @@
       "program": "notebook",
       "task": "social-safety",
       "page": 325
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-349",
+      "page": 349
+    },
+    {
+      "program": "review",
+      "task": "fifth-final-350",
+      "page": 350
+    },
+    {
+      "program": "notebook",
+      "task": "reuse-sources",
+      "page": 351
     }
   ]
 }

@@ -1,4 +1,6 @@
+import {lessonNotes} from './lesson-notes.mjs';
 export const tasks=[
+ ...lessonNotes.map(item=>({...item,instructions:(item.instructions||'أجب عن محاور النشاط في صفحات الدفتر.')+' افتح قالب النشاط ثم اكتب إجاباتك واحفظ الدفتر.'})),
  {id:'future-city',page:74,title:'وصف مدينة المستقبل',instructions:'أنشئ صفحة «مدينة المستقبل». صف خدمة تستخدم الذكاء الاصطناعي، وفي فقرة أخرى اشرح أثرها في حياة سكان المدينة. سمّ الدفتر واحفظه.'},
  {id:'social-safety',page:325,title:'دليل حماية البيانات الشخصية',instructions:'اكتب في صفحة «الخصوصية» إجراءً يحمي بياناتك وفسّر فائدته. في صفحة «قواعد الأمان» اكتب أربع قواعد مختلفة، كل قاعدة في سطر. سمّ الدفتر واحفظه.'},
  {id:'learning-types',page:73,title:'مقارنة طرائق تعلم الآلة',instructions:'أنشئ ثلاث صفحات بعنوان التعلم الموجّه وغير الموجّه والمعزز. اكتب في كل صفحة كيف يتعلم النموذج ومثالًا عليه. أضف صفحة رابعة بعنوان «اتخاذ القرار» واشرح متى تستعين بنتائج النموذج. احفظ الدفتر.'},
@@ -16,6 +18,11 @@ export function grade(book,id){
  if(!validBook(book))return {score:0,feedback:'تعذرت قراءة دفتر الملاحظات.'};
  const pages=book.sections.flatMap(s=>s.pages),named=p=>p.title.trim()&&p.text.trim();
  const saved=book.name.trim()&&book.saved===JSON.stringify([book.name,book.sections]);
+ const activity=lessonNotes.find(item=>item.id===id);
+ if(activity){
+  const filled=activity.prompts.filter(title=>pages.some(p=>norm(p.title)===norm(title)&&p.text.trim()));
+  return {score:Math.round(100*(filled.length+Number(Boolean(saved)))/(activity.prompts.length+1)),feedback:'اكتملت '+filled.length+' من '+activity.prompts.length+' صفحات. يراجع المعلم مضمون الإجابات.'};
+ }
  let marks=[];
  if(id==='future-city'){
   const city=pages.find(p=>norm(p.title)==='مدينة المستقبل');

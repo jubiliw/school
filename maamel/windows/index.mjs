@@ -1,3 +1,4 @@
+import {protectionPanel} from './protection.mjs'
 import {drawMemory} from './memory-map.mjs'
 import {drawSchedule} from './io-schedule.mjs'
 import {displayDrive} from './maintenance.mjs'
@@ -11,7 +12,7 @@ import {animals, apply, children, initial, pathOf, valid} from './model.mjs'
 const cssUrl = new URL('./style.css',import.meta.url).href
 const h=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 const btn=(label,fn,cls)=>{const e=h('button',label,cls);e.type='button';e.onclick=fn;return e}
-const apps={memory:'تعيين عناوين الذاكرة',cpu:"محاكاة المعالج",schedule:"جدولة القرص والطابعة",...pinTargets,drives:"هذا الكمبيوتر الشخصي",processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
+const apps={protection:'الحماية من الفيروسات',memory:'تعيين عناوين الذاكرة',cpu:"محاكاة المعالج",schedule:"جدولة القرص والطابعة",...pinTargets,drives:"هذا الكمبيوتر الشخصي",processes:"مدير المهام",scanner:'الفاكس والمسح الضوئي',explorer:'مستكشف الملفات',paint:'الرسام',settings:'الإعدادات',calc:'الحاسبة',help:'الحصول على التعليمات',alarm:'المنبه',practice:'نشاط التصنيف'}
 const roots=['desktop','docs','bin']
 const icons={folder:'📁',text:'📄',image:'🖼️',drawing:'🎨',shortcut:'↗️',archive:'🗜️'}
 const theme={jade:'radial-gradient(ellipse at 29% 35%,#1590af,transparent 55%),linear-gradient(118deg,#073b68,#096a94 65%,#06486b)',blue:'linear-gradient(135deg,#bad8f5,#5281ac)',dune:'linear-gradient(135deg,#f0dcc1,#c69671)'}
@@ -557,6 +558,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
         }
         body.append(btn('إعادة التجربة',()=>{delete state.cpu;onChange(structuredClone(state));render();}));
       }
+      if(app==='protection')protectionPanel(body,state.protection,next=>{state.protection=next;onChange(structuredClone(state));render();},h,btn);
       if(app==='memory')drawMemory(body,state.memoryMap,rows=>{state.memoryMap=rows;onChange(structuredClone(state));},h);
       if(app==='schedule'){
         body.append(h('h3',parallelIO?'التنفيذ المتداخل':'التنفيذ المتتابع'),btn(parallelIO?'انتقل إلى المتتابع':'انتقل إلى المتداخل',()=>{parallelIO=!parallelIO;render();}));

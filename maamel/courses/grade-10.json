@@ -179,6 +179,13 @@
     {
       "term": 2,
       "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "الكتابة في مستندات الأعمال",
+      "start": 277,
+      "end": 285
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
       "lesson": "مبادئ تصميم مستندات الأعمال",
       "start": 286,
       "end": 298
@@ -801,6 +808,16 @@
       "program": "sheets",
       "task": "storage-year",
       "page": 144
+    },
+    {
+      "program": "notebook",
+      "task": "business-writing",
+      "page": 284
+    },
+    {
+      "program": "word",
+      "task": "staff-invitation",
+      "page": 285
     }
   ]
 }

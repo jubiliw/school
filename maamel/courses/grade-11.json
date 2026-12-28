@@ -4,6 +4,13 @@
     {
       "term": 1,
       "unit": "علم البيانات",
+      "lesson": "البيانات والمعلومات والمعرفة",
+      "start": 11,
+      "end": 24
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
       "lesson": "جمع البيانات والتحقق من صحتها",
       "start": 25,
       "end": 44
@@ -84,6 +91,13 @@
       "lesson": "مشروع الوحدة",
       "start": 147,
       "end": 147
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "مفهوم التسويق الإلكتروني",
+      "start": 151,
+      "end": 164
     },
     {
       "term": 2,
@@ -426,6 +440,21 @@
       "program": "ml",
       "task": "collect-images",
       "page": 82
+    },
+    {
+      "program": "notebook",
+      "task": "data-to-insight",
+      "page": 24
+    },
+    {
+      "program": "web",
+      "task": "commerce-source",
+      "page": 163
+    },
+    {
+      "program": "web",
+      "task": "vision-profile",
+      "page": 164
     }
   ]
 }

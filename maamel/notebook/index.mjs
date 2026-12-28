@@ -1,6 +1,7 @@
+import {lessonNotes,notesSection} from './lesson-notes.mjs';
 import {el,button,field} from '../office-common/ui.mjs';
 import {initial,validBook} from './model.mjs';
-export function mount(host,input,onChange){
+export function mount(host,input,onChange,task){
  const s=structuredClone(validBook(input)?input:initial());let sectionIndex=0,pageIndex=0;
  const root=el('section'),header=el('header'),sections=el('nav'),panel=el('div'),pages=el('aside'),editor=el('article'),status=el('output');root.dir='rtl';root.className='notebook';panel.append(pages,editor);
  const css=el('style');css.textContent='.notebook{background:white;color:#352842;border:1px solid #d7cfe1;border-radius:12px;overflow:hidden}.notebook header,.notebook nav{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;padding:.8rem;background:#f0e9f6}.notebook nav{background:#faf7fd}.notebook>div{display:grid;grid-template-columns:minmax(9rem,24%) 1fr;min-height:20rem}.notebook aside{background:#f5f1f8;padding:.6rem}.notebook aside button{display:block;width:100%;margin:.3rem 0}.notebook article{min-width:0;padding:1rem}.notebook textarea{width:100%;min-height:10rem}.notebook img{display:block;max-width:100%;max-height:16rem}.notebook [aria-pressed=true]{border-color:#754386;background:#ebdff0}.notebook label{display:inline-grid;gap:.3rem;margin:.3rem}@media(max-width:540px){.notebook>div{display:block}.notebook aside{display:flex;overflow:auto}.notebook aside button{width:auto;flex:none}}';
@@ -12,6 +13,13 @@ export function mount(host,input,onChange){
  const open=el('input');open.type='file';open.accept='.json';open.onchange=async()=>{try{const f=open.files[0];if(!f)return;if(f.size>230000)throw Error();const b=JSON.parse(await f.text());if(!validBook(b))throw Error();s.name=b.name;s.sections=b.sections;sectionIndex=pageIndex=0;save();draw();}catch{status.textContent='تعذّر فتح ملف الدفتر.';}finally{open.value='';}};
  function draw(){
   header.replaceChildren(el('strong','دفتر الملاحظات'),edit('اسم الدفتر',s.name,t=>s.name=t),button('حفظ',save),button('تنزيل نسخة',exportFile),field('فتح دفتر',open));sections.replaceChildren();pages.replaceChildren();editor.replaceChildren();
+  const activity=lessonNotes.find(item=>item.id===task);
+  if(activity)header.append(button('فتح قالب النشاط',()=>{
+   let index=s.sections.findIndex(sec=>sec.title===activity.title&&activity.prompts.every(title=>sec.pages.some(page=>page.title===title)));
+   if(index<0){if(s.sections.length>=40){status.textContent='بلغ الدفتر الحد الأقصى للأقسام.';return;}
+    index=s.sections.push(notesSection(activity))-1;if(!s.name.trim())s.name=activity.title;touch();}
+   sectionIndex=index;pageIndex=0;draw();
+  }));
   for(const [i,sec] of s.sections.entries()){const b=button(sec.title||'قسم بلا عنوان',()=>{sectionIndex=i;pageIndex=0;draw();});b.setAttribute('aria-pressed',String(sectionIndex===i));sections.append(b);}
   sections.append(button('إضافة قسم',()=>{if(s.sections.length>=40)return;s.sections.push({title:'',pages:[]});sectionIndex=s.sections.length-1;pageIndex=0;touch();draw();editor.querySelector('input')?.focus();}));
   const sec=s.sections[sectionIndex];if(!sec)return;
