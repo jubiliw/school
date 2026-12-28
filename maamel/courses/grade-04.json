@@ -905,6 +905,21 @@
       "program": "web",
       "task": "riyadh-trees",
       "page": 99
+    },
+    {
+      "program": "word",
+      "task": "keyboard-map",
+      "page": 51
+    },
+    {
+      "program": "word",
+      "task": "format-tools",
+      "page": 72
+    },
+    {
+      "program": "word",
+      "task": "illustrated-profile",
+      "page": 263
     }
   ]
 }

@@ -1,3 +1,5 @@
+import {practicePanel} from './practice-panel.mjs';
+import {taskId} from '../office-common/model.mjs';
 import {envelopeSize} from './mail-merge.mjs';
 import {documentText} from './text-export.mjs';
 import {paintPageBorder,pageBorderDialog} from './page-border.mjs';
@@ -427,6 +429,7 @@ export function mount(host,input,onChange,task,drive){
   const toggle=button('أدوات إضافية',()=>{const open=ui.r.classList.toggle('expanded-tools');toggle.setAttribute('aria-expanded',String(open));});
   quick.append(command('غامق','B',()=>exec('bold'),true),command('مائل','𝑰',()=>exec('italic'),true),command('تسطير','U̲',()=>exec('underline'),true),color('لون',v=>exec('foreColor',v),'#16375b'),button('بحث',find),toggle);
   quick.onpointerdown=e=>{capture();if(e.target.closest('button'))e.preventDefault()};
+  const exercise=practicePanel(taskId(task),state.body,()=>ui.touch());if(exercise)ui.work.append(exercise);
   ui.work.append(quick,ruler,cover,topText,doc,bottomText,foot);
  }
  ui=shell(host,'معالجة النصوص',state,onChange,()=>initial(task),render,drive);render();return ()=>clearMarks();

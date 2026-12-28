@@ -6,6 +6,7 @@ import {activities as fourthTasks,starter,assess} from './grade-four.mjs';
 import {mergedPages,envelopeSize} from './mail-merge.mjs';
 import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
+import {practiceGrade} from './practice-panel.mjs';
 export const tasks=[...fourthTasks,
  {id:'staff-invitation',page:285,title:'كتابة دعوة رسمية للموظفين',instructions:'اكتب مسودة بريد إلكتروني في معالج النصوص. ضع سطر الموضوع والتحية وفقرة تدعو الموظفين إلى مناسبة محددة مع موعدها ومكانها، ثم اختم الرسالة ووقّعها واحفظ المستند باسم واضح.'},
  {id:'environment-poster',title:'ملصق حول مشكلة بيئية',page:227,instructions:'اختر مع مجموعتك مشكلة بيئية وابحث عنها عبر الإنترنت أو في مكتبة المدرسة. اصنع ملصقًا بعنوان وفقرات قصيرة تشرح المشكلة والحلول، وأدرج صورة مناسبة من جهازك. احفظ الملصق واعرضه للمناقشة مع الصف.'},
@@ -77,6 +78,12 @@ function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').repla
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ const practice=practiceGrade(id,state?.body?.practice);if(practice)return practice;
+ if(id==='illustrated-profile'){
+  const sources=new Set(ps.flatMap(p=>(p.runs||[]).filter(r=>r.kind==='picture'&&safeSource(r.src)).map(r=>r.src)));
+  const assessment=result([[/وليد/.test(text)&&/جدة/.test(text),'اسم وليد ومدينته'],[/طعم/.test(text)&&/فراول/.test(text),'الأطعمة والفاكهة المفضلة'],[sources.size>=4,'أربع صور مختلفة'],[named(state),'حفظ المستند']]);
+  return {...assessment,feedback:assessment.feedback+' يراجع المعلم ملاءمة الصور والتعديلات عليها.'};
+ }
  const fourth=assess(state,id);if(fourth)return fourth;
  if(id==='staff-invitation'){
   const check=result([[lines.filter(Boolean).length>=4,'فقرات مستقلة للموضوع والتحية والمتن والخاتمة'],[lines.some(line=>/موضوع/.test(line)),'سطر الموضوع'],[named(state),'تسمية ملف الرسالة']]);
