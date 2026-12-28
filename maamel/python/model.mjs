@@ -79,6 +79,7 @@ export const tasks=[
  ['absolute-branch','تتبّع تغيير إشارة العدد',127,'اقرأ عددًا صحيحًا في المتغيّر a. إذا كان سالبًا فاضربه في ‎−1، ثم اطبع a خارج الشرط. جرّب ‎−7 كما في الكتاب، ثم صفرًا وعددًا موجبًا.'],
  ['largest-three','أكبر ثلاثة أعداد',128,'اختبر المقطع الشرطي في الكتاب بالمدخلات ٥، ١٢، ٩، ثم غيّر موضع العدد الأكبر وتحقق من الناتج. اشرح وظيفة المقطع للمعلم.'],
  ['grade-band','تصنيف درجة من عشر',134,'اقرأ درجة صحيحة. اطبع «درجة غير صالحة» خارج 0–10، و«ممتاز» من 8، و«جيد جدًا» من 5 إلى 7، و«اجتهد أكثر» فيما دون ذلك ضمن المجال.'],
+ ['trace-print-loops','تشغيل حلقات العد الثلاث',151,'اكتب ثلاث حلقات متتالية واطبع قيمة العداد داخل كل منها. استخدم range(0,5,3) ثم range(10,1,-2)، ثم while تبدأ من 5 وتطرح واحدًا ما دام العداد أكبر من 1. قارن عدد أسطر كل جزء بتوقعك.'],
  ['zero-loop','قراءة الأعداد حتى الصفر',147,'اقرأ أعدادًا صحيحة بحلقة while واطبع كل عدد حتى يصل صفر. عند الصفر اطبع «نهاية الحلقة» واخرج دون طباعة الصفر.'],
  ['validate-mark','التحقق من درجة الطالب',148,'اقرأ درجة صحيحة. كرر الطلب بحلقة while مع رسالة «درجة غير صالحة» لكل قيمة خارج 0–20. اطبع «درجتك هي» والدرجة المقبولة.'],
  ['stop-word','إيقاف الحلقة بكلمة',150,'اقرأ كلمات داخل حلقة while. اطبع «اكتب كلمة مختلفة» بعد كل كلمة، وعند إدخال «إيقاف» اطبع «لقد استخدمت عبارة الإيقاف» وأنهِ الحلقة باستخدام break.'],
@@ -105,6 +106,15 @@ export const tasks=[
 export const initial=task=>({name:'main.py',source:'',stdin:'',...seedText(task)});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(id==='trace-print-loops'){
+  try{
+   const run=replay(s?.source,[]),values=run.lines.map(row=>row.length===1?row[0]:null);
+   const expected=[0,3,10,8,6,4,2,5,4,3,2];
+   const ok=values.length===expected.length&&values.every((v,i)=>v===expected[i]);
+   const checks=[run.trace.has('for')&&values[0]===0&&values[1]===3,run.trace.has('for')&&expected.slice(2,7).every((v,i)=>values[i+2]===v),run.trace.has('while')&&ok];
+   return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'افحص تسلسل القيم في الحلقتين for ثم الحلقة while.'};
+  }catch{return {score:0,feedback:'أكمل الحلقات ثم شغّل البرنامج.'};}
+ }
  if(id==='absolute-branch'){
   const passed=[-7,0,12,-3].filter(value=>{
    try{

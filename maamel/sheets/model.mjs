@@ -69,6 +69,8 @@ export const tasks=[
  {id:'store-highlight',page:314,title:'تمييز المبيعات ضمن نطاق',instructions:'حدد B3:F6 ثم طبّق قاعدة تنسيق شرطي تبرز قيم المبيعات الواقعة بين 2000 و3000، بما فيها القيمتان الحدّيتان.'},
  {id:'utility-bills',title:'تحليل فواتير الكهرباء والماء',page:319,instructions:'استورد مصنف G8.3.1.1_Invoice.xlsx. أنشئ مخطط أعمدة لمقارنة فواتير ثمانية أشهر ومخططًا خطيًا للإجمالي وقارن النتائج. حدّد E3:E14 وأدرج مخططات مصغرة من عمودَي التكلفة وميّز نقاطها، ثم طبّق تعبئة شرطية حمراء على القيم من ٥٠ إلى ٦٠ واحفظ المصنف.'},
  {id:'store-sales',title:'مبيعات المتجر الإلكتروني',page:266,instructions:'استورد ورقة المبيعات من G8.S2.1.2_sample.xlsx. احسب إيراد الكاميرا لكل شهر في F10:F21 ثم عبّئ أعمدة الأجهزة التالية. احسب الضريبة السنوية لكل جهاز في F23:I23 من إيراداته ونسبته في المصنف. يفحص المعمل ترابط الصيغ عند التعبئة، ويراجع المعلم تطابق الإيرادات والضرائب مع الملف الأصلي.'},
+ {id:'copy-founding-dates',page:103,title:'إنشاء ورقة تواريخ التأسيس',instructions:'أضف العنوان «تاريخ التأسيس» في C1 وأدخل تواريخ بحثك في C2:C4 بصيغة سنة-شهر-يوم. طبّق تنسيق التاريخ ثم انسخ العمود إلى A1 في ورقة جديدة باسم «تاريخ التأسيس». ضع أيقونة احتفال في رأس العمود المنسوخ. يراجع المعلم المصادر ودقة التواريخ.'},
+ {id:'country-icon-map',page:103,title:'تنسيق أيقونات القارات',instructions:'في الجدول التدريبي البديل حدّد B2 ثم أدرج أيقونة القارة الموافقة للدولة. كرر ذلك لبقية الصفوف. اضبط أحجام الأيقونات لتناسب الخلايا وأضف ظلًا. يمكنك تدوير الأيقونة عند الحاجة.'},
  {id:'park-budget',title:'تحليل ميزانية الحديقة',page:241,instructions:'اختر خمسة عناصر من دليل G:I واكتب أسماءها وكمياتها في A2:B6. احسب المساحات ونسبها والتكاليف، ومساحة الحديقة في C7 وتكلفتها في E7. قارن النتائج بالميزانية ٥٧٠٠٠ ريال وبالمساحة المطلوبة. لدراسة إمكانية تحقيق الشرطين احسب في E9 أقل تكلفة نظرية لتغطية الحديقة باستخدام أقل سعر للمتر.'},
  {id:'relative-prices',page:254,title:'المراجع النسبية في فاتورة المنتجات',instructions:'في D2 اضرب سعر المنتج في كميته. استخدم التعبئة حتى D6 ثم تحقق من انتقال مرجعي السعر والكمية مع كل صف.'},
  {id:'absolute-tax',page:256,title:'تثبيت معامل الضريبة',instructions:'في B2 اقسم السعر الشامل في C2 على معامل الضريبة في F2. ثبّت عمود المعامل وصفه ثم عبّئ الأسعار حتى B6.'},
@@ -260,6 +262,10 @@ export function initial(task){
  }
  if(id==='weather-alerts'){
   ['الشهر','المدينة','درجة الحرارة العظمى','متوسط هطول الأمطار','عدد الأحداث'].forEach((raw,i)=>cells['ABCDE'[i]+'2']={raw});
+ }
+ if(id==='country-icon-map'||id==='copy-founding-dates'){
+  ['الدولة','القارة'].forEach((raw,i)=>cells['AB'[i]+'1']={raw});
+  ['السعودية','المغرب','البرازيل'].forEach((raw,i)=>cells['A'+(i+2)]={raw});
  }
  if(id==='park-budget'){
   for(const [a,raw] of Object.entries({B1:'الكمية',C1:'المساحة (م²)',D1:'النسبة المئوية',E1:'القيمة',A7:'المجموع',A8:'نصف القطر (م)',B8:'50',A9:'الحد الأدنى النظري للتكلفة',G1:'العنصر',H1:'مساحة الوحدة',I1:'تكلفة الوحدة'}))cells[a]={raw};
@@ -891,6 +897,18 @@ export function grade(state,task){
   return result([[Array.from({length:11},(_,i)=>relative('F10','F'+(11+i),0,i+1)).every(Boolean),'تعبئة صيغ الكاميرا على الأشهر'],
    [[...'GHI'].every((c,i)=>Array.from({length:12},(_,j)=>relative('F'+(10+j),c+(10+j),i+1,0)).every(Boolean)),'تعبئة إيرادات الأجهزة الأربعة'],
    [ready(23)&&[...'GHI'].every((c,i)=>relative('F23',c+'23',i+1,0)),'صيغ الضريبة المنسوخة أفقيًا']]);
+ }
+ if(id==='copy-founding-dates'){
+  const pages=worksheets(state.body),title='تاريخ التأسيس',source=pages.find(p=>p.cells.C1?.raw?.trim()===title&&p.cells.A1?.raw==='الدولة');
+  const target=pages.find(p=>p!==source&&p.sheetName.trim()===title);
+  const values=[2,3,4].map(r=>source&&evaluate(source.cells,'C'+r));
+  const dates=!!source&&values.every((v,i)=>Number.isFinite(v)&&/^\d{4}-\d{1,2}-\d{1,2}$/.test(arabicDigits(source.cells['C'+(i+2)]?.raw||''))&&['date','hijri'].includes(source.cells['C'+(i+2)].numberStyle));
+  return result([[!!source,'عمود تاريخ التأسيس'],[dates,'ثلاثة تواريخ صالحة بتنسيق تاريخ'],[dates&&target?.cells.A1?.raw===title&&values.every((v,i)=>evaluate(target.cells,'A'+(i+2))===v),'نسخ العمود إلى الورقة المسماة'],[target?.cells.A1?.icon?.id==='celebration','أيقونة الاحتفال في الرأس']]);
+ }
+ if(id==='country-icon-map'){
+  const targets=['asia','africa','americas'],icons=targets.map((_,i)=>cells['B'+(i+2)]?.icon);
+  return result([...targets.map((id,i)=>[icons[i]?.id===id,'قارة الدولة في الصف '+(i+2)]),
+   [icons.every(icon=>icon?.size>=12&&icon.size<=24&&icon.size!==20),'تعديل الأحجام لتناسب الخلايا'],[icons.every(icon=>icon?.shadow),'تطبيق الظلال']]);
  }
  if(id==='park-budget'){
   const rows=[2,3,4,5,6],item=r=>parkItems.find(([name])=>name===cells['A'+r]?.raw?.trim());

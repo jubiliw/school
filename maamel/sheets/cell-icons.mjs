@@ -1,6 +1,9 @@
 import {el,field,select,button} from '../office-common/ui.mjs';
 
 const icons=[
+ ['asia','آسيا','🌏','اسيا آسيا قارة قارات continent asia'],
+ ['africa','أفريقيا','🌍','افريقيا إفريقيا أفريقيا قارة قارات continent africa'],
+ ['americas','الأمريكتان','🌎','أمريكا امريكا قارة قارات continent america'],
  ['calendar','تقويم','🗓','تاريخ موعد calendar date'],
  ['clock','ساعة','◷','وقت موعد clock'],
  ['tasks','قائمة مهام','☑','مشروع مشاريع تدريب واجب task checklist'],

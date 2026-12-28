@@ -1010,6 +1010,16 @@
       "program": "review",
       "task": "roberta-environment",
       "page": 290
+    },
+    {
+      "program": "media",
+      "task": "portrait-repair-crop",
+      "page": 261
+    },
+    {
+      "program": "review",
+      "task": "photo-viewer-controls",
+      "page": 252
     }
   ]
 }

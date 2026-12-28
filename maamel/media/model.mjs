@@ -10,6 +10,7 @@ export const assets=[
  {id:'bird',name:'طائر',kind:'animal'}, {id:'cat',name:'قطة',kind:'animal'}
 ];
 export const tasks=[...storyTasks,
+ {id:'portrait-repair-crop',page:261,title:'تصحيح العينين وقص الصورة',instructions:'افتح صورة الولد التدريبية وعالج احمرار العينين. اسحب إطار القص ليحيط بالوجه كاملًا ويستبعد جزءًا من الخلفية. احفظ النتيجة.'},
  {id:'inspect-extensions',page:21,title:'استكشاف امتدادات ملفات الوسائط',instructions:'اختر ملفين مختلفين من جهازك وعاينهما. اكتب امتداد كل ملف وصنّفه إلى صورة أو صوت أو فيديو.'},
  {id:'wildlife-viewing',title:'مشاهدة مقطع الحياة البرية',page:255,instructions:'افتح مقطع مجموعة الكتاب من جهازك. استخدم الإيقاف وشريط الزمن وأجب عن أسئلة ص256. يقيس التقييم الآلي اكتمال البطاقة ويراجع المعلم صحة الإجابات.'},
  {id:'camel-details',title:'ابحث عن الفروق بين صورتين',page:254,instructions:'تنقّل بين صورتي الإبل، واستخدم التكبير وحدد أربعة مواضع مختلفة.'},
@@ -33,6 +34,11 @@ export function mark(s,mode,x,y){const item=assets.find(a=>a.id===s.selected),po
 export const leaves=[[.23,.32],[.53,.6],[.80,.32]];
 function isolated(c){const [x,y,w,h]=c||[];return w>=.16&&h>=.20&&w*h<=.45&&leaves.filter(([u,v])=>u-.078>=x&&u+.078<=x+w&&v-.09>=y&&v+.09<=y+h).length===1&&leaves.filter(([u,v])=>u>x&&u<x+w&&v>y&&v<y+h).length===1;}
 export function grade(s,id){
+ if(id==='portrait-repair-crop'){
+  const photo=s?.saved?.portrait,[x,y,w,h]=photo?.crop||[],fixed=[0,1].every(i=>photo?.fixes?.includes(i));
+  const framed=x>=0&&y>=0&&w>0&&h>0&&w*h<0.85&&x<=0.33&&x+w>=0.67&&y<=0.12&&y+h>=0.77;
+  return {score:50*(Number(fixed)+Number(framed)),feedback:'افحص العينين واحتواء الوجه كاملًا داخل القص ثم احفظ.'};
+ }
  if(id==='inspect-extensions')return inspectionScore(s?.inspections);
  if(id==='wildlife-viewing'){const answers=s?.viewing?.answers;const n=Array.isArray(answers)?answers.slice(0,7).filter(v=>typeof v==='string'&&v.trim()).length:0;return {score:Math.round(100*n/7),feedback:'اكتمال بطاقة المشاهدة: '+n+' من ٧. صحة الإجابات يراجعها المعلم.'};}
  if(id==='camel-details'){const count=matchedDetails(s?.comparisonMarks?.points);return {score:25*count,feedback:'مواضع مختلفة صحيحة: '+count+' من ٤.'};}

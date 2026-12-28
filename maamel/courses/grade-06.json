@@ -855,6 +855,16 @@
       "program": "review",
       "task": "scratch-conditions",
       "page": 177
+    },
+    {
+      "program": "scratch",
+      "task": "license-age",
+      "page": 188
+    },
+    {
+      "program": "scratch",
+      "task": "bird-obstacles",
+      "page": 189
     }
   ]
 }

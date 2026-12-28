@@ -64,6 +64,7 @@ export const tasks=[
  {id:'image-license',title:'تصفية الصور ومعاينتها وحفظها',page:188,instructions:'افتح بحث الصور التدريبية وابحث عن مخطط. رشّح النتائج إلى الصور المتاحة للتعديل والمشاركة، ثم عاين إحدى الصور واحفظها بصيغة PNG.'},
  {id:'internet-terms',title:'البحث عن معاني مصطلحات الإنترنت',page:189,instructions:'ابحث عن كل اختصار في قاموس المتصفح، واكتب معناه العربي أو الإنجليزي في جدول النتائج.'},
  {id:'geoportal-survey',page:360,title:'استكشاف المنصة الجيومكانية الوطنية',instructions:'افتح بطاقة المنصة الجيومكانية من الصفحة الرئيسة للمتصفح التدريبي. زر الموقع الرسمي، ثم سجّل أنواع الخرائط التي وجدتها والميزة التي اخترتها وسبب اختيارها لعرضها على زملائك.'},
+ {id:'privacy-day-proof',title:'مسح آخر يوم وتوثيق الإعدادات',page:40,instructions:'افتح إعدادات المتصفح التدريبي وفعّل حظر النوافذ المنبثقة. اختر آخر 24 ساعة وسجل التصفح وملفات الارتباط ثم امسحها. التقط دليل الإعدادات واحفظ الصورة. يمكن استعادة عينات السجل من الإعدادات لإعادة التجربة.'},
  {id:'browser-clear',title:'مسح بيانات التصفح التدريبية',page:30,instructions:'افتح إعدادات الخصوصية في المتصفح التدريبي، وحدد سجل التصفح وملفات الارتباط وكلمات المرور المحفوظة ثم احذف البيانات المحددة.'},
  {id:'browser-popups',title:'حظر النوافذ المنبثقة',page:32,instructions:'من إعدادات الخصوصية فعّل حظر النوافذ المنبثقة ثم اختبر طلب فتح نافذة تدريبية.'},
  {id:'park-search',title:'البحث عن مشروع حديقة الملك سلمان',page:246,instructions:'ابحث عن مشروع حديقة الملك سلمان. افتح بطاقة المشروع ثم أدرج عنوانها في حقل المصدر.'},
@@ -118,6 +119,14 @@ export function grade(s,id){
   const note=s?.geo||{},types=new Set(String(note.types||'').split(/[,،\n]/).map(t=>t.trim()).filter(Boolean));
   const criteria=[note.visited===true,types.size>0,Boolean(note.feature?.trim()),Boolean(note.reason?.trim())];
   return {score:Math.round(criteria.filter(Boolean).length*25),feedback:'اكتمال سجل الاستكشاف '+criteria.filter(Boolean).length+' من 4. يراجع المعلم دقة الملاحظات.'};
+ }
+ if(id==='privacy-day-proof'){
+  const privacy=s?.privacy||{},last=privacy.lastClear;
+  const day=last?.period==='day'&&last.selected?.length===2&&['history','cookies'].every(k=>last.selected.includes(k));
+  const kept=day&&['history','cookies'].every(k=>privacy.records?.some(r=>r.kind===k));
+  const evidence=privacy.evidence;
+  const checks=[privacy.blockPopups===true,day,kept,day&&evidence?.blocked&&evidence.period==='day'&&evidence.categories?.length===2&&['history','cookies'].every(k=>evidence.categories.includes(k))];
+  return {score:25*checks.filter(Boolean).length,feedback:'حظر النوافذ وتحديد الفترة والفئات وبقاء البيانات الأقدم وتوثيق الإعدادات.'};
  }
  if(id==='browser-clear'){
   const cleared=['history','cookies','passwords'].filter(k=>s?.privacy?.cleared?.includes(k));

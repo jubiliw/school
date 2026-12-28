@@ -963,6 +963,11 @@
       "program": "web",
       "task": "browser-popups",
       "page": 40
+    },
+    {
+      "program": "web",
+      "task": "privacy-day-proof",
+      "page": 40
     }
   ]
 }

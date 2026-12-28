@@ -26,6 +26,8 @@ export const tasks=[
  ['egg-counter','جمع البيض في المتاهة',150,'أضف الدجاجة والوعاء إلى المتاهة. برمج بيضة لتظهر عند البدء وتزيد العداد مرة واحدة وتختفي عند لمس الدجاجة. ضاعفها ثلاث مرات ووزّع البيض على المسرح.'],
  ['arithmetic-seven','تطبيق المعاملات الحسابية',151,'استخدم لبنات العمليات لحساب التعابير السبعة بالترتيب: 8 − 6، 3 × 7، 8 ÷ 2، 9 ÷ 3، 5 + 4 + 4، 2 × 9 − 3، 8 ÷ 4 + 7. خزّن النتائج في متغيرات وشغّل المقطع.'],
  ['compare-loop','تتبّع متغيرين في التكرار',151,'ابدأ بقيمتي x = 3 وy = 0. كرّر زيادة x بمقدار 1 وy بمقدار 2 حتى يصبح y أكبر من 3. توقّع القيمتين النهائيتين ثم شغّل البرنامج وقارنهما بتوقعك.'],
+ ['bird-obstacles','لعبة الطائر والعوائق',189,'أضف الطائر المحلّق وشجرة وبالونًا أزرق. استخدم السهمين لتحريك الطائر إلى أعلى وأسفل. ابدأ متغير points بخمس نقاط، ثم اخصم نقطة عند لمس كل عائق. اختبر اللعبة بتحريك الطائر بين العوائق.'],
+ ['license-age', 'شرط السن في سكراتش',188,'اسأل عن العمر وخزّن الإجابة في age. قارن age بالعدد 18. إذا كان العمر 18 فأكثر فليقل الكائن «يمكنك التقدم بطلب للحصول على رخصة قيادة السيارة». اختبر 17 و18 وجرب عمرًا آخر.'],
  ['age-from-years','حساب العمر من سنتين',152,'دوّن الخوارزمية ثم برمج الكائن ليسأل عن سنة الميلاد ثم السنة الحالية ويقول الفرق بينهما.'],
  ['walk-until-click','إيقاف المشي بزر الفأرة',141,'دوّن الخوارزمية، ثم برمج الكائن ليقول مرحبًا لمدة ثانيتين ويسأل عن المشي. إذا كانت الإجابة نعم فليتحرك خطوتين في كل مرة حتى يُضغط زر الفأرة.'],
  ['larger-number','عرض العدد الأكبر',157,'اسأل المستخدم عن عددين وخزنهما. استخدم المقارنة ولبنة إذا وإلا لعرض العدد الأكبر عند التشغيل.'],
@@ -151,6 +153,27 @@ export function grade(s,id){
   return assess([['فئات النموذج',targets.length===2&&targets.every(Boolean)],['تصنيف صور الاختبار',matches&&a.some(e=>e.op==='classifyImages')],
    ...targets.map(n=>['مجموعة '+(n||'الفئة المطلوبة'),matches&&buckets[n]?.length>0&&buckets[n].every(i=>file.examples[i]?.expected===n)&&file.examples.every((e,i)=>e.expected!==n||buckets[n].includes(i))]),
    ...(id==='count-transport'?[['عدادا الفئتين',targets.every(n=>buckets[n]?.length>0&&result.counts[n]===buckets[n].length)]]:[])]);
+ }
+ if(id==='bird-obstacles'){
+  const actors=[s,...(s.others||[])],bird=actors.find(a=>a.costume==='flying-bird');
+  if(!bird)return assess([['اختيار الطائر',false]]);
+  const movement=['ArrowUp','ArrowDown'].every((key,i)=>{
+   const scene=createMotionScene([{...bird,x:0,y:0}],{event:'key',message:key});scene.tick(0);
+   return i?scene.sprites[0].y>0:scene.sprites[0].y<0;
+  });
+  const checks=[['التحكم بالسهمين',movement]];
+  for(const target of ['tree-obstacle','blueBalloon']){
+   let contact=false,seen=false;
+   const scene=createMotionScene(actors,{sensing:(sprite,_all,b)=>{
+    if(contact&&!seen&&sprite.actor===bird&&b.op==='ifTouch'&&[target,'sprite'].includes(b.target)){seen=true;return true;}return false;
+   }});
+   for(let t=0;t<=240;t+=16)scene.tick(t);
+   const initialPoints=Number(scene.variables.get('points'));contact=true;
+   for(let t=256;t<=560;t+=16)scene.tick(t);
+   if(target==='tree-obstacle')checks.push(['خمس نقاط قبل ملامسة العائق',initialPoints===5]);
+   checks.push([target==='tree-obstacle'?'خصم نقطة عند الشجرة':'خصم نقطة عند البالون',actors.some(a=>a.costume===target)&&seen&&initialPoints===5&&Number(scene.variables.get('points'))===4]);
+  }
+  return assess(checks);
  }
  if(id==='dive-catch'){
   const actors=[s,...(s.others??[])],diver=actors.find(a=>a.costume==='diver'),checks=[['خلفية بحرية واسم للمشروع',s.scene==='sea'&&s.title?.trim()&&s.title!=='مشروع جديد']];
@@ -344,6 +367,16 @@ export function grade(s,id){
   const pair=()=>[Number(sc.variables.get('x')),Number(sc.variables.get('y'))].join(',');
   const first=pair();sc.tick(16);const second=pair();sc.tick(32);sc.tick(1000);
   return assess([['زيادة المتغيرين في الدورة الأولى',first==='4,2'],['الدورة الثانية',second==='5,4'],['التوقف بالقيم الصحيحة',pair()==='5,4'&&!sc.sprites[0].threads.length]]);
+ }
+ if(id==='license-age'){
+  const checks=[17,18,25].map(age=>{
+   const scene=createMotionScene([s]);scene.tick(0);const question=scene.pending();
+   if(!question?.text?.trim())return ['اختبار العمر '+age,false];
+   scene.respond(question.id,String(age),0);scene.tick(0);
+   const eligible=/رخصة/.test(scene.sprites[0].speech)&&/قياد/.test(scene.sprites[0].speech);
+   return ['اختبار العمر '+age,Number(scene.variables.get('age'))===age&&eligible===(age>=18)];
+  });
+  return assess(checks);
  }
  if(id==='age-from-years'){
   const checks=[planSteps(s.plan,3)];

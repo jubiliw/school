@@ -1011,6 +1011,21 @@
       "program": "diagram",
       "task": "absolute-value-flow",
       "page": 136
+    },
+    {
+      "program": "review",
+      "task": "loop-print-counts",
+      "page": 151
+    },
+    {
+      "program": "sheets",
+      "task": "park-budget",
+      "page": 242
+    },
+    {
+      "program": "python",
+      "task": "trace-print-loops",
+      "page": 151
     }
   ]
 }

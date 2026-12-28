@@ -735,6 +735,21 @@
       "program": "word",
       "task": "ai-document-restyle",
       "page": 66
+    },
+    {
+      "program": "sheets",
+      "task": "country-icon-map",
+      "page": 103
+    },
+    {
+      "program": "notebook",
+      "task": "merge-output-types",
+      "page": 87
+    },
+    {
+      "program": "sheets",
+      "task": "copy-founding-dates",
+      "page": 103
     }
   ]
 }

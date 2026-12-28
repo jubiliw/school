@@ -1,3 +1,4 @@
+import {privacyRecords,clearWindow,privacyEvidence,evidenceCanvas} from './privacy-window.mjs';
 import {linkExercise,linkPage} from './link-count.mjs';
 import {studies,renderStudy} from './source-study.mjs';
 import {videoSearch,videoURL} from './video-search.mjs';
@@ -28,22 +29,25 @@ export function mount(host,state,onChange,task){
   const homeLabel=document.createElement('p');homeLabel.textContent='الصفحة الرئيسة · '+(s.homePage||HOME);settings.append(homeLabel);
   btn(settings,'تعيين الصفحة الحالية كرئيسة',()=>{change({...s,homePage:current,homeVisit:null});draw();}).disabled=!(current===HOME||pages.some(p=>p.url===current));
   btn(settings,'فتح صفحة البحث',()=>go(HOME));
-  const privacy=s.privacy||{},chosen=new Set();
+  const privacy=s.privacy||{},chosen=new Set(),period=document.createElement('select'),periodLabel=document.createElement('label');
+  period.add(new Option('كل الوقت','all'));period.add(new Option('آخر 24 ساعة','day'));period.value=privacy.lastClear?.period||'all';periodLabel.append('النطاق الزمني ',period);settings.append(periodLabel);
+  const records=privacy.records??privacyRecords(Date.now());
   for(const [key,title] of [['history','سجل التصفح'],['cookies','ملفات الارتباط التدريبية'],['passwords','كلمات المرور التدريبية المحفوظة']]){
    const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';
-   const count=key==='history'?Math.max(0,s.history.length-1):privacy.cleared?.includes(key)?0:1;
+   const count=key==='passwords'?(privacy.cleared?.includes(key)?0:1):records.filter(r=>r.kind===key).length;
    label.append(check,title+' ('+count+')');settings.append(label);
    check.onchange=()=>check.checked?chosen.add(key):chosen.delete(key);
   }
   btn(settings,'مسح البيانات المحددة',()=>{
    if(!chosen.size)return status('اختر فئة لمسحها.');
-   const next={...s,privacy:{...privacy,cleared:[...new Set([...(privacy.cleared||[]),...chosen])]}};
-   if(chosen.has('history')){
+   const next={...s,privacy:{...clearWindow(privacy,chosen,period.value,Date.now()),cleared:[...new Set([...(privacy.cleared||[]),...chosen])]}};
+   if(chosen.has('history')&&period.value==='all'){
     next.history=[s.history[s.cursor]];next.cursor=0;
     if(s.tabs)next.tabs=s.tabs.map(t=>t?{history:[t.history[t.cursor]],cursor:0}:t);
    }
    change(next);draw();status('مُسحت البيانات المحددة من المتصفح التدريبي.');
   });
+  btn(settings,'استعادة عينات سجل التدريب',()=>{change({...s,privacy:{...privacy,records:privacyRecords(Date.now()),cleared:[],lastClear:null,evidence:null}});privacySettings();});
   const label=document.createElement('label'),block=document.createElement('input');block.type='checkbox';block.checked=!!privacy.blockPopups;
   label.append(block,'حظر النوافذ المنبثقة');settings.append(label);
   block.onchange=()=>{change({...s,privacy:{...privacy,blockPopups:block.checked,testedBlocked:false}});privacySettings();};
@@ -51,8 +55,17 @@ export function mount(host,state,onChange,task){
    if(block.checked){change({...s,privacy:{...s.privacy,testedBlocked:true}});status('حُظرت النافذة التدريبية.');}
    else{change(tabAction(s,'add'));draw();status('فُتحت نافذة التدريب في علامة تبويب.');}
   });
+  btn(settings,'التقاط دليل الإعدادات',()=>{change({...s,privacy:{...privacy,evidence:privacyEvidence(privacy)}});privacySettings();});
+  if(privacy.evidence){
+   const canvas=evidenceCanvas(privacy.evidence);canvas.style.width='min(100%, 38rem)';canvas.setAttribute('aria-label','صورة إعدادات المتصفح المحفوظة');
+   settings.append(canvas);btn(settings,'تنزيل دليل الإعدادات',()=>{const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download='browser-privacy.png';a.click();});
+  }
+
  }
- function go(u){change(navigate(s,u));draw();}
+ function go(u){
+  const now=Date.now(),privacy=s.privacy||{},records=privacy.records??privacyRecords(now);
+  change({...navigate(s,u),privacy:{...privacy,records:[...records,{kind:'history',site:u,time:now}].slice(-128)}});draw();
+ }
  function visit(value){const v=value.trim();if(!v)return;
  const alias=v.toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/^www\./,'').replace(/\/$/,'');
  if(alias==='geoportal.sa'){go(geoURL);return;}

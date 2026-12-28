@@ -74,6 +74,13 @@ export function paintSprite(c,kind,x,y,angle,scale=1,costume){
   c.fillStyle='#4e3731';circle(c,6,-4,2,true);circle(c,-4,-4,2,true);
   if(costume==='gobo-b')circle(c,2,5,4,true);
   else{c.strokeStyle='#4e3731';path(c,[[-3,5],[2,costume==='gobo-c'?7:5],[7,4]]);}
+ }else if(costume==='flying-bird'){
+  c.fillStyle='#4a89af';circle(c,0,0,11,true);circle(c,10,-6,8,true);
+  path(c,[[-6,-3],[-22,-14],[-15,1],[-4,6]],true);
+  c.fillStyle='#e4a744';path(c,[[16,-7],[25,-5],[16,-3]],true);c.fillStyle='#243442';circle(c,12,-8,1.5,true);
+ }else if(costume==='tree-obstacle'){
+  c.fillStyle='#906343';c.fillRect(-5,-8,10,42);c.fillStyle='#387953';
+  for(const [x,y,r] of [[-9,-8,12],[10,-8,13],[0,-21,14]])circle(c,x,y,r,true);
  }else if(costume==='diver'){
   c.fillStyle='#304863';c.fillRect(-14,-5,24,11);c.fillStyle='#ecc296';circle(c,13,-3,8,true);c.fillStyle='#88d6da';c.fillRect(9,-7,12,5);
   c.fillStyle='#e5b245';c.fillRect(-10,-12,17,6);c.strokeStyle='#327783';c.lineWidth=4;path(c,[[-12,1],[-22,-5],[-29,-3]]);path(c,[[-12,4],[-21,10],[-29,9]]);
