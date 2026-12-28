@@ -76,6 +76,7 @@ export const tasks=[
  ['average-function','دالة المتوسط',170,'أكمل find_average بحيث تستقبل ثلاثة أعداد وتعِيد متوسطها، ثم اطبع متوسط القيم الثلاث المدخلة.'],
  ['max-function','دالة العدد الأكبر',171,'عرّف دالة بثلاثة معاملات تعيد أكبر قيمة. يختبر المصحح الدالة بمدخلات مختلفة.'],
  ['weather-branch','تصنيف حرارة اليوم',137,'بعد رسم المخطط الانسيابي اكتب برنامجًا يقرأ درجة الحرارة ويطبع طقس بارد لما دون ١٥، وطقس حار لما فوق ٣٠، وطقس معتدل فيما بينهما شاملًا الطرفين. يراجع المعلم الرسم.'],
+ ['absolute-branch','تتبّع تغيير إشارة العدد',127,'اقرأ عددًا صحيحًا في المتغيّر a. إذا كان سالبًا فاضربه في ‎−1، ثم اطبع a خارج الشرط. جرّب ‎−7 كما في الكتاب، ثم صفرًا وعددًا موجبًا.'],
  ['largest-three','أكبر ثلاثة أعداد',128,'اختبر المقطع الشرطي في الكتاب بالمدخلات ٥، ١٢، ٩، ثم غيّر موضع العدد الأكبر وتحقق من الناتج. اشرح وظيفة المقطع للمعلم.'],
  ['grade-band','تصنيف درجة من عشر',134,'اقرأ درجة صحيحة. اطبع «درجة غير صالحة» خارج 0–10، و«ممتاز» من 8، و«جيد جدًا» من 5 إلى 7، و«اجتهد أكثر» فيما دون ذلك ضمن المجال.'],
  ['zero-loop','قراءة الأعداد حتى الصفر',147,'اقرأ أعدادًا صحيحة بحلقة while واطبع كل عدد حتى يصل صفر. عند الصفر اطبع «نهاية الحلقة» واخرج دون طباعة الصفر.'],
@@ -104,6 +105,15 @@ export const tasks=[
 export const initial=task=>({name:'main.py',source:'',stdin:'',...seedText(task)});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(id==='absolute-branch'){
+  const passed=[-7,0,12,-3].filter(value=>{
+   try{
+    const run=replay(s?.source,[value]);
+    return run.consumed===1&&run.trace.has('if')&&run.lines.length===1&&run.lines[0].length===1&&run.lines[0][0]===Math.abs(value);
+   }catch{return false;}
+  });
+  return {score:25*passed.length,feedback:'اجتاز البرنامج '+passed.length+' من أربع حالات. تحقق من قراءة المدخل وموضع الطباعة خارج الشرط.'};
+ }
  const file=gradeTextTask(s,id);if(file)return file;
  const dictionary=gradeDictionary(s?.source,id);if(dictionary)return dictionary;
  const tk=gradeTk(s,id);if(tk)return tk;

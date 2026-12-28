@@ -700,6 +700,11 @@
       "program": "review",
       "task": "start-menu-sections",
       "page": 35
+    },
+    {
+      "program": "windows",
+      "task": "hidden-world-map",
+      "page": 49
     }
   ]
 }

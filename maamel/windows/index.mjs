@@ -96,6 +96,10 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     if(drive?.documentOf(n)){location.hash='lab/word/'+encodeURIComponent(n.id);return}
     if(n.kind==='drawing'){drawId=id;drawing=structuredClone(n.strokes);return launch('paint')}
     if(n.kind==='image'){
+      if(n.asset==='worldMap'){
+        if(state.settings.pngViewer!=='photos'){report('افتح خصائص الصورة لتعيين تطبيق الصور لملفات PNG.');return;}
+        if(!commit({type:'open-world-map',id:n.id}))return;
+      }
       if(isScan(n.asset))return dialog(n.name,(f,close)=>{const img=h('img');img.src=n.asset;img.alt=n.name;img.style.maxWidth='100%';f.append(img,close)})
       const a=animals.find(v=>v.id===n.asset)??projectImages[n.asset]
       return dialog(n.name,(f,dismiss)=>{const pic=h('div',a.symbol,'wm-picture');pic.setAttribute('role','img');pic.setAttribute('aria-label',a.name);f.append(pic,h('p',a.name),dismiss);dismiss.textContent='إغلاق'})
@@ -172,6 +176,11 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
       for(const [key,label] of Object.entries(labels)){
         form.append(h('p',label+' · '+values[key]))
         if(record){const field=h('input');field.maxLength=200;field.ariaLabel='سجّل '+label;field.placeholder=field.ariaLabel;field.value=state.propertyRecord?.id===n.id?state.propertyRecord.values[key]:'';form.append(field);inputs[key]=field}
+      }
+      if(n.kind==='image'&&/\.png$/i.test(n.name)&&dir!=='bin'){
+        const label=h('label','التطبيق الافتراضي لصور PNG '),viewer=h('select');
+        viewer.add(new Option('اختيار التطبيق',''));viewer.add(new Option('الصور','photos'));
+        viewer.value=state.settings.pngViewer||'';label.append(viewer);form.append(label,btn('حفظ تطبيق فتح الصور',()=>{if(commit({type:'settings',settings:{pngViewer:viewer.value}}))report('حُفظ التطبيق الافتراضي.');}));
       }
       if(dir!=='bin')form.append(btn('الأمان',()=>dialog('أذونات '+n.name,(panel,dismiss)=>{
         function choice(title,options){

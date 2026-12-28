@@ -986,6 +986,11 @@
       "program": "review",
       "task": "python-operator-families",
       "page": 119
+    },
+    {
+      "program": "python",
+      "task": "absolute-branch",
+      "page": 127
     }
   ]
 }

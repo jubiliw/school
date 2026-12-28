@@ -14,7 +14,7 @@ export const animals = [
   {id:'fish',name:'سمكة',category:'الأسماك',symbol:'🐟'},
   {id:'cat',name:'قطة',category:'الثدييات',symbol:'🐈'}
 ]
-export const projectImages={trees:{name:'الأشجار',symbol:'🌳'},park:{name:'الحديقة',symbol:'🌿'},floppy:{name:'قرص مرن',symbol:'💾'},disc:{name:'قرص ضوئي',symbol:'💿'},cloud:{name:'تخزين سحابي',symbol:'☁️'}}
+export const projectImages={worldMap:{name:'خريطة العالم',symbol:'🗺️'},trees:{name:'الأشجار',symbol:'🌳'},park:{name:'الحديقة',symbol:'🌿'},floppy:{name:'قرص مرن',symbol:'💾'},disc:{name:'قرص ضوئي',symbol:'💿'},cloud:{name:'تخزين سحابي',symbol:'☁️'}}
 const prompts = {
   animals:'داخل المستندات أنشئ «الحيوانات» وبداخله الطيور والأسماك والثدييات. افتح صور التدريب، ثم سمّها نورس وسمكة وقطة مع الإبقاء على الامتداد .png وانقل كل صورة إلى فئتها.',
   continents:'أنشئ «قارات العالم» على سطح المكتب، وأضف آسيا وأستراليا وأفريقيا وأمريكا وأوروبا بداخله. أضف بلدك داخل آسيا، ثم جرّب نسخ مجلد بلد آخر ونقله وحذفه.',
@@ -70,6 +70,7 @@ export const tasks = [
   {id:'picture-shortcuts',title:'إنشاء اختصارات للصور',page:'٤٨',instructions:'افتح مجلد الصور في المستندات. اختر صورتين وأنشئ لكل منهما اختصارًا بجوارها وآخر على سطح المكتب. افتح أحد الاختصارات ثم احذف الاختصارات الأربعة وتحقق من بقاء الصورتين.'},
   {id:'hardware',title:'مكونات الحاسب واستخداماتها',page:'١٨–١٩',instructions:'افتح نشاط التصنيف. صنّف الأجهزة ثم اختر الأداة المناسبة لكل استخدام.'},
   {id:'synchronize-clock',title:'مطابقة ساعة الحاسب بالوقت المرجعي',page:36,instructions:'غيّر دقة الشاشة إلى 1920×1200. من إعدادات الوقت قارن ساعة المعمل بالساعة المرجعية المعروضة وصحّح التاريخ والوقت إلى أقرب دقيقة.'},
+  {id:'hidden-world-map',title:'الكشف عن خريطة مخفية واختيار عارضها',page:49,instructions:'افتح G7.S1.1.3_Maps داخل المستندات. أظهر العناصر المخفية من تبويب عرض، وافحص خصائص خريطة العالم. اختر تطبيق الصور لفتح ملفات PNG ثم افتح الصورة.'},
   {id:'desktop-folder',title:'إنشاء مجلد على سطح المكتب',page:30,instructions:'من سطح المكتب افتح قائمة الزر الأيمن، ثم اختر جديد ومجلد. اكتب «العطلة» وأكّد الاسم.'},
   {id:'filetypes',title:'الملفات والمجلدات والبرامج',page:'٢٩–٣٠',instructions:'افتح نشاط التصنيف. ميّز بين أنواع العناصر ثم تحقق من صلاحية أسماء المجلدات.'},
   {id:'display',title:'إعدادات جهاز الحاسب',page:'٣٤–٣٨',instructions:'اضبط دقة الشاشة الافتراضية إلى 1920×1200 واحتفظ بها، ثم اختر خلفية جديدة وجرّب تعديل مستوى الصوت.'},
@@ -83,7 +84,7 @@ export function initial(task='animals'){
   const time=Date.now()
   return {version:1,task:tasks.some(t=>t.id===task)?task:'animals',answers:{},nodes:[
     folder('desktop',null,'سطح المكتب'),folder('docs',null,'المستندات'),folder('bin',null,'سلة المحذوفات'),
-    ...(task==='copy-usb-animals'?[folder('usb','desktop','ذاكرة USB'),folder('usb-animals','usb','G8.S3.1.1_Animals'),...animals.map(a=>({id:a.id,asset:a.id,kind:'image',name:a.name+'.png',parent:'usb-animals'}))]:task==='find-document'?[folder('trips','docs','الأنشطة'),{id:'trip-plan',kind:'text',name:'خطة الرحلة.txt',content:'نلتقي عند بوابة المدرسة في الساعة الثامنة.',parent:'trips'}]:task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
+    ...(task==='hidden-world-map'?[folder('maps','docs','G7.S1.1.3_Maps'),{id:'world-map',name:'خريطة العالم.png',parent:'maps',kind:'image',asset:'worldMap',hidden:true}]:task==='copy-usb-animals'?[folder('usb','desktop','ذاكرة USB'),folder('usb-animals','usb','G8.S3.1.1_Animals'),...animals.map(a=>({id:a.id,asset:a.id,kind:'image',name:a.name+'.png',parent:'usb-animals'}))]:task==='find-document'?[folder('trips','docs','الأنشطة'),{id:'trip-plan',kind:'text',name:'خطة الرحلة.txt',content:'نلتقي عند بوابة المدرسة في الساعة الثامنة.',parent:'trips'}]:task==='jpeg-preview'?[folder('pictures','docs','الصور')]:task==='camera-transfer'?[folder('camera','desktop','الكاميرا USB'),...['trees','park'].map(asset=>({id:'camera-'+asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'camera'}))]:task==='storage-project'?['floppy','disc','cloud'].map(asset=>({id:asset,asset,name:projectImages[asset].name+'.png',kind:'image',parent:'docs'})):task==='green-project'?[
       {id:'plan',kind:'text',name:'G5.S1.1.3_Green_Riyadh_project.txt',content:'يسهم التشجير في تحسين بيئة المدينة وتظليل الطرق.',parent:'docs'},
       {id:'species',kind:'text',name:'G5.S1.1.3_Tree_Types.txt',content:'تختار الأشجار المحلية الملائمة للمناخ.',parent:'docs'},
       ...[['trees','الأشجار','🌳'],['park','الحديقة','🌿']].map(([id,name])=>({id,kind:'image',asset:id,parent:'docs',name:name+'.png'}))
@@ -117,7 +118,7 @@ export function properties(s,n){
   const data=n.kind==='image'&&isScan(n.asset)?n.asset.split(',')[1]:null
   const bytes=data?Math.floor(data.length*3/4)-(data.match(/=*$/)[0].length):fileBytes(n)
   const stamp=t=>Number.isFinite(t)?new Date(t).toISOString().replace('T',' ').slice(0,19):'غير مسجل'
-  return {kind:jpeg?'JPEG':({folder:'مجلد',text:'مستند نصي',image:'صورة',drawing:'رسم',archive:'ملف مضغوط',shortcut:'اختصار'})[n.kind],location:n.parent?pathOf(s,n.parent):'—',size:bytes===null?'—':String(bytes),created:stamp(n.createdAt),modified:stamp(n.modifiedAt)}
+  return {kind:n.asset==='worldMap'?'صورة PNG':jpeg?'JPEG':({folder:'مجلد',text:'مستند نصي',image:'صورة',drawing:'رسم',archive:'ملف مضغوط',shortcut:'اختصار'})[n.kind],location:n.parent?pathOf(s,n.parent):'—',size:bytes===null?'—':String(bytes),created:stamp(n.createdAt),modified:stamp(n.modifiedAt)}
 }
 function dest(s,id){
   const n=node(s,id);if(!n||n.kind!=='folder'||ancestors(s,id).includes('bin'))err('اختر مجلدًا متاحًا.')
@@ -272,6 +273,9 @@ export function apply(state,op){
   }else if(type==='answer'){
     const q=Object.values(exercises).flat().find(q=>q.id===op.question&&q.options.includes(op.value));if(!q)err('اختيار غير متاح.')
     s.answers={...s.answers,[op.question]:op.value}
+  }else if(type==='open-world-map'){
+    if(n?.asset!=='worldMap'||(n.hidden&&!s.settings.showHidden)||s.settings.pngViewer!=='photos')err('تحقّق من إظهار الخريطة وتطبيق فتح الصور.')
+    s.openedMap=true
   }else if(type==='calendar-select'){s.calendarViewed=op.year===new Date(Date.now()+s.settings.clockOffset).getFullYear()}
   else if(type==='settings'){
     if(s.task==='restore-display'&&op.settings.resolution==='800×600'&&!s.originalResolution)s.originalResolution=s.settings.resolution;
@@ -487,6 +491,10 @@ export function grade(state,task='animals'){
     }
     const both=targets.filter(id=>['pictures','desktop'].every(parent=>removed.some(n=>n.target===id&&n.originalParent===parent)))
     add('بقاء الصورتين الأصليتين بعد حذف اختصاراتهما',both.filter(id=>node(s,id)?.parent==='pictures').length>=2)
+  }else if(task==='hidden-world-map'){
+    add('إظهار العناصر المخفية',s.settings.showHidden||node(s,'world-map')?.hidden===false)
+    add('اختيار تطبيق الصور لملفات PNG',s.settings.pngViewer==='photos')
+    add('فتح الخريطة بتطبيق الصور',s.openedMap===true)
   }else if(task==='desktop-folder'){
     add('مجلد العطلة على سطح المكتب',sub('desktop','العطلة'))
   }else if(task==='synchronize-clock'){
