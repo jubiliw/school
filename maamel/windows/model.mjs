@@ -69,6 +69,8 @@ export const tasks = [
   {id:'shortcut-race',title:'لعبة الاختصارات والتوقيت',page:'٤٩–٥٠',instructions:'أنشئ «الوقت» في المستندات و«تسجيلات» بداخله. انقل ملف الوقت إلى تسجيلات، ثم أنشئ له اختصارين في الوقت وعلى سطح المكتب. من سطح المكتب ابدأ توقيتًا لكل طريقة وافتح الملف بها. دوّن اسم الفريق والأزمنة في الملف ثم احذف الاختصارين.'},
   {id:'picture-shortcuts',title:'إنشاء اختصارات للصور',page:'٤٨',instructions:'افتح مجلد الصور في المستندات. اختر صورتين وأنشئ لكل منهما اختصارًا بجوارها وآخر على سطح المكتب. افتح أحد الاختصارات ثم احذف الاختصارات الأربعة وتحقق من بقاء الصورتين.'},
   {id:'hardware',title:'مكونات الحاسب واستخداماتها',page:'١٨–١٩',instructions:'افتح نشاط التصنيف. صنّف الأجهزة ثم اختر الأداة المناسبة لكل استخدام.'},
+  {id:'synchronize-clock',title:'مطابقة ساعة الحاسب بالوقت المرجعي',page:36,instructions:'غيّر دقة الشاشة إلى 1920×1200. من إعدادات الوقت قارن ساعة المعمل بالساعة المرجعية المعروضة وصحّح التاريخ والوقت إلى أقرب دقيقة.'},
+  {id:'desktop-folder',title:'إنشاء مجلد على سطح المكتب',page:30,instructions:'من سطح المكتب افتح قائمة الزر الأيمن، ثم اختر جديد ومجلد. اكتب «العطلة» وأكّد الاسم.'},
   {id:'filetypes',title:'الملفات والمجلدات والبرامج',page:'٢٩–٣٠',instructions:'افتح نشاط التصنيف. ميّز بين أنواع العناصر ثم تحقق من صلاحية أسماء المجلدات.'},
   {id:'display',title:'إعدادات جهاز الحاسب',page:'٣٤–٣٨',instructions:'اضبط دقة الشاشة الافتراضية إلى 1920×1200 واحتفظ بها، ثم اختر خلفية جديدة وجرّب تعديل مستوى الصوت.'},
   {id:'alarm',title:'المنبه وأصوات النظام',page:'٣٧',instructions:'افتح المنبه من قائمة بدء، واختر صوتًا ووقتًا واضبط المنبه. تأكد أن مستوى الصوت مسموع ثم غيّر السمة.'},
@@ -88,7 +90,7 @@ export function initial(task='animals'){
     ]:task==='file-compression'?[{id:'camel-text',name:'G5.S1.1.3_Date.txt',kind:'text',parent:'docs',content:'استخدم الناس الجمال للسفر ونقل الأمتعة عبر الصحراء. يساعد الجمل المسافر على قطع المسافات الطويلة في بيئات قليلة الماء.'}]:task==='shortcut-race'?[{id:'timing-file',kind:'text',parent:'docs',name:'G5.S1.1.3_Time.txt',content:'اسم الفريق: \nمستكشف الملفات: \nاختصار مجلد الوقت: \nاختصار سطح المكتب: '}]:task==='picture-shortcuts'?[folder('pictures','docs','الصور'),
       ...animals.map(a=>({id:a.id,parent:'pictures',name:a.name+'.png',kind:'image',asset:a.id}))]:['desktop-order','free','school-folders','world-folders'].includes(task)?[]:[folder('samples','docs',animalFolder),
     ...animals.map((a,i)=>({id:a.id,parent:'samples',kind:'image',name:'صورة '+(i+1)+'.png',asset:a.id}))])
-  ].map(n=>({...n,createdAt:time,modifiedAt:time})),settings:{...(task==='mouse-buttons'?{primaryButton:'right'}:{}),...(task==='desktop-order'?{barSide:'top',showIcons:false,iconSize:'large',sortIcons:false}:{}),background:'jade',resolution:'1280×800',volume:60,clockOffset:0}}
+  ].map(n=>({...n,createdAt:time,modifiedAt:time})),settings:{...(task==='mouse-buttons'?{primaryButton:'right'}:{}),...(task==='desktop-order'?{barSide:'top',showIcons:false,iconSize:'large',sortIcons:false}:{}),background:'jade',resolution:'1280×800',volume:60,clockOffset:task==='synchronize-clock'?5400000:0}}
 }
 const key=s=>s.normalize('NFC').trim().toLocaleLowerCase()
 const err=msg=>{throw Error(msg)}
@@ -273,6 +275,7 @@ export function apply(state,op){
   }else if(type==='calendar-select'){s.calendarViewed=op.year===new Date(Date.now()+s.settings.clockOffset).getFullYear()}
   else if(type==='settings'){
     if(s.task==='restore-display'&&op.settings.resolution==='800×600'&&!s.originalResolution)s.originalResolution=s.settings.resolution;
+    if(Number.isFinite(op.settings.clockOffset))s.clockAdjusted=true;
     s.settings={...s.settings,...op.settings}
   }
   else if(type==='create'){
@@ -484,6 +487,11 @@ export function grade(state,task='animals'){
     }
     const both=targets.filter(id=>['pictures','desktop'].every(parent=>removed.some(n=>n.target===id&&n.originalParent===parent)))
     add('بقاء الصورتين الأصليتين بعد حذف اختصاراتهما',both.filter(id=>node(s,id)?.parent==='pictures').length>=2)
+  }else if(task==='desktop-folder'){
+    add('مجلد العطلة على سطح المكتب',sub('desktop','العطلة'))
+  }else if(task==='synchronize-clock'){
+    add('الدقة المطلوبة',s.settings.resolution==='1920×1200')
+    add('ضبط الساعة في حدود دقيقة من الوقت المرجعي',s.clockAdjusted===true&&Math.abs(s.settings.clockOffset)<60000)
   }else if(task==='display'){
     add('الاحتفاظ بدقة 1920×1200',s.settings.resolution==='1920×1200')
     add('تغيير الخلفية',s.settings.background!=='jade')

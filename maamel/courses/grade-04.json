@@ -920,6 +920,26 @@
       "program": "word",
       "task": "illustrated-profile",
       "page": 263
+    },
+    {
+      "program": "windows",
+      "task": "desktop-folder",
+      "page": 30
+    },
+    {
+      "program": "windows",
+      "task": "synchronize-clock",
+      "page": 36
+    },
+    {
+      "program": "review",
+      "task": "source-reliability",
+      "page": 103
+    },
+    {
+      "program": "review",
+      "task": "online-conduct",
+      "page": 110
     }
   ]
 }

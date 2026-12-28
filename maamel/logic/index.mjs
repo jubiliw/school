@@ -1,7 +1,11 @@
+import {conversionTable} from './radix.mjs';
 import {initial,signal,recordSignal} from './model.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
-export function mount(host,input,onChange){
+export function mount(host,input,onChange,task){
  const state=structuredClone(input||initial()),root=el('section',null,'box');host.replaceChildren(root);
+ if((task?.id||task)==='convert-bases'){
+  root.append(conversionTable(state,()=>onChange(structuredClone(state))));return;
+ }
  function change(fn){fn();onChange(structuredClone(state));draw();}
  function draw(){
   root.replaceChildren(el('h2','مختبر الدارات المنطقية'));const inputs=el('div',null,'row');inputs.dir='ltr';root.append(inputs);

@@ -695,6 +695,11 @@
       "program": "notebook",
       "task": "password-examples",
       "page": 226
+    },
+    {
+      "program": "review",
+      "task": "start-menu-sections",
+      "page": 35
     }
   ]
 }

@@ -818,6 +818,11 @@
       "program": "word",
       "task": "staff-invitation",
       "page": 285
+    },
+    {
+      "program": "logic",
+      "task": "convert-bases",
+      "page": 19
     }
   ]
 }

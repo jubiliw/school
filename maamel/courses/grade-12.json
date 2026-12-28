@@ -363,6 +363,11 @@
       "program": "review",
       "task": "project-basics",
       "page": 21
+    },
+    {
+      "program": "review",
+      "task": "system-life-cycle",
+      "page": 65
     }
   ]
 }

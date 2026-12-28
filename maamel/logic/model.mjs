@@ -1,5 +1,7 @@
+import {conversionChecks} from './radix.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'convert-bases',title:'تمثيل العدد بثلاثة أنظمة',page:19,instructions:'أكمل الخانات الست. اقرأ العدد المعطى في كل صف واكتب تمثيله في النظامين الآخرين.'},
  {id:'invert-input',title:'عكس الإشارة المنطقية',page:17,instructions:'صِل بوابة NOT بالمخرج C1. بدّل المدخل A وسجّل قراءة لكل من الصفر والواحد. لاحظ أن المدخل B لا يغيّر ناتج هذه البوابة.'},
  {id:'and-or',title:'مقارنة بوابتي AND وOR',page:17,instructions:'صِل AND بالمخرج C1 وOR بالمخرج C2. جرّب حالات المدخلين الأربع وسجّل القراءات، ثم حدّد متى تختلف النتيجتان.'},
  {id:'or-xor',title:'مقارنة الجمع المنطقي والاختيار المقصور',page:18,instructions:'صِل OR بالمخرج C1 وXOR بالمخرج C2. جرّب 00 و01 و10 و11 وسجّل كل قراءة. راقب ما يحدث عند تشغيل المدخلين معًا.'},
@@ -16,6 +18,7 @@ export function recordSignal(state){
 }
 export function grade(s,task){
  const id=taskId(task);
+ if(id==='convert-bases')return result(conversionChecks(s?.entries));
  if(['invert-input','and-or','or-xor'].includes(id)){
   const pair=id==='and-or'?['AND','OR']:['OR','XOR'];
   const unary=id==='invert-input';

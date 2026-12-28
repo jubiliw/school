@@ -422,6 +422,11 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
     const date=h('input');date.type='datetime-local';const now=new Date(Date.now()+state.settings.clockOffset);date.value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,16)
     const dl=h('label','التاريخ والوقت داخل المحاكي');dl.append(date)
     if(settingsPane==='sound')form.append(vl)
+    if(settingsPane==='time'&&state.task==='synchronize-clock'){
+      const reference=h('output');
+      const refresh=()=>{reference.textContent='الوقت المرجعي المحلي: '+new Date().toLocaleString('ar-SA',{calendar:'gregory',dateStyle:'short',timeStyle:'short'});};
+      refresh();form.append(reference,btn('تحديث الوقت المرجعي',refresh));
+    }
     if(settingsPane==='time')form.append(dl,btn('ضبط الوقت',()=>{if(date.value)set({clockOffset:new Date(date.value).getTime()-Date.now()})}))
     if(settingsPane==='time'){
       const calendar=h('input');calendar.type='date';const label=h('label','استعرض يومًا في التقويم');label.append(calendar);
