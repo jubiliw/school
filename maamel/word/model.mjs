@@ -1,3 +1,4 @@
+import {documentText} from './text-export.mjs';
 import {validPageBorder} from './page-border.mjs';
 import {inspectionDocument,inspectionKeys} from './inspection.mjs';
 import {visionSizes,visionSpacing,visionLines,festivalLines} from './advanced-text.mjs';
@@ -8,6 +9,7 @@ import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 import {practiceGrade} from './practice-panel.mjs';
 export const tasks=[...fourthTasks,
+ {id:'document-format-copies',page:64,title:'تصدير مستند بنسختين',instructions:'اكتب عنوانًا وفقرة قصيرة ثم افتح ملف ← تصدير نسخة. صدّر النص نفسه مرة كصفحة HTML ومرة كملف نص عادي، وافتح النسختين لمقارنة مظهرهما.'},
  {id:'staff-invitation',page:285,title:'كتابة دعوة رسمية للموظفين',instructions:'اكتب مسودة بريد إلكتروني في معالج النصوص. ضع سطر الموضوع والتحية وفقرة تدعو الموظفين إلى مناسبة محددة مع موعدها ومكانها، ثم اختم الرسالة ووقّعها واحفظ المستند باسم واضح.'},
  {id:'environment-poster',title:'ملصق حول مشكلة بيئية',page:227,instructions:'اختر مع مجموعتك مشكلة بيئية وابحث عنها عبر الإنترنت أو في مكتبة المدرسة. اصنع ملصقًا بعنوان وفقرات قصيرة تشرح المشكلة والحلول، وأدرج صورة مناسبة من جهازك. احفظ الملصق واعرضه للمناقشة مع الصف.'},
  {id:'page-ornament',page:61,title:'إطار مزخرف للصفحة',instructions:'اكتب نصًا قصيرًا ثم افتح تخطيط ← حدود الصفحة. اختر نقشًا واضبط لونه وعرضه. تحقق من الإطار في معاينة الطباعة.'},
@@ -79,6 +81,10 @@ function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
  const practice=practiceGrade(id,state?.body?.practice);if(practice)return practice;
+ if(id==='document-format-copies'){
+  const content=documentText(state.body),records=state.body.formatCopies||{};
+  return result([[lines.filter(Boolean).length>=2,'عنوان وفقرة'],...['html','txt'].map(format=>[content.trim()&&records[format]===content,'تصدير النص الحالي بصيغة '+format])]);
+ }
  if(id==='illustrated-profile'){
   const sources=new Set(ps.flatMap(p=>(p.runs||[]).filter(r=>r.kind==='picture'&&safeSource(r.src)).map(r=>r.src)));
   const assessment=result([[/وليد/.test(text)&&/جدة/.test(text),'اسم وليد ومدينته'],[/طعم/.test(text)&&/فراول/.test(text),'الأطعمة والفاكهة المفضلة'],[sources.size>=4,'أربع صور مختلفة'],[named(state),'حفظ المستند']]);

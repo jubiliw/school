@@ -990,6 +990,16 @@
       "program": "review",
       "task": "cell-address-parts",
       "page": 223
+    },
+    {
+      "program": "review",
+      "task": "sheet-basics",
+      "page": 221
+    },
+    {
+      "program": "notebook",
+      "task": "sheet-capabilities",
+      "page": 221
     }
   ]
 }

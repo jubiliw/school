@@ -378,6 +378,11 @@
       "program": "review",
       "task": "identify-system-diagrams",
       "page": 89
+    },
+    {
+      "program": "gantt",
+      "task": "resource-task-list",
+      "page": 44
     }
   ]
 }

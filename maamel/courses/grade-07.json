@@ -715,6 +715,11 @@
       "program": "windows",
       "task": "end-map-viewer",
       "page": 52
+    },
+    {
+      "program": "word",
+      "task": "document-format-copies",
+      "page": 64
     }
   ]
 }

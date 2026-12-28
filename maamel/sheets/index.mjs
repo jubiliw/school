@@ -325,7 +325,12 @@ export function mount(host,input,onChange,task){
   const body=state.body;input.onchange=async()=>{try{if(!input.files.length)return;const pic=await pictureFromFile(input.files[0]);if(state.body!==body||!host.isConnected)return;body.background=pic.src;ui.touch();drawGrid();}catch(e){ui.notify(e.message);}};input.click();
  }
  function dataTab(){
-  ui.ribbon.append(group('التنبؤ',button('ورقة التنبؤ',async()=>{const {forecastDialog}=await import('./forecast-ui.mjs');if(host.isConnected)forecastDialog(ui,state.body);})));
+  ui.ribbon.append(group('التنبؤ',button('ورقة التنبؤ',async()=>{const {forecastDialog}=await import('./forecast-ui.mjs');if(host.isConnected)forecastDialog(ui,state.body,async config=>{
+   const {forecastSheet}=await import('./forecast.mjs'),pages=worksheets(state.body);
+   const data=forecastSheet(state.body.cells,config);
+   pages.push({...initial('free').body,...data,sheetName:'تنبؤ · '+nextName(pages)+' · '+(pages.length+1)});
+   state.body=activate(pages,pages.length-1);active=anchor='A1';firstRow=1;ui.touch();render();
+  });})));
   function geographyColumn(field){
    if(blocked())return;
    if(!extractField(state.body,bounds(state.body.table?.source),active[0],field))return ui.notify('حدّد عمود الدول المرتبطة داخل جدول واترك عمودًا فارغًا بجانبه.');

@@ -833,6 +833,11 @@
       "program": "review",
       "task": "computer-data-paths",
       "page": 30
+    },
+    {
+      "program": "review",
+      "task": "cpu-fetch-execute",
+      "page": 32
     }
   ]
 }

@@ -378,6 +378,9 @@ export function mount(host,input,onChange,task,drive){
    }
    const blob=new Blob([content],{type:(format.value==='html'?'text/html':'text/plain')+';charset=utf-8'});
    const url=URL.createObjectURL(blob),link=el('a');link.href=url;link.download=title+'.'+format.value;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+   if(taskId(task)==='document-format-copies'){
+    (state.body.formatCopies??={})[format.value]=documentText(state.body);ui.touch();
+   }
   }]]);
  }
  function printPreview(){

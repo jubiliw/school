@@ -480,6 +480,16 @@
       "program": "notebook",
       "task": "design-media-examples",
       "page": 115
+    },
+    {
+      "program": "review",
+      "task": "forecast-interval",
+      "page": 51
+    },
+    {
+      "program": "sheets",
+      "task": "forecast-next-year",
+      "page": 47
     }
   ]
 }

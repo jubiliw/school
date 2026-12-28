@@ -34,12 +34,14 @@ export const tasks=[
  {id:'data-type-examples',page:104,title:'تصنيف قيم الجدول',instructions:'اقرأ القيم المعروضة كما كُتبت. حدّد كل خلية من B2 إلى B7 واختر من القائمة نوع البيانات المناسب للقيمة المجاورة.'},
  {id:'storage-year',page:144,title:'تقدير سعة التخزين الشهرية والسنوية',instructions:'اختر نوعين من بياناتك. لكل نوع أدخل مقدار ما تضيفه شهريًا بالميغابايت في B، واحسب احتياجات سنة في C بصيغة تعتمد على B. اجمع الاحتياج السنوي في C4 واكتب وسيلة التخزين في D.'},
  {id:'daily-sensors',page:126,title:'سجل المستشعرات اليومية',instructions:'اكتب ثلاثة أمثلة لأجهزة تستخدمها. بيّن نوع المستشعر في كل منها، وما يقيسه، وكيف يستفيد الجهاز من القراءة. يراجع المعلم أمثلتك.'},
+ {id:'extend-animal-records',page:114,title:'توسيع قاعدة بيانات الحيوانات',instructions:'ابدأ بالسجلات التدريبية الثلاثة. أضف حيوانين مختلفين على الأقل وموطن كل حيوان، ثم أضف في C1 حقلًا جديدًا من اختيارك مثل الغذاء. أكمل الحقل لكل حيوان.'},
  {id:'animal-cards',page:102,title:'مقارنة بيانات ثلاثة حيوانات',instructions:'أدخل بيانات ثلاثة حيوانات مختلفة في الصفوف 2 إلى 4. استخدم كم/س للسرعة وكجم للوزن. قارن سجلاتك ببيانات زملائك.'},
  {id:'ml-applications',page:134,title:'أمثلة تعلم الآلة وفوائدها',instructions:'لكل مجال في الجدول اكتب مثالًا عمليًا في العمود B وفائدة استخدامه في C. يراجع المعلم صحة الأمثلة وارتباط الفوائد بها.'},
  {id:'system-user-roles',page:68,title:'دور المستخدم خلال دورة حياة النظام',instructions:'في العمود B، اكتب مثالًا لدور المستخدم في كل مرحلة من المراحل المبينة. يراجع المعلم أمثلتك عند التسليم.'},
  {id:'career-impact',page:65,title:'أثر التقنية في المهن',instructions:'اكتب مهنتين مختلفتين بدءًا من الصف الثاني، وضع + أو - لكل مهنة بحسب أثر التقنية فيها، وفسّر اختيارك. يراجع المعلم التفسير.'},
  {id:'mobile-generations',page:358,title:'مقارنة أجيال شبكات النقال',instructions:'أكمل جدول الأجيال الخمسة. دوّن سنة بدء كل جيل وميزة وسرعة تقريبية مع وحدة القياس ومرجع المقارنة. يراجع المعلم دقة القيم ومصادرها.'},
  {id:'data-study',title:'مشروع تحليل البيانات والتنبؤ',page:61,instructions:'اختر موضوعًا من الوحدة وادخل بياناتك المجمعة في ورقة عمل. حدّد السنوات بقائمة واضبط قياسات الدراسة على أعداد عشرية غير سالبة. استخدم فترات زمنية منتظمة ثم أنشئ تنبؤًا وارسمه. يراجع المعلم المصادر والاستنتاج.'},
+ {id:'forecast-next-year',title:'إنشاء ورقة تنبؤ لسنة تالية',page:47,instructions:'استخدم الفترات في A2:A13 وعوائد 2018 في C2:C13. افتح ورقة التنبؤ من بيانات، واختر مخططًا خطيًا ونهاية عند الفترة 24، ثم أنشئ ورقة التنبؤ وراجع القيم المتوقعة وحدودها للفترات 13–24.'},
  {id:'lodging-forecast',title:'تنبؤ عائد وحدات الإقامة',page:60,instructions:'استخدم أرقام التعريف وعوائد 2018 من ص٤٦. قارن المخطط الخطي والعمودي، ثم احفظ المخطط العمودي بنهاية 48 ومستوى ثقة 75%. اشرح اختلاف النتائج. يستخدم المعمل تقدير الاتجاه الخطي.'},
  {id:'weather-alerts',title:'تنبيهات ورقة الطقس والأحداث',page:43,instructions:'اضبط قواعد C3:C17 لحرارة أكبر من 20 وأقل من 45، وD3:D17 لهطول من 0 إلى 30 مم، وE3:E17 لعدد أحداث صحيح لا يقل عن 1. اكتب رسالة خطأ توضّح كل قاعدة ثم اختبر قيمة مرفوضة.'},
  {id:'range-five',title:'التحقق من نطاق القيم',page:44,instructions:'حدّد A3:B12 واقصر الإدخال على الأرقام من ‎−5 إلى 5، مع ترك رسالة الخطأ الافتراضية. جرّب إدخال ‎−20.'},
@@ -164,6 +166,9 @@ export function initial(task){
    cells['A'+(i+2)]={raw:value};cells['B'+(i+2)]={raw:'',choices:['أبجدية','عددية','أبجدية عددية']};
   });
  }
+ if(id==='extend-animal-records'){
+  [['الحيوان','الموطن'],['الجمل','الصحراء'],['الدلفين','البحر'],['السنجاب','الغابة']].forEach((row,i)=>row.forEach((raw,j)=>cells['AB'[j]+(i+1)]={raw}));
+ }
  if(id==='animal-cards'){
   ['الحيوان','الموطن','اللون','عدد الأرجل','السرعة القصوى (كم/س)','الوزن (كجم)'].forEach((raw,i)=>cells[String.fromCharCode(65+i)+'1']={raw});
  }
@@ -248,7 +253,7 @@ export function initial(task){
   cells.A2={raw:'المدرسة 1'};cells.A3={raw:'المدرسة 2'};
   if(id==='field-trip-budget')cells.A4={raw:'المجموع'};
  }
- if(id==='lodging-forecast'){
+ if(id==='lodging-forecast'||id==='forecast-next-year'){
   ['الرقم','الشهر','متوسط العائد اليومي (ريال)'].forEach((raw,i)=>cells['ABC'[i]+'1']={raw});
   const months='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
   revenue2018.forEach((v,i)=>{cells['A'+(i+2)]={raw:String(i+1)};cells['B'+(i+2)]={raw:months[i]+' 2018'};cells['C'+(i+2)]={raw:String(v)};});
@@ -541,6 +546,13 @@ export function grade(state,task){
   return result([[rows.every(r=>field('A',r))&&new Set(rows.map(r=>field('A',r))).size===3,'ثلاثة أجهزة مختلفة'],...['B','C','D'].map((c,i)=>[rows.every(r=>field(c,r)),['أنواع المستشعرات','القياسات','استخدام القراءات'][i]])]);
  }
  if(id==='data-type-examples')return result(['عددية','أبجدية','أبجدية عددية','أبجدية','أبجدية','أبجدية عددية'].map((type,i)=>[cells['B'+(i+2)]?.raw===type,'تصنيف القيمة في الصف '+(i+2)]));
+ if(id==='extend-animal-records'){
+  const rowIds=Object.keys(cells).filter(a=>/^A[1-9]\d*$/.test(a)&&a!=='A1'&&cells[a].raw?.trim()).map(a=>a.slice(1));
+  const animals=new Set(rowIds.map(r=>cells['A'+r].raw.trim()));
+  const complete=animals.size>=5&&['الجمل','الدلفين','السنجاب'].every(a=>animals.has(a))&&rowIds.every(r=>cells['B'+r]?.raw?.trim());
+  const field=cells.C1?.raw?.trim();
+  return result([[complete,'خمسة حيوانات مختلفة مع مواطنها'],[field&&!['الحيوان','الموطن'].includes(field),'حقل إضافي باسم مستقل'],[complete&&field&&rowIds.every(r=>cells['C'+r]?.raw?.trim()),'قيم الحقل الجديد لجميع الحيوانات']]);
+ }
  if(id==='animal-cards'||id==='ml-applications'){
   const rows=[2,3,4],value=(column,row)=>String(cells[column+row]?.raw??'').trim();
   const distinct=column=>rows.every(r=>value(column,r))&&new Set(rows.map(r=>value(column,r))).size===rows.length;
@@ -703,6 +715,13 @@ export function grade(state,task){
   const entries=Object.values(cells),f=state?.body?.forecast;let points=[];
   if(f)try{points=forecast(cells,f);}catch{}
   return result([[entries.some(c=>/بطالة|حوادث|مبيعات|مصابين|عمرة|حج/.test(c.raw)),'موضوع الدراسة'],[entries.some(c=>c.choices?.length>=2&&c.choices.every(v=>/^\d{4}$/.test(v))&&c.choices.includes(c.raw)),'اختيار سنة من قائمة'],[entries.some(c=>c.validation?.kind==='decimal'&&c.validation.min===0&&c.raw!==''&&Number(c.raw)>=0),'التحقق من القياسات'],[points.length>0&&['line','column'].includes(f?.chart),'تنبؤ قابل لإعادة الحساب ومخطط']]);
+ }
+ if(id==='forecast-next-year'){
+  const pages=worksheets(state.body);
+  const src=pages.find(p=>p.forecast?.end===24&&p.forecast.timeline==='A2:A13'&&p.forecast.values==='C2:C13'&&revenue2018.every((v,i)=>Number(p.cells['C'+(i+2)]?.raw)===v));
+  let expected=[];if(src)try{expected=forecast(src.cells,src.forecast);}catch{}
+  const output=expected.length===12&&pages.find(p=>p!==src&&expected.every((row,i)=>row.every((v,j)=>p.cells['ACDE'[j]+(14+i)]?.raw!==undefined&&Math.abs(Number(p.cells['ACDE'[j]+(14+i)].raw)-v)<1e-7)));
+  return result([[!!src,'الفترات والعوائد ونهاية التنبؤ'],[!!output,'ورقة جديدة بالتوقعات وحدودها'],[output&&output.charts?.some(c=>c.kind==='line'&&c.source==='A1:E25'),'مخطط خطي مرتبط بالورقة']]);
  }
  if(id==='lodging-forecast'){
   const f=state?.body?.forecast;

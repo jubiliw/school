@@ -2,6 +2,7 @@ import {result,taskId} from '../office-common/model.mjs';
 export const linkTypes=[['FS','نهاية ثم بداية'],['FF','نهايتان'],['SS','بدايتان'],['SF','بداية ثم نهاية']];
 export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'resource-task-list',page:44,title:'استعراض مهام عضو الفريق',instructions:'أضف وليد إلى فريق مشروع المسرحية، وأسند إليه مهمتين مختلفتين. افتح اسمه في مخطط الموارد واقرأ قائمة المهام ونسبة مشاركته في كل مهمة.'},
  {id:'project-calendar',page:26,title:'تقويم خطة المسرحية',instructions:'سمّ المشروع والمؤسسة وحدد تاريخ البدء. اختر الجمعة والسبت عطلة أسبوعية ثم أضف مهمة وراجع تاريخها واحفظ الخطة.'},
  {id:'production-date',page:30,title:'تاريخ الإنتاج ومدته',instructions:'أنشئ خطة للمسرحية، وأضف مهمة الإنتاج بتاريخ بدء من اختيارك ومدتها يوم واحد. احفظ الخطة.'},
  {id:'production-subtasks',page:32,title:'تقسيم الإنتاج إلى ثلاث مهام فرعية',instructions:'أضف مهمة الإنتاج في خطة المسرحية. سمّ ثلاث مهام فرعية بأسماء مختلفة واختر الإنتاج مهمةً رئيسة لكل منها. رتّبها بالأسهم حسب خطتك واحفظ المشروع.'},
@@ -64,6 +65,11 @@ export function grade(s,task){
  let spans;try{spans=schedule(rows,s)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
+ if(id==='resource-task-list'){
+  const assigned=named.filter(r=>r.name!=='مهمة جديدة'&&(r.owner==='وليد'||r.resources?.some(a=>a.name==='وليد'&&a.units>0)));
+  const member=s.members?.some(m=>m.name==='وليد');
+  return result([[member,'إضافة وليد إلى الفريق'],[member&&new Set(assigned.map(r=>r.name.trim())).size>=2,'مهمتان مسندتان إلى وليد'],[member&&assigned.length>0&&s.openResources?.includes('وليد'),'استعراض مهام وليد']]);
+ }
  if(id==='project-calendar')return result([[title.trim()&&s.organization?.trim(),'اسم المشروع والمؤسسة'],[Number.isFinite(day(s.startDate)),'تاريخ بدء المشروع'],[s.weekend?.length===2&&s.weekend.includes(5)&&s.weekend.includes(6),'عطلة الجمعة والسبت'],[named.length>0&&s.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'جدولة المهمة وحفظ الخطة']]);
  if(id==='production-date'||id==='production-subtasks'){
   const production=parents.find(r=>/إنتاج|انتاج/.test(r.name)),saved=s?.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s));

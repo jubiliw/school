@@ -1195,6 +1195,21 @@
       "program": "review",
       "task": "robot-screen-controls",
       "page": 403
+    },
+    {
+      "program": "robot",
+      "task": "hexagon-message-order",
+      "page": 404
+    },
+    {
+      "program": "robot",
+      "task": "square-right-diagonal",
+      "page": 406
+    },
+    {
+      "program": "robot",
+      "task": "opposite-wheel-arcs",
+      "page": 406
     }
   ]
 }

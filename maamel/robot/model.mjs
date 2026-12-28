@@ -26,6 +26,9 @@ export const tasks=[
  ['stop-on-yellow','توقّف عند اللون الأصفر',347,'حرّك الروبوت للأمام حتى يكتشف المستشعر المساحة الصفراء ثم أوقفه.'],
 
  ['house-tree','مشروع المنزل والشجرة',409,'ارسم سقفًا مثلثًا وجدران المنزل، ثم الأرض وجذع الشجرة وتاجها الدائري بسرعة منخفضة. فعّل المسار واعرض قبل رسم كل جزء رسالته: السطح، المبنى، الأرض، جذع الشجرة، أوراق الشجرة. يعتمد فحص السرعة في المعمل حدًا تدريبيًا قدره ٤٠٪.'],
+ ['hexagon-message-order','قارن برنامجي السداسي',404,'شغّل البرنامج الأول ولاحظ الرسالة وعدد النغمات. عدّله ليعرض «المضلع السداسي» مرة واحدة لمدة ثانيتين ثم يمسح الشاشة قبل الرسم. أبق الحركة في حلقة من ست دورات، وانقل النغمة إلى ما بعد نهاية الحلقة. شغّل النسخة الثانية وقارن النتيجة.'],
+ ['square-right-diagonal','مسار المربع يمين نقطة البداية',406,'من الأصل استدر يسارًا 45 درجة، ثم كرر أربع مرات: تقدم 56.5 سم وانعطف يمينًا 90 درجة. استخدم سرعة 30٪ وراقب أي رسم في الصفحة يطابق المسار.'],
+ ['opposite-wheel-arcs','مسار الدائرتين المتجاورتين',406,'من الأصل استدر يمينًا 90 درجة بسرعة 30٪. وجّه المحركين للأمام بسرعتي 75 و47 لمسافة 246 سم، ثم بدّل سرعتيهما للمسافة نفسها. شغّل البرنامج وقارن اتجاه المسار بالصورة.'],
  ['cube','رسم مكعب ورسائل شاشة EV3',400,'استدر ٣٠ درجة وارسم سداسيًا طول ضلعه ٤٠ سم. اعرض «اكتمل المضلع السداسي» لمدة ٢٠٠٠ مللي ثانية وامسح الشاشة. ارسم المعين بزاويتي ١٢٠ و٦٠، وأصدر النغمات وفق الشكل ثم اعرض «اكتمل المكعب».'],
  ['pentagon','الرسم الخماسي',405,'اعرض اسم المضلع الخماسي لمدة ٣٠٠٠ مللي ثانية. ارسم خمسة أضلاع طول كل منها ٣٠ سم، واستدر ٧٢ درجة وأصدر نغمة بعد كل انعطاف.'],
  ['octagon','الرسم الثماني',405,'اعرض اسم المضلع الثماني لمدة ٣٠٠٠ مللي ثانية. ارسم ثمانية أضلاع طول كل منها ٣٠ سم، واستدر ٤٥ درجة وأصدر نغمة بعد كل انعطاف.'],
@@ -54,6 +57,10 @@ export const tasks=[
  ['square','مشروع المربّع',300,'برمج أربع حركات مستقيمة متساوية وأربع استدارات يمينية قائمة، واختبر إغلاق المسار.']
 ].map(([id,title,page,instructions])=>({id,title,page,instructions}));
 function starterBlocks(task){
+ if(task==='hexagon-message-order')return [{op:'repeat',n:6,body:[
+  {op:'lcd',text:'تقدم إلى الأمام وانعطف'},{op:'pauseMs',ms:2000},{op:'clearLCD'},
+  {op:'drive',speed:30,distance:40,direction:'forward'},{op:'turn',speed:30,n:60,direction:'right'},{op:'tone',hz:300,ms:100}
+ ]}];
  if(task==='stop-25')return [{op:'monitor',body:[{op:'ifRangeAtLeast',limit:10,body:[{op:'motorsOn',speed:30}],otherwise:[{op:'motorsOff'}]}]}];
  if(task==='stop-green')return [{op:'motorsOn',speed:30},{op:'waitColor',target:'#ff0000'}];
  return [];
@@ -117,6 +124,28 @@ export function grade(s,id){
  let c;
  switch(id){
  case 'house-tree':c=houseChecks(r,s.trail);break;
+ case 'hexagon-message-order':{
+  const sequence=r.trace.filter(e=>e.op!=='repeat'),[label,wait,clear]=sequence;
+  const ring=tr.length===12&&tr.every((e,i)=>i%2?e.op==='turn'&&e.n===60&&e.direction==='right'&&e.speed===30:drive(e,40,30,'forward'));
+  const sound=sequence.at(-1);
+  c=[['رسالة واحدة لمدة ثانيتين ثم مسحها قبل الرسم',label?.op==='lcd'&&label.text.includes('السداسي')&&wait?.op==='pauseMs'&&wait.end-wait.start===2000&&clear?.op==='clearLCD'&&sequence.filter(e=>e.op==='lcd').length===1],
+     ['ست دورات ترسم السداسي',r.valid&&back&&ring&&s.blocks.some(b=>b.op==='repeat'&&b.n===6)],
+     ['نغمة واحدة بعد آخر انعطاف',ring&&sound?.op==='tone'&&sound.hz===300&&sound.ms===100&&sequence.filter(e=>e.op==='tone').length===1]];
+  break;
+ }
+ case 'square-right-diagonal':{
+  const first=tr[0],sides=tr.slice(1);
+  c=[['الاستدارة الابتدائية يسارًا',first?.op==='turn'&&first.direction==='left'&&first.n===45&&first.speed===30],
+     ['الأضلاع الأربعة ودوران الزوايا',sides.length===8&&sides.every((e,i)=>i%2?e.op==='turn'&&e.direction==='right'&&e.n===90&&e.speed===30:drive(e,56.5,30,'forward'))],
+     ['مسار مغلق بحلقة تكرار',r.valid&&back&&sides.length===8&&s.blocks.some(b=>b.op==='repeat'&&b.n===4)]];
+  break;
+ }
+ case 'opposite-wheel-arcs':{
+  const [start,a,b]=tr,arc=(e,left,right)=>e?.op==='steer'&&e.direction==='forward'&&e.left===left&&e.right===right&&e.distance===246;
+  c=[['توجيه الروبوت إلى اليمين',start?.op==='turn'&&start.direction==='right'&&start.n===90&&start.speed===30],
+     ['الدائرة الأولى',arc(a,75,47)],['تبديل سرعتي المحركين للدائرة الثانية',r.valid&&tr.length===3&&arc(b,47,75)]];
+  break;
+ }
  case 'cube':{
   const motion=tr.slice(1),edges=motion.filter((_,i)=>i%2===0),turns=motion.filter((_,i)=>i%2);
   const angles=[60,60,60,60,60,60,120,60,120,60];

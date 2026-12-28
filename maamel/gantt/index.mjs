@@ -42,7 +42,16 @@ export function mount(host,input,change){
   for(const m of s.members){
    const roles=[...new Set([m.role,...(s.roles||[])])];
    const picker=select('الدور',roles.map(v=>[v,v]),v=>{m.role=v;save();draw();});picker.value=m.role;
-   root.append(field(m.name,picker),el('p',s.rows.filter(r=>r.owner===m.name||r.resources?.some(a=>a.name===m.name)).map(r=>r.name+' ('+(r.resources?.find(a=>a.name===m.name)?.units||100)+'٪)').join('، ')||'بلا مهام مسندة'));
+   const chart=el('details'),assigned=s.rows.filter(r=>r.owner===m.name||r.resources?.some(a=>a.name===m.name));
+   chart.open=(s.openResources||[]).includes(m.name);
+   chart.append(el('summary','المهام المسندة إلى '+m.name),el('p',assigned.map(r=>r.name+' ('+(r.resources?.find(a=>a.name===m.name)?.units||100)+'٪)').join('، ')||'بلا مهام مسندة'));
+   chart.ontoggle=()=>{
+    if(chart.open===(s.openResources||[]).includes(m.name))return;
+    s.openResources=(s.openResources||[]).filter(name=>name!==m.name);
+    if(chart.open)s.openResources.push(m.name);
+    save();
+   };
+   root.append(field(m.name,picker),chart);
   }
   root.append(button('تأجيل المشروع عامًا',()=>{
    s.shift=Object.fromEntries(s.rows.map(r=>[r.id,r.start]));

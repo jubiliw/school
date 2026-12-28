@@ -825,6 +825,26 @@
       "program": "sheets",
       "task": "student-filter-copy",
       "page": 125
+    },
+    {
+      "program": "notebook",
+      "task": "everyday-databases",
+      "page": 114
+    },
+    {
+      "program": "sheets",
+      "task": "extend-animal-records",
+      "page": 114
+    },
+    {
+      "program": "review",
+      "task": "organized-records",
+      "page": 115
+    },
+    {
+      "program": "review",
+      "task": "table-edit-actions",
+      "page": 117
     }
   ]
 }
