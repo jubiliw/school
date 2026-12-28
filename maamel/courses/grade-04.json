@@ -895,6 +895,16 @@
       "program": "windows",
       "task": "desktop-calculation",
       "page": 27
+    },
+    {
+      "program": "web",
+      "task": "compare-engines",
+      "page": 96
+    },
+    {
+      "program": "web",
+      "task": "riyadh-trees",
+      "page": 99
     }
   ]
 }

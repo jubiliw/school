@@ -685,6 +685,16 @@
       "program": "windows",
       "task": "scan-and-update",
       "page": 225
+    },
+    {
+      "program": "notebook",
+      "task": "malware-defense",
+      "page": 224
+    },
+    {
+      "program": "notebook",
+      "task": "password-examples",
+      "page": 226
     }
   ]
 }

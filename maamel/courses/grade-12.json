@@ -358,6 +358,11 @@
       "program": "notebook",
       "task": "recycling-plan",
       "page": 22
+    },
+    {
+      "program": "review",
+      "task": "project-basics",
+      "page": 21
     }
   ]
 }
