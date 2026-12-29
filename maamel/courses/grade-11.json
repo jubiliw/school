@@ -565,6 +565,11 @@
       "program": "notebook",
       "task": "interface-and-experience-examples",
       "page": 115
+    },
+    {
+      "program": "inkscape",
+      "task": "raster-vector-edges",
+      "page": 116
     }
   ]
 }

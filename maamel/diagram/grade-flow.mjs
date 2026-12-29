@@ -93,3 +93,20 @@ export function liftFlow(nodes,edges){
  }
  return result([190,200,201].map(total=>[follows(total,200),'تتبّع حمولة '+total+' وسعة 200']));
 }
+
+export function classFileFlow(nodes,edges){
+ const normal=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,'').replaceAll('≥','>=').replaceAll('؟','');
+ const find=(type,label)=>nodes.find(n=>n.type===type&&normal(n.label)===label);
+ const start=find('terminal','بداية'),end=find('terminal','نهاية');
+ const more=find('decision','طالبآخر'),read=find('io','الاسم،الدرجة')||find('io','الاسم,الدرجة');
+ const pass=find('decision','الدرجة>=50'),success=find('io','success.txt'),fails=find('io','fails.txt');
+ const next=n=>n?edges.filter(e=>e.from===n.id&&(!e.kind||e.kind==='forward')):[];
+ const leads=(a,b,label)=>b&&next(a).some(e=>e.to===b.id&&(!label||normal(e.label)===label));
+ return result([
+  [next(start).length===1&&leads(start,more),'بدء حلقة المرور على الطلبة'],
+  [next(more).length===2&&leads(more,read,'نعم')&&leads(more,end,'لا')&&!next(end).length,'القراءة أو الإنهاء حسب بقاء سجل'],
+  [next(read).length===1&&leads(read,pass),'اختبار درجة الطالب المقروء'],
+  [next(pass).length===2&&leads(pass,success,'نعم')&&leads(pass,fails,'لا'),'توجيه الحالات إلى الملف الصحيح'],
+  [next(success).length===1&&next(fails).length===1&&leads(success,more)&&leads(fails,more),'فحص بقاء سجل جديد بعد الكتابة في أي ملف']
+ ]);
+}

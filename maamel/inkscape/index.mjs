@@ -1,3 +1,4 @@
+import {magnifier} from './magnifier.mjs';
 import {el,field,button,select} from '../office-common/ui.mjs';
 import {initial} from './model.mjs';
 const ns='http://www.w3.org/2000/svg';
@@ -51,6 +52,14 @@ export function mount(host,input,change){
  function download(blob,name){const a=el('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
  async function exportArt(png){const rev=s.revision,art=svg('svg',{width:s.width,height:s.height,viewBox:'0 0 '+s.width+' '+s.height});for(const o of s.objects)art.append(paint(o));const blob=new Blob([new XMLSerializer().serializeToString(art)],{type:'image/svg+xml'});if(!png)download(blob,'drawing.svg');else{const url=URL.createObjectURL(blob);try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=s.width;c.height=s.height;c.getContext('2d').drawImage(img,0,0);const b=await new Promise(r=>c.toBlob(r));if(!b)throw Error('تعذر التصدير');download(b,'drawing.png');}finally{URL.revokeObjectURL(url);}}if(host.isConnected&&s.revision===rev){s.exported=rev;change(structuredClone(s));}}
  for(const [k,t] of [['rect','مستطيل'],['ellipse','شكل بيضاوي'],['text','نص']])bar.append(button(t,()=>add(k)));
+ bar.append(button('زوج تدريبي للمقارنة',()=>{
+  if(s.objects.length>78){msg.textContent='تحتاج إلى مكان لعنصرين.';return;}
+  const canvas=el('canvas');canvas.width=canvas.height=16;const ctx=canvas.getContext('2d');
+  ctx.fillStyle='#167d78';ctx.beginPath();ctx.arc(8,8,7,0,Math.PI*2);ctx.fill();
+  const side=Math.min(100,s.width*.36,s.height*.65),y=s.height*.12;
+  add('image',{src:canvas.toDataURL('image/png'),x:s.width*.06,y,w:side,h:side});
+  add('ellipse',{x:s.width*.55,y:y+side/16,w:side*7/8,h:side*7/8,line:0});
+ }));
  bar.append(field('استيراد صورة',file));for(const [t,p] of [['تصدير SVG',false],['تصدير PNG',true]])bar.append(button(t,()=>exportArt(p).catch(e=>msg.textContent=e.message)));
- work.append(page);root.append(css,el('h2','محرر الرسومات المتجهة'),bar,work,tools,msg);host.replaceChildren(root);draw();
+ work.append(page);root.append(css,el('h2','محرر الرسومات المتجهة'),bar,work,tools,magnifier(s,item,paint,change),msg);host.replaceChildren(root);draw();
 }

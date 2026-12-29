@@ -1,7 +1,8 @@
-import {gradeFlow,absoluteFlow,liftFlow} from './grade-flow.mjs';
+import {classFileFlow,gradeFlow,absoluteFlow,liftFlow} from './grade-flow.mjs';
 import {algorithmGrade} from './algorithms.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'class-file-flow',page:214,title:'مخطط فرز نتائج الصف',instructions:'صل «بداية» بقرار «طالب آخر؟». صل نعم بشكل إدخال «الاسم،الدرجة» ولا بشكل «نهاية». بعد الإدخال ارسم قرار «الدرجة>=50». صل نعم بإخراج Success.txt ولا بإخراج Fails.txt، وأعد الفرعين إلى قرار «طالب آخر؟».'},
  {id:'lift-flow',page:453,title:'مخطط قرار حمولة المصعد',instructions:'أدخل capacity,a,b,c في شكل إدخال واحد. احسب total=a+b+c، ثم اختبر total<=capacity. سمّ سهمي القرار نعم ولا واكتب OK أو OVER في شكلي الإخراج. صلهما بالنهاية.'},
  {id:'absolute-value-flow',page:136,title:'مخطط تحويل العدد السالب إلى موجب',instructions:'أدخل num ثم اختبر num>=0 في معين قرار. سمّ الفرعين نعم ولا. في الفرع السالب بدّل الإشارة بعملية num=-num ثم اطبع num. صل المخارج بالنهاية واختبر المخطط عند 18 و−7 والصفر.'},
  {id:'grade-flow',page:135,title:'رسم مخطط تصنيف الدرجة',instructions:'صل البداية بإدخال g. مثّل الشروط g<0 or g>10 وg>=8 وg>=5 بمعينات، وسمّ سهمي كل قرار نعم ولا. اجعل مخارج الطباعة «درجة غير صالحة» أو «ممتاز» أو «جيد جدا» أو «اجتهد أكثر»، وصلها بالنهاية. يختبر المعمل مسارات مخططك عند الحدود.'},
@@ -22,6 +23,7 @@ export function grade(s,task){
  const nodes=Array.isArray(s?.nodes)?s.nodes:[],edges=Array.isArray(s?.edges)?s.edges:[];
  const used=nodes.filter(n=>Object.hasOwn(shapes,n.type)&&n.label?.trim()),ids=new Set(used.map(n=>n.id)),links=edges.filter(e=>e.from!==e.to&&ids.has(e.from)&&ids.has(e.to));
  const id=taskId(task);
+ if(id==='class-file-flow')return classFileFlow(used,links);
  if(id==='lift-flow')return liftFlow(used,links);
  if(id==='absolute-value-flow')return absoluteFlow(used,links);
  if(id==='grade-flow')return gradeFlow(used,links);
