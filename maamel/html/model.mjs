@@ -2,6 +2,8 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {"id": "repair-list", "page": 186, "title": "تصحيح قائمة المواد", "instructions": "صحّح تعريف نوع المستند وأزواج الوسوم في المحرر. حافظ على اللغة العربية واتجاه الصفحة والعنوان ومحتوى التدريب. عاين الصفحة بعد الإصلاح."},
+ {"id": "repair-document", "page": 171, "title": "تصحيح بنية المستند", "instructions": "صحّح تعريف نوع المستند وأزواج الوسوم في المحرر. حافظ على اللغة العربية واتجاه الصفحة والعنوان ومحتوى التدريب. عاين الصفحة بعد الإصلاح."},
  {"id": "weekly-meal-table", "page": 312, "title": "جدول الوجبات الأسبوعي", "instructions": "أنشئ جدولًا بالعربية. اجعل عموده الأول لليوم ثم خمسة أعمدة للإفطار والوجبة الخفيفة والغداء والوجبة الخفيفة المسائية والعشاء. أدخل سبعة أيام ووجباتها بحسب خطتك الدراسية. يراجع المعلم محتوى الخطة."},
  {"id": "table-style-rows", "page": 312, "title": "جدول بخمسة تنسيقات", "instructions": "أنشئ جدولًا من خمسة صفوف وفي كل صف خلية نصية. استخدم الخاصية style في وسم الجدول لضبط عرضه على 100% وحدوده وحشو 25px. نسّق خلايا الصفوف على الترتيب بخلفية ملوّنة، ومحاذاة وسط، ومحاذاة يسار، وخط 25px، وخط غامق."},
  {"id": "robot-team-notice", "page": 293, "title": "تنبيه البطولة ومواعيد فريق الروبوت", "instructions": "اكتب صفحة عن بطولة الروبوت. اعرض عند فتحها تنبيهًا عن البطولة في نوفمبر. اربط زر التفاصيل بدالة تعرض موعد تدريب الفريق يومي الاثنين والأربعاء الساعة 14:00."},
@@ -46,6 +48,10 @@ export const tasks=[
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
 export function initial(task){
+ if(task==='repair-document'||task==='repair-list'){
+  const content=task==='repair-list'?'<h1>المواد الدراسية</h1><ul><li>الرياضيات<li><li>اللغة العربية<li><li>التاريخ<li>':'<h1>هذا عنوان<h1><p>هذه فقرة.</p>';
+  return {name:'index.html',source:'<DOCTYPE html>\n<html lang="ar" dir="rtl">\n<title>مدرستي</title><meta charset="UTF-8"></head>\n<body>'+content+'\n</html>',stdin:''};
+ }
  const sections={'six-list-colors':'<ul>'+['واحد','اثنان','ثلاثة','أربعة','خمسة','ستة'].map(n=>'<li>'+n+'</li>').join('')+'</ul>','subject-list-format':'<h1>المواد الدراسية</h1><ul><li>الرياضيات</li><li>اللغة العربية</li><li>التاريخ</li></ul>','responsive-section':'<div class="paragraph_2"><p>الفصل الأول</p><p>الفصل الثاني</p></div>','responsive-thumbnail':'<img src="picture.png" alt="صورة المشروع">'};
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
@@ -91,6 +97,13 @@ async function tableRows(source){
  await parser.transform(new Response(source)).arrayBuffer();return tables;
 }
 export async function grade(state,id){
+ if(id==='repair-document'||id==='repair-list'){
+  const source=String(state?.source||'').replace(/<!--[\s\S]*?-->/g,'');
+  const structure=/^\s*<!doctype\s+html\s*>\s*<html\b[^>]*>\s*<head\s*>[\s\S]*?<\/head>\s*<body\s*>[\s\S]*?<\/body>\s*<\/html>\s*$/i.test(source);
+  const heading=/<h1\s*>\s*([^<>]+)\s*<\/h1>/i.exec(source)?.[1]?.trim();
+  const content=id==='repair-list'?/<ul\s*>\s*<li>\s*الرياضيات\s*<\/li>\s*<li>\s*اللغة العربية\s*<\/li>\s*<li>\s*التاريخ\s*<\/li>\s*<\/ul>/i.test(source):/<p>\s*هذه فقرة[.!؟]?\s*<\/p>/i.test(source);
+  return result([[structure,'تعريف HTML والرأس والجسم وإغلاقها'],[structure&&/<title>[^<>]+<\/title>/i.test(source)&&/<html\b[^>]*\blang\s*=\s*["']ar["']/i.test(source)&&/<html\b[^>]*\bdir\s*=\s*["']rtl["']/i.test(source),'العنوان واللغة والاتجاه'],[heading===(id==='repair-list'?'المواد الدراسية':'هذا عنوان'),'فتح العنوان وإغلاقه'],[content,'بنية المحتوى وأزواج وسومه']]);
+ }
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
  if(['six-list-colors','subject-list-format'].includes(id)&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'نسّق عناصر قائمة المواد في المحرر']]);
  if((id==='responsive-section'||id==='responsive-thumbnail')&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'أضف قواعد التنسيق إلى صفحة التدريب']]);

@@ -14,6 +14,8 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ["castle-brake-seven", "التباطؤ حتى 200 مم", 392, "في ملعب القلعة اجعل سرعة كل خطوة تساوي المسافة الأمامية بالمليمتر مقسومة على 7، بحد أقصى 100 بالمئة. كرر القياس حتى تصل إلى 200 مم ثم توقف."],
+ ["castle-stop-200", "القيادة بسرعة كاملة حتى 200 مم", 392, "اختر ملعب القلعة. اضبط السرعة على 100 بالمئة، ثم تقدّم مع تحديث قراءة المسافة الأمامية. أوقف الحركة عند وصول المسافة إلى 200 مم."],
  ['route-counter','تصحيح المسار في ساحة متغيرة',424,'برمج القواعد الأربع للمستشعرات. اجعل تصحيح المسار يتراجع ثم ينعطف يمينًا عند العداد ١ ويسارًا عند العداد ٢. شغّل البرنامج حتى تزيل الكتل الأربع ثم اختبره في توزيع ثانٍ.'],
  ['route-rules','برمجة تصحيح المسار بالمستشعرات',423,'افتح لوحة تصحيح المسار. برمج استجابة الروبوت للعين السفلية الحمراء والمصد الأيسر والمسافة والمسار الخالي. شغّل البرنامج وراجع أثر كل قراءة في الحركة ثم غيّر مواقع الكتل وأعد التجربة.'],
  ['red-delivery','إعادة قرصين إلى مربع البداية',405,'اختر ساحة نقل القرصين. ادخل من فتحة الجدار وابحث بالعين السفلية عن قرص أحمر. التقطه بالمغناطيس وعد إلى مربع البداية بمستشعر الموقع. كرّر النقل للقرص الآخر.'],
@@ -265,6 +267,14 @@ export function grade(s,task){
   const [mm,inch,again]=readings.filter(r=>r.op==='distance'||r.op==='distanceInches');
   const pair=mm?.op==='distance'&&inch?.op==='distanceInches'&&close(mm.x,inch.x)&&close(mm.y,inch.y)&&close(mm.angle,inch.angle);
   return result([[s.field==='grid'&&pair,'قياس الموضع نفسه بالوحدتين'],[pair&&messages[0]===String(Math.round(mm.mm))&&messages[1]===String(Number((inch.mm/25.4).toFixed(2))),'طباعة القيم المقيسة'],[again?.op==='distance'&&pair&&close(mm.mm-again.mm,200)&&messages[2]===String(Math.round(again.mm)),'قياس المسافة بعد التقدم']]);
+ }
+ if(['castle-stop-200','castle-brake-seven'].includes(id)){
+  const last=moves.at(-1),samples=readings.filter(r=>r.op==='distance');
+  const distances=moves.map(m=>distance('tower',...m.from,m.angle));
+  const finish=last&&distance('tower',...last.to,last.angle);
+  const approach=s.field==='tower'&&last&&last.to[1]<0&&last.angle%360===0&&Math.abs(last.to[0])<=120&&close(finish,200);
+  const speeds=id==='castle-stop-200'?moves.every(m=>m.speed===100):moves.every((m,i)=>close(m.speed,Math.min(100,distances[i]/7)));
+  return result([[s.field==='tower'&&new Set(samples.map(r=>r.mm)).size>=2,'تحديث قراءات المسافة'],[approach,'التوقف على بعد 200 مم من القلعة'],[moves.length>=2&&speeds,'ضبط السرعة في خطوات الاقتراب']]);
  }
  if(id==='castle-stop'||id==='castle-brake'){
   const last=moves.at(-1),samples=readings.filter(r=>r.op==='distance');

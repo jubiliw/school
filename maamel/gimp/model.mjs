@@ -16,6 +16,11 @@ export function adjustPixels(data,settings){
  }
 }
 export const tasks=[
+ {"id": "museum-perspective", "page": 252, "title": "تصحيح منظور صورة المتحف", "instructions": "افتح صورة المبنى. عدّل منظور الحافتين العلوية والسفلية حتى تتوازى الجوانب، ثم اقتص الحواف الزائدة وصدّر الصورة."},
+ {"id": "screen-composite", "page": 244, "title": "تركيب منظر داخل شاشة حاسب", "instructions": "افتح صورة الحاسب ثم صورة منظر بحري. قصّ منطقة من المنظر وانسخها إلى طبقة مستقلة. اضبط عرض النسخة وموقعها لتغطي شاشة الحاسب وأخفِ طبقة المنظر الأصلية ثم صدّر PNG. يراجع المعلم محاذاة الصورة مع الشاشة."},
+ {"id": "balloon-selections", "page": 233, "title": "نسخ البالونات في الصورة نفسها", "instructions": "افتح صورة بالونات. حدّد كلًا من ثلاثة بالونات بالتحديد الحر أو المستطيل. انسخ كل تحديد إلى طبقة مستقلة وحرّكه بحيث يظهر الأصل والنسخة. صدّر الصورة."},
+ {"id": "falcon-copies", "page": 232, "title": "تكرار الصقر في السماء", "instructions": "افتح صورة السماء ثم صورة طائر كطبقة ثانية. ارسم تحديدًا حرًا حول الطائر وانسخه إلى طبقة جديدة. أخفِ طبقة المصدر بضبط عتامتها على صفر. كرّر الطبقة المقصوصة وحرّك النسخ إلى مواضع مختلفة، ثم صدّر PNG."},
+ {"id": "print-resolution", "page": 232, "title": "تصدير صورة بدقة الطباعة المحددة", "instructions": "افتح صورة بالون أو صورة تدريبية من جهازك. اختر دقة 300 نقطة لكل بوصة وصدّر TIFF. كرر التدريب بصورة حصان بدقة 200 وصورة سيارة بدقة 110. يحتفظ المعمل بسجل آخر الصادرات لمراجعة الأبعاد والدقة."},
  {id:'level-horizon',page:254,title:'تسوية خط الأفق',instructions:'افتح صورة مائلة وحدّد موضع دليل الأفق. دوّر الطبقة حتى تستقيم الصورة بالنسبة للدليل ثم اقتص الحدود وصدّر النتيجة.'},
  {id:'balance-light',page:260,title:'موازنة الظلال والإضاءات',instructions:'افتح صورة ذات ظلال عميقة ومناطق ساطعة. افتح الظلال وخفّض الإضاءات ثم عدّل السطوع والتباين وصدّر الصورة.'},
  {id:'restore-scan',page:262,title:'ترميم صورة ممسوحة ضوئيًا',instructions:'افتح نسخة محلية من صورة قديمة. سوّها واقتص حوافها ووازن إضاءتها. استخدم ختم النسخ أو فرشاة المعالجة لإزالة آثار الغبار والخدوش وصدّر نسخة مرممة.'},
@@ -40,14 +45,22 @@ export function grade(s,id){
  const images=visible.filter(l=>l.kind==='image'&&/^data:image\/(png|jpeg|webp);base64,/.test(l.src)),texts=visible.filter(l=>l.kind==='text'&&l.name?.trim());
  const exported=fmt=>s?.exports?.[fmt]?.revision===s?.revision&&s.exports[fmt].bytes>0;
  let checks;
- if(id==='national-gif'||id==='conference-gif'){
+ if(id==='print-resolution'){
+  const history=Array.isArray(s?.printHistory)?s.printHistory:[];
+  checks=[300,200,110].map(dpi=>history.some(r=>r.dpi===dpi&&r.width>0&&r.height>0&&r.bytes>0));
+ }else if(id==='national-gif'||id==='conference-gif'){
   const count=id==='conference-gif'?4:2;
   const frames=new Set(visible.map(l=>JSON.stringify([l.kind,l.kind==='image'?l.src:l.name,l.crop,l.w,l.h,l.x,l.y,l.color,l.size,l.opacity])));
   checks=[visible.length>=count,frames.size>=count,visible.length>=count&&exported('gif')&&s.exports.gif.frames===layers.length&&s.exports.gif.delay===(s.delay||200)];
  }else if(['color-region','clone-detail','heal-spot','cartoon-filter'].includes(id)){
   const op={'color-region':'recolor','clone-detail':'clone','heal-spot':'heal'}[id];
   checks=[images.some(l=>op?l.edits?.some(e=>e.type===op&&(op==='recolor'||e.x!==e.sx||e.y!==e.sy)):l.filter==='cartoon'),id==='cartoon-filter'?exported('png'):exported('png')||exported('jpeg')||exported('tiff')];
- }else if(id==='correct-perspective'){
+ }else if(['falcon-copies','balloon-selections','screen-composite'].includes(id)){
+  const copies=images.filter(l=>l.selectionSource&&layers.some(o=>o.id===l.selectionSource));
+  if(id==='falcon-copies')checks=[images.some(l=>!l.selectionSource),copies.some(l=>l.selectionType==='free'),copies.some(a=>copies.some(b=>a.id!==b.id&&a.src===b.src&&(a.x!==b.x||a.y!==b.y))),exported('png')];
+  if(id==='balloon-selections')checks=[images.some(l=>!l.selectionSource),new Set(copies.map(l=>l.selectionBounds)).size>=3,copies.filter(l=>l.x!==l.sourceX||l.y!==l.sourceY).length>=3,exported('png')];
+  if(id==='screen-composite')checks=[images.some(l=>!l.selectionSource),copies.some(l=>l.w<s.width&&l.h<s.height&&(l.x!==l.sourceX||l.y!==l.sourceY)&&layers.some(o=>o.id===l.selectionSource&&o.opacity===0)),exported('png')];
+ }else if(id==='correct-perspective'||id==='museum-perspective'){
   checks=[images.some(l=>(l.top||0)!==(l.bottom||0)&&l.crop),exported('png')||exported('jpeg')];
  }else if(id==='warp-detail'){
   checks=[images.some(l=>['grow','shrink'].every(type=>l.edits?.some(e=>e.type===type))),exported('png')||exported('jpeg')];
@@ -71,7 +84,8 @@ export function grade(s,id){
  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'تُفحص الطبقات المرئية وأبعاد التصدير وحجمه. يراجع المعلم جودة القص ومحتوى التصميم.'};
 }
 // Baseline uncompressed little-endian RGB TIFF with one strip and 300 dpi.
-export function encodeTiff({width,height,data}){
+export function encodeTiff({width,height,data},dpi=300){
+ if(!Number.isInteger(dpi)||dpi<1||dpi>2400)throw Error('دقة الطباعة خارج النطاق');
  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||data.length!==width*height*4)throw Error('أبعاد غير صالحة');
  const count=13,bits=8+2+12*count+4,res=bits+6,start=res+16,length=width*height*3;
  const bytes=new Uint8Array(start+length),v=new DataView(bytes.buffer),u16=(p,n)=>v.setUint16(p,n,true),u32=(p,n)=>v.setUint32(p,n,true);
@@ -79,7 +93,7 @@ export function encodeTiff({width,height,data}){
  const tags=[[256,4,1,width],[257,4,1,height],[258,3,3,bits],[259,3,1,1],[262,3,1,2],[273,4,1,start],[277,3,1,3],[278,4,1,height],[279,4,1,length],[282,5,1,res],[283,5,1,res+8],[284,3,1,1],[296,3,1,2]];
  tags.forEach(([tag,type,n,value],i)=>{const p=10+12*i;u16(p,tag);u16(p+2,type);u32(p+4,n);(type===3&&n===1?u16:u32)(p+8,value);});
  for(let i=0;i<3;i++)u16(bits+i*2,8);
- for(const p of [res,res+8]){u32(p,300);u32(p+4,1);}
+ for(const p of [res,res+8]){u32(p,dpi);u32(p+4,1);}
  for(let p=0,q=start;p<data.length;p+=4){const alpha=data[p+3]/255;for(let c=0;c<3;c++)bytes[q++]=Math.round(255+(data[p+c]-255)*alpha);}
  return bytes;
 }

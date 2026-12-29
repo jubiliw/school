@@ -923,6 +923,41 @@
       "program": "notebook",
       "task": "device-reuse-plan",
       "page": 152
+    },
+    {
+      "program": "gimp",
+      "task": "print-resolution",
+      "page": 232
+    },
+    {
+      "program": "html",
+      "task": "repair-document",
+      "page": 171
+    },
+    {
+      "program": "html",
+      "task": "repair-list",
+      "page": 186
+    },
+    {
+      "program": "gimp",
+      "task": "falcon-copies",
+      "page": 232
+    },
+    {
+      "program": "gimp",
+      "task": "balloon-selections",
+      "page": 233
+    },
+    {
+      "program": "gimp",
+      "task": "screen-composite",
+      "page": 244
+    },
+    {
+      "program": "gimp",
+      "task": "museum-perspective",
+      "page": 252
     }
   ]
 }

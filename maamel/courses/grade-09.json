@@ -1063,6 +1063,56 @@
       "program": "gdrive",
       "task": "peer-permission-comparison",
       "page": 307
+    },
+    {
+      "program": "vex",
+      "task": "castle-stop-200",
+      "page": 392
+    },
+    {
+      "program": "vex",
+      "task": "castle-brake-seven",
+      "page": 392
+    },
+    {
+      "program": "review",
+      "task": "store-image-steps",
+      "page": 259
+    },
+    {
+      "program": "review",
+      "task": "document-navigation",
+      "page": 328
+    },
+    {
+      "program": "review",
+      "task": "outline-command-roles",
+      "page": 329
+    },
+    {
+      "program": "review",
+      "task": "outline-level-options",
+      "page": 330
+    },
+    {
+      "program": "review",
+      "task": "sheet-constraints",
+      "page": 349
+    },
+    {
+      "program": "review",
+      "task": "print-freeze-protect",
+      "page": 350
+    },
+    {
+      "program": "review",
+      "task": "worksheet-commands",
+      "page": 351
+    },
+    {
+      "program": "review",
+      "task": "custom-show-choices",
+      "page": 365
     }
   ]
 }
