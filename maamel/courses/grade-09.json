@@ -1118,6 +1118,16 @@
       "program": "review",
       "task": "computer-symptoms",
       "page": 289
+    },
+    {
+      "program": "vex",
+      "task": "position-bounds",
+      "page": 422
+    },
+    {
+      "program": "review",
+      "task": "sensor-logic-snapshot",
+      "page": 420
     }
   ]
 }

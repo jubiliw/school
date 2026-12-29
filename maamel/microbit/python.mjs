@@ -22,8 +22,9 @@ export function compilePython(source){
    if(functions.has(m[1]))fail(line,'اسم الدالة مكرر');body=[];functions.set(m[1],body);base=4;continue;
   }
   if(indent===0&&(m=/^basic\.forever\((\w+)\)$/.exec(text))){bindings.push(['tick',m[1],line]);continue;}
+  if(indent===0&&(m=/^input\.on_gesture\(Gesture\.SHAKE,\s*(\w+)\)$/.exec(text))){bindings.push(['shake',m[1],line]);continue;}
   if(indent===0&&(m=/^input\.on_button_pressed\(Button\.(A_B|AB|A|B),\s*(\w+)\)$/.exec(text))){bindings.push([buttons[m[1]],m[2],line]);continue;}
-  if(text==='global N'||text==='pass')continue;
+  if(/^global [A-Za-z_]\w*(?:,\s*[A-Za-z_]\w*)*$/.test(text)||text==='pass')continue;
   let b;
   if((m=/^basic\.show_string\((["'])(.*?)\1\)$/.exec(text)))b={op:'text',value:m[2]};
   else if((m=/^basic\.show_icon\(IconNames\.(\w+)\)$/.exec(text))&&Object.hasOwn(icons,m[1].toLowerCase()))b={op:'icon',value:m[1].toLowerCase()};
@@ -34,6 +35,9 @@ export function compilePython(source){
   else if((m=/^if input\.temperature\(\)\s*(>=|<=|<|>)\s*(-?\d+):$/.exec(text))){b={op:'ifTemp',compare:{'>=':'ge','<=':'le','>':'gt','<':'lt'}[m[1]],value:Number(m[2])};open.push('if');}
   else if(/^for i in range\(1,\s*N\s*\+\s*1\):$/.test(text)){b={op:'loop'};open.push('loop');}
   else if(/^basic\.show_number\(i\s*(?:\*\s*i|\*\*\s*2)\)$/.test(text))b={op:'square'};
+  else if((m=/^basic\.show_number\((.+)\)$/.exec(text)))b={op:'showExpression',value:m[1]};
+  else if((m=/^([A-Za-z_]\w*)\s*=\s*(.+)$/.exec(text)))b={op:'assign',name:m[1],value:m[2]};
+  else if((m=/^if (.+?)\s*:$/.exec(text))){b={op:'ifExpression',value:m[1]};open.push('if');}
   else fail(line,'هذه التعليمة غير مدعومة في محرر اللوحة');
   body.push(b);
  }

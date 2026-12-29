@@ -55,3 +55,41 @@ export function absoluteFlow(nodes,edges){
  }
  return result([18,-7,0,-12].map(input=>[trace(input),'اختبار المدخل '+input]));
 }
+
+export function liftFlow(nodes,edges){
+ const directed=edges.filter(e=>!e.kind||e.kind==='forward');
+ const next=id=>directed.filter(e=>e.from===id);
+ const byId=new Map(nodes.map(n=>[n.id,n]));
+ const first=nodes.find(n=>n.type==='terminal'&&!directed.some(e=>e.to===n.id));
+ const inputs=new Set(['capacity','a','b','c']);
+ function follows(total,capacity){
+  let node=first,stage=0;
+  while(node&&stage<=6){
+   const label=clean(node.label).replaceAll('≤','<=');
+   let outgoing=next(node.id);
+   if(stage===0&&node.type!=='terminal')return false;
+   if(stage===1){
+    if(node.type!=='io')return false;
+    const names=new Set(label.replace(/^(ادخل|اقرا|input)/,'').split(/[,،]/));
+    if(names.size!==4||![...inputs].every(k=>names.has(k)))return false;
+   }
+   if(stage===2){
+    if(node.type!=='process'||!label.startsWith('total='))return false;
+    if(label.slice(6).split('+').sort().join(',')!=='a,b,c')return false;
+   }
+   if(stage===3){
+    if(node.type!=='decision'||outgoing.length!==2)return false;
+    const allowed=total<=capacity;
+    const test={'total<=capacity':allowed,'capacity>=total':allowed,'total>capacity':!allowed,'capacity<total':!allowed};
+    if(!Object.hasOwn(test,label))return false;
+    outgoing=outgoing.filter(e=>clean(e.label)===(test[label]?'نعم':'لا'));
+   }
+   if(stage===4&&(node.type!=='io'||label.replace(/^اطبع/,'')!==(total<=capacity?'ok':'over')))return false;
+   if(stage===5)return node.type==='terminal'&&node!==first&&!outgoing.length;
+   node=outgoing.length===1?byId.get(outgoing[0].to):null;
+   stage++;
+  }
+  return false;
+ }
+ return result([190,200,201].map(total=>[follows(total,200),'تتبّع حمولة '+total+' وسعة 200']));
+}

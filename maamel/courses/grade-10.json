@@ -1003,6 +1003,46 @@
       "program": "microbit",
       "task": "number-sign",
       "page": 450
+    },
+    {
+      "program": "microbit",
+      "task": "lift-capacity",
+      "page": 453
+    },
+    {
+      "program": "microbit",
+      "task": "arithmetic-order",
+      "page": 436
+    },
+    {
+      "program": "diagram",
+      "task": "lift-flow",
+      "page": 453
+    },
+    {
+      "program": "review",
+      "task": "loop-selection",
+      "page": 437
+    },
+    {
+      "program": "microbit",
+      "task": "three-button-display",
+      "page": 421
+    },
+    {
+      "program": "microbit",
+      "task": "shake-face",
+      "page": 423
+    },
+    {
+      "program": "microbit",
+      "task": "decrement-button",
+      "page": 423
+    },
+    {
+      "program": "microbit",
+      "task": "button-messages",
+      "page": 424
     }
   ]
 }

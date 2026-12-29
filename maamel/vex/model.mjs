@@ -1,3 +1,4 @@
+import {conditionValue} from './conditions.mjs';
 import {routeScore} from './route-rules.mjs';
 import {distance,redDisks,inDepot,floorBit,encodedColumns,marker} from './sensors.mjs';
 import {mazeStart,crossesWall} from './maze.mjs';
@@ -14,6 +15,7 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ['position-bounds','الحركة داخل حدود الإحداثيات',422,'على قماش الفن ابدأ من المركز. استخدم «كرر ما دام الشرط» وأسماء المستشعرين positionX وpositionY. اشترط أن يكون كل إحداثي أكبر من -1000 وأقل من 1000، واربط الشروط باستخدام and. تحرك 100 مم في كل دورة حتى الحد.'],
  ["castle-brake-seven", "التباطؤ حتى 200 مم", 392, "في ملعب القلعة اجعل سرعة كل خطوة تساوي المسافة الأمامية بالمليمتر مقسومة على 7، بحد أقصى 100 بالمئة. كرر القياس حتى تصل إلى 200 مم ثم توقف."],
  ["castle-stop-200", "القيادة بسرعة كاملة حتى 200 مم", 392, "اختر ملعب القلعة. اضبط السرعة على 100 بالمئة، ثم تقدّم مع تحديث قراءة المسافة الأمامية. أوقف الحركة عند وصول المسافة إلى 200 مم."],
  ['route-counter','تصحيح المسار في ساحة متغيرة',424,'برمج القواعد الأربع للمستشعرات. اجعل تصحيح المسار يتراجع ثم ينعطف يمينًا عند العداد ١ ويسارًا عند العداد ٢. شغّل البرنامج حتى تزيل الكتل الأربع ثم اختبره في توزيع ثانٍ.'],
@@ -81,7 +83,7 @@ export const commands={
  drive:['قد للأمام (مم)',200],back:['قد للخلف (مم)',200],left:['انعطف يسارًا (درجة)',90],right:['انعطف يمينًا (درجة)',90],
  untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['استدر إلى الاتجاه المطلق',0],resetHeading:['اضبط قراءة زاوية المواجهة إلى (درجة)',0],resetRotation:['اضبط قراءة دوران القيادة إلى (درجة)',0],penWidth:['عرض خط القلم','medium'],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
  ifX:['إذا كان موضع X يساوي (مم)',0],ifY:['إذا كان موضع Y يساوي (مم)',0],ifAngle:['إذا كانت زاوية المواجهة تساوي (درجة)',0],endif:['نهاية الشرط'],
- print:['اطبع في وحدة العرض',''],ifCompare:['إذا تحقق الشرط','x < 30'],untilCompare:['كرر حتى يتحقق الشرط','Counter = 4'],repeat:['كرر',4],end:['نهاية التكرار']
+ print:['اطبع في وحدة العرض',''],ifCompare:['إذا تحقق الشرط','x < 30'],whileCompare:['كرر ما دام الشرط','positionY < 1000'],untilCompare:['كرر حتى يتحقق الشرط','Counter = 4'],repeat:['كرر',4],end:['نهاية التكرار']
 };
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
@@ -104,8 +106,8 @@ export function execute(s){
    if(!definition||open.length){error='نهاية تعريف غير مطابقة';break;}
    definition.end=i;definition=null;
   }
-  if(['repeat','untilCompare','ifCompare','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen','ifEye'].includes(b.op))open.push(i);
-  if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(['repeat','untilCompare'].includes(blocks[begin].op))!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
+  if(['repeat','whileCompare','untilCompare','ifCompare','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen','ifEye'].includes(b.op))open.push(i);
+  if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(['repeat','whileCompare','untilCompare'].includes(blocks[begin].op))!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
  }
  if(definition)error='أكمل تعريف لبنتي';
  if(open.length)error='أكمل حلقة التكرار';
@@ -161,15 +163,14 @@ export function execute(s){
    if(!close(observed,v))pc=ends.get(pc-1)+1;
   }
   if(op==='print'){const message=String(value).slice(0,120);messages.push(message);readings.push({op,message,step:trace.length});}
-  if(op==='ifCompare'||op==='untilCompare'){
-   const match=/^([^<>=!]+)(<=|>=|==|!=|=|<|>)([^<>=!]+)$/.exec(String(value));
-   if(!match){error='اكتب مقارنة عددية مثل Counter = 4';break;}
+  if(['ifCompare','whileCompare','untilCompare'].includes(op)){
    try{
-    const read=key=>calls.at(-1)?.param===key?calls.at(-1).arg:variables.get(key);
-    const a=numberValue(match[1],read),b=numberValue(match[3],read);
-    const hit=({'<':a<b,'>':a>b,'=':a===b,'==':a===b,'!=':a!==b,'<=':a<=b,'>=':a>=b})[match[2]];
-    if(op==='untilCompare'&&!hit)loops.push({condition:pc-1});
-    else if(op==='untilCompare'||!hit)pc=ends.get(pc-1)+1;
+    const read=key=>key==='positionX'?x:key==='positionY'?y:calls.at(-1)?.param===key?calls.at(-1).arg:variables.get(key);
+    const hit=conditionValue(value,read);
+    if(op==='whileCompare')readings.push({op,x,y,hit,expression:value});
+    if(op==='ifCompare'){if(!hit)pc=ends.get(pc-1)+1;}
+    else if(op==='whileCompare'?hit:!hit)loops.push({condition:pc-1});
+    else pc=ends.get(pc-1)+1;
    }catch(e){error=e.message;break;}
   }
   if(op==='repeat'){if(!Number.isInteger(v)||v<0||v>100){error='عدد التكرارات بين ٠ و١٠٠';break}if(v===0)pc=ends.get(pc-1)+1;else loops.push({pc,n:v});}
@@ -263,6 +264,14 @@ export function grade(s,task){
  const id=taskId(task),{trace,messages,readings,error}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='position-bounds'){
+  const samples=readings.filter(r=>r.op==='whileCompare'),expression=samples[0]?.expression;
+  const covers=(x,y)=>conditionValue(expression,key=>key==='positionX'?x:key==='positionY'?y:undefined);
+  let valid=false;
+  try{valid=[-1001,-1000,-999,0,999,1000,1001].every(x=>[-1001,-1000,-999,0,999,1000,1001].every(y=>covers(x,y)===(Math.abs(x)<1000&&Math.abs(y)<1000)));}catch{}
+  const finish=samples.at(-1);
+  return result([[valid,'شرط مركب للحدود الأربعة'],[s.field==='art'&&moves.length===10&&moves.every(m=>m.op==='drive'&&m.v===100),'عشر خطوات من مركز الساحة'],[valid&&samples.length===11&&finish?.hit===false&&Math.max(Math.abs(finish.x),Math.abs(finish.y))===1000,'إعادة قراءة الموضع والتوقف على الحد']]);
+ }
  if(id==='distance-monitor'){
   const [mm,inch,again]=readings.filter(r=>r.op==='distance'||r.op==='distanceInches');
   const pair=mm?.op==='distance'&&inch?.op==='distanceInches'&&close(mm.x,inch.x)&&close(mm.y,inch.y)&&close(mm.angle,inch.angle);

@@ -1,6 +1,13 @@
 import {compilePython} from './python.mjs';
 import {result} from '../office-common/model.mjs';
+import {numberValue,validName} from '../vex/values.mjs';
 export const tasks=[
+ ['lift-capacity',453,'حمولة ثلاثة ركاب','عيّن capacity وa وb وc عند البدء إلى 200 و60 و75 و65. عند ضغط A احسب المجموع في total. اعرض OK عندما يكون ضمن السعة، وOVER عند تجاوزها. اختبر عند الحد نفسه.'],
+ ['arithmetic-order',436,'أولوية العمليات على اللوحة','اعرض نتائج التعبيرات الثلاثة في جدول ص436 بالتتابع عند بدء التشغيل. اكتب العمليات نفسها واستخدم الأقواس كما في الجدول.'],
+ ["three-button-display", 421, "قراءة أحداث أزرار اللوحة", "برمج أحداث ص421 ثم اختبر كل زر. يعرض A كلمة Left وB كلمة Right، ويعرض ضغطهما معًا الوجه السعيد."],
+ ["shake-face", 423, "مستشعر الاهتزاز", "اعرض الوجه السعيد عند البدء ثم اعرض الوجه الحائر عند هز اللوحة. استخدم زر محاكاة الاهتزاز للاختبار."],
+ ["decrement-button", 423, "الإنقاص بالزر B", "عيّن N إلى 5 عند البدء. عند كل ضغطة على B أنقصه بواحد ثم اعرض قيمته الجديدة."],
+ ["button-messages", 424, "رسائل الضغط المفرد والمزدوج", "اعرض Left عند ضغط A وRight عند ضغط B. عند الضغط على الزرين معًا اعرض A+B."],
  ['number-sign',450,'اختبار إشارة عدد','عيّن N إلى 12 عند البدء. عند ضغط A اختبر إشارة N واعرض positive number للقيمة الموجبة وnegative number للسالبة وzero للصفر. جرّب القيم الثلاث.'],
  ['welcome',422,'رسالة الترحيب والقلب','اعرض Hello KSA عند بدء التشغيل، ثم أظهر أيقونة القلب.'],
  ['duck',439,'صوت البطة','أظهر البطة باستمرار، وعند الضغط على B اعرض Quack.'],
@@ -8,7 +15,7 @@ export const tasks=[
  ['temperature',452,'درجة حرارة البيئة','اعرض hot weather إذا بلغت الحرارة 30 فأكثر، وcold weather عند 20 فأقل، وgood temperature بينهما.'],
  ['squares',454,'مربعات الأرقام','استخدم A لزيادة N وB لإنقاصه. عند الضغط على A+B اعرض مربعات الأرقام من 1 إلى N.']
 ].map(([id,page,title,instructions])=>({id,page,title,instructions}));
-export const initial=()=>({scripts:{start:[],tick:[],A:[],B:[],AB:[]}});
+export const initial=()=>({scripts:{start:[],tick:[],A:[],B:[],AB:[],shake:[]}});
 export const icons={heart:'0101011111111110111000100',duck:'0110001110111000111100110',happy:'0000001010000001000101110',confused:'0000001010000000110010010'};
 export const board=()=>({n:0,temperature:24,key:'',screen:null});
 export function execute(project,device,event){
@@ -18,7 +25,17 @@ export function execute(project,device,event){
   if(++steps>4000)throw Error('تجاوز البرنامج حد التكرار');
   const b=script[i];if(!b)continue;
   const value=Number(b.value)||0;
-  if(['ifN','ifTemp','ifKey'].includes(b.op)){
+  const lookup=name=>name==='N'?device.n:device.variables?.get(name);
+  if(b.op==='ifExpression'){
+   let pass=false;
+   if(active){
+    const parts=/^([^<>=!]+)(<=|>=|==|!=|<|>)([^<>=!]+)$/.exec(String(b.value));
+    if(!parts)throw Error('اكتب مقارنة عددية بين تعبيرين');
+    const a=numberValue(parts[1],lookup),c=numberValue(parts[3],lookup);
+    pass=({'<':a<c,'>':a>c,'==':a===c,'!=':a!==c,'<=':a<=c,'>=':a>=c})[parts[2]];
+   }
+   stack.push({kind:'if',outer:active,pass});active=active&&pass;
+  }else if(['ifN','ifTemp','ifKey'].includes(b.op)){
    const reading=b.op==='ifN'?device.n:device.temperature;
    const pass=b.op==='ifKey'?device.key===b.value: b.compare==='lt'?reading<value:b.compare==='le'?reading<=value:b.compare==='gt'?reading>value:reading>=value;
    stack.push({kind:'if',outer:active,pass});active=active&&pass;
@@ -30,11 +47,18 @@ export function execute(project,device,event){
    const f=stack.at(-1);if(!f)throw Error('نهاية بلا شرط أو تكرار');
    if(f.kind==='loop'&&active&&++f.index<=f.max){i=f.start;continue;}stack.pop();active=f.outer;
   }else if(active){
+   if(b.op==='assign'){
+    if(!validName(b.name))throw Error('أدخل اسم متغير صالحًا');
+    const n=numberValue(b.value,lookup);
+    if(b.name==='N')device.n=n;
+    else{device.variables??=new Map();device.variables.set(b.name,n);}
+   }
    if(b.op==='set')device.n=value;
    if(b.op==='add')device.n+=value;
    let screen=null;
    if(b.op==='text')screen={text:String(b.value||'').slice(0,100)};
    if(b.op==='icon'&&Object.hasOwn(icons,b.value))screen={icon:b.value};
+   if(b.op==='showExpression')screen={text:String(numberValue(b.value,lookup))};
    if(b.op==='number')screen={text:String(device.n)};
    if(b.op==='square'){const f=stack.findLast(f=>f.kind==='loop');if(!f)throw Error('ضع مربع العداد داخل التكرار');screen={text:String(f.index*f.index)};}
    if(screen){device.screen=screen;frames.push(screen);}
@@ -47,6 +71,32 @@ export function grade(project,id){
  try{
  if(project?.mode==='python')project=compilePython(project.python);
  const d=board(),run=e=>execute(project,d,e),last=()=>d.screen||{},start=run('start');let checks=[];
+ if(id==='shake-face'){
+  checks.push([start.at(-1)?.icon==='happy','الوجه عند البدء'],[run('shake').at(-1)?.icon==='confused','تغير الوجه عند الاهتزاز']);
+ }
+ if(id==='decrement-button'){
+  checks.push([d.n===5,'بدء العداد من خمسة']);
+  for(const expected of [4,3,2])checks.push([run('B').at(-1)?.text===String(expected)&&d.n===expected,'الإنقاص إلى '+expected]);
+ }
+ if(id==='button-messages'||id==='three-button-display'){
+  for(const [event,value] of [['A','Left'],['B','Right'],['AB',id==='button-messages'?'A+B':'happy']]){
+   const frame=run(event).at(-1);
+   checks.push([value==='happy'?frame?.icon===value:frame?.text===value,'الاستجابة للزر '+event]);
+  }
+ }
+ if(id==='arithmetic-order'){
+  const expressions=project.scripts.start.filter(b=>b.op==='showExpression');
+  checks=[[expressions.length===3&&expressions.every(b=>/[+*/-]/.test(b.value)),'إدخال العمليات الثلاث'],[start.map(f=>f.text).join('|')==='29|120|6.25','النواتج وترتيبها']];
+ }
+ if(id==='lift-capacity'){
+  const vars=d.variables??new Map();
+  checks.push([['capacity','a','b','c'].every((name,i)=>vars.get(name)===[200,60,75,65][i]),'تهيئة السعة والأوزان']);
+  for(const [cap,a,b,c] of [[200,60,75,65],[200,60,75,66],[210,59,75,66],[180,75,75,65]]){
+   const sim=board();execute(project,sim,'start');sim.variables=new Map([['capacity',cap],['a',a],['b',b],['c',c]]);
+   const frames=execute(project,sim,'A');
+   checks.push([sim.variables.get('total')===a+b+c&&frames.length===1&&frames[0].text===(a+b+c<=cap?'OK':'OVER'),'تجربة مجموع '+(a+b+c)+' وسعة '+cap]);
+  }
+ }
  if(id==='number-sign'){
   checks.push([d.n===12,'القيمة الابتدائية']);
   for(const n of [-10,0,12]){d.n=n;const frames=run('A');checks.push([frames.length===1&&frames[0].text===(n<0?'negative number':n>0?'positive number':'zero'),'الناتج عند N = '+n]);}
