@@ -1020,6 +1020,16 @@
       "program": "notebook",
       "task": "page-content-kinds",
       "page": 271
+    },
+    {
+      "program": "notebook",
+      "task": "meaningful-variable-names",
+      "page": 152
+    },
+    {
+      "program": "notebook",
+      "task": "age-algorithm-steps",
+      "page": 152
     }
   ]
 }

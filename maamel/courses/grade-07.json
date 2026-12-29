@@ -840,6 +840,11 @@
       "program": "notebook",
       "task": "mail-merge-recipients",
       "page": 76
+    },
+    {
+      "program": "python",
+      "task": "math-expressions",
+      "page": 150
     }
   ]
 }

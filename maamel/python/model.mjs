@@ -93,6 +93,7 @@ export const tasks=[
  ['sum-through','مجموع الأعداد حتى حد معين',152,'اقرأ عددًا صحيحًا موجبًا واحسب مجموع الأعداد من واحد إلى ذلك العدد ثم اطبع الناتج.'],
  ['turtle-rectangle','رسم مستطيل بالسلحفاة',155,'أنشئ سلحفاة وارسم مستطيلًا مغلقًا له طول وعرض مختلفان. استخدم أوامر الحركة والدوران ثم شغّل الرسم.'],
  ['turtle-free','رسم هندسي من اختيارك',160,'أنشئ شكلًا خاصًا بك يجمع الحركة والدوران. اجعل الرسم يتضمن خطين على الأقل في اتجاهين مختلفين.'],
+ ['math-expressions','من التعبير الرياضي إلى بايثون',150,'اقرأ نصف القطر R ثم x باستخدام input. اكتب التعبيرات الثلاثة من تدريب 2 في ص150 واطبع نتائجها بالترتيب في ثلاثة أسطر. استخدم math.pi أو 3.14159، وانتبه إلى الأسس والمقامات.'],
  ['arithmetic-trace','تتبّع قيم المتغيرات الخمسة',150,'ابدأ بقيمتي a=15 وb=5. اكتب العمليات الثلاث في تدريب 1 ص150 لتحسب c ثم d ثم e. اطبع e واختبر أثر تغيير القيم الابتدائية.'],
  ['math-mark','متغير درجة الرياضيات',139,'ضع درجة تدريبية في myGrade ثم اطبع قيمتها.'],
  ['day-weather','اليوم ودرجة الحرارة',145,'اقرأ اليوم ودرجة الحرارة باستخدام input ثم اطبعهما في رسالة توضح اليوم ودرجة الحرارة.'],
@@ -117,6 +118,20 @@ export function grade(s,id){
    checks.push(['index','index-negative','set-index'].every(op=>run.trace.has(op)));
    return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'راجع المخرجات بالتتابع، وراقب أثر الإسناد في الفهرس التالي.'};
   }catch{return {score:0,feedback:'تحقق من تعريف قائمة الألوان وصحة الفهارس.'};}
+ }
+ if(id==='math-expressions'){
+  const correct=[true,true,true];
+  for(const [radius,x] of [[2,3],[5,2],[4,8]]){
+   try{
+    const run=replay(s?.source,[radius,x]);
+    const expected=[Math.PI*radius**2,20/(7-x),(5*x**3+7*x**2+8)/(8*x-6)];
+    expected.forEach((value,i)=>{
+     const row=run.lines[i];
+     correct[i]&&=run.consumed===2&&row?.length===1&&typeof row[0]==='number'&&Math.abs(row[0]-value)<0.0001;
+    });
+   }catch{return {score:0,feedback:'تحقق من المدخلين والأقواس ثم شغّل المقطع.'};}
+  }
+  return {score:Math.round(100*correct.filter(Boolean).length/3),feedback:correct.map((ok,i)=>(i+1)+(ok?' ✓':' ✗')).join('، ')};
  }
  if(id==='arithmetic-trace'){
   try{
