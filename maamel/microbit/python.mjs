@@ -37,6 +37,8 @@ export function compilePython(source){
   else if(/^basic\.show_number\(i\s*(?:\*\s*i|\*\*\s*2)\)$/.test(text))b={op:'square'};
   else if((m=/^basic\.show_string\(str\(([A-Za-z_]\w*)\)\)$/.exec(text)))b={op:'showVariable',value:m[1]};
   else if((m=/^basic\.show_number\((.+)\)$/.exec(text)))b={op:'showExpression',value:m[1]};
+  else if((m=/^([A-Za-z_]\w*)\s*=\s*game\.create_sprite\(([^,]+),\s*(.+)\)$/.exec(text)))b={op:'spriteCreate',name:m[1],value:m[2]+','+m[3]};
+  else if((m=/^([A-Za-z_]\w*)\.move\((.+)\)$/.exec(text)))b={op:'spriteMove',name:m[1],value:m[2]};
   else if((m=/^([A-Za-z_]\w*)\s*=\s*(.+)$/.exec(text)))b={op:'assign',name:m[1],value:m[2]};
   else if((m=/^if (.+?)\s*:$/.exec(text))){b={op:'ifExpression',value:m[1]};open.push('if');}
   else fail(line,'هذه التعليمة غير مدعومة في محرر اللوحة');

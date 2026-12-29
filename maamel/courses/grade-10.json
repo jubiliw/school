@@ -1073,6 +1073,16 @@
       "program": "review",
       "task": "python-reserved",
       "page": 422
+    },
+    {
+      "program": "microbit",
+      "task": "led-move-right",
+      "page": 436
+    },
+    {
+      "program": "microbit",
+      "task": "exam-category",
+      "page": 450
     }
   ]
 }

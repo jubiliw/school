@@ -8,6 +8,8 @@ function expressionValue(value,lookup){
  return {'<':a<b,'>':a>b,'==':a===b,'!=':a!==b,'<=':a<=b,'>=':a>=b}[parts[2]];
 }
 export const tasks=[
+ ['led-move-right',436,'تحريك نقطة على شبكة LED','أنشئ الكائن player في الوسط عند (2،2). حرّكه خانة واحدة يمينًا في كل مرة تضغط فيها الزر B. جرّب الضغط ثلاث مرات ولاحظ الحد الأيمن للشاشة.'],
+ ['exam-category',450,'تصنيف درجة الاختبار','استخدم مدخل المحاكاة N لدرجة بين 0 و100. عند ضغط A اعرض ممتاز من 90، وجيد من 75، ومقبول من 50، وغير مجتاز لما دون ذلك. اختبر عند الحدود.'],
  ['boolean-display',449,'عرض نتائج المقارنة','أنشئ المتغير a من مقارنة 5 > 7 والمتغير b من 8 <= 8. احسب c من مقارنة a == b. اعرض المتغيرات الثلاثة بالترتيب كنصوص على اللوحة.'],
  ['lift-capacity',453,'حمولة ثلاثة ركاب','عيّن capacity وa وb وc عند البدء إلى 200 و60 و75 و65. عند ضغط A احسب المجموع في total. اعرض OK عندما يكون ضمن السعة، وOVER عند تجاوزها. اختبر عند الحد نفسه.'],
  ['arithmetic-order',436,'أولوية العمليات على اللوحة','اعرض نتائج التعبيرات الثلاثة في جدول ص436 بالتتابع عند بدء التشغيل. اكتب العمليات نفسها واستخدم الأقواس كما في الجدول.'],
@@ -53,6 +55,21 @@ export function execute(project,device,event){
    const f=stack.at(-1);if(!f)throw Error('نهاية بلا شرط أو تكرار');
    if(f.kind==='loop'&&active&&++f.index<=f.max){i=f.start;continue;}stack.pop();active=f.outer;
   }else if(active){
+   if(b.op==='spriteCreate'||b.op==='spriteMove'){
+    if(!validName(b.name))throw Error('أدخل اسمًا للكائن');
+    device.sprites??=new Map();
+    if(b.op==='spriteCreate'){
+     const coords=String(b.value).split(/[,،]/).map(v=>numberValue(v,lookup));
+     if(coords.length!==2||coords.some(n=>!Number.isInteger(n)||n<0||n>4))throw Error('أدخل إحداثيين صحيحين من 0 إلى 4');
+     device.sprites.set(b.name,coords);
+    }else{
+     const pos=device.sprites.get(b.name),n=numberValue(b.value,lookup);
+     if(!pos||!Number.isInteger(n))throw Error('أنشئ الكائن أولًا وأدخل عدد خطوات صحيحًا');
+     pos[0]=Math.max(0,Math.min(4,pos[0]+n));
+    }
+    device.screen={pixels:[...device.sprites.values()].map(([x,y])=>5*y+x)};
+    frames.push(device.screen);
+   }
    if(b.op==='assign'){
     if(!validName(b.name))throw Error('أدخل اسم متغير صالحًا');
     const n=expressionValue(b.value,lookup);
@@ -82,6 +99,19 @@ export function grade(project,id){
  try{
  if(project?.mode==='python')project=compilePython(project.python);
  const d=board(),run=e=>execute(project,d,e),last=()=>d.screen||{},start=run('start');let checks=[];
+ if(id==='led-move-right'){
+  checks.push([d.sprites?.get('player')?.join(',')==='2,2','نقطة البدء وسط الشاشة']);
+  for(const x of [3,4,4]){
+   const frames=run('B');
+   checks.push([frames.at(-1)?.pixels?.includes(10+x)&&d.sprites?.get('player')?.join(',')===x+',2','موضع النقطة بعد الضغط '+x]);
+  }
+ }
+ if(id==='exam-category'){
+  for(const n of [0,49,50,74,75,89,90,100]){
+   d.n=n;const frames=run('A'),expected=n>=90?'ممتاز':n>=75?'جيد':n>=50?'مقبول':'غير مجتاز';
+   checks.push([frames.length===1&&frames[0].text===expected,'التقدير عند '+n]);
+  }
+ }
  if(id==='boolean-display'){
   const values=d.variables;
   checks=[[values?.get('a')===false&&values?.get('b')===true&&values?.get('c')===false,'حفظ القيم المنطقية'],[start.map(f=>f.text).join('|')==='False|True|False','عرض النتائج بالترتيب']];
