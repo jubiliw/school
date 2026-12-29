@@ -505,6 +505,11 @@
       "program": "html",
       "task": "subject-list-format",
       "page": 211
+    },
+    {
+      "program": "html",
+      "task": "six-list-colors",
+      "page": 229
     }
   ]
 }

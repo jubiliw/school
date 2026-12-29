@@ -760,6 +760,21 @@
       "program": "review",
       "task": "print-and-read",
       "page": 138
+    },
+    {
+      "program": "python",
+      "task": "arithmetic-trace",
+      "page": 150
+    },
+    {
+      "program": "mail",
+      "task": "trip-inbox",
+      "page": 205
+    },
+    {
+      "program": "review",
+      "task": "mail-compose-actions",
+      "page": 204
     }
   ]
 }

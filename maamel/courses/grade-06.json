@@ -885,6 +885,31 @@
       "program": "review",
       "task": "table-command-purpose",
       "page": 226
+    },
+    {
+      "program": "review",
+      "task": "word-page-features",
+      "page": 242
+    },
+    {
+      "program": "review",
+      "task": "word-view-indent",
+      "page": 243
+    },
+    {
+      "program": "review",
+      "task": "word-layout-choices",
+      "page": 244
+    },
+    {
+      "program": "review",
+      "task": "sites-page-tools",
+      "page": 269
+    },
+    {
+      "program": "notebook",
+      "task": "website-and-page",
+      "page": 270
     }
   ]
 }

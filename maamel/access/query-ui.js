@@ -40,5 +40,9 @@ function showResult(type,spec){
   if(spec.subgroup&&subgroup!==row.subgroup){subgroup=row.subgroup;const cell=table.insertRow().insertCell();cell.colSpan=spec.fields.length;cell.textContent=subgroup;cell.style.paddingInlineStart="1.4rem";}
   const tr=table.insertRow();for(const v of row.values){const td=tr.insertCell();td.textContent=v;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
  }
- host.append(table);msg('عدد السجلات: '+rows.length);
+ host.append(table);
+ if(type==='reports'){
+  const print=document.createElement('button');print.textContent='طباعة التقرير';print.onclick=()=>window.print();host.insertBefore(print,table);
+ }
+ msg('عدد السجلات: '+rows.length);
 }

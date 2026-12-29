@@ -978,6 +978,16 @@
       "program": "review",
       "task": "access-query-results",
       "page": 83
+    },
+    {
+      "program": "review",
+      "task": "report-output",
+      "page": 92
+    },
+    {
+      "program": "review",
+      "task": "report-design-terms",
+      "page": 93
     }
   ]
 }

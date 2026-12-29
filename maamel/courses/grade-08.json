@@ -1036,6 +1036,21 @@
       "program": "review",
       "task": "network-service-roles",
       "page": 281
+    },
+    {
+      "program": "review",
+      "task": "digital-use-principles",
+      "page": 292
+    },
+    {
+      "program": "review",
+      "task": "digital-materials",
+      "page": 293
+    },
+    {
+      "program": "notebook",
+      "task": "private-data-blog",
+      "page": 295
     }
   ]
 }

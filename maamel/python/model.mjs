@@ -91,6 +91,7 @@ export const tasks=[
  ['sum-through','مجموع الأعداد حتى حد معين',152,'اقرأ عددًا صحيحًا موجبًا واحسب مجموع الأعداد من واحد إلى ذلك العدد ثم اطبع الناتج.'],
  ['turtle-rectangle','رسم مستطيل بالسلحفاة',155,'أنشئ سلحفاة وارسم مستطيلًا مغلقًا له طول وعرض مختلفان. استخدم أوامر الحركة والدوران ثم شغّل الرسم.'],
  ['turtle-free','رسم هندسي من اختيارك',160,'أنشئ شكلًا خاصًا بك يجمع الحركة والدوران. اجعل الرسم يتضمن خطين على الأقل في اتجاهين مختلفين.'],
+ ['arithmetic-trace','تتبّع قيم المتغيرات الخمسة',150,'ابدأ بقيمتي a=15 وb=5. اكتب العمليات الثلاث في تدريب 1 ص150 لتحسب c ثم d ثم e. اطبع e واختبر أثر تغيير القيم الابتدائية.'],
  ['math-mark','متغير درجة الرياضيات',139,'ضع درجة تدريبية في myGrade ثم اطبع قيمتها.'],
  ['day-weather','اليوم ودرجة الحرارة',145,'اقرأ اليوم ودرجة الحرارة باستخدام input ثم اطبعهما في رسالة توضح اليوم ودرجة الحرارة.'],
  ['triathlon-average','متوسط نقاط السباق الثلاثي',148,'اقرأ اسم الرياضي ورقمه ثم نتائج السباحة والدراجات والجري كأعداد عشرية. اطبع اسم الرياضي ومتوسط النتائج الثلاث.'],
@@ -106,6 +107,14 @@ export const tasks=[
 export const initial=task=>({name:'main.py',source:'',stdin:'',...seedText(task)});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(id==='arithmetic-trace'){
+  try{
+   const run=replay(s.source,[]);
+   const expected={a:15,b:5,c:5,d:5,e:20};
+   const matched=Object.entries(expected).filter(([key,value])=>run.vars.get(key)===value).length;
+   return {score:Math.round(100*(matched+Number(run.lines.at(-1)?.[0]===20))/6),feedback:'تُفحص قيم المتغيرات الخمسة والنتيجة المطبوعة.'};
+  }catch{return {score:0,feedback:'راجع ترتيب الإسناد والأقواس ثم شغّل المقطع.'};}
+ }
  if(id==='trace-print-loops'){
   try{
    const run=replay(s?.source,[]),values=run.lines.map(row=>row.length===1?row[0]:null);

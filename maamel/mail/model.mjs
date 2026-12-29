@@ -2,6 +2,7 @@ import {verifyAttachment} from '../diagram/pdf.mjs';
 import {grade as gradeDiagram} from '../diagram/model.mjs';
 export const accounts=['student','team1','team2','team3','team4','teacher'].map(k=>k+'@class.test');
 export const tasks=[
+ {id:'trip-inbox',page:205,title:'معالجة البريد بعد العودة من رحلة',instructions:'افتح صندوق بريد الطالب. رد على منسق مسابقة الروبوت، وانقل الرسالة المزعجة إلى مجلد البريد غير المرغوب فيه، ثم اقترح موعدًا للتمرين باستخدام الرد على الكل في محادثة الفريق.'},
  {id:'environment-invite',title:'دعوة لمشاهدة الملصق البيئي',page:228,instructions:'اعمل ضمن فريق التواصل الإلكتروني. اكتب دعوة تذكر موضوع ملصق فريقك ووقت عرضه أو مكانه. أرسلها إلى أحد زملائك داخل بريد المعمل. يناقش الصف بعد العرض الفرق بين التواصل الإلكتروني والورقي.'},
  {id:'send-analysis',title:'إرسال مخطط تحليل التطبيق',page:109,instructions:'أرفق ملف PDF الذي صدّرته من معمل المخططات وأرسل الرسالة إلى teacher@class.test في بريد التدريب.'},
  {id:'places-album',title:'ألبوم الأماكن المفضلة',page:206,instructions:'أدرج ثلاث صور لأماكنك المفضلة مع شرح. أرسل داخل المعمل إلى team1 مع نسخة إلى بقية الزملاء ونسخة مخفية للمعلم، بعنوان الأماكن المفضلة.'},
@@ -9,7 +10,18 @@ export const tasks=[
  {id:'robot-dates',title:'مواعيد عرض مشروع الروبوت',page:217,instructions:'أضف جهات اتصال تجريبية وصنّفها في قائمتي العائلة والأصدقاء، ونظّم أربعة أيام في التقويم. أنشئ مجلد المشروع واحفظ فيه رسالة واردة. أرسل إعلان المواعيد إلى القائمتين بنسخة مخفية.'}
 ];
 export const draft=()=>({to:'',cc:'',bcc:'',subject:'',body:'',photos:[]});
-export const initial=()=>({account:accounts[0],mail:[],contacts:{},events:{},folders:{},drafts:{}});
+export function initial(task){
+ const state={account:accounts[0],mail:[],contacts:{},events:{},folders:{},drafts:{}};
+ if((task?.id||task)==='trip-inbox'){
+  const samples=[
+   ['robot-entry',accounts[5],[],'مسابقة الروبوت','هل ترغب في المشاركة في مسابقة المدرسة؟'],
+   ['unwanted',accounts[3],[],'إعلان غير مرغوب فيه','إعلان تدريبي متكرر.'],
+   ['practice-time',accounts[1],[accounts[2]],'موعد تدريب الفريق','ما الموعد الذي تقترحه للتدريب القادم؟']
+  ];
+  state.mail=samples.map(([id,from,cc,subject,body])=>({id,from,cc,subject,body,to:[accounts[0]],owner:accounts[0],folder:'الوارد',photos:[]}));
+ }
+ return state;
+}
 export const addresses=value=>[...new Set(String(value||'').toLowerCase().split(/[;,،\s]+/).filter(Boolean))];
 export const contactLists=['العائلة','الأصدقاء'];
 export function includeList(d,contacts,list){
@@ -26,6 +38,11 @@ export function deliver(s,d,id){
 }
 export function grade(s,id){
  const owner=accounts[0],mail=Array.isArray(s?.mail)?s.mail:[],sent=mail.filter(m=>m.owner===owner&&m.from===owner&&Array.isArray(m.bcc));
+ if((id?.id||id)==='trip-inbox'){
+  const replied=(parent,recipients)=>sent.some(m=>m.parent===parent&&m.body?.trim()&&recipients.every(a=>m.to?.includes(a)&&mail.some(copy=>copy.id===m.id&&copy.owner===a)));
+  const checks=[replied('robot-entry',[accounts[5]]),mail.some(m=>m.owner===owner&&m.id==='unwanted'&&m.folder==='البريد غير المرغوب فيه'),replied('practice-time',[accounts[1],accounts[2]])];
+  return {score:Math.round(checks.filter(Boolean).length*100/3),feedback:'راجع وصول رد المسابقة ورد الفريق إلى المستلمين ونقل الإعلان إلى البريد غير المرغوب فيه.'};
+ }
  if((id?.id||id)==='environment-invite'){
   const scores=sent.map(m=>{
    const recipients=[...(m.to||[]),...(m.cc||[]),...(m.bcc||[])];

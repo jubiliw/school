@@ -17,8 +17,8 @@ export function mount(host,input,onChange){
   btn(nav,'بريد جديد',()=>{if(s.drafts[s.account]){view='إنشاء';draw();}else compose(draft());});
   const panes=el(root,'div');panes.className='panes';const side=el(panes,'aside'),main=el(panes,'main'),status=el(root,'output');status.setAttribute('role','status');
   const who=s.account,folders=s.folders[who]||=[],contacts=s.contacts[who]||[],events=s.events[who]||[];
-  for(const f of ['الوارد','المرسلة',...folders])btn(side,f,()=>{folder=f;active=null;view='البريد';query='';draw();});
-  const folderName=field(side,'اسم المجلد الجديد','');btn(side,'إنشاء مجلد',()=>{const n=folderName.value.trim();if(n&&!['الوارد','المرسلة',...folders].includes(n))redraw(()=>{(s.folders[who]??=[]).push(n);});});
+  for(const f of ['الوارد','المرسلة','البريد غير المرغوب فيه',...folders])btn(side,f,()=>{folder=f;active=null;view='البريد';query='';draw();});
+  const folderName=field(side,'اسم المجلد الجديد','');btn(side,'إنشاء مجلد',()=>{const n=folderName.value.trim();if(n&&!['الوارد','المرسلة','البريد غير المرغوب فيه',...folders].includes(n))redraw(()=>{(s.folders[who]??=[]).push(n);});});
   if(view==='الأشخاص'){
    const name=field(main,'اسم جهة الاتصال',''),addr=select(main,'العنوان',accounts.filter(a=>a!==who),accounts.find(a=>a!==who),()=>{});
    const group=select(main,'قائمة جهات الاتصال',['بلا قائمة',...contactLists],'بلا قائمة',()=>{});
@@ -57,7 +57,7 @@ export function mount(host,input,onChange){
   btn(main,'رد على الكل',()=>compose({...draft(),parent:m.id,to:[...new Set([m.from,...m.to,...m.cc])].filter(a=>a!==who).join(', '),subject:'رد: '+m.subject}));
   btn(main,'إعادة توجيه',()=>compose({...draft(),parent:m.id,subject:'إعادة توجيه: '+m.subject,body:m.body,photos:structuredClone(m.photos)}));
   btn(main,'علامة للمتابعة',()=>redraw(()=>m.flag=!m.flag));btn(main,'حذف الرسالة',()=>redraw(()=>s.mail=s.mail.filter(x=>x!==m)));
-  select(main,'نقل إلى',[folder,...['الوارد','المرسلة',...folders].filter(f=>f!==folder)],folder,v=>redraw(()=>{m.folder=v;active=null;}));
+  select(main,'نقل إلى',[folder,...['الوارد','المرسلة','البريد غير المرغوب فيه',...folders].filter(f=>f!==folder)],folder,v=>redraw(()=>{m.folder=v;active=null;}));
  }
  draw();
 }

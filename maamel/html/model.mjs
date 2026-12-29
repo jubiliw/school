@@ -2,6 +2,7 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'six-list-colors',page:229,title:'ستة ألوان بقواعد CSS داخلية',instructions:'أضف معرّفًا مختلفًا لكل عنصر في القائمة. اكتب في style قاعدة لكل معرّف تحدد لون النص بخانة سداسية من 3 أو 6 أرقام. اختر ستة ألوان مختلفة وعاين النتيجة.'},
  {id:'subject-list-format',page:211,title:'تنسيق عناصر قائمة المواد',instructions:'افتح القائمة في محرر HTML. ضع اسم الرياضيات داخل وسم التغميق، واللغة العربية داخل وسم الإمالة، والتاريخ داخل وسم التسطير. اعرض النتيجة ثم احفظ.'},
  {id:'greeting-button',page:279,title:'تغيير التحية من زر',instructions:'ضع فقرة بمعرّف p_id ونص أولي، ثم أنشئ زرًا يستدعي دالة تغيّر نص الفقرة إلى «صباح الخير».'},
  {id:'time-greeting',page:282,title:'تحية تتغير بحسب الساعة',instructions:'اربط ملف JavaScript خارجيًا. اقرأ الساعة من Date واعرض تحية مختلفة للصباح وبعد الظهر والمساء في عنصر بمعرّف greeting.'},
@@ -41,7 +42,7 @@ export const tasks=[
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
 export function initial(task){
- const sections={'subject-list-format':'<h1>المواد الدراسية</h1><ul><li>الرياضيات</li><li>اللغة العربية</li><li>التاريخ</li></ul>','responsive-section':'<div class="paragraph_2"><p>الفصل الأول</p><p>الفصل الثاني</p></div>','responsive-thumbnail':'<img src="picture.png" alt="صورة المشروع">'};
+ const sections={'six-list-colors':'<ul>'+['واحد','اثنان','ثلاثة','أربعة','خمسة','ستة'].map(n=>'<li>'+n+'</li>').join('')+'</ul>','subject-list-format':'<h1>المواد الدراسية</h1><ul><li>الرياضيات</li><li>اللغة العربية</li><li>التاريخ</li></ul>','responsive-section':'<div class="paragraph_2"><p>الفصل الأول</p><p>الفصل الثاني</p></div>','responsive-thumbnail':'<img src="picture.png" alt="صورة المشروع">'};
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
@@ -87,7 +88,7 @@ async function tableRows(source){
 }
 export async function grade(state,id){
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
- if(id==='subject-list-format'&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'نسّق عناصر قائمة المواد في المحرر']]);
+ if(['six-list-colors','subject-list-format'].includes(id)&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'نسّق عناصر قائمة المواد في المحرر']]);
  if((id==='responsive-section'||id==='responsive-thumbnail')&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'أضف قواعد التنسيق إلى صفحة التدريب']]);
  const files={...state.pages,[state.name]:state.source};
  const current=/\.(?:css|js)$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
@@ -159,6 +160,25 @@ export async function grade(state,id){
  }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>resolveFile(current||'',l.href)).filter(k=>/\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
+ if(id==='six-list-colors'){
+  const palette=new Map();
+  const rules=tags.style.map(tag=>tag.text).join('\n').replace(/\/\*[\s\S]*?\*\//g,'');
+  for(const rule of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+   for(const declaration of rule[2].split(';')){
+    const color=declaration.trim().match(/^color\s*:\s*#([a-f\d]{3}|[a-f\d]{6})$/i);
+    if(!color)continue;
+    let value=color[1].toLowerCase();if(value.length===3)value=[...value].map(c=>c+c).join('');
+    for(const selector of rule[1].split(','))palette.set(selector.trim(),value);
+   }
+  }
+  const items=tags['ul li'],seen=new Set();
+  return result(['واحد','اثنان','ثلاثة','أربعة','خمسة','ستة'].map((word,i)=>{
+   const item=items[i],color=item?.id&&palette.get('#'+item.id);
+   const ok=item?.text.trim()===word&&color&&!seen.has(color)&&tags['[id]'].filter(e=>e.id===item.id).length===1;
+   if(ok)seen.add(color);
+   return [ok,'قاعدة لون مستقل للعنصر '+word];
+  }));
+ }
  if(id==='verify-school-news'){
   const local=tags.img.some(img=>{const path=resolveFile(current||'',img.src);return /^images\//i.test(path)&&Object.hasOwn(state.assets||{},path);});
   const readings=(state.imageReadings||[]).filter(r=>r.page===current&&r.width>=300&&r.width<=500&&r.images?.length&&r.images.every(img=>img.width>0&&img.width<=r.width));
