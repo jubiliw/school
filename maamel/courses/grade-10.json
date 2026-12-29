@@ -958,6 +958,51 @@
       "program": "gimp",
       "task": "museum-perspective",
       "page": 252
+    },
+    {
+      "program": "notebook",
+      "task": "layout-brief",
+      "page": 296
+    },
+    {
+      "program": "notebook",
+      "task": "order-form-design",
+      "page": 316
+    },
+    {
+      "program": "notebook",
+      "task": "client-survey-design",
+      "page": 325
+    },
+    {
+      "program": "review",
+      "task": "report-sections",
+      "page": 331
+    },
+    {
+      "program": "review",
+      "task": "network-categories",
+      "page": 347
+    },
+    {
+      "program": "notebook",
+      "task": "dsl-generations",
+      "page": 348
+    },
+    {
+      "program": "notebook",
+      "task": "ring-star-compare",
+      "page": 349
+    },
+    {
+      "program": "notebook",
+      "task": "personal-data-purpose",
+      "page": 361
+    },
+    {
+      "program": "microbit",
+      "task": "number-sign",
+      "page": 450
     }
   ]
 }

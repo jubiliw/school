@@ -29,6 +29,7 @@ export function compilePython(source){
   else if((m=/^basic\.show_icon\(IconNames\.(\w+)\)$/.exec(text))&&Object.hasOwn(icons,m[1].toLowerCase()))b={op:'icon',value:m[1].toLowerCase()};
   else if(text==='basic.show_number(N)')b={op:'number'};
   else if((m=/^N\s*(=|\+=|-=)\s*(-?\d+)$/.exec(text)))b={op:m[1]==='='?'set':'add',value:Number(m[2])*(m[1]==='-='?-1:1)};
+  else if((m=/^if N\s*(>=|<=|<|>)\s*(-?\d+)\s*:$/.exec(text))){b={op:'ifN',compare:{'>=':'ge','<=':'le','>':'gt','<':'lt'}[m[1]],value:Number(m[2])};open.push('if');}
   else if((m=/^if input\.button_is_pressed\(Button\.(A|B|A_B)\):$/.exec(text))){b={op:'ifKey',value:buttons[m[1]]};open.push('if');}
   else if((m=/^if input\.temperature\(\)\s*(>=|<=|<|>)\s*(-?\d+):$/.exec(text))){b={op:'ifTemp',compare:{'>=':'ge','<=':'le','>':'gt','<':'lt'}[m[1]],value:Number(m[2])};open.push('if');}
   else if(/^for i in range\(1,\s*N\s*\+\s*1\):$/.test(text)){b={op:'loop'};open.push('loop');}

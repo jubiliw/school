@@ -1,6 +1,7 @@
 import {compilePython} from './python.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ ['number-sign',450,'اختبار إشارة عدد','عيّن N إلى 12 عند البدء. عند ضغط A اختبر إشارة N واعرض positive number للقيمة الموجبة وnegative number للسالبة وzero للصفر. جرّب القيم الثلاث.'],
  ['welcome',422,'رسالة الترحيب والقلب','اعرض Hello KSA عند بدء التشغيل، ثم أظهر أيقونة القلب.'],
  ['duck',439,'صوت البطة','أظهر البطة باستمرار، وعند الضغط على B اعرض Quack.'],
  ['button-face',451,'مشاعر اللوحة','اعرض الوجه السعيد أثناء الضغط على A والوجه الحائر عند تركه.'],
@@ -17,8 +18,9 @@ export function execute(project,device,event){
   if(++steps>4000)throw Error('تجاوز البرنامج حد التكرار');
   const b=script[i];if(!b)continue;
   const value=Number(b.value)||0;
-  if(b.op==='ifTemp'||b.op==='ifKey'){
-   const pass=b.op==='ifKey'?device.key===b.value: b.compare==='lt'?device.temperature<value:b.compare==='le'?device.temperature<=value:b.compare==='gt'?device.temperature>value:device.temperature>=value;
+  if(['ifN','ifTemp','ifKey'].includes(b.op)){
+   const reading=b.op==='ifN'?device.n:device.temperature;
+   const pass=b.op==='ifKey'?device.key===b.value: b.compare==='lt'?reading<value:b.compare==='le'?reading<=value:b.compare==='gt'?reading>value:reading>=value;
    stack.push({kind:'if',outer:active,pass});active=active&&pass;
   }else if(b.op==='else'){
    const f=stack.at(-1);if(f?.kind!=='if'||f.other)throw Error('راجع موضع وإلا');f.other=true;active=f.outer&&!f.pass;
@@ -45,6 +47,10 @@ export function grade(project,id){
  try{
  if(project?.mode==='python')project=compilePython(project.python);
  const d=board(),run=e=>execute(project,d,e),last=()=>d.screen||{},start=run('start');let checks=[];
+ if(id==='number-sign'){
+  checks.push([d.n===12,'القيمة الابتدائية']);
+  for(const n of [-10,0,12]){d.n=n;const frames=run('A');checks.push([frames.length===1&&frames[0].text===(n<0?'negative number':n>0?'positive number':'zero'),'الناتج عند N = '+n]);}
+ }
  if(id==='welcome'){const i=start.findIndex(f=>f.text==='Hello KSA');checks=[[i>=0,'رسالة الترحيب'],[i>=0&&start.slice(i+1).some(f=>f.icon==='heart'),'القلب بعد الترحيب']];}
  if(id==='duck'){run('tick');checks.push([last().icon==='duck','عرض البطة']);d.key='B';checks.push([run('B').some(f=>f.text==='Quack')||run('tick').some(f=>f.text==='Quack'),'رسالة الزر B']);}
  if(id==='button-face'){for(const key of ['','A','']){d.key=key;run('tick');checks.push([last().icon===(key?'happy':'confused'),key?'عند الضغط':'عند ترك الزر']);}}

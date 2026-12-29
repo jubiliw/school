@@ -1113,6 +1113,11 @@
       "program": "review",
       "task": "custom-show-choices",
       "page": 365
+    },
+    {
+      "program": "review",
+      "task": "computer-symptoms",
+      "page": 289
     }
   ]
 }
