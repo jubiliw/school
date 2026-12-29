@@ -853,6 +853,16 @@
       "program": "notebook",
       "task": "os-device-control",
       "page": 44
+    },
+    {
+      "program": "review",
+      "task": "network-protocol-roles",
+      "page": 53
+    },
+    {
+      "program": "review",
+      "task": "protocol-stack",
+      "page": 56
     }
   ]
 }

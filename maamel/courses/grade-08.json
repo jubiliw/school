@@ -1026,6 +1026,16 @@
       "program": "python",
       "task": "trace-print-loops",
       "page": 151
+    },
+    {
+      "program": "review",
+      "task": "operator-precedence",
+      "page": 244
+    },
+    {
+      "program": "review",
+      "task": "network-service-roles",
+      "page": 281
     }
   ]
 }

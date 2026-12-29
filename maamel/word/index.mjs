@@ -50,12 +50,13 @@ function writeDoc(doc,ps){
 }
 function renderTable(model){
  const table=el('table',null,'word-table');table.dataset.border=model.border||'solid';table.dataset.theme=model.theme||'';
+ if(model.fit==='window'){table.dataset.fit='window';table.style.tableLayout='fixed';table.style.width='100%';}
  if(model.fit==='contents'){table.dataset.fit='contents';table.style.tableLayout='auto';table.style.width='auto';table.style.maxWidth='100%';}
  for(const row of model.rows){const tr=table.insertRow();for(const cell of row){const td=tr.insertCell();td.colSpan=cell.span||1;if(['top','middle','bottom'].includes(cell.vertical))td.style.verticalAlign=cell.vertical;if(cell.rotate)td.style.writingMode='vertical-rl';td.style.backgroundColor=safeColor(cell.fill);writeDoc(td,cell.blocks);}}
  return table;
 }
 function readTable(table){
- return {type:'table',...(table.dataset.fit==='contents'?{fit:'contents'}:{}),border:table.dataset.border||'solid',theme:table.dataset.theme||'',rows:Array.from(table.rows,row=>Array.from(row.cells,td=>({span:td.colSpan,...(td.style.verticalAlign?{vertical:td.style.verticalAlign}:{}),...(td.style.writingMode==='vertical-rl'?{rotate:true}:{}),fill:safeColor(td.style.backgroundColor),blocks:readDoc(td)})))};
+ return {type:'table',...(['window','contents'].includes(table.dataset.fit)?{fit:table.dataset.fit}:{}),border:table.dataset.border||'solid',theme:table.dataset.theme||'',rows:Array.from(table.rows,row=>Array.from(row.cells,td=>({span:td.colSpan,...(td.style.verticalAlign?{vertical:td.style.verticalAlign}:{}),...(td.style.writingMode==='vertical-rl'?{rotate:true}:{}),fill:safeColor(td.style.backgroundColor),blocks:readDoc(td)})))};
 }
 function readDoc(doc){
  const ps=[];let p;
@@ -224,7 +225,7 @@ export function mount(host,input,onChange,task,drive){
  function editTable(op,value){
   const td=activeCell();if(!td){ui.notify('ضع المؤشر داخل خلية من الجدول.');return;}
   const table=td.closest('table'),model=readTable(table),row=td.parentElement.rowIndex,col=td.cellIndex;
-  try{if(op==='fit')model.fit='contents';
+  try{if(op==='fit')model.fit=value;
    else if(op==='alignRow'){for(const cell of model.rows[row]){cell.vertical=value;for(const p of cell.blocks)p.align='center';}}
    else if(op==='rotate')model.rows[row][col].rotate=!model.rows[row][col].rotate;
    else if(op==='border')model.border=value;else if(op==='theme')model.theme=value;else if(op==='shadeRow')model.rows[row].forEach(cell=>{cell.fill=value;});else if(op==='fill')model.rows[row][col].fill=value;else changeTable(model,row,col,op);}
@@ -234,7 +235,7 @@ export function mount(host,input,onChange,task,drive){
  }
  function tableTools(){ui.ribbon.append(group('جدول',button('إدراج جدول',insertTable),button('صف أعلى',()=>editTable('rowBefore')),button('حذف صف',()=>editTable('deleteRow')),button('حذف عمود',()=>editTable('deleteColumn')),button('صف أسفل',()=>editTable('row')),button('عمود قبل الخلية',()=>editTable('columnBefore')),button('عمود بعد الخلية',()=>editTable('column'))),
   group('خلايا',button('دمج مع الخلية التالية',()=>editTable('merge')),button('تقسيم الخلية المدمجة',()=>editTable('split'))),
-  group('تخطيط الجدول',button('احتواء تلقائي للمحتويات',()=>editTable('fit')),select('توسيط نص الصف', [['','اختر المحاذاة'],['top','أعلى الوسط'],['middle','وسط'],['bottom','أسفل الوسط']],v=>editTable('alignRow',v)),button('تغيير اتجاه نص الخلية',()=>editTable('rotate'))),
+  group('تخطيط الجدول',button('احتواء تلقائي للمحتويات',()=>editTable('fit','contents')),button('احتواء تلقائي للنافذة',()=>editTable('fit','window')),select('توسيط نص الصف', [['','اختر المحاذاة'],['top','أعلى الوسط'],['middle','وسط'],['bottom','أسفل الوسط']],v=>editTable('alignRow',v)),button('تغيير اتجاه نص الخلية',()=>editTable('rotate'))),
   group('تنسيق الجدول',select('نمط الجدول',[['','بسيط'],['green','صفوف خضراء'],['blue','صفوف زرقاء']],v=>editTable('theme',v)),color('تظليل الصف',v=>editTable('shadeRow',v),'#d6eabf'),select('حدود الجدول',[['solid','حدود متصلة'],['dashed','حدود متقطعة'],['none','بلا حدود'],['outside','حدود خارجية']],v=>editTable('border',v)),color('تظليل الخلية',v=>editTable('fill',v),'#fff1ac')));}
  function underlineOptions(){
   restore();const range=savedRange?.cloneRange();

@@ -750,6 +750,16 @@
       "program": "sheets",
       "task": "copy-founding-dates",
       "page": 103
+    },
+    {
+      "program": "review",
+      "task": "function-arguments",
+      "page": 114
+    },
+    {
+      "program": "review",
+      "task": "print-and-read",
+      "page": 138
     }
   ]
 }

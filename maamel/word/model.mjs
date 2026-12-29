@@ -10,6 +10,7 @@ import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 import {practiceGrade} from './practice-panel.mjs';
 export const tasks=[...fourthTasks,
+ {id:'belonging-table',page:216,title:'جدول أنواع الانتماء',instructions:'أنشئ جدولًا من عمودين وأربعة صفوف. سمّ العمودين نوع الانتماء والوصف، ثم خصص صفًا لكل من الانتماء الأسري والمدرسي والوطني. اكتب وصفًا لكل نوع من بحثك بإشراف المعلم. يراجع المعلم دقة الأوصاف.'},
  {id:'ai-document-restyle',page:66,title:'إعادة تنسيق مستند الذكاء الاصطناعي',instructions:'احفظ المستند الفارغ باسم الذكاء الاصطناعي، وافتح النص التدريبي من ملف ← فتح. انسخ الفقرات الثلاث ثم افتح مستندك والصق النص فقط. اضبط خط الفقرات وحجمها وميّز كلمة بتباعد الأحرف ومقياس عرضها. اضبط مسافات الفقرات وحدودها وأضف حدود الصفحة ثم احفظ.'},
  {id:'ai-paragraph-survey',page:65,title:'استكشاف تنسيق مستند الذكاء الاصطناعي',instructions:'افحص الفقرات الثلاث في المستند التدريبي البديل. ضع المؤشر في الفقرة أو الكلمة ثم اختر «فحص التنسيق». سجّل خصائص الفقرات والخط والكلمتين المختلفتين في جدول الملاحظات.'},
  {id:'document-format-copies',page:64,title:'تصدير مستند بنسختين',instructions:'اكتب عنوانًا وفقرة قصيرة ثم افتح ملف ← تصدير نسخة. صدّر النص نفسه مرة كصفحة HTML ومرة كملف نص عادي، وافتح النسختين لمقارنة مظهرهما.'},
@@ -209,6 +210,16 @@ export function grade(state,task){
    [museums.length>=2&&museums.every(p=>/[★✓©♥←•]|\p{Extended_Pictographic}/u.test(plain(p))),'عنوان ورمز لكل متحف'],
    [ps.some(p=>p.newPage&&plain(p).includes('التجارة')&&plain(p).includes('بيت المال')),'فاصل صفحة قبل متحف التجارة وبيت المال'],
    [page.cover?.trim(),'صفحة غلاف'],[named(state),'حفظ المستند']]);
+ }
+ if(id==='belonging-table'){
+  const rows=ps.find(p=>p.type==='table')?.rows??[];
+  const values=rows.map(row=>row.map(cell=>normalize(cell.blocks.map(plain).join(' '))));
+  const checks=['اسري','مدرسي','وطني'].map((kind,index)=>[
+   values.slice(1).some(([label,description])=>label?.includes(kind)&&description?.trim().split(/\s+/).length>=2),
+   ['وصف الانتماء الأسري','وصف الانتماء المدرسي','وصف الانتماء الوطني'][index]
+  ]);
+  return result([[rows.length===4&&rows.every(row=>row.length===2),'إنشاء أربعة صفوف وعمودين'],
+   [values[0]?.[0]?.includes('انتماء')&&values[0]?.[1]?.includes('وصف'),'عنونة العمودين'],...checks]);
  }
  if(id==='extend-metro'){
   const table=ps.find(p=>p.type==='table'),rows=table?.rows??[],last=rows.at(-1)??[];

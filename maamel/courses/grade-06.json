@@ -865,6 +865,26 @@
       "program": "scratch",
       "task": "bird-obstacles",
       "page": 189
+    },
+    {
+      "program": "word",
+      "task": "belonging-table",
+      "page": 216
+    },
+    {
+      "program": "review",
+      "task": "table-sizing-modes",
+      "page": 217
+    },
+    {
+      "program": "review",
+      "task": "table-layout-decisions",
+      "page": 225
+    },
+    {
+      "program": "review",
+      "task": "table-command-purpose",
+      "page": 226
     }
   ]
 }

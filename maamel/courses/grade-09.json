@@ -968,6 +968,16 @@
       "program": "web",
       "task": "privacy-day-proof",
       "page": 40
+    },
+    {
+      "program": "review",
+      "task": "access-query-purpose",
+      "page": 82
+    },
+    {
+      "program": "review",
+      "task": "access-query-results",
+      "page": 83
     }
   ]
 }

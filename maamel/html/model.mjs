@@ -2,6 +2,7 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'subject-list-format',page:211,title:'تنسيق عناصر قائمة المواد',instructions:'افتح القائمة في محرر HTML. ضع اسم الرياضيات داخل وسم التغميق، واللغة العربية داخل وسم الإمالة، والتاريخ داخل وسم التسطير. اعرض النتيجة ثم احفظ.'},
  {id:'greeting-button',page:279,title:'تغيير التحية من زر',instructions:'ضع فقرة بمعرّف p_id ونص أولي، ثم أنشئ زرًا يستدعي دالة تغيّر نص الفقرة إلى «صباح الخير».'},
  {id:'time-greeting',page:282,title:'تحية تتغير بحسب الساعة',instructions:'اربط ملف JavaScript خارجيًا. اقرأ الساعة من Date واعرض تحية مختلفة للصباح وبعد الظهر والمساء في عنصر بمعرّف greeting.'},
  {id:'menu-breakpoint',page:288,title:'اختبار القائمة عند حد 700 بكسل',instructions:'ضع رابطين على الأقل داخل menu وزرًا بالفئة icon. افحص ظهور الروابط عند 701 بكسل، ثم عند 700 بكسل قبل فتح القائمة وبعد فتحها بإضافة الفئة responsive.'},
@@ -40,11 +41,11 @@ export const tasks=[
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
 export function initial(task){
- const sections={'responsive-section':'<div class="paragraph_2"><p>الفصل الأول</p><p>الفصل الثاني</p></div>','responsive-thumbnail':'<img src="picture.png" alt="صورة المشروع">'};
+ const sections={'subject-list-format':'<h1>المواد الدراسية</h1><ul><li>الرياضيات</li><li>اللغة العربية</li><li>التاريخ</li></ul>','responsive-section':'<div class="paragraph_2"><p>الفصل الأول</p><p>الفصل الثاني</p></div>','responsive-thumbnail':'<img src="picture.png" alt="صورة المشروع">'};
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
-const selectors=['div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const selectors=['ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -86,6 +87,7 @@ async function tableRows(source){
 }
 export async function grade(state,id){
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
+ if(id==='subject-list-format'&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'نسّق عناصر قائمة المواد في المحرر']]);
  if((id==='responsive-section'||id==='responsive-thumbnail')&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'أضف قواعد التنسيق إلى صفحة التدريب']]);
  const files={...state.pages,[state.name]:state.source};
  const current=/\.(?:css|js)$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
@@ -93,6 +95,11 @@ export async function grade(state,id){
  const paragraphs=tags.p.map(p=>norm(p.text)).filter(Boolean),inputs=tags['form input'],radios=inputs.filter(i=>i.type.toLowerCase()==='radio');
  const submit=inputs.some(i=>i.type.toLowerCase()==='submit')||tags['form button'].some(b=>['','submit'].includes(b.type.toLowerCase()));
  const menu=tags['ul li a'];
+ if(id==='subject-list-format'){
+  const labels=tags['ul li'].map(item=>norm(item.text));
+  const styles=[['الرياضيات',['ul li b','ul li strong'],'تغميق الرياضيات'],['اللغة العربية',['ul li em','ul li i'],'إمالة اللغة العربية'],['التاريخ',['ul li u'],'تسطير التاريخ']];
+  return result(styles.map(([subject,selectors,label],index)=>[labels[index]===subject&&selectors.some(selector=>tags[selector].some(item=>norm(item.text)===subject)),label]));
+ }
  if(id==='football-menu'){
   const labels=tags['ul li'].map(e=>norm(e.text));
   return result([[/الصفحة الرئيس/,'الصفحة الرئيسة'],[/التاريخ/,'التاريخ'],[/المعرض/,'المعرض'],[/نبذة/,'نبذة'],[/اتصل بنا/,'اتصل بنا']].map(([pattern,label])=>[labels.some(t=>pattern.test(t)),label]));
