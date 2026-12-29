@@ -1083,6 +1083,26 @@
       "program": "microbit",
       "task": "exam-category",
       "page": 450
+    },
+    {
+      "program": "review",
+      "task": "operating-system-terms",
+      "page": 40
+    },
+    {
+      "program": "review",
+      "task": "packet-routing-filters",
+      "page": 54
+    },
+    {
+      "program": "review",
+      "task": "firewall-map",
+      "page": 55
+    },
+    {
+      "program": "review",
+      "task": "tracking-systems",
+      "page": 359
     }
   ]
 }

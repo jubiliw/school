@@ -1,6 +1,6 @@
 import {mountBroadcast} from './broadcast.mjs';
 import {showLibrary,showProgram,names,desktopPrograms} from './library-view.mjs';
-import {gradeNames,termNames,placements,programsFor} from './course-catalog.mjs';
+import {gradeNames,termNames,placements,programsFor,lessonReferences} from './course-catalog.mjs';
 const main=document.querySelector('#main'), dialog=document.querySelector('#panel'), dialogBody=document.querySelector('#dialog-body'), account=document.querySelector('#account');
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(label,action,kind='primary')=>'<button type="button" class="'+kind+'" data-act="'+action+'">'+escape(label)+'</button>';
@@ -81,8 +81,8 @@ function assignmentEditor(classes){
  const updateTasks=()=>{
   const lab=programsFor(catalog,inputs.grade.value,inputs.term.value).find(l=>l.id===inputs.lab.value);
   inputs.task.innerHTML=lab.tasks.map(t=>{
-   const pages=t.placements.filter(p=>p.grade===+inputs.grade.value&&p.term===+inputs.term.value);
-   return pages.map(p=>opt(JSON.stringify([t.id,p.page]),t.title+' · '+p.lesson+' ص '+p.page)).join('');
+   const pages=lessonReferences(t,inputs.grade.value,inputs.term.value);
+   return pages.map(p=>opt(JSON.stringify([t.id,p.page]),t.title+' · '+p.lesson+' ص '+p.pageLabel)).join('');
   }).join('');
  };
  const updatePrograms=()=>{
@@ -121,8 +121,9 @@ async function workspace(lab,taskId,assignmentId,epoch,grade,term,page){
  const revision=locked&&detail?.assignment.startsAt&&Date.parse(detail.assignment.dueAt)>Date.now();
  if(revision)locked=false;
  const resumable=cached&&(!assignmentId||cached.version===version&&!locked);let state=resumable?cached.state:detail?.work.state??model.initial(taskId);dirty=Boolean(resumable&&assignmentId);
+ const reference=lessonReferences(task,place.grade,place.term).find(r=>r.unit===place.unit&&r.lesson===place.lesson);
  const instructions=Array.isArray(task.instructions)?task.instructions.join(' · '):task.instructions;
- main.innerHTML='<div class="workspace-head"><a href="'+(assignmentId?'#dashboard':'#program/'+place.grade+'/'+place.term+'/'+lab)+'">'+(assignmentId?'الواجبات':'تدريبات البرنامج')+'</a><h1>'+escape(names[lab])+'</h1><span>'+gradeNames[place.grade]+' · '+termNames[place.term]+'</span></div><details class="task-brief" open><summary>'+escape(detail?.assignment.title||task.title)+'</summary><p>'+escape(instructions)+'</p><small>'+escape(place.lesson)+' · ص '+escape(place.page)+'</small></details><div class="workbar"><span class="meta" id="savestatus" role="status"></span>'+(!locked?button(assignmentId?'حفظ العمل':'حفظ على الجهاز','save','outline')+button(revision?'إعادة التسليم':assignmentId?'تسليم الواجب':'تحقق من عملي','submit'):'')+'</div><div id="assessment" aria-live="polite"></div><div class="workspace" id="sim"></div>';
+ main.innerHTML='<div class="workspace-head"><a href="'+(assignmentId?'#dashboard':'#program/'+place.grade+'/'+place.term+'/'+lab)+'">'+(assignmentId?'الواجبات':'تدريبات البرنامج')+'</a><h1>'+escape(names[lab])+'</h1><span>'+gradeNames[place.grade]+' · '+termNames[place.term]+'</span></div><details class="task-brief" open><summary>'+escape(detail?.assignment.title||task.title)+'</summary><p>'+escape(instructions)+'</p><small>'+escape(place.lesson)+' · ص '+escape(reference?.pageLabel??place.page)+'</small></details><div class="workbar"><span class="meta" id="savestatus" role="status"></span>'+(!locked?button(assignmentId?'حفظ العمل':'حفظ على الجهاز','save','outline')+button(revision?'إعادة التسليم':assignmentId?'تسليم الواجب':'تحقق من عملي','submit'):'')+'</div><div id="assessment" aria-live="polite"></div><div class="workspace" id="sim"></div>';
  const status=main.querySelector('#savestatus'),assessment=main.querySelector('#assessment'),host=main.querySelector('#sim');
  function result(score,feedback){assessment.className='result';assessment.textContent=(assignmentId&&detail.work.teacherPoints==null?'نتيجة التصحيح الآلي ':'الدرجة ')+score+' من ١٠٠ · '+summary(feedback)}
  function cache(){try{storage.setItem(key,JSON.stringify({state,version}));return true}catch{return false}}

@@ -1020,6 +1020,36 @@
       "program": "review",
       "task": "photo-viewer-controls",
       "page": 252
+    },
+    {
+      "program": "windows",
+      "task": "hardware",
+      "page": 19
+    },
+    {
+      "program": "windows",
+      "task": "animals",
+      "page": 32
+    },
+    {
+      "program": "word",
+      "task": "letter-format",
+      "page": 80
+    },
+    {
+      "program": "sheets",
+      "task": "destination-entry",
+      "page": 233
+    },
+    {
+      "program": "media",
+      "task": "wildlife-viewing",
+      "page": 256
+    },
+    {
+      "program": "review",
+      "task": "cell-width-and-alignment",
+      "page": 233
     }
   ]
 }

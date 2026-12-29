@@ -10,3 +10,17 @@ export function placements(catalog){
 export function programsFor(catalog,grade,term){
  return catalog.map(lab=>({...lab,tasks:lab.tasks.filter(t=>t.placements.some(p=>p.grade===+grade&&p.term===+term))})).filter(lab=>lab.tasks.length);
 }
+
+export function lessonReferences(task,grade,term){
+ const groups=new Map();
+ for(const p of task.placements){
+  if(p.grade!==Number(grade)||p.term!==Number(term))continue;
+  const key=JSON.stringify([p.unit,p.lesson]);
+  if(!groups.has(key))groups.set(key,{...p,pages:[]});
+  groups.get(key).pages.push(p.page);
+ }
+ return Array.from(groups.values(),group=>{
+  const pages=[...new Set(group.pages)].sort((a,b)=>a-b);
+  return {...group,page:pages[0],pages,pageLabel:pages.join('، ')};
+ }).sort((a,b)=>a.page-b.page);
+}

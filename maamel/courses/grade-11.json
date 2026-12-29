@@ -540,6 +540,11 @@
       "program": "html",
       "task": "weekly-meal-table",
       "page": 312
+    },
+    {
+      "program": "notebook",
+      "task": "newsletter-platform-selection",
+      "page": 180
     }
   ]
 }

@@ -940,6 +940,16 @@
       "program": "review",
       "task": "robot-control-blocks",
       "page": 361
+    },
+    {
+      "program": "sheets",
+      "task": "shape-areas",
+      "page": 75
+    },
+    {
+      "program": "review",
+      "task": "stage-coordinates",
+      "page": 168
     }
   ]
 }

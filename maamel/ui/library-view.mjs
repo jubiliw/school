@@ -1,4 +1,4 @@
-import {placements,gradeNames,termNames} from './course-catalog.mjs';
+import {lessonReferences,placements,gradeNames,termNames} from './course-catalog.mjs';
 export const names={windows:'سطح المكتب · Windows',word:'معالجة النصوص · Word',sheets:'الجداول الإلكترونية · Excel',slides:'العروض التقديمية · PowerPoint',scratch:'البرمجة المرئية · Scratch',robot:'مختبر الروبوت · Open Roberta',web:'متصفح الويب',av:'مسجل الصوت ومشغل الفيديو',media:'محرر الصور',ai:'أداة القصاصة',review:'تقويم الوحدة'};
 Object.assign(names,{inventor:"تطوير تطبيقات الهاتف",diagram:"رسم المخططات",gantt:"مخطط المشروعات",campaign:"حملات البريد · Mailchimp",inkscape:"الرسم المتجهي · Inkscape",ml:"تعلّم الآلة بالصور",microbit:"برمجة المايكروبت",network:"محاكاة الشبكات",scribus:'النشر المكتبي · Scribus',pencil2d:'الرسوم المتحركة · Pencil2D',gimp:'تحرير الصور بالطبقات · GIMP',notebook:'دفتر الملاحظات · OneNote',freeplane:'الخرائط الذهنية · Freeplane',logic:'الدارات المنطقية',gdrive:'الملفات · Google Drive',localwp:'إدارة المتاجر · LocalWP',access:'قواعد البيانات · Access',forms:'النماذج · Forms',canva:'التصميم · Canva',vex:'برمجة روبوت VEXcode VR',mail:'البريد والتقويم · Mail',kodu:'تصميم الألعاب · Kodu',siteslab:'إنشاء المواقع · Google Sites',cad:'التصميم ثلاثي الأبعاد · Tinkercad',clipchamp:'إنشاء فيلم · Clipchamp',blog:'التدوين · Blogger',cloud:'محرك الملفات · OneDrive',teams:'التواصل · Teams',audacity:'تحرير الصوت · Audacity',python:'محرر Python',html:'محرر HTML',video:'مونتاج الفيديو · Shotcut',av:'مسجل الصوت'});
 const glyph={inventor:"▣",diagram:"◇",gantt:"▥",campaign:"✉",inkscape:"◇",ml:"ML",microbit:"µ",network:"LAN",scribus:'S',pencil2d:'P',gimp:'G',notebook:'N',freeplane:'⑂',logic:'01',gdrive:'D',localwp:'W',access:'A',forms:'F',canva:'C',vex:'VR',mail:'✉',kodu:'◆',siteslab:'▦',cad:'⬡',clipchamp:'▷',blog:'✎',cloud:'☁',teams:'◌',audacity:'∿',python:'Py',html:'</>',video:'▷',windows:'▤',word:'Aa',sheets:'ƒx',slides:'▧',scratch:'{ }',robot:'⌁',web:'◎',av:'◖))',media:'◩',ai:'⌗',review:'✓'};
@@ -76,9 +76,9 @@ export function showProgram(main,catalog,id,grade,term){
  if(!selected)throw Error('لا توجد أنشطة مرتبطة بهذا المعمل.');
  const courseLink=p=>'#program/'+p.grade+'/'+p.term+'/'+id;
  const options=scopes.map(p=>'<option value="'+courseLink(p)+'"'+(p===selected?' selected':'')+'>'+gradeNames[p.grade]+' · '+termNames[p.term]+'</option>').join('');
- const rows=lab.tasks.flatMap(task=>task.placements.filter(p=>p.grade===selected.grade&&p.term===selected.term).map(p=>({task,p}))).sort((a,b)=>a.p.page-b.p.page);
+ const rows=lab.tasks.flatMap(task=>lessonReferences(task,selected.grade,selected.term).map(p=>({task,p}))).sort((a,b)=>a.p.page-b.p.page);
  main.innerHTML='<div class="lead"><a href="#lab/'+id+'">العمل الحر</a><h1>'+esc(names[id])+'</h1><label>أنشطة الكتاب <select>'+options+'</select></label></div><div class="box">'+rows.map(({task,p})=>
-  '<div class="listrow"><div><strong>'+esc(task.title)+'</strong><small class="meta">'+esc(p.unit)+' · '+esc(p.lesson)+' · ص '+esc(p.page)+'</small></div><a class="primary" href="#practice/'+id+'/'+encodeURIComponent(task.id)+'/'+p.grade+'/'+p.term+'/'+p.page+'">فتح التدريب</a></div>'
+  '<div class="listrow"><div><strong>'+esc(task.title)+'</strong><small class="meta">'+esc(p.unit)+' · '+esc(p.lesson)+' · ص '+esc(p.pageLabel)+'</small></div><a class="primary" href="#practice/'+id+'/'+encodeURIComponent(task.id)+'/'+p.grade+'/'+p.term+'/'+p.page+'">فتح التدريب</a></div>'
  ).join('')+'</div>';
  main.querySelector('select').onchange=e=>{location.hash=e.target.value};
 }
