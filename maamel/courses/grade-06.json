@@ -1030,6 +1030,11 @@
       "program": "notebook",
       "task": "age-algorithm-steps",
       "page": 152
+    },
+    {
+      "program": "scratch",
+      "task": "session-countdown",
+      "page": 190
     }
   ]
 }

@@ -32,6 +32,7 @@ export const tasks=[
  ['walk-until-click','إيقاف المشي بزر الفأرة',141,'دوّن الخوارزمية، ثم برمج الكائن ليقول مرحبًا لمدة ثانيتين ويسأل عن المشي. إذا كانت الإجابة نعم فليتحرك خطوتين في كل مرة حتى يُضغط زر الفأرة.'],
  ['larger-number','عرض العدد الأكبر',157,'اسأل المستخدم عن عددين وخزنهما. استخدم المقارنة ولبنة إذا وإلا لعرض العدد الأكبر عند التشغيل.'],
  ['food-total','حساب ثمن المشتريات',158,'دوّن خوارزمية إدخال أسعار الحليب والشوفان والعصير والبيض وحفظها وجمعها وعرض المجموع، ثم نفّذ البرنامج.'],
+ ['session-countdown','إيقاف المشروع عند انتهاء الوقت أو النقاط',190,'سمّ متغير الوقت time ومتغير النقاط points. ابدأ بثلاثين ثانية وخمس نقاط. أنقص الوقت كل ثانية، وأوقف الكل عندما يصل الوقت أو النقاط إلى صفر. جرّب خفض النقاط أثناء التشغيل.'],
  ['rain-umbrella','قرار المظلة',190,'اكتب خطوات خوارزمية تسأل هل السماء تمطر، ثم نفّذها. عند الإجابة بنعم اعرض «افتح المظلة»، وعند الإجابة بلا اعرض «ضع المظلة في حقيبتك».'],
  ['choose-turn','الدوران باتخاذ قرار',154,'اسأل عن اتجاه الدوران. عند كتابة «يمين» استدر يمينًا ١٥ درجة حتى ضغط m، ولأي إجابة أخرى استدر يسارًا حتى ضغط w.'],
  ['sum-inputs','جمع عددين باستخدام المتغيرات',148,'اسأل عن عددين وخزّن كل إجابة في متغير مختلف. اجمع القيمتين في متغير ثالث ثم اجعل الكائن يقول النتيجة.'],
@@ -191,6 +192,22 @@ export function grade(s,id){
    checks.push(['حركة وتبديل مظهر '+kind,left&&change],['النقاط عند ملامسة '+kind,used&&[...sc.variables].some(([k,v])=>Number(v)===prior(initial.get(k))+delta)]);
   }
   return assess(checks);
+ }
+ if(id==='session-countdown'){
+  const actors=[s,...(s.others??[])];
+  const scene=createMotionScene(actors);
+  scene.tick(0);
+  const initial=Number(scene.variables.get('time'))===30&&Number(scene.variables.get('points'))===5;
+  let paced=true;
+  for(let t=50;t<=30500;t+=50){
+   scene.tick(t);
+   if(t%1000===500&&t<30000) paced&&=Number(scene.variables.get('time'))===30-Math.floor(t/1000)&&!scene.stopped;
+  }
+  const early=createMotionScene(actors);
+  early.tick(0);early.tick(500);
+  early.variables.set('points',0);
+  for(let t=550;t<=1500;t+=50)early.tick(t);
+  return assess([['قيم البداية',initial],['تناقص الوقت مرة في الثانية',paced],['إيقاف الكل عند انتهاء الوقت',scene.stopped&&Number(scene.variables.get('time'))===0],['إيقاف مبكر عند نفاد النقاط',early.stopped&&Number(early.variables.get('time'))>0]]);
  }
  if(id==='rocket-points'){
   const actors=[s,...(s.others??[])],rocket=actors.find(a=>['rocket-a','rocket-b'].includes(a.costume));

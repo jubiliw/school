@@ -92,8 +92,10 @@ export const tasks=[
  ['seven-while','مضاعفات السبعة',152,'استخدم while لعرض أول ثلاثة عشر مضاعفًا موجبًا للعدد سبعة.'],
  ['sum-through','مجموع الأعداد حتى حد معين',152,'اقرأ عددًا صحيحًا موجبًا واحسب مجموع الأعداد من واحد إلى ذلك العدد ثم اطبع الناتج.'],
  ['turtle-rectangle','رسم مستطيل بالسلحفاة',155,'أنشئ سلحفاة وارسم مستطيلًا مغلقًا له طول وعرض مختلفان. استخدم أوامر الحركة والدوران ثم شغّل الرسم.'],
+ ['robot-face-turtle','رسم وجه بالأشكال الهندسية',160,'ارسم إطارًا مربعًا، وعينين دائريتين منفصلتين داخل النصف العلوي، وأنفًا بخط رأسي وفمًا مستطيلًا أسفل الأنف. ارفع القلم عند الانتقال بين الأجزاء. اختر أبعادك بنفسك.'],
  ['turtle-free','رسم هندسي من اختيارك',160,'أنشئ شكلًا خاصًا بك يجمع الحركة والدوران. اجعل الرسم يتضمن خطين على الأقل في اتجاهين مختلفين.'],
  ['math-expressions','من التعبير الرياضي إلى بايثون',150,'اقرأ نصف القطر R ثم x باستخدام input. اكتب التعبيرات الثلاثة من تدريب 2 في ص150 واطبع نتائجها بالترتيب في ثلاثة أسطر. استخدم math.pi أو 3.14159، وانتبه إلى الأسس والمقامات.'],
+ ['driving-age-code','تنفيذ قرار العمر',128,'حوّل مخطط العمر إلى برنامج يقرأ العمر ويطبع YES عند 18 فأكثر أو NO إذا كان أقل. جرّب القيمتين 17 و18.'],
  ['arithmetic-trace','تتبّع قيم المتغيرات الخمسة',150,'ابدأ بقيمتي a=15 وb=5. اكتب العمليات الثلاث في تدريب 1 ص150 لتحسب c ثم d ثم e. اطبع e واختبر أثر تغيير القيم الابتدائية.'],
  ['math-mark','متغير درجة الرياضيات',139,'ضع درجة تدريبية في myGrade ثم اطبع قيمتها.'],
  ['day-weather','اليوم ودرجة الحرارة',145,'اقرأ اليوم ودرجة الحرارة باستخدام input ثم اطبعهما في رسالة توضح اليوم ودرجة الحرارة.'],
@@ -132,6 +134,16 @@ export function grade(s,id){
    }catch{return {score:0,feedback:'تحقق من المدخلين والأقواس ثم شغّل المقطع.'};}
   }
   return {score:Math.round(100*correct.filter(Boolean).length/3),feedback:correct.map((ok,i)=>(i+1)+(ok?' ✓':' ✗')).join('، ')};
+ }
+ if(id==='driving-age-code'){
+  const ages=[15,17,18,22];
+  const passed=ages.filter(age=>{
+   try{
+    const run=replay(s?.source,[age]);
+    return run.consumed===1&&run.trace.has('if')&&run.lines.at(-1)?.join(' ').trim().toUpperCase()===(age>=18?'YES':'NO');
+   }catch{return false;}
+  });
+  return {score:100*passed.length/ages.length,feedback:'اختُبر قرار البرنامج قبل الحد وعنده وبعده.'};
  }
  if(id==='arithmetic-trace'){
   try{
@@ -504,6 +516,28 @@ export function grade(s,id){
    if(consumed===input.length&&JSON.stringify(nums)===JSON.stringify(want)&&(id!=='seven-while'||trace.has('while'))&&(id!=='negative-for'||trace.has('for')))passed++;
   }catch{return {score:Math.round(100*passed/examples.length),feedback:'راجع تشغيل البرنامج. يمكن للمعلم مراجعة حلول تستخدم تراكيب إضافية.'}}
   return {score:Math.round(100*passed/examples.length),feedback:passed===examples.length?'طابقت النتائج تسلسل النشاط.':'راجع قيم الإدخال والحدود وترتيب النتائج.'};
+ }
+ if(id==='robot-face-turtle'){
+  const drawing=traceTurtle(s?.source);
+  if(!drawing)return {score:0,feedback:'راجع أوامر رسم السلحفاة.'};
+  const {segments,circles}=drawing,boxes=[];
+  for(let i=0;i+3<segments.length;i++){
+   const sides=segments.slice(i,i+4);
+   if(!rectangle(sides)||!sides.every(([[x,y],[u,v]])=>Math.abs(x-u)<0.01||Math.abs(y-v)<0.01))continue;
+   const xs=sides.map(([p])=>p[0]),ys=sides.map(([p])=>p[1]);
+   boxes.push({l:Math.min(...xs),r:Math.max(...xs),b:Math.min(...ys),t:Math.max(...ys)});
+  }
+  let best=0;
+  for(const f of boxes){
+   const size=f.r-f.l,mid=(f.l+f.r)/2,cy=(f.b+f.t)/2;
+   if(Math.abs(size-(f.t-f.b))>0.01)continue;
+   const eyes=circles.filter(([x,y,r])=>x-r>f.l&&x+r<f.r&&y-r>cy&&y+r<f.t);
+   const pair=eyes.some(([x,y,r])=>x+r<mid&&eyes.some(([u,v,s])=>u-s>mid&&Math.abs(y-v)<Math.max(r,s)));
+   const mouths=boxes.filter(m=>m.l>f.l&&m.r<f.r&&m.b>f.b&&m.t<cy&&m.l<mid&&m.r>mid&&m.r-m.l>m.t-m.b);
+   const nose=segments.some(([[x,y],[u,v]])=>Math.abs(x-u)<0.01&&Math.abs(x-mid)<size*0.15&&Math.max(y,v)<cy+size*0.2&&Math.min(y,v)>f.b&&Math.min(y,v)<cy&&mouths.some(m=>m.t<Math.min(y,v)));
+   best=Math.max(best,1+Number(pair)+Number(mouths.length>0)+Number(nose));
+  }
+  return {score:best*25,feedback:'يُفحص الإطار ومواضع العينين والفم والأنف بالنسبة إليه.'};
  }
  if(id==='labelled-square'||id==='figure-turtle'){
   const drawing=traceTurtle(s?.source);

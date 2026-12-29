@@ -14,6 +14,7 @@ function classificationExample(labels,count=false){
  return {imageModel:{format:'maamel-image-model-1',model,examples},blocks};
 }
 const examples={
+ 'session-countdown':[{op:'setVar',name:'time',operand:'30'},{op:'setVar',name:'points',operand:'5'},repeat(30,{op:'wait',n:1},{op:'changeVar',name:'time',operand:'-1'}),{op:'stopAll'},flag,{op:'untilVar',name:'points',value:0,body:[]},{op:'stopAll'}],
  'blue-dots':[{op:'color',n:60},repeat(4,down,up,move(30))],
  'red-markers':[{op:'color',n:0},repeat(4,{op:'size',n:5},down,up,{op:'size',n:1},down,move(30),up)],
  'corner-prints':[{op:'color',n:60},down,repeat(4,{op:'stamp'},move(80),turn(90))],

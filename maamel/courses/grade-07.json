@@ -845,6 +845,26 @@
       "program": "python",
       "task": "math-expressions",
       "page": 150
+    },
+    {
+      "program": "review",
+      "task": "camera-perspectives",
+      "page": 317
+    },
+    {
+      "program": "review",
+      "task": "robot-parts",
+      "page": 318
+    },
+    {
+      "program": "notebook",
+      "task": "gyroscope-steering",
+      "page": 341
+    },
+    {
+      "program": "python",
+      "task": "robot-face-turtle",
+      "page": 160
     }
   ]
 }

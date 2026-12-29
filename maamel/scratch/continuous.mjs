@@ -135,5 +135,5 @@ export function createMotionScene(actors,{random=Math.random,sound=()=>{},sensin
    }
   }
  }
- return {variables,sprites,tick,click,key,release:value=>held.delete(value),releaseAll:()=>{held.clear();mouseDown=false;},setMouseDown:value=>{mouseDown=Boolean(value);},setPointer,pending,respond};
+ return {get stopped(){return stopped;},variables,sprites,tick,click,key,release:value=>held.delete(value),releaseAll:()=>{held.clear();mouseDown=false;},setMouseDown:value=>{mouseDown=Boolean(value);},setPointer,pending,respond};
 }

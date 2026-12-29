@@ -1071,6 +1071,41 @@
       "program": "review",
       "task": "media-files-properties",
       "page": 22
+    },
+    {
+      "program": "review",
+      "task": "comparison-symbols",
+      "page": 120
+    },
+    {
+      "program": "notebook",
+      "task": "variable-scope",
+      "page": 170
+    },
+    {
+      "program": "review",
+      "task": "text-functions",
+      "page": 263
+    },
+    {
+      "program": "review",
+      "task": "custom-block-arguments",
+      "page": 388
+    },
+    {
+      "program": "diagram",
+      "task": "driving-age-flow",
+      "page": 128
+    },
+    {
+      "program": "python",
+      "task": "driving-age-code",
+      "page": 128
+    },
+    {
+      "program": "sheets",
+      "task": "park-budget",
+      "page": 240
     }
   ]
 }

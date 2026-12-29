@@ -1158,6 +1158,31 @@
       "program": "diagram",
       "task": "class-file-flow",
       "page": 214
+    },
+    {
+      "program": "review",
+      "task": "query-vocabulary",
+      "page": 84
+    },
+    {
+      "program": "review",
+      "task": "report-wizard-steps",
+      "page": 94
+    },
+    {
+      "program": "review",
+      "task": "nested-list-indexing",
+      "page": 200
+    },
+    {
+      "program": "notebook",
+      "task": "list-versus-dictionary",
+      "page": 193
+    },
+    {
+      "program": "notebook",
+      "task": "commerce-technologies",
+      "page": 124
     }
   ]
 }
