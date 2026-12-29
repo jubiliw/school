@@ -60,6 +60,7 @@ export const tasks=[
  ['families-list','إحصاء بيانات العوائل',200,'أنشئ القائمة المتداخلة Families بصفوف Hamad وJassem وIbrahem. أعداد الذكور والإناث بالترتيب (2،3) و(2،4) و(4،0). اعرض البيانات ثم اطبع مجموع الذكور ومجموع الإناث.'],
  ['riyadh-file','قراءة ملف الرياض',213,'أنشئ file.txt واكتب Riyadh ثم سطرًا جديدًا يحمل 2023. أعد فتح الملف للقراءة واطبع محتواه.'],
  ['profile-file','قراءة ملف وإلحاق عنوان',213,'أنشئ name.txt باسم تدريبي ثلاثي. اقرأ الاسم ثم ألحق عنوانًا افتراضيًا في سطر مستقل. استخدم بيانات مصطنعة.'],
+ ['pass-fail-files','تصنيف نتائج الصف إلى ملفين',214,'أنشئ Names.txt وDegrees.txt ببيانات افتراضية، اسم ودرجة لكل سطر. ضمّن 49 و50 ودرجة أعلى منهما. اقرأ الملفين ببايثون، واكتب في Success.txt كل اسم ناجح ثم درجته في السطر نفسه، وفي Fails.txt اسم ودرجة كل من حصل على أقل من 50.'],
  ['weekly-temperature','متوسط حرارة يناير',214,'اكتب متوسطات الحرارة الأسبوعية لمدينة الرياض في temperature.txt، كل قيمة في سطر، ثم اقرأها واحسب المتوسط وألحقه في سطر أخير.'],
  ['grade-files','مشروع حساب الدرجات',215,'أنشئ ملفات math.txt وscience.txt وsocial.txt. اكتب ثلاث درجات تدريبية في كل ملف واقرأها في قوائم ثم اجمعها في قائمة متداخلة. اطبع المتوسط وعدد تكرارات الدرجة 19 واسم المادة ذات أعلى درجة.'],
  ['subject-list','تعديل قائمة المواد',147,'أنشئ Subject بالقيم Arabic وMath وSocial وBiology. اطبع العنصر الثالث ثم غيّره إلى English. عيّن العنصر الرابع إلى قيمة يكتبها المستخدم ثم اطبع القائمة.'],
@@ -324,6 +325,25 @@ export function grade(s,id){
    }
   }catch{return {score:0,feedback:'تحقق من تشغيل البرنامج. يستطيع المعلم مراجعة الحلول البديلة.'};}
   return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'راجع البيانات المطبوعة وترتيب الخطوات في النشاط.'};
+ }
+ if(id==='pass-fail-files'){
+  const files=s?.textFiles||{},run=s?.fileRun;
+  const lines=name=>String(files[name]??'').trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const names=lines('Names.txt'),marks=lines('Degrees.txt').map(Number);
+  const valid=names.length>=3&&names.length===marks.length&&new Set(names).size===names.length&&marks.every(n=>Number.isFinite(n)&&n>=0&&n<=100)&&marks.includes(49)&&marks.includes(50)&&marks.some(n=>n>50);
+  const fresh=run&&run.source===s.source;
+  const read=fresh&&['Names.txt','Degrees.txt'].every(file=>run.read?.includes(file));
+  const matches=(file,passed)=>{
+   if(!valid||!read||!run.opened?.some(([name,mode])=>name===file&&/^[wa]/.test(mode)))return false;
+   const expected=names.map((name,i)=>[name,marks[i]]).filter(([,mark])=>(mark>=50)===passed);
+   const actual=lines(file);
+   return actual.length===expected.length&&expected.every(([name,mark])=>actual.some(line=>{
+    const match=/^(.*?)\s+([0-9]+(?:\.\d+)?)$/.exec(line);
+    return match&&match[1].trim()===name&&Number(match[2])===mark;
+   }));
+  };
+  const checks=[valid,read,matches('Success.txt',true),matches('Fails.txt',false)];
+  return {score:25*checks.filter(Boolean).length,feedback:'يفحص المعمل تطابق الأسماء والدرجات مع سجلات المصدر، واحتساب الدرجة 50 ضمن النجاح.'};
  }
  if(['riyadh-file','profile-file','weekly-temperature','grade-files'].includes(id)){
   const files=s?.textFiles||{},run=s?.fileRun,read=Array.isArray(run?.read)&&run.source===s.source?run.read:[];

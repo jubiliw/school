@@ -1,5 +1,6 @@
 export const tasks=[
  {"id": "object-when-do", "page": 325, "title": "اختبار قاعدتي عندما ونفّذ", "instructions": "ضع عربة جوالة واختر أداة برمجة كائن. اربط مفاتيح WASD بالحركة ومفتاح المسافة بالقفز. اخرج من البرمجة بمفتاح Esc ثم شغّل العالم وجرّب التحكم."},
+ {id:'apple-score',page:326,title:'لون النقاط وقيمة التفاحة',instructions:'ضع عربة وتفاحة في خليتين متجاورتين. برمج العربة للتحرك بالأسهم ولإضافة نقطتين زرقاوين عند لمس التفاحة، ثم شغّل العالم.'},
  {id:'race-world',title:'عالم لعبة السباقات',page:313,instructions:'أنشئ تضاريس السباق، ثم أضف الدراجة والقلوب وبقع الحبر واحفظ عالمك.'},
  {id:'race-program',title:'برمجة لعبة السباقات',page:326,instructions:'برمج الدراجة للتحرك باستخدام WASD وببطء بالأسهم، وللقفز بمفتاح C. اجعل لمس القلب يكسب نقطة ولمس الحبر يخصم نقطة.'},
  {id:'underwater',title:'تحت سطح الماء',page:328,instructions:'استخدم فرشاة التضاريس لتشكيل حوض مغلق في وسط العالم وأضف إليه الماء (ص327)، ثم أضف سمكة وأربعة أعشاب وثلاثة نجوم بحر. حرّك السمكة بالأسهم، واجعل لمس النجم يكسب نقطتين ولمس العشب يخصم نقطة.'}
@@ -60,7 +61,7 @@ export function step(run,key){
   for(const obj of run.world.objects.filter(o=>o.id!==actor.id)){
    const pair=actor.id+'|'+obj.id;if(obj.x!==x||obj.y!==y){run.contacts.delete(pair);continue;}
    if(run.contacts.has(pair))continue;run.contacts.add(pair);
-   for(const r of rules.filter(r=>r.when===obj.kind&&r.act==='score'))run.points+=Number(r.points)||0;
+   for(const r of rules.filter(r=>r.when===obj.kind&&r.act==='score')){run.points+=Number(r.points)||0;run.scoreColor=r.color==='blue'?'blue':'green';}
   }
  }
 }
@@ -68,7 +69,10 @@ export function grade(s,task){
  const objects=Array.isArray(s?.objects)?s.objects:[],terrain=Array.isArray(s?.terrain)?s.terrain:[];
  const count=kind=>objects.filter(o=>o.kind===kind).length;
  const modified=terrain.some(t=>t.height||t.water);let checks=[];
- if(task==='object-when-do'){
+ if(task==='apple-score'){
+  const rover=objects.find(o=>o.kind==='rover'&&o.rules?.some(r=>r.when==='apple'&&r.act==='score'&&r.points===2&&r.color==='blue'));
+  checks=[Boolean(rover),Boolean(rover?.rules?.some(r=>r.when==='arrows'&&r.act==='move')),Boolean(rover&&objects.some(o=>o.kind==='apple'&&Math.abs(o.x-rover.x)+Math.abs(o.y-rover.y)===1))];
+ }else if(task==='object-when-do'){
   const scores=objects.filter(o=>o.kind==='rover').map(o=>[
    o.rules?.some(r=>r.when==='wasd'&&r.act==='move'),o.rules?.some(r=>r.when===' '&&r.act==='jump')
   ]);

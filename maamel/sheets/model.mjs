@@ -105,6 +105,7 @@ export const tasks=[
  {id:'grocery-if',title:'قائمة البقالة الشرطية',page:238,instructions:'في E4 استخدم IF لإظهار «مكلفة» إذا تجاوز مجموع الصنف في D4 خمسة ريالات وإلا «رخيصة». عبّئ الصيغة حتى E9.'},
  {id:'career-research',title:'مشروع الوظائف المستقبلية',page:117,instructions:'أدرج NOW في A1. ابدأ جدول فريقك من الصف الثالث. خصص A إلى F للاسم الأول والأخير والوظيفة والمزايا والعيوب والراتب السنوي بالريال. استخدم أسماء تدريبية واكتب ميزتين وعيبين لكل وظيفة. اجمع الميزة والعيب الأهم في G باستخدام CONCAT. أسفل الرواتب احسب المتوسط واستخدم COUNT لعد الرواتب التي تفوق المتوسط.'},
  {id:'language-synonyms',title:'اختبار اللغة ودوال النص',page:116,instructions:'استخدم جدول النشاط المعاد بناؤه من صورة ص116. ادمج مترادفات كل مجموعة بفواصل باستخدام CONCAT في E4 وE7 وE11، واحسب أطوال النتائج باستخدام LEN في العمود F. استخدم COUNT في C13 لعدّ المترادفات المرقمة.'},
+ {id:'country-data-formats',page:101,title:'قراءة تنسيق جدول البلدان',instructions:'افحص الجدول التدريبي البديل. غيّر محاذاة اللغة في C2 إلى الوسط، وأدخل تاريخ تحديث في D2 وطبّق تنسيق التاريخ. أضف عمودًا لتكلفة زيارة افتراضية في E وأدخل المبلغ بتنسيق الريال.'},
  {id:'weekly-study',title:'جدول الدراسة الأسبوعي وأيقوناته',page:101,instructions:'أنشئ جدولًا لأيام الدراسة والمواد. طبّق تنسيق خط ومحاذاة على البيانات. أدخل تاريخًا بجوار إحدى المهام ونسّقه كتاريخ. احفظ باسم «جدول الدراسة الأسبوعي». تابع تدريب ص102 بفتح الملف وإضافة أيقونات مناسبة للتواريخ والمهام من تبويب إدراج.'},
  {id:'clock-cells',title:'تاريخ اليوم والوقت الحالي',page:115,instructions:'أدخل TODAY في A1 وNOW في A2. قارن القيمتين وجرّب اختيار التقويم الهجري.'},
  {id:'name-length',title:'دمج الاسم وحساب عدد أحرفه',page:112,instructions:'أدخل اسمًا تدريبيًا في B4 واسم الأب في C4. استخدم CONCAT في D4 مع مسافة بينهما ثم LEN في E4 لحساب الأحرف.'},
@@ -333,6 +334,9 @@ export function initial(task){
  }
  if(surveyTask(id)){
   [['الاسم بالكامل','العمر'],...surveyRecords].forEach((r,i)=>r.forEach((v,j)=>cells['AB'[j]+(i+1)]={raw:String(v)}));
+ }
+ if(id==='country-data-formats'){
+  [['البلد','العاصمة','اللغة المستخدمة','تاريخ التحديث'],['السعودية','الرياض','العربية'],['اليابان','طوكيو','اليابانية']].forEach((row,i)=>row.forEach((raw,j)=>cells['ABCD'[j]+(i+1)]={raw,...(j===2?{bold:true}:{} )}));
  }
  if(id==='grow-contacts'){
   const records=[['الاسم','الشعبة','البريد','الهاتف'],...['هند','سالم','بدر','نورا','سارة'].map((name,i)=>[name,String(i%2+1),'student'+(i+1)+'@example.invalid','00000000'+i])];
@@ -699,6 +703,10 @@ export function grade(state,task){
   const counts=Array.from({length:9},(_,i)=>'C'+(4+i));
   checks.push([uses('C13','COUNT')&&evaluate(cells,'C13')===9&&counts.every(a=>evaluate({...cells,[a]:{raw:''}},'C13')===8),'عدّ الخلايا الرقمية في C13']);
   return result(checks);
+ }
+ if(id==='country-data-formats'){
+  const cost=evaluate(cells,'E2'),date=evaluate(cells,'D2');
+  return result([[cells.C2?.raw==='العربية'&&cells.C2.align==='center','محاذاة نص اللغة'],[Number.isFinite(date)&&date>0&&['date','datetime'].includes(cells.D2?.numberStyle),'تاريخ قابل للتنسيق'],[Boolean(cells.E1?.raw?.trim())&&Number.isFinite(cost)&&cost>0&&cells.E2?.numberStyle==='sar','حقل مالي بمبلغ منسّق']]);
  }
  if(id==='weekly-study'){
   const records=Object.values(cells),used=records.filter(c=>c.raw?.trim());

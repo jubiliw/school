@@ -18,7 +18,7 @@ export function mount(host,input,onChange){
    ctx.beginPath();ctx.moveTo(cx,cy-16);ctx.lineTo(cx+29,cy);ctx.lineTo(cx,cy+16);ctx.lineTo(cx-29,cy);ctx.closePath();
    ctx.fillStyle=tile.water?'#54a9cd':tile.height<0?'#998870':tile.height>0?'#649751':'#a0c96d';ctx.fill();ctx.strokeStyle=(!run&&cursor.x===x&&cursor.y===y)?'#163e68':'#728e66';ctx.stroke();
    for(const o of w.objects.filter(o=>o.x===x&&o.y===y)){ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillStyle=o.kind==='heart'?'#be3557':'#334259';ctx.fillText(icons[o.kind],cx,cy-(run?.jumping.has(o.id)?18:0));}
-  }score.textContent=run?'النقاط '+run.points:'الموضع '+(cursor.x+1)+'، '+(cursor.y+1);
+  }score.style.color=run?(run.scoreColor==='blue'?'#1454ac':'#216e43'):'';score.textContent=run?'النقاط '+run.points:'الموضع '+(cursor.x+1)+'، '+(cursor.y+1);
  }
  function edit(x,y){
   if(run)return;cursor={x,y};const obj=world.objects.find(o=>o.x===x&&o.y===y);
@@ -53,7 +53,7 @@ export function mount(host,input,onChange){
   for(const [i,r] of obj.rules.entries()){
    const row=add(panel,'div');options(row,'عندما ',conditions,r.when,v=>{r.when=v;r.act=['arrows','wasd'].includes(v)?'move':['c',' '].includes(v)?'jump':'score';save();controls();});
    const acts=['arrows','wasd'].includes(r.when)?{move:'تحرّك',slow:'تحرّك ببطء'}:['c',' '].includes(r.when)?{jump:'اقفز'}:{score:'تغيير النقاط'};
-   options(row,'نفّذ ',acts,r.act,v=>{r.act=v;save();});if(r.act==='score')options(row,'النقاط ',{'-2':'−٢','-1':'−١',1:'+١',2:'+٢'},String(r.points),v=>{r.points=Number(v);save();});
+   options(row,'نفّذ ',acts,r.act,v=>{r.act=v;save();});if(r.act==='score')options(row,'لون النقاط ',{green:'أخضر',blue:'أزرق'},r.color||'green',v=>{r.color=v;save();});if(r.act==='score')options(row,'النقاط ',{'-2':'−٢','-1':'−١',1:'+١',2:'+٢'},String(r.points),v=>{r.points=Number(v);save();});
    btn(row,'حذف القاعدة',()=>{obj.rules.splice(i,1);save();controls();});
   }
   btn(panel,'إضافة قاعدة',()=>{obj.rules.push({when:'arrows',act:'move',points:1});save();controls();});

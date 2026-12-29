@@ -555,6 +555,16 @@
       "program": "notebook",
       "task": "data-source-origin",
       "page": 43
+    },
+    {
+      "program": "notebook",
+      "task": "compare-design-tools",
+      "page": 115
+    },
+    {
+      "program": "notebook",
+      "task": "interface-and-experience-examples",
+      "page": 115
     }
   ]
 }

@@ -1005,6 +1005,21 @@
       "program": "sheets",
       "task": "grow-contacts",
       "page": 116
+    },
+    {
+      "program": "kodu",
+      "task": "apple-score",
+      "page": 326
+    },
+    {
+      "program": "review",
+      "task": "game-components",
+      "page": 312
+    },
+    {
+      "program": "notebook",
+      "task": "page-content-kinds",
+      "page": 271
     }
   ]
 }

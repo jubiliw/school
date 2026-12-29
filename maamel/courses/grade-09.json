@@ -1143,6 +1143,16 @@
       "program": "notebook",
       "task": "personal-protection-steps",
       "page": 38
+    },
+    {
+      "program": "python",
+      "task": "pass-fail-files",
+      "page": 214
+    },
+    {
+      "program": "notebook",
+      "task": "class-results-algorithm",
+      "page": 214
     }
   ]
 }

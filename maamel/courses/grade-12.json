@@ -423,6 +423,21 @@
       "program": "notebook",
       "task": "robot-task-order",
       "page": 35
+    },
+    {
+      "program": "notebook",
+      "task": "construction-milestone",
+      "page": 51
+    },
+    {
+      "program": "review",
+      "task": "diagram-purposes",
+      "page": 88
+    },
+    {
+      "program": "review",
+      "task": "system-software",
+      "page": 118
     }
   ]
 }

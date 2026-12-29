@@ -1061,6 +1061,16 @@
       "program": "notebook",
       "task": "match-edit-plan",
       "page": 43
+    },
+    {
+      "program": "notebook",
+      "task": "match-caption-sound",
+      "page": 62
+    },
+    {
+      "program": "review",
+      "task": "media-files-properties",
+      "page": 22
     }
   ]
 }
