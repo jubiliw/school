@@ -1051,6 +1051,11 @@
       "program": "notebook",
       "task": "private-data-blog",
       "page": 295
+    },
+    {
+      "program": "review",
+      "task": "chart-design-functions",
+      "page": 317
     }
   ]
 }

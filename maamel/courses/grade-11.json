@@ -510,6 +510,21 @@
       "program": "html",
       "task": "six-list-colors",
       "page": 229
+    },
+    {
+      "program": "html",
+      "task": "civic-external-style",
+      "page": 251
+    },
+    {
+      "program": "html",
+      "task": "robot-team-notice",
+      "page": 293
+    },
+    {
+      "program": "review",
+      "task": "javascript-elements",
+      "page": 295
     }
   ]
 }

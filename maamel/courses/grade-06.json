@@ -910,6 +910,21 @@
       "program": "notebook",
       "task": "website-and-page",
       "page": 270
+    },
+    {
+      "program": "siteslab",
+      "task": "page-layouts",
+      "page": 281
+    },
+    {
+      "program": "notebook",
+      "task": "site-preview-purpose",
+      "page": 290
+    },
+    {
+      "program": "review",
+      "task": "game-design-order",
+      "page": 312
     }
   ]
 }

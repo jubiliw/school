@@ -1,4 +1,5 @@
 export const tasks=[
+ {"id": "page-layouts", "page": 281, "title": "تنظيم المحتوى في صفحتين", "instructions": "أنشئ صفحة فرعية وسمّها بحسب موضوعها. اكتب تعريفًا بالموضوع في الرئيسة، ثم وزّع محتوى الصفحة الجديدة على عمودين. اشرح في نصها كيف يساعد التخطيط القارئ على الوصول للمعلومة."},
  {id:'city-event',title:'مهرجان في مدينتي',page:271,instructions:'صمّم صفحة لحدث محلي. أضف خلفية مصوّرة، واكتب وصفًا منسقًا وأدرج صورة وغيّر حجمها.'},
  {id:'line-project',title:'صفحة مشروع ذا لاين',page:282,instructions:'أضف صفحة جديدة فيها مقدمة عن ذا لاين، ومعلومات عن المرافق والنقل والبنية التحتية، مستخدمًا الصور وتخطيطات مختلفة.'},
  {id:'social-footer',title:'تخصيص رابط التواصل في التذييل',page:291,instructions:'اختر منصة اجتماعية، وأضف رابطها وأيقونتها في التذييل. اضبط الموضع والحجم واكتب سبب اختيار المنصة في ملاحظات النشاط. عاين النتيجة ثم انشر داخل المعمل.'},
@@ -17,6 +18,9 @@ export function grade(s,task){
  const home=pages[0],{texts,images}=marks(home);
  let checks;
  if(task==='city-event')checks=[validText(doc?.name),hasImage(home?.background),texts.some(b=>b.style&&b.style!=='فقرة'),texts.length>0,images.some(b=>Number(b.width)>0&&b.width!==100)];
+ if(task==='page-layouts'){
+  checks=[marks(home).texts.length>0,pages.slice(1).some(p=>validText(p.title)&&p.title!==home?.title),pages.slice(1).some(p=>p.columns===2&&marks(p).texts.length>=1)];
+ }
  if(task==='line-project'){
   const candidates=pages.slice(1).map(p=>{const {texts,images}=marks(p);return [validText(p.title),texts.length>=4,images.length>0,p.columns>1];});
   checks=candidates.sort((a,b)=>b.filter(Boolean).length-a.filter(Boolean).length)[0]||[false,false,false,false];

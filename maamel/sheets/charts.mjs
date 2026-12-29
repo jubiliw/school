@@ -78,7 +78,15 @@ export function drawChart(container,chart,data){
    if(chart.kind==='line'){
     if(last)svg.append(svgNode('line',{x1:last.x,y1:last.y,x2:x(i),y2:y(v),stroke:color,'stroke-width':2}));
     last={x:x(i),y:y(v)};mark=svgNode('circle',{cx:x(i),cy:y(v),r:3,fill:color});
-   }else mark=svgNode('rect',{x:x(i)-.37*step+j*bw,y:Math.min(y(v),y(0)),width:bw,height:Math.max(1,Math.abs(y(0)-y(v))),fill:color});
+   }else{
+    const left=x(i)-.37*step+j*bw,top=Math.min(y(v),y(0)),height=Math.max(1,Math.abs(y(0)-y(v)));
+    mark=svgNode('rect',{x:left,y:top,width:bw,height,fill:color});
+    if(chart.kind==='column3d'){
+     const edge=left+bw,depth=Math.min(6,bw*.28);
+     svg.append(svgNode('polygon',{points:[[left,top],[left+depth,top-depth],[edge+depth,top-depth],[edge,top]].join(' '),fill:color,opacity:.65}),
+      svgNode('polygon',{points:[[edge,top],[edge+depth,top-depth],[edge+depth,top+height-depth],[edge,top+height]].join(' '),fill:color,style:'filter:brightness(.72)'}));
+    }
+   }
    mark.append(svgNode('title',{},s.name+' · '+labels[i]+': '+v));svg.append(mark);
    if(chart.labels)svg.append(svgNode('text',{x:chart.kind==='line'?x(i):x(i)-.37*step+(j+.5)*bw,y:y(v)+(v<0?12:-4),'text-anchor':'middle','font-size':10},String(v)));
   });

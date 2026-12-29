@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {"id": "digital-divide", "page": 67, "title": "عرض عن الفجوة الرقمية", "instructions": "اعرض العوامل المؤثرة في الفجوة الرقمية، ثم مثالًا من محيطك، ثم حلًا ممكنًا وكيفية تطبيقه. نظّم أفكارك في شرائح واعرضها أمام زملائك. يراجع المعلم الأمثلة والحلول."},
  {id:'slide-text-types',page:186,title:'العنوان ومربع النص وWordArt',instructions:'اكتب عنوانًا للشريحة في موضعه. أدرج مربع نص مستقلًا يصف موضوعك، ثم أدرج كلمة فنية باستخدام WordArt. اكتب محتوى مختلفًا في كل موضع.'},
  {id:'four-layouts',page:187,title:'مطابقة تخطيطات الشرائح',instructions:'طابق الصور الأربع في الكتاب من الأعلى إلى الأسفل. من الشريط الرئيسي أضف أربع شرائح إجمالًا. اختر للأولى عنوانًا ومحتوى، وللثانية عنوانًا فقط، واترك الثالثة فارغة، واختر للرابعة عنوان المقطع.'},
  {id:'picture-handles',page:196,title:'استخدام أدوات الصورة في العرض',instructions:'أدرج صورة من المكتبة. حدّدها ثم اسحب مقبض الزاوية لتكبيرها ومقبض التدوير لإمالتها. يمكنك أيضًا ضبط الحجم والزاوية في تبويب تنسيق العنصر.'},
@@ -50,6 +51,10 @@ export function initial(task){
  return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='digital-divide'){
+  const content=ss.filter(s=>filled(s.title)&&filled(s.text));
+  return result([[ss.some(s=>(s.title+' '+s.text).includes('الفجوة الرقمية')),'تحديد موضوع العرض'],[content.length>=3,'شرائح للعوامل والمثال والحل'],[new Set(content.map(s=>s.text.trim())).size>=3,'تطوير ثلاث أفكار مختلفة']]);
+ }
  if(id==='slide-text-types'){
   const box=first.items?.find(o=>o.kind==='text'&&filled(o.text)&&o.text.trim()!==first.title?.trim());
   return result([[filled(first.title),'العنوان في مكانه'],[!!box,'مربع نص مستقل'],[first.items?.some(o=>o.kind==='art'&&filled(o.text)&&![first.title?.trim(),box?.text.trim()].includes(o.text.trim())),'كلمة فنية مستقلة']]);

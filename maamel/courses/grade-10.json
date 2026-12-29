@@ -868,6 +868,16 @@
       "program": "network",
       "task": "packet-routes",
       "page": 58
+    },
+    {
+      "program": "notebook",
+      "task": "online-course-reflection",
+      "page": 66
+    },
+    {
+      "program": "slides",
+      "task": "digital-divide",
+      "page": 67
     }
   ]
 }

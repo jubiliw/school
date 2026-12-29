@@ -414,7 +414,7 @@ export function mount(host,input,onChange,task){
  function chartDialog(existing){
   const source=el('input'),title=el('input'),msg=el('output');
   title.value=existing?.title||'مخطط البيانات';title.maxLength=80;source.dir='ltr';source.placeholder='A1:C9 أو B7:G7,B10:G10';source.value=existing?.source||anchor+':'+active;
-  const type=select('نوع المخطط',[['column','أعمدة'],['line','خطي'],['pie','دائري'],['doughnut','دائري مجوف']],()=>{});type.value=existing?.kind||'column';
+  const type=select('نوع المخطط',[['column','أعمدة'],['column3d','أعمدة ثلاثية الأبعاد'],['line','خطي'],['pie','دائري'],['doughnut','دائري مجوف']],()=>{});type.value=existing?.kind||'column';
   const orientation=select('سلاسل البيانات',[['columns','من الأعمدة'],['rows','من الصفوف']],()=>{});orientation.value=existing?.byRows?'rows':'columns';
   const seriesIndex=el('input'),seriesColor=el('input');seriesIndex.type='number';seriesIndex.min=1;seriesIndex.max=101;seriesIndex.value=1;
   seriesColor.type='color';seriesColor.value=existing?.seriesColors?.[0]||'#246b94';let changedColor=false;

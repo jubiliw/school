@@ -31,6 +31,8 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {"id": "country-heat-charts", "page": 250, "title": "مخططات حرارة البلدان", "instructions": "استخدم القراءات التدريبية البديلة. مثّل محرم في البلدان التسعة بأعمدة ثلاثية الأبعاد من A1:B10. أضف عنوانًا وعنواني المحورين، وعدّل لون السلسلة ونمط العنوان. مثّل الأشهر الاثني عشر في المغرب والسعودية وتونس من D1:G13 بمخطط ثانٍ."},
+ {"id": "tunis-weather-if", "page": 244, "title": "شرط الطقس في تونس", "instructions": "استخدم بيانات الورقة التدريبية البديلة. احسب في E2 متوسط الأشهر الثلاثة. اكتب في F2 دالة IF تعرض «طقس جيد» إذا تجاوز المتوسط 19، وتترك الخلية فارغة فيما عدا ذلك. صف الفصل الذي توحي به القيم في G2."},
  {id:'data-type-examples',page:104,title:'تصنيف قيم الجدول',instructions:'اقرأ القيم المعروضة كما كُتبت. حدّد كل خلية من B2 إلى B7 واختر من القائمة نوع البيانات المناسب للقيمة المجاورة.'},
  {id:'storage-year',page:144,title:'تقدير سعة التخزين الشهرية والسنوية',instructions:'اختر نوعين من بياناتك. لكل نوع أدخل مقدار ما تضيفه شهريًا بالميغابايت في B، واحسب احتياجات سنة في C بصيغة تعتمد على B. اجمع الاحتياج السنوي في C4 واكتب وسيلة التخزين في D.'},
  {id:'daily-sensors',page:126,title:'سجل المستشعرات اليومية',instructions:'اكتب ثلاثة أمثلة لأجهزة تستخدمها. بيّن نوع المستشعر في كل منها، وما يقيسه، وكيف يستفيد الجهاز من القراءة. يراجع المعلم أمثلتك.'},
@@ -299,6 +301,18 @@ export function initial(task){
   table.forEach((row,i)=>row.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:String(v)}));
  }
  if(id==='class-grades-if')seedGradebook(cells);
+ if(id==='tunis-weather-if'){
+  const rows=[['البلد','جمادى الثانية','رجب','شعبان','المتوسط','الرسالة','الفصل'],['تونس',24,28,27]];
+  rows.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEFG'[j]+(i+1)]={raw:String(v)}));
+ }
+ if(id==='country-heat-charts'){
+  const months=['محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+  const values=[[12,13,15,17,19,22,25,25,23,20,16,13],[15,17,21,26,31,34,36,35,32,27,21,17],[11,12,14,17,20,24,28,27,25,21,16,12]];
+  const monthly=['البلد',...countries.map(r=>r[0])],first=['محرم',11,17,12,15,11,26,27,14,21];
+  monthly.forEach((name,i)=>{cells['A'+(i+1)]={raw:name};cells['B'+(i+1)]={raw:String(first[i])};});
+  ['الشهر','المغرب','المملكة العربية السعودية','تونس'].forEach((raw,i)=>cells['DEFG'[i]+'1']={raw});
+  months.forEach((name,i)=>{cells['D'+(i+2)]={raw:name};values.forEach((series,j)=>cells['EFG'[j]+(i+2)]={raw:String(series[i])});});
+ }
  if(id==='climate-if'){
   const rows=[
    ['البلد','محرم','صفر','ربيع الأول','ربيع الثاني','جمادى الأولى','جمادى الثانية','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة','متوسط'],
@@ -989,6 +1003,15 @@ export function grade(state,task){
   const charts=(state.body.charts||[]).filter(c=>c.source===source&&c.kind===(line?'line':'pie'));
   const best=charts.sort((a,b)=>Number(b.labels)+Number(b.title==='الدرجات')-Number(a.labels)-Number(a.title==='الدرجات'))[0];
   return result([[!!best,'نوع المخطط ونطاق بياناته'],[best?.title==='الدرجات','عنوان المخطط'],[best?.labels,'تسميات البيانات']]);
+ }
+ if(id==='tunis-weather-if'){
+  const avg=formulaWorks(cells,'E2',['B2','C2','D2'],v=>sum(v)/3);
+  const condition=/^=\s*IF\s*\(/i.test(cells.F2?.raw||'')&&[18,19,20].every(v=>evaluate({...cells,E2:{raw:String(v)},B2:{raw:String(v)},C2:{raw:String(v)},D2:{raw:String(v)}},'F2')===(v>19?'طقس جيد':''));
+  return result([[avg,'متوسط مرتبط بالأشهر الثلاثة'],[condition,'شرط يتغير عند تجاوز 19'],[/صيف/.test(cells.G2?.raw||''),'وصف الفصل بحسب القراءات التدريبية']]);
+ }
+ if(id==='country-heat-charts'){
+  const charts=state.body.charts||[],first=charts.find(ch=>ch.source==='A1:B10'&&ch.kind==='column3d'&&!ch.byRows);
+  return result([[!!first,'أعمدة ثلاثية الأبعاد لجميع البلدان'],[first?.title&&first.title!=='مخطط البيانات'&&first.xTitle&&first.yTitle,'عنوان المخطط والمحورين'],[first?.titleEffect==='shadow'&&!!first.seriesColors?.[0],'تخصيص لون السلسلة ونص العنوان'],[charts.some(ch=>ch.source==='D1:G13'&&!ch.byRows&&['line','column','column3d'].includes(ch.kind)),'مقارنة الأشهر في ثلاث دول']]);
  }
  if(id==='class-grades-if')return result(gradebookChecks(cells,evaluate));
  if(id==='climate-if'){

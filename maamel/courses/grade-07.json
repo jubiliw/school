@@ -775,6 +775,21 @@
       "program": "review",
       "task": "mail-compose-actions",
       "page": 204
+    },
+    {
+      "program": "sheets",
+      "task": "tunis-weather-if",
+      "page": 244
+    },
+    {
+      "program": "sheets",
+      "task": "country-heat-charts",
+      "page": 250
+    },
+    {
+      "program": "review",
+      "task": "heat-chart-reading",
+      "page": 249
     }
   ]
 }

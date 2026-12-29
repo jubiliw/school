@@ -2,6 +2,8 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {"id": "robot-team-notice", "page": 293, "title": "تنبيه البطولة ومواعيد فريق الروبوت", "instructions": "اكتب صفحة عن بطولة الروبوت. اعرض عند فتحها تنبيهًا عن البطولة في نوفمبر. اربط زر التفاصيل بدالة تعرض موعد تدريب الفريق يومي الاثنين والأربعاء الساعة 14:00."},
+ {"id": "civic-external-style", "page": 251, "title": "تصميم معرض الذوق العام وتذييله", "instructions": "افتح صفحة الذوق العام في محرر المعمل وأضف قسمًا للصور وتذييلًا. استخدم فئتي gallery وfooter على القسمين. اربط ملف CSS محليًا واضبط فيه خلفية كل قسم وحواشيه الداخلية ثم عاين الصفحة."},
  {id:'six-list-colors',page:229,title:'ستة ألوان بقواعد CSS داخلية',instructions:'أضف معرّفًا مختلفًا لكل عنصر في القائمة. اكتب في style قاعدة لكل معرّف تحدد لون النص بخانة سداسية من 3 أو 6 أرقام. اختر ستة ألوان مختلفة وعاين النتيجة.'},
  {id:'subject-list-format',page:211,title:'تنسيق عناصر قائمة المواد',instructions:'افتح القائمة في محرر HTML. ضع اسم الرياضيات داخل وسم التغميق، واللغة العربية داخل وسم الإمالة، والتاريخ داخل وسم التسطير. اعرض النتيجة ثم احفظ.'},
  {id:'greeting-button',page:279,title:'تغيير التحية من زر',instructions:'ضع فقرة بمعرّف p_id ونص أولي، ثم أنشئ زرًا يستدعي دالة تغيّر نص الفقرة إلى «صباح الخير».'},
@@ -46,7 +48,7 @@ export function initial(task){
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
-const selectors=['ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const selectors=['.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -130,7 +132,7 @@ export async function grade(state,id){
   });
   return result([[source.length>0&&tags['[id]'].some(t=>t.id==='greeting'),'الملف الخارجي وعنصر التحية'],[values.every(Boolean)&&new Set(values).size===3,'ثلاث تحيات عند ساعات مختلفة']]);
  }
- if(['greeting-button','toggle-nav','old-info-alert','page-date','button-date'].includes(id)){
+ if(['robot-team-notice','greeting-button','toggle-nav','old-info-alert','page-date','button-date'].includes(id)){
   let moment=new Date('2024-04-02T09:13:17Z'),output='',alerts=[];
   const nodes=new Map(tags['[id]'].map(t=>[t.id,{textContent:t.text,className:t.class}]));
   const execute=pageScript({now:()=>new Date(moment),byId:key=>nodes.get(key),alert:t=>alerts.push(t),write:t=>output+=t});
@@ -141,6 +143,13 @@ export async function grade(state,id){
    if(id==='old-info-alert')return result([[alerts.length>0,'تنبيه عند فتح الصفحة'],[alerts.some(t=>norm(t).replace(/[^ء-ي ]/g,'').includes(norm('انتبه معلومات الصفحة قديمة'))),'رسالة التنبيه المطلوبة']]);
    if(id==='page-date')return result([[hasTime(),'تاريخ ووقت فعليان عند الفتح']]);
    const triggers=[...tags.button,...tags.input.filter(e=>e.type==='button')].filter(b=>b.onclick);
+   if(id==='robot-team-notice'){
+    const announced=alerts.some(t=>t.includes('روبوت')&&t.includes('نوفمبر'));
+    const before=visible();
+    for(const t of triggers)execute(t.onclick);
+    const after=norm(visible());
+    return result([[announced,'إعلان البطولة عند الفتح'],[triggers.length>0&&before!==visible()&&/اثنين|اثنان/.test(after)&&after.includes('اربعاء')&&/14:00|١٤:٠٠/.test(after),'زر يعرض يومي التدريب والساعة']]);
+   }
    if(id==='greeting-button'){
     const node=nodes.get('p_id'),before=node?.textContent;
     for(const t of triggers)execute(t.onclick);
@@ -178,6 +187,17 @@ export async function grade(state,id){
    if(ok)seen.add(color);
    return [ok,'قاعدة لون مستقل للعنصر '+word];
   }));
+ }
+ if(id==='civic-external-style'){
+  const external=localCSS.map(key=>clean(files[key])).join('\n');
+  const themed=name=>{
+   const declarations=[];
+   for(const [,selectors,body] of external.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+    if(selectors.split(',').some(s=>s.trim()==='.'+name))declarations.push(...body.split(';').map(v=>v.trim()));
+   }
+   return declarations.some(d=>/^background(?:-color)?\s*:\s*\S/.test(d))&&declarations.some(d=>/^padding\s*:\s*\S/.test(d));
+  };
+  return result([[heading.some(h=>h.includes('الذوق العام'))&&paragraphs.length>0,'عنوان الموضوع ونصه'],[localCSS.length>0,'ملف تنسيق مرتبط'],[tags['.gallery img'].some(img=>img.src)&&themed('gallery'),'معرض مصور بقاعدة تنسيق'],[tags['.footer'].some(e=>e.text.trim())&&themed('footer'),'تذييل بمحتوى وقاعدة تنسيق']]);
  }
  if(id==='verify-school-news'){
   const local=tags.img.some(img=>{const path=resolveFile(current||'',img.src);return /^images\//i.test(path)&&Object.hasOwn(state.assets||{},path);});

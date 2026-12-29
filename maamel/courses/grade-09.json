@@ -988,6 +988,21 @@
       "program": "review",
       "task": "report-design-terms",
       "page": 93
+    },
+    {
+      "program": "review",
+      "task": "commerce-models",
+      "page": 108
+    },
+    {
+      "program": "review",
+      "task": "commerce-markets",
+      "page": 109
+    },
+    {
+      "program": "notebook",
+      "task": "commerce-delivery",
+      "page": 110
     }
   ]
 }
