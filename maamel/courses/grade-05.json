@@ -1240,6 +1240,21 @@
       "program": "review",
       "task": "sheet-merge-choice",
       "page": 299
+    },
+    {
+      "program": "notebook",
+      "task": "sports-table-readability",
+      "page": 302
+    },
+    {
+      "program": "notebook",
+      "task": "posting-rules",
+      "page": 346
+    },
+    {
+      "program": "review",
+      "task": "creative-work-terms",
+      "page": 351
     }
   ]
 }

@@ -960,6 +960,51 @@
       "program": "cad",
       "task": "three-buildings",
       "page": 35
+    },
+    {
+      "program": "review",
+      "task": "sort-or-filter-meaning",
+      "page": 126
+    },
+    {
+      "program": "notebook",
+      "task": "filter-results-compare",
+      "page": 125
+    },
+    {
+      "program": "review",
+      "task": "word-table-tools",
+      "page": 216
+    },
+    {
+      "program": "notebook",
+      "task": "site-planning-steps",
+      "page": 281
+    },
+    {
+      "program": "notebook",
+      "task": "page-content-blocks",
+      "page": 282
+    },
+    {
+      "program": "notebook",
+      "task": "footer-social-links",
+      "page": 290
+    },
+    {
+      "program": "review",
+      "task": "game-world-views",
+      "page": 313
+    },
+    {
+      "program": "review",
+      "task": "sensor-ports",
+      "page": 346
+    },
+    {
+      "program": "sheets",
+      "task": "grow-contacts",
+      "page": 116
     }
   ]
 }

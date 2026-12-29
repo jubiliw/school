@@ -119,6 +119,7 @@ export const tasks=[
  {id:'animal-habitats',title:'قاعدة بيانات الحيوانات وبيئاتها',page:127,instructions:'أنشئ جدولًا بأسماء ثلاثة حيوانات أو أكثر في A وبيئاتها في B مع عناوين للحقول. رتّبه حسب البيئة. صفِّ عمود الاسم لإيجاد حيوان واحد، أزل التصفية، وكرّر مع حيوان آخر ثم اعرض السجلات كلها.'},
  {id:'produce-types',title:'قاعدة بيانات الفواكه والخضار',page:127,instructions:'أنشئ جدولًا بثلاثة أصناف أو أكثر في A ونوع كل صنف في B مع عناوين للحقول. افرز بحسب النوع. صفِّ عمود الاسم للعثور على صنف محدد، ثم أزل التصفية وكرّر لصنف آخر واعرض كل السجلات.'},
  {id:'copy-selected-records',title:'نسخ سجلين غير متجاورين',page:113,instructions:'حدّد الصف الثاني ثم اضغط Ctrl وحدّد الرابع. على جهاز اللمس استخدم تحديد عدة صفوف. انسخ السجلين والصقهما بدءًا من A10، واترك الجدول الأصلي في مكانه.'},
+ {id:'grow-contacts',title:'توسيع جدول جهات الاتصال',page:116,instructions:'ابدأ بالسجلات التدريبية الخمسة. أضف العمر في E1 وهواية في F1، وأكمل الحقلين لكل طالب. أضف طالبًا سادسًا ببيانات افتراضية في الصف 7 ولاحظ تمدد حدود الجدول.'},
  {id:'friends-table',title:'جدول الأصدقاء',page:116,instructions:'أنشئ جدولًا بأسماء مستعارة لأربعة أصدقاء وأضف بريدًا تدريبيًا ورقمًا افتراضيًا لكل منهم، ثم العمر والهواية المفضلة. نسّقه كجدول واحفظ المصنف باسم Friends.'},
  {id:'friends-sort',title:'إضافة صديق وفرز الأسماء',page:126,instructions:'افتح جدول Friends أو استخدم السجلات التدريبية الأربعة. أضف سجلًا خامسًا ببيانات افتراضية، ثم افرز عمود الاسم تصاعديًا مع إبقاء كل سجل متماسكًا.'},
  {id:'test-percentages',title:'درجات اختبار المهارات الرقمية',page:78,instructions:'استورد مصنف G6.S1.2.1_Percentage.xlsx. اكتب صيغ المجموع والمتوسط والنسبة المئوية في F وG وH للصفوف 2–12. اعرض المتوسط والنسبة بمنزلة عشرية. تحقق من ظهور 20 و6.7 و66.7٪ لأحمد في الصف الخامس ثم احفظ.'},
@@ -333,6 +334,10 @@ export function initial(task){
  if(surveyTask(id)){
   [['الاسم بالكامل','العمر'],...surveyRecords].forEach((r,i)=>r.forEach((v,j)=>cells['AB'[j]+(i+1)]={raw:String(v)}));
  }
+ if(id==='grow-contacts'){
+  const records=[['الاسم','الشعبة','البريد','الهاتف'],...['هند','سالم','بدر','نورا','سارة'].map((name,i)=>[name,String(i%2+1),'student'+(i+1)+'@example.invalid','00000000'+i])];
+  records.forEach((record,i)=>record.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:v}));
+ }
  if(id==='friends-sort'){
   const records=[['الاسم','البريد الإلكتروني','رقم الهاتف','العمر','الهواية المفضلة'],...['نورا','بدر','فهد','أمل'].map((n,i)=>[n,'friend'+i+'@example.invalid','000000000'+i,11+i%2,['الرسم','القراءة','السباحة','الجري'][i]])];
   records.forEach((record,i)=>record.forEach((v,j)=>cells['ABCDE'[j]+(i+1)]={raw:String(v)}));
@@ -370,7 +375,7 @@ export function initial(task){
   cells.A12={raw:'أصغر قيمة Min'};cells.A13={raw:'أكبر قيمة Max'};
  }
  if(id==='cost'){for(const col of ['B','C'])cells[col+'7']={raw:'='+[2,3,4,5,6].map(n=>col+n).join('+')};}
- return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='print-selected-sheets'?{sheetName:'الدول',otherSheets:['المدن','الملاحظات'].map((name,i)=>({sheetName:name,cells:{A1:{raw:i?'مسودة المراجعة':'المدن'},A2:{raw:i?'للمراجعة الداخلية':'الرياض'}},widths:{},heights:{}}))}:{}),...(['country-columns','world-statistics'].includes(id)?{table:{source:id==='country-columns'?'A2:A11':'A2:C11',filters:{}}}:{}),...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='store-extend'?{charts:[{kind:'column',source:'A2:F6',title:'مبيعات المتجر',byRows:true}]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
+ return {version:1,name:'',files:[],body:{sheetName:'ورقة 1',dir:'rtl',...(id==='grow-contacts'?{table:{source:'A1:D6',filters:{}}}:{}),...(id==='print-selected-sheets'?{sheetName:'الدول',otherSheets:['المدن','الملاحظات'].map((name,i)=>({sheetName:name,cells:{A1:{raw:i?'مسودة المراجعة':'المدن'},A2:{raw:i?'للمراجعة الداخلية':'الرياض'}},widths:{},heights:{}}))}:{}),...(['country-columns','world-statistics'].includes(id)?{table:{source:id==='country-columns'?'A2:A11':'A2:C11',filters:{}}}:{}),...(id==='library-records'?{otherSheets:[libraryLog()]}:{}),...(id==='store-extend'?{charts:[{kind:'column',source:'A2:F6',title:'مبيعات المتجر',byRows:true}]}:{}),...(id==='fruit-prices'?{charts:[{kind:'column',source:'A1:B6',title:'المواد',labels:true}]}:{}),...(surveyTask(id)?{table:{source:'A1:B6',filters:{}}}:{}),...(id==='friends-sort'?{table:{source:'A1:E5',filters:{}}}:{}),...(roster&&id!=='database-table'?{table:{source:'A1:G7',filters:{}}}:{}),cells,widths:{A:146},heights:id==='marks-delete'?{10:35}:{}}};
 }
 const error={name:'#NAME?',cycle:'#CYCLE!',value:'#VALUE!',zero:'#DIV/0!',ref:'#REF!'};
 function arabicDigits(s){return s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/٫/g,'.');}
@@ -814,6 +819,11 @@ export function grade(state,task){
  if(id==='copy-selected-records'){
   const match=(r,data)=>data.every((v,i)=>cells['ABCDEFG'[i]+r]?.raw===String(v));
   return result([[match(10,rosterRows[0]),'نسخ السجل الثاني كاملًا'],[match(11,rosterRows[2]),'نسخ السجل الرابع بعده مباشرة'],[rosterRows.every((r,i)=>match(i+2,r))&&match(10,rosterRows[0]),'بقاء السجلات الأصلية سليمة']]);
+ }
+ if(id==='grow-contacts'){
+  const cell=(col,row)=>String(cells[col+row]?.raw??'').trim();
+  const records=Array.from({length:6},(_,i)=>i+2),range=bounds(state.body.table?.source);
+  return result([[/عمر/.test(cell('E',1))&&/هواي/.test(cell('F',1)),'تسمية الحقلين'],[records.every(r=>Number(arabicDigits(cell('E',r)))>0&&cell('F',r)),'إكمال العمر والهواية'],[records.every(r=>[...'ABCD'].every(c=>cell(c,r)))&&new Set(records.map(r=>cell('A',r))).size===6,'ستة سجلات مكتملة ومتميزة'],[range?.left==='A'&&range.top===1&&range.right>='F'&&range.bottom>=7,'حقلان وسجل جديد داخل الجدول']]);
  }
  if(id==='friends-table'||id==='friends-sort'){
   const sort=id==='friends-sort',count=sort?5:4;
