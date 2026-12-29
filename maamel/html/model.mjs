@@ -2,6 +2,8 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {"id": "weekly-meal-table", "page": 312, "title": "جدول الوجبات الأسبوعي", "instructions": "أنشئ جدولًا بالعربية. اجعل عموده الأول لليوم ثم خمسة أعمدة للإفطار والوجبة الخفيفة والغداء والوجبة الخفيفة المسائية والعشاء. أدخل سبعة أيام ووجباتها بحسب خطتك الدراسية. يراجع المعلم محتوى الخطة."},
+ {"id": "table-style-rows", "page": 312, "title": "جدول بخمسة تنسيقات", "instructions": "أنشئ جدولًا من خمسة صفوف وفي كل صف خلية نصية. استخدم الخاصية style في وسم الجدول لضبط عرضه على 100% وحدوده وحشو 25px. نسّق خلايا الصفوف على الترتيب بخلفية ملوّنة، ومحاذاة وسط، ومحاذاة يسار، وخط 25px، وخط غامق."},
  {"id": "robot-team-notice", "page": 293, "title": "تنبيه البطولة ومواعيد فريق الروبوت", "instructions": "اكتب صفحة عن بطولة الروبوت. اعرض عند فتحها تنبيهًا عن البطولة في نوفمبر. اربط زر التفاصيل بدالة تعرض موعد تدريب الفريق يومي الاثنين والأربعاء الساعة 14:00."},
  {"id": "civic-external-style", "page": 251, "title": "تصميم معرض الذوق العام وتذييله", "instructions": "افتح صفحة الذوق العام في محرر المعمل وأضف قسمًا للصور وتذييلًا. استخدم فئتي gallery وfooter على القسمين. اربط ملف CSS محليًا واضبط فيه خلفية كل قسم وحواشيه الداخلية ثم عاين الصفحة."},
  {id:'six-list-colors',page:229,title:'ستة ألوان بقواعد CSS داخلية',instructions:'أضف معرّفًا مختلفًا لكل عنصر في القائمة. اكتب في style قاعدة لكل معرّف تحدد لون النص بخانة سداسية من 3 أو 6 أرقام. اختر ستة ألوان مختلفة وعاين النتيجة.'},
@@ -48,7 +50,7 @@ export function initial(task){
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
-const selectors=['.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const selectors=['table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -74,13 +76,13 @@ async function tableRows(source){
  if(!source.trim())return [];
  if(typeof HTMLRewriter!=='function'){
   const template=document.createElement('template');template.innerHTML=source;
-  return [...template.content.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>({tag:cell.localName,text:cell.textContent.trim(),photos:[...cell.querySelectorAll('img')].map(i=>({src:i.getAttribute('src'),width:i.getAttribute('width'),style:i.getAttribute('style')})),paragraphs:[...cell.querySelectorAll('p')].map(p=>p.textContent.trim()),links:[...cell.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))}))));
+  return [...template.content.querySelectorAll('table')].map(table=>[...table.rows].map(row=>[...row.cells].map(cell=>({tag:cell.localName,style:cell.getAttribute('style')||'',text:cell.textContent.trim(),photos:[...cell.querySelectorAll('img')].map(i=>({src:i.getAttribute('src'),width:i.getAttribute('width'),style:i.getAttribute('style')})),paragraphs:[...cell.querySelectorAll('p')].map(p=>p.textContent.trim()),links:[...cell.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))}))));
  }
  const tables=[],stack=[];
  const parser=new HTMLRewriter().on('table',{element(e){const rows=[];tables.push(rows);stack.push({rows});e.onEndTag(()=>stack.pop());}})
  .on('table tr',{element(){const table=stack.at(-1);table.row=[];table.rows.push(table.row);}});
  for(const tag of ['td','th'])parser.on('table tr '+tag,{
-  element(e){const table=stack.at(-1);table.cell={tag,text:'',photos:[],paragraphs:[],links:[]};table.row.push(table.cell);e.onEndTag(()=>{table.cell=null;});},
+  element(e){const table=stack.at(-1);table.cell={tag,style:e.getAttribute('style')||'',text:'',photos:[],paragraphs:[],links:[]};table.row.push(table.cell);e.onEndTag(()=>{table.cell=null;});},
   text(chunk){const cell=stack.at(-1)?.cell;if(cell)cell.text+=chunk.text;}
  });
  parser.on('table tr img',{element(e){stack.at(-1)?.cell?.photos.push({src:e.getAttribute('src'),style:e.getAttribute('style'),width:e.getAttribute('width')});}});
@@ -246,6 +248,23 @@ export async function grade(state,id){
    return marks.sort((a,b)=>b.score-a.score)[0]||result([[false,'صفوف النشرة']]);
   });
   return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'جدول الرسالة الإخبارية']]);
+ }
+ if(id==='table-style-rows'||id==='weekly-meal-table'){
+  const tables=await tableRows(files[current]??state.source);
+  const scores=tables.map((rows,index)=>{
+   if(id==='weekly-meal-table'){
+    const headers=rows[0]||[],days=rows.slice(1);
+    const data=days.filter(row=>row.length===6&&row.every(cell=>cell.tag==='td'&&cell.text.trim()));
+    return result([[headers.length===6&&headers.every(cell=>cell.tag==='th')&&/يوم/.test(headers[0].text),'صف عناوين لليوم والوجبات الخمس'],
+     [data.length===7&&new Set(data.map(row=>norm(row[0].text))).size===7,'سبعة أيام مختلفة بكل وجباتها']]);
+   }
+   const properties=style=>Object.fromEntries((style||'').toLowerCase().split(';').filter(d=>d.includes(':')).map(d=>d.split(':').map(part=>part.trim())));
+   const table=properties(tags.table[index]?.style);
+   const cells=rows.map(row=>properties(row[0]?.style));
+   return result([[rows.length===5&&rows.every(row=>row.length===1&&row[0].text.trim()),'خمسة صفوف تحتوي نصًا'],[table.width==='100%'&&/solid|dotted|dashed|double/.test(table.border||'')&&/^25px(?:\s+25px){0,3}$/.test(table.padding||''),'عرض كامل وحدود وحشو 25 بكسل'],
+    [cells[0]?.['background-color']||cells[0]?.background,'خلفية الخلية الأولى'],[cells[1]?.['text-align']==='center'&&cells[2]?.['text-align']==='left','محاذاة نص الخليتين الثانية والثالثة'],[cells[3]?.['font-size']==='25px'&&['bold','700'].includes(cells[4]?.['font-weight']),'حجم الخط ووزنه في آخر خليتين']]);
+  });
+  return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'إنشاء الجدول']]);
  }
  if(id==='student-marks-table'){
   const tables=await tableRows(files[current]??state.source);

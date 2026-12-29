@@ -32,6 +32,11 @@ export function mount(host,input,onChange){
  board.onclick=e=>{if(run)return;const rect=board.getBoundingClientRect(),px=(e.clientX-rect.left)*800/rect.width,py=(e.clientY-rect.top)*520/rect.height;
   for(let y=size-1;y>=0;y--)for(let x=size-1;x>=0;x--){const [cx,cy]=location(x,y);if(Math.abs(px-cx)/29+Math.abs(py-cy+world.terrain[y*size+x].height*6)/16<=1){edit(x,y);return;}}};
  function key(k){if(run){step(run,k);paint();}else if(k==='Enter')edit(cursor.x,cursor.y);else if(directions[k]){const [dx,dy]=directions[k];cursor.x=Math.max(0,Math.min(size-1,cursor.x+dx));cursor.y=Math.max(0,Math.min(size-1,cursor.y+dy));paint();}}
+ root.onkeydown=e=>{
+  if(e.key==='Escape'&&(run||tool==='program')){
+   e.preventDefault();run=null;selected=null;tool='object';controls();paint();board.focus();
+  }
+ };
  board.onkeydown=e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(Object.hasOwn(directions,k)||['c',' ','Enter'].includes(k)){e.preventDefault();key(k);}};
  function controls(){
   bar.replaceChildren();panel.replaceChildren();name.disabled=!!run;

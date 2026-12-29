@@ -878,6 +878,51 @@
       "program": "slides",
       "task": "digital-divide",
       "page": 67
+    },
+    {
+      "program": "notebook",
+      "task": "sensor-feedback-systems",
+      "page": 127
+    },
+    {
+      "program": "review",
+      "task": "office-cloud-types",
+      "page": 77
+    },
+    {
+      "program": "teams",
+      "task": "presentation-session",
+      "page": 98
+    },
+    {
+      "program": "notebook",
+      "task": "compare-broadcast",
+      "page": 98
+    },
+    {
+      "program": "notebook",
+      "task": "sensor-examples-list",
+      "page": 125
+    },
+    {
+      "program": "notebook",
+      "task": "ai-application-tradeoffs",
+      "page": 133
+    },
+    {
+      "program": "notebook",
+      "task": "robot-research-cards",
+      "page": 135
+    },
+    {
+      "program": "notebook",
+      "task": "cloud-iot-life",
+      "page": 143
+    },
+    {
+      "program": "notebook",
+      "task": "device-reuse-plan",
+      "page": 152
     }
   ]
 }

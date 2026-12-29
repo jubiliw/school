@@ -15,6 +15,7 @@ const loopExamples={
  'break-pairs':[[1,0],[2,0],[2,1]]
 };
 export const tasks=[
+ ['color-list-trace','تتبّع فهارس قائمة الألوان',146,'أنشئ القائمة C كما في ص146. نفّذ أسطر الطباعة الستة بالترتيب ثم التعديلات الثلاثة واطبع القائمة. انسخ القيم بين الفهارس بحسب آخر سطرين واطبع النتيجة.'],
  ...fileTasks,...dictionaryTasks,
  ...tkTasks,
  ...ninthSequences.map(t=>[t.id,t.title,t.page,t.instructions]),
@@ -107,6 +108,15 @@ export const tasks=[
 export const initial=task=>({name:'main.py',source:'',stdin:'',...seedText(task)});
 const cases={'triathlon-average':[['نورة',17,12.5,18.25,20.25],['عمر',53,30.5,15,20.5]],'math-mark':[[],[]],'day-weather':[['الأحد',26],['الثلاثاء',17]],'sum-inputs':[[4,9],[22,-5]],'sales-average':[[2,4,9,5],[72,12,13,1]],'marks-average':[[70,90,80],[30,33,51]],'device-payments':[[400,200],[2000,400]]};
 export function grade(s,id){
+ if(id==='color-list-trace'){
+  try{
+   const run=replay(s.source,[]);
+   const expected=[[['red','orange','green','blue','white']],['orange'],['white'],['blue'],['red','white'],['red','red'],[['green','orange','blue','red','white']],[['white','red','blue','red','white']]];
+   const checks=expected.map((row,i)=>JSON.stringify(row)===JSON.stringify(run.lines[i]));
+   checks.push(['index','index-negative','set-index'].every(op=>run.trace.has(op)));
+   return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'راجع المخرجات بالتتابع، وراقب أثر الإسناد في الفهرس التالي.'};
+  }catch{return {score:0,feedback:'تحقق من تعريف قائمة الألوان وصحة الفهارس.'};}
+ }
  if(id==='arithmetic-trace'){
   try{
    const run=replay(s.source,[]);

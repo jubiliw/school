@@ -525,6 +525,21 @@
       "program": "review",
       "task": "javascript-elements",
       "page": 295
+    },
+    {
+      "program": "review",
+      "task": "html-table-tags",
+      "page": 311
+    },
+    {
+      "program": "html",
+      "task": "table-style-rows",
+      "page": 312
+    },
+    {
+      "program": "html",
+      "task": "weekly-meal-table",
+      "page": 312
     }
   ]
 }

@@ -1,5 +1,6 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {"id": "transition-six-ten", "page": 281, "title": "توقيت الشريحة وحركة النص", "instructions": "أنشئ شريحتين. اختر انتقالًا للأولى مدته 6 ثوانٍ وتقدمًا تلقائيًا بعد 10 ثوانٍ إضافية. على نص الشريحة اضبط حركة مدتها ثانيتان وتأخيرها 3 ثوانٍ ثم شغّل العرض."},
  {"id": "digital-divide", "page": 67, "title": "عرض عن الفجوة الرقمية", "instructions": "اعرض العوامل المؤثرة في الفجوة الرقمية، ثم مثالًا من محيطك، ثم حلًا ممكنًا وكيفية تطبيقه. نظّم أفكارك في شرائح واعرضها أمام زملائك. يراجع المعلم الأمثلة والحلول."},
  {id:'slide-text-types',page:186,title:'العنوان ومربع النص وWordArt',instructions:'اكتب عنوانًا للشريحة في موضعه. أدرج مربع نص مستقلًا يصف موضوعك، ثم أدرج كلمة فنية باستخدام WordArt. اكتب محتوى مختلفًا في كل موضع.'},
  {id:'four-layouts',page:187,title:'مطابقة تخطيطات الشرائح',instructions:'طابق الصور الأربع في الكتاب من الأعلى إلى الأسفل. من الشريط الرئيسي أضف أربع شرائح إجمالًا. اختر للأولى عنوانًا ومحتوى، وللثانية عنوانًا فقط، واترك الثالثة فارغة، واختر للرابعة عنوان المقطع.'},
@@ -164,6 +165,9 @@ export function grade(state,task){
   const content=ss.filter(sl=>sl&&typeof sl==='object').map(sl=>[sl.title,sl.text,sl.notes].filter(v=>typeof v==='string').join(' ')).join(' ').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632));
   const years=new Set(content.match(/(?:19|20|14)\d{2}(?!\d)/g)||[]);
   return result([[ss.some(sl=>/السكان|السكاني/.test(sl?.title)&&/المملكة|السعودية/.test(content)),'عنوان العرض وموضوعه'],[years.size>=2,'بيانات سنوات مختلفة'],[ss.some(sl=>/المدن|مدن|الرياض|جدة/.test(sl?.title+' '+sl?.text)),'عرض المدن'],[/https?:\/\/[^\s]+|الهيئة العامة للإحصاء/.test(content),'ذكر مصدر للبيانات'],[named(state),'حفظ العرض']]);
+ }
+ if(id==='transition-six-ten'){
+  return result([[ss.length>=2&&filled(first.text),'شريحتان ونص في الأولى'],[first.transition&&first.transition!=='none'&&first.duration===6&&first.advance===10,'انتقال لست ثوانٍ وتقدم بعد عشر'],[first.textAnimation&&first.textAnimation!=='none'&&first.delay===3&&first.motionDuration===2,'حركة النص بعد ثلاث ثوانٍ ومدتها ثانيتان']]);
  }
  if(id==='motion-timing'){
   const texts=ss.flatMap(s=>[...(filled(s.text)||filled(s.title)?[{...s,animation:s.textAnimation}]:[]),...(s.items||[]).filter(o=>['text','art'].includes(o.kind)&&filled(o.text))]);

@@ -790,6 +790,36 @@
       "program": "review",
       "task": "heat-chart-reading",
       "page": 249
+    },
+    {
+      "program": "review",
+      "task": "slide-view-tools",
+      "page": 267
+    },
+    {
+      "program": "review",
+      "task": "slide-background-review",
+      "page": 268
+    },
+    {
+      "program": "review",
+      "task": "slide-motion-vocabulary",
+      "page": 280
+    },
+    {
+      "program": "slides",
+      "task": "transition-six-ten",
+      "page": 281
+    },
+    {
+      "program": "review",
+      "task": "slide-media-options",
+      "page": 282
+    },
+    {
+      "program": "review",
+      "task": "slide-diagrams-data",
+      "page": 295
     }
   ]
 }

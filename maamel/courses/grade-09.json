@@ -1003,6 +1003,66 @@
       "program": "notebook",
       "task": "commerce-delivery",
       "page": 110
+    },
+    {
+      "program": "notebook",
+      "task": "mobile-payment-distribution",
+      "page": 125
+    },
+    {
+      "program": "review",
+      "task": "list-function-review",
+      "page": 145
+    },
+    {
+      "program": "python",
+      "task": "color-list-trace",
+      "page": 146
+    },
+    {
+      "program": "notebook",
+      "task": "minute-parity-observation",
+      "page": 169
+    },
+    {
+      "program": "notebook",
+      "task": "library-tradeoffs",
+      "page": 170
+    },
+    {
+      "program": "review",
+      "task": "file-mode-behavior",
+      "page": 212
+    },
+    {
+      "program": "notebook",
+      "task": "store-domain-choice",
+      "page": 243
+    },
+    {
+      "program": "review",
+      "task": "online-store-planning",
+      "page": 244
+    },
+    {
+      "program": "notebook",
+      "task": "hardware-diagnosis-order",
+      "page": 292
+    },
+    {
+      "program": "notebook",
+      "task": "cloud-file-locations",
+      "page": 305
+    },
+    {
+      "program": "review",
+      "task": "drive-sharing-controls",
+      "page": 306
+    },
+    {
+      "program": "gdrive",
+      "task": "peer-permission-comparison",
+      "page": 307
     }
   ]
 }

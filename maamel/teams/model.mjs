@@ -4,7 +4,8 @@ export const peers = [
   {id:'tech', name:'مجموعة التقنية', email:'tech@example.test'}
 ];
 export const questions=['ماذا يمكنك أن ترسل بالرسائل الفورية؟','ما البرنامج الأكثر شيوعًا للمحادثة في رأيك؟','ما مزايا الرسالة النصية؟','ما الذي أعجبك في البرنامج؟','هل يمكنك مراسلة صديق غير متصل؟'];
-export const tasks=[{id:'class-chat',title:'التواصل بين مجموعات الفصل',page:268,instructions:'استخدم دليل الفصل التجريبي لإرسال طلب محادثة، واقبل طلب مجموعة الفنون. تبادل الرسائل ودوّن إجاباتك الخمس. يمكنك تجربة مكالمة فيديو محلية.'}];
+export const tasks=[
+ {"id": "presentation-session", "page": 98, "title": "عرض الفريق وإيقاف التقديم", "instructions": "ابدأ اجتماعًا داخل المعمل وادع مجموعتين. استورد ملف الشرائح النصية الذي صدّرته من معمل العروض. قدّم شريحتين، واكتب في دردشة الاجتماع ردًا على سؤال، ثم أوقف تقديم الشرائح."},{id:'class-chat',title:'التواصل بين مجموعات الفصل',page:268,instructions:'استخدم دليل الفصل التجريبي لإرسال طلب محادثة، واقبل طلب مجموعة الفنون. تبادل الرسائل ودوّن إجاباتك الخمس. يمكنك تجربة مكالمة فيديو محلية.'}];
 tasks.push(
  {id:'class-broadcast',page:96,title:'بث شريحة إلى أجهزة الفصل',instructions:'استورد عرضًا نصيًا من معمل العروض داخل الاجتماع وادع مجموعة ثم جرّب الانتقال بين شريحتين. في الواجب افتح بث الفصل وأرسل الشريحة الحالية ثم انتقل للتالية وأرسلها ليراها زملاؤك.'},
  {id:'present-deck',title:'تقديم الشرائح داخل الاجتماع',page:95,instructions:'جهّز شريحتين نصيتين في معمل العروض وصدّرهما من تبويب عرض الشرائح. ابدأ اجتماعًا تدريبيًا وادع مجموعة، ثم افتح الملف داخل الاجتماع وانتقل إلى الشريحة التالية.'},
@@ -44,8 +45,13 @@ export function send(s,body){
  return {...s,threads:{...s.threads,[s.selected]:{...t,messages}}};
 }
 export function grade(s,task){
+ if(task==='presentation-session'){
+  const m=s?.meeting,deck=m?.stoppedDeck;
+  const checks=[peers.filter(p=>m?.members?.includes(p.id)).length>=2,deck?.count>=2&&deck.furthest>=1&&!m?.deck,m?.messages?.some(text=>typeof text==='string'&&text.trim())];
+  return {score:Math.round(100*checks.filter(Boolean).length/checks.length),feedback:'تحقق من حضور المجموعتين والتفاعل في الدردشة وإيقاف المشاركة بعد عرض شريحتين.'};
+ }
  if(task==='present-deck'||task==='class-broadcast'){
-  const m=s.meeting,checks=[peers.some(p=>m?.members?.includes(p.id)),m?.deck?.cards?.length>=2,m?.deck?.furthest>=1];
+  const m=s.meeting,checks=[peers.some(p=>m?.members?.includes(p.id)),(m?.deck?.cards?.length??m?.stoppedDeck?.count)>=2,(m?.deck?.furthest??m?.stoppedDeck?.furthest)>=1];
   return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'تُراجع دعوة المجموعة وفتح العرض والتقدم فيه.'};
  }
  if(task==='schedule-session'){

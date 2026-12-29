@@ -23,7 +23,7 @@ export function meetingPane(area,m,peers,update){
    const deck=JSON.parse(await f.text());
    if(deck.format!=='maamel-meeting-slides'||!Array.isArray(deck.cards)||!deck.cards.length||deck.cards.length>24||
       !deck.cards.every(c=>typeof c?.title==='string'&&typeof c.text==='string'&&c.title.length<=160&&c.text.length<=1800&&(c.title.trim()||c.text.trim())))throw Error();
-   if(file.isConnected)patch({deck:{cards:deck.cards.map(({title,text})=>({title,text})),index:0,furthest:0}});
+   if(file.isConnected)patch({stoppedDeck:null,deck:{cards:deck.cards.map(({title,text})=>({title,text})),index:0,furthest:0}});
   }catch{notice.textContent='اختر ملف الشرائح النصية المصدّر من معمل العروض.';}
  };
  area.append(field('عرض شرائح نصية من معمل العروض',file),notice);
@@ -32,7 +32,7 @@ export function meetingPane(area,m,peers,update){
   const move=index=>patch({deck:{...deck,index,furthest:Math.max(index,deck.furthest)}});
   const prev=button('الشريحة السابقة',()=>move(deck.index-1)),next=button('الشريحة التالية',()=>move(deck.index+1));
   prev.disabled=deck.index===0;next.disabled=deck.index===deck.cards.length-1;
-  stage.append(el('h4',card.title),el('p',card.text),el('span',(deck.index+1)+' / '+deck.cards.length),prev,next);
+  stage.append(el('h4',card.title),el('p',card.text),el('span',(deck.index+1)+' / '+deck.cards.length),prev,next,button('إيقاف تقديم الشرائح',()=>patch({stoppedDeck:{count:deck.cards.length,furthest:deck.furthest},deck:null})));
  }
  const chat=el('ol');for(const message of m.messages)chat.append(el('li',message));const msg=el('input');msg.maxLength=500;area.append(chat,field('دردشة الاجتماع',msg),button('إرسال',()=>{if(msg.value.trim())patch({messages:[...m.messages.slice(-29),msg.value.trim()]});}),button('إنهاء الاجتماع',()=>patch({ended:true})));
 }

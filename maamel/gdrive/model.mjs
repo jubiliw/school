@@ -1,4 +1,5 @@
 export const tasks=[
+ {"id": "peer-permission-comparison", "page": 307, "title": "اختبار دور المعلّق والمشاهد", "instructions": "أنشئ مستندًا تجريبيًا واكتب فيه نصًا. شاركه مع الزميل الأول كمعلّق والثاني كمشاهد. انتقل إلى حساب الزميل الأول وأضف تعليقًا، ثم افتح رابط المستند بالزميل الثاني لمعاينة النتيجة."},
  {id:'create-drive-doc',page:75,title:'إنشاء مستند في Drive',instructions:'أنشئ مستندًا جديدًا باسم «خطة المجموعة»، واكتب فيه جملة توضّح هدف الفريق. ارجع إلى ملفاتي ثم افتحه لمراجعة النص المحفوظ.'},
  {id:'review-drive-link',page:76,title:'مراجعة مستند من رابط تدريبي',instructions:'افتح مستند الفريق وامنح الزميل الأول دور معلّق. انسخ الرابط داخل المعمل، وانتقل إلى معاينة الزميل الأول وافتح الرابط وأضف تعليقًا على الخطة.'},
  {id:'drive-upload-download',page:296,title:'رفع مستند وتنزيل نسخة منه',instructions:'أنشئ مجلدًا وارفع داخله مستندًا باستخدام اختيار الملف أو إسقاطه. افتح المستند ونزّل نسخة من الملف الأصلي.'},
@@ -25,6 +26,13 @@ export function permission(s,item,user){
 }
 export function grade(s,id){
  const files=Array.isArray(s?.files)?s.files:[],folders=Array.isArray(s?.folders)?s.folders:[];
+ if(id==='peer-permission-comparison'){
+  const scores=files.filter(f=>f.native&&f.body?.trim()).map(f=>[
+   permission(s,f,peers[0])==='معلّق',permission(s,f,peers[1])==='مشاهد',
+   f.comments?.some(c=>c.author===peers[0]&&c.text?.trim()),f.linkVisits?.includes(peers[1])
+  ].filter(Boolean).length);
+  return {score:25*Math.max(0,...scores),feedback:'راجع دور كل زميل والتعليق وزيارة الرابط من حساب المشاهد.'};
+ }
  if(id==='create-drive-doc'){
   const file=files.find(f=>f.name==='خطة المجموعة'&&f.native);
   return {score:file?.body?.trim()?100:file?50:0,feedback:'تحقق من اسم المستند والنص المحفوظ فيه.'};

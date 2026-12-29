@@ -925,6 +925,21 @@
       "program": "review",
       "task": "game-design-order",
       "page": 312
+    },
+    {
+      "program": "kodu",
+      "task": "object-when-do",
+      "page": 325
+    },
+    {
+      "program": "review",
+      "task": "sensor-choice",
+      "page": 346
+    },
+    {
+      "program": "review",
+      "task": "robot-control-blocks",
+      "page": 361
     }
   ]
 }
