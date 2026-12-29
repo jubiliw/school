@@ -1050,6 +1050,36 @@
       "program": "review",
       "task": "cell-width-and-alignment",
       "page": 233
+    },
+    {
+      "program": "windows",
+      "task": "accepted-folder-names",
+      "page": 30
+    },
+    {
+      "program": "slides",
+      "task": "healthy-auto-show",
+      "page": 202
+    },
+    {
+      "program": "notebook",
+      "task": "computer-uses",
+      "page": 18
+    },
+    {
+      "program": "notebook",
+      "task": "keyboard-editing-reflection",
+      "page": 63
+    },
+    {
+      "program": "notebook",
+      "task": "document-format-purpose",
+      "page": 72
+    },
+    {
+      "program": "review",
+      "task": "show-navigation",
+      "page": 210
     }
   ]
 }

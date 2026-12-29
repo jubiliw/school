@@ -408,6 +408,21 @@
       "program": "review",
       "task": "system-stage-work",
       "page": 66
+    },
+    {
+      "program": "notebook",
+      "task": "planning-management",
+      "page": 20
+    },
+    {
+      "program": "notebook",
+      "task": "robot-project-cycle",
+      "page": 22
+    },
+    {
+      "program": "notebook",
+      "task": "robot-task-order",
+      "page": 35
     }
   ]
 }

@@ -545,6 +545,16 @@
       "program": "notebook",
       "task": "newsletter-platform-selection",
       "page": 180
+    },
+    {
+      "program": "notebook",
+      "task": "sales-analysis-steps",
+      "page": 60
+    },
+    {
+      "program": "notebook",
+      "task": "data-source-origin",
+      "page": 43
     }
   ]
 }

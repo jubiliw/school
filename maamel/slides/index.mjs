@@ -343,6 +343,7 @@ export function mount(host,input,onChange,task){
   const next=()=>{if(cursor<indices.length-1){cursor++;update();}else if(options.loop){cursor=0;update();}else dlg.close();},prev=()=>{if(cursor>0){cursor--;update();}};
   tools.append(button('السابق',prev),counter,button('التالي',next),button('ملاحظات المتحدث',()=>{speaker.hidden=!speaker.hidden;}),button('إنهاء العرض',()=>dlg.close()));dlg.append(board,tools,speaker);board.onclick=e=>{if(!['VIDEO','AUDIO'].includes(e.target.tagName))next();};ui.r.append(dlg);dlg.onclose=()=>{clearTimeout(timer);dlg.remove();};
   dlg.onkeydown=e=>{if(['ArrowRight','ArrowDown','Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}else if(['Backspace','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();prev();}};update();dlg.showModal();dlg.tabIndex=-1;dlg.focus();
+  if(task==='healthy-auto-show'&&!custom&&!options.manual&&!options.loop){state.body.presented=true;touch();}
   if(options.fullscreen&&document.documentElement.requestFullscreen&&!document.fullscreenElement){
    const leave=()=>{if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});};
    document.documentElement.requestFullscreen().then(()=>{if(dlg.open)dlg.addEventListener('close',leave,{once:true});else leave();}).catch(()=>ui.notify('تعذر ملء الشاشة في هذا المتصفح.'));

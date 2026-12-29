@@ -820,6 +820,16 @@
       "program": "review",
       "task": "slide-diagrams-data",
       "page": 295
+    },
+    {
+      "program": "review",
+      "task": "peripheral-odd-one",
+      "page": 23
+    },
+    {
+      "program": "notebook",
+      "task": "personalization-list",
+      "page": 48
     }
   ]
 }

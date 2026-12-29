@@ -1,6 +1,7 @@
 import {conversionChecks} from './radix.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'cascade-output',page:19,title:'خرج دارة من ثلاث بوابات',instructions:'صل AND وOR بالمدخلين A وB ثم اجمع مخرجيهما ببوابة OR نهائية F. بدّل المدخلين وسجّل النتائج الأربع.'},
  {id:'convert-bases',title:'تمثيل العدد بثلاثة أنظمة',page:19,instructions:'أكمل الخانات الست. اقرأ العدد المعطى في كل صف واكتب تمثيله في النظامين الآخرين.'},
  {id:'invert-input',title:'عكس الإشارة المنطقية',page:17,instructions:'صِل بوابة NOT بالمخرج C1. بدّل المدخل A وسجّل قراءة لكل من الصفر والواحد. لاحظ أن المدخل B لا يغيّر ناتج هذه البوابة.'},
  {id:'and-or',title:'مقارنة بوابتي AND وOR',page:17,instructions:'صِل AND بالمخرج C1 وOR بالمخرج C2. جرّب حالات المدخلين الأربع وسجّل القراءات، ثم حدّد متى تختلف النتيجتان.'},
@@ -9,15 +10,32 @@ export const tasks=[
 export const initial=()=>({a:0,b:0,gates:['','']});
 const ops={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b,NOT:a=>1-a};
 export function signal(name,a,b){return Object.hasOwn(ops,name)?ops[name](a,b):null;}
+export function combinedSignal(gates,finalGate,a,b){
+ const [left,right]=gates.map(g=>signal(g,a,b));
+ if(left===null||(right===null&&finalGate!=='NOT'))return null;
+ return signal(finalGate,left,right);
+}
 export function recordSignal(state){
  const {a,b,gates}=state;
  if(!gates.some(g=>Object.hasOwn(ops,g)))return false;
  const key=[...gates,a,b].join(':');
  state.samples={...state.samples,[key]:gates.map(g=>signal(g,a,b))};
+ if(state.finalGate){
+  const output=combinedSignal(gates,state.finalGate,a,b);
+  if(output!==null)state.finalSamples={...state.finalSamples,[[...gates,state.finalGate,a,b].join(':')]:output};
+ }
  return true;
 }
 export function grade(s,task){
  const id=taskId(task);
+ if(id==='cascade-output'){
+  const gates=s?.gates||[];
+  const connected=gates.length===2&&gates.includes('AND')&&gates.includes('OR')&&s.finalGate==='OR';
+  return result([0,1,2,3].map(n=>{
+   const a=n>>1,b=n%2,key=[...gates,'OR',a,b].join(':');
+   return [connected&&s.finalSamples?.[key]===(a|b),'اختبار الحالة '+a+b];
+  }));
+ }
  if(id==='convert-bases')return result(conversionChecks(s?.entries));
  if(['invert-input','and-or','or-xor'].includes(id)){
   const pair=id==='and-or'?['AND','OR']:['OR','XOR'];
