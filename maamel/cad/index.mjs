@@ -52,6 +52,15 @@ export function mount(host,input,onChange){
   paint.add(new Option('لون الشكل',''));for(const [value,[,name]] of Object.entries(palette))paint.add(new Option(name,value));paint.value=o.color||defaultColors[o.kind];paint.onchange=()=>{for(const part of chosen(o))part.color=paint.value;save();draw();};
   button(panel,'تحديد الكل',()=>{selectAll=true;root.querySelector('output').textContent='عدد الأشكال المحددة: '+state.objects.length;controls();draw();});
   if(selectAll&&state.objects.length>1)button(panel,'تجميع الأجزاء',()=>{const group=crypto.randomUUID();for(const part of state.objects)part.group=group;selectAll=false;save();controls();draw();});
+  const partners=state.objects.filter(part=>part.id!==o.id&&!part.group&&!part.hole);
+  if(!o.group&&!o.hole&&!selectAll&&partners.length){
+   const partner=document.createElement('select');partner.setAttribute('aria-label','الشكل الثاني للتجميع');
+   for(const part of partners)partner.add(new Option(labels[part.kind]+' '+(state.objects.indexOf(part)+1),part.id));
+   panel.append(partner);button(panel,'تجميع الشكلين',()=>{
+    const part=partners.find(item=>item.id===partner.value);if(!part)return;
+    part.group=o.group=crypto.randomUUID();save();controls();draw();
+   });
+  }
   if(o.group)button(panel,'فك تجميع الأجزاء',()=>{for(const part of members(state.objects,o))delete part.group;selectAll=false;save();controls();draw();});
   if(!o.bore&&!o.cut){
    button(panel,o.hole?'تحويل إلى مجسّم':'تحويل إلى فراغ',()=>{o.hole=!o.hole;save();controls();draw();});

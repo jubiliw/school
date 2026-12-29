@@ -1225,6 +1225,21 @@
       "program": "review",
       "task": "internet-web-links",
       "page": 252
+    },
+    {
+      "program": "review",
+      "task": "file-type-match",
+      "page": 126
+    },
+    {
+      "program": "notebook",
+      "task": "research-before-web",
+      "page": 148
+    },
+    {
+      "program": "review",
+      "task": "sheet-merge-choice",
+      "page": 299
     }
   ]
 }

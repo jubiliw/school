@@ -1,8 +1,8 @@
 import {organizerScore} from './assembly.mjs';
 import {subtract} from './subtract.mjs';
 export const dimensions={box:[40,20,20],cylinder:[30,30,20],roof:[20,20,30]};
-export const labels={box:'صندوق',cylinder:'أسطوانة',roof:'سقف',sphere:'كرة',cone:'مخروط',wedge:'وتد',polygon:'مضلع سداسي',parabola:'قطاع مكافئ'};
-export const defaultColors={box:'red',cylinder:'orange',roof:'green',sphere:'pink',cone:'purple',wedge:'blue',polygon:'purple',parabola:'green'};
+export const labels={roundRoof:'سقف قوسي',box:'صندوق',cylinder:'أسطوانة',roof:'سقف',sphere:'كرة',cone:'مخروط',wedge:'وتد',polygon:'مضلع سداسي',parabola:'قطاع مكافئ'};
+export const defaultColors={roundRoof:'blue',box:'red',cylinder:'orange',roof:'green',sphere:'pink',cone:'purple',wedge:'blue',polygon:'purple',parabola:'green'};
 export const tasks=[
  {id:'lift-roof',title:'رفع السقف عن مستوى العمل',page:25,instructions:'أضف سقفًا وارفعه بمقبض السهم إلى 20 مم فوق مستوى العمل. حافظ على ارتفاع المجسّم نفسه.'},
  {id:'chimney-size',title:'ضبط أبعاد المدخنة',page:28,instructions:'أضف أسطوانة وحدّد طولها وعرضها بمقدار 2 مم، واضبط ارتفاعها بمقبض الارتفاع أو الحقل إلى 10 مم.'},
@@ -21,6 +21,7 @@ export const tasks=[
  {id:'desk-base',title:'قاعدة حامل المستلزمات',page:38,instructions:'أضف أسطوانة قطرها ١٠٠ مم، واضبط ارتفاعها على ٢ مم لتصنع قاعدة الحامل.'},
  {id:'pencil-holder',title:'وضع حامل الأقلام فوق القاعدة',page:40,instructions:'على القاعدة، ضع أسطوانة ثانية بقطر ٤٠ مم وارتفاع ٨٠ مم. ارفعها ٢ مم لتستقر فوق القاعدة.'},
  {id:'size-solids',title:'تغيير حجم الأشكال',page:34,instructions:'اضبط الطول والعرض والارتفاع بالملليمتر. الصندوق ٤٠ × ٢٠ × ٢٠، الأسطوانة ٣٠ × ٣٠ × ٢٠، والسقف ٢٠ × ٢٠ × ٣٠.'},
+ {id:'three-buildings',title:'تركيب ثلاثة مبانٍ',page:35,instructions:'ركب سقفًا قوسيًا فوق صندوق، ومخروطًا فوق أسطوانة، وسقفًا مثلثًا فوق صندوق آخر. استخدم الأحجام الافتراضية، وضع كل سقف فوق مركز قاعدته على ارتفاع 20 مم. اجمع كل زوج مستقلًا واترك مسافة بين المباني.'},
  {id:'turn-solids',title:'تدوير الأشكال',page:35,instructions:'دوّر كل شكل من أشكال التدريب السابق بزاوية قائمة. اجعل الأسطوانة أفقية كما في صورة الكتاب.'}
 ];
 export function solid(kind,x=0){
@@ -74,6 +75,16 @@ export function applyCut(outer,hole){
 }
 export function grade(state,task){
  const solids=(Array.isArray(state?.objects)?state.objects:[]).filter(o=>o&&!o.hole);
+ if(task==='three-buildings'){
+  const matches=[];
+  for(const [base,roof] of [['box','roundRoof'],['cylinder','cone'],['box','roof']]){
+   const pair=solids.find(b=>b.kind===base&&b.z===0&&b.group&&!matches.some(prior=>prior.group===b.group||(Math.abs(prior.x-b.x)<=20&&Math.abs(prior.y-b.y)<=20))&&
+    solids.filter(o=>o.group===b.group).length===2&&solids.some(r=>r.kind===roof&&r.group===b.group&&r.x===b.x&&r.y===b.y&&r.z===20&&
+    [r,b].every(o=>o.width===20&&o.length===20&&o.height===20&&!o.rx&&!o.ry)));
+   if(pair)matches.push(pair);
+  }
+  return {score:Math.round(100*matches.length/3),feedback:'مبانٍ مستقلة مطابقة للمقاس والتركيب: '+matches.length+' من 3.'};
+ }
  if(task==='finish-organizer')return {score:organizerScore(solids),feedback:'تُفحص مواضع الحوامل فوق القاعدة وتباعدها ولونها وانتماؤها إلى المجموعة نفسها.'};
  if(task==='organizer-view')return {score:state.view==='top'&&solids.some(o=>o.kind==='cylinder'&&o.bore)?100:0,feedback:'اعرض حامل الأقلام المجوف من الأعلى.'};
  if(task==='lift-roof')return {score:solids.some(o=>o.kind==='roof'&&o.z===20&&o.height===20)?100:0,feedback:'ارفع السقف إلى مستوى 20 مم مع إبقاء ارتفاع المجسم 20 مم.'};
@@ -152,7 +163,10 @@ export function grade(state,task){
 export function faces(o){
  const {length:l,width:w,height:h}=o;
  let section;
- if(o.kind==='parabola'){
+ if(o.kind==='roundRoof'){
+  const cap=y=>Array.from({length:25},(_,i)=>{const t=Math.PI*i/24;return [l/2*Math.cos(t),y,h*Math.sin(t)];});
+  section=[cap(-w/2),cap(w/2)];
+ }else if(o.kind==='parabola'){
   const cap=y=>Array.from({length:25},(_,i)=>{const x=i/12-1;return [x*l/2,y,x*x*h];});
   section=[cap(-w/2),cap(w/2)];
  }else if(['roof','wedge'].includes(o.kind)){

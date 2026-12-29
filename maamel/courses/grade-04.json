@@ -1080,6 +1080,31 @@
       "program": "review",
       "task": "show-navigation",
       "page": 210
+    },
+    {
+      "program": "review",
+      "task": "identify-browser",
+      "page": 91
+    },
+    {
+      "program": "review",
+      "task": "positive-chat",
+      "page": 111
+    },
+    {
+      "program": "notebook",
+      "task": "audio-record-checklist",
+      "page": 246
+    },
+    {
+      "program": "notebook",
+      "task": "clip-class-vote",
+      "page": 252
+    },
+    {
+      "program": "review",
+      "task": "photo-edit-actions",
+      "page": 261
     }
   ]
 }
