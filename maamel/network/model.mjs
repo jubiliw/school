@@ -2,8 +2,10 @@ import {topologyType} from './topology.mjs';
 import {routeGrade} from './packet-routes.mjs';
 import {gradePackets} from './packets.mjs';
 import {gradeSpeeds} from './speeds.mjs';
-import {gradeDsl} from './dsl.mjs';
+import {gradeDsl,routerPool,cableTopology} from './dsl.mjs';
 export const tasks=[
+ {id:'router-dhcp-range',page:393,title:'ضبط نطاق DHCP للموجّه',instructions:'أضف موجّهًا واضبط عنوانه المحلي على 192.168.0.1 في شبكة /24. فعّل DHCP، واجعل أول مضيف 100 والعدد 50. اقرأ آخر عنوان متاح وحدد هل يشمل النطاق المضيف 150.'},
+ {id:'cable-two-lans',page:394,title:'اتصال شبكتين محليتين بإنترنت الكابل',instructions:'أضف حاسبًا لكل من موزع ومبدّل. صل الموزع بمنفذ LAN1 بكابل متقاطع والمبدّل بمنفذ LAN2 بكابل مباشر، مستخدمًا منفذ Ethernet في كليهما. صل Internet بالمودم عبر Ethernet، ثم المنفذين Coaxial في المودم والسحابة بكابل محوري. اختر Cable، وصل Ethernet6 بالخادم على FastEthernet0 بكابل مباشر.'},
  {id:'address-bits',page:363,title:'تمثيل العنوان بأربعة مقاطع',instructions:'كوّن العنوان 192.168.132.30 في لوحة IPv4 باستخدام مفاتيح البتات. قارن وزن كل بت بالقيمة العشرية للمقطع.'},
  {id:'read-octets',page:379,title:'قراءة عنوان ثنائي',instructions:'اضبط مقاطع العنوان على 11100010 10101100 00110100 10001010 من اليسار إلى اليمين واقرأ عنوانه العشري.'},
  {id:'wire-ring',page:344,title:'بناء مخطط حلقي',instructions:'صِل الأجهزة الخمسة في حلقة واحدة بحيث يتصل كل جهاز بجارين. تحقق من الشكل في الرسم.'},
@@ -23,7 +25,7 @@ function ipv4(value){
 }
 export function reachable(devices,a,b){
  const x=devices.find(d=>d.id===a),y=devices.find(d=>d.id===b);
- if(!x||!y||x===y||!x.hub||x.hub!==y.hub||!devices.some(d=>d.id===x.hub&&d.type==='hub'))return false;
+ if(!x||!y||x===y||!x.hub||x.hub!==y.hub||!devices.some(d=>d.id===x.hub&&['hub','switch'].includes(d.type)))return false;
  const ip=ipv4(x.ip),peer=ipv4(y.ip),mask=ipv4(x.mask),other=ipv4(y.mask);
  if([ip,peer,mask,other].includes(null)||!mask||!other)return false;
  for(const m of [mask,other]){const inv=~m>>>0;if((inv&(inv+1))!==0||(ip&m)!==(peer&m))return false;}
@@ -40,6 +42,11 @@ export function grade(s,id){
  if((id?.id||id)==='packet-routes')return routeGrade(s?.packetRoutes);
  if((id?.id||id)==='packet-mail')return gradePackets(s?.packet);
  if((id?.id||id)==='compare-speeds')return gradeSpeeds(s?.speeds);
+ if(task==='cable-two-lans')return cableTopology(s||initial());
+ if(task==='router-dhcp-range'){
+  const ready=s?.devices?.some(d=>d.type==='router'&&d.localIp==='192.168.0.1'&&routerPool(d)?.first==='192.168.0.100'&&routerPool(d)?.last==='192.168.0.149'&&d.poolAnswer==='outside');
+  return {score:ready?100:0,feedback:'تحقق من إعدادات النطاق، ثم حدّد موضع المضيف 150 بالنسبة إليه.'};
+ }
  if((id?.id||id)==='dsl-lan')return gradeDsl(s||initial());
  const ds=Array.isArray(s?.devices)?s.devices.filter(d=>d&&typeof d.id==='string'):[],hosts=ds.filter(d=>['pc','printer'].includes(d.type));
  if(['configure-printer','inspect-host','printer-reply'].includes(id?.id||id)){

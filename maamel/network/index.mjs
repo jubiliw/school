@@ -22,7 +22,7 @@ export function mount(host,input,change){
   state.devices.push({id:crypto.randomUUID(),type,name:'',ip:'',mask:'',hub:''});save();
  }));
  function draw(){
-  list.replaceChildren();const hubs=state.devices.filter(d=>d.type==='hub');
+  list.replaceChildren();const hubs=state.devices.filter(d=>['hub','switch'].includes(d.type));
   for(const d of state.devices){
    const box=el('fieldset');box.append(el('legend',labels[d.type]));
    for(const [key,title] of (!['pc','printer'].includes(d.type)?[['name','اسم العرض']]:[['name','اسم العرض'],['ip','عنوان IPv4'],['mask','قناع الشبكة']])){

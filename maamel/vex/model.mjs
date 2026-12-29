@@ -1,3 +1,4 @@
+import {benchReadings,markers} from './sensor-bench.mjs';
 import {conditionValue} from './conditions.mjs';
 import {routeScore} from './route-rules.mjs';
 import {distance,redDisks,inDepot,floorBit,encodedColumns,marker} from './sensors.mjs';
@@ -15,6 +16,8 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ["bench-or", "أثر or في مسار الروبوت", 421, "اختر منصة المستشعرين. كرر التقدّم 100 مم حتى يتحقق eyeNear = 1 or rangeHit = 1. انعطف يمينًا 90 درجة ثم تقدم 500 مم. لاحظ أي هدف وصلت إليه وقارن النتيجة بالمقطع الآخر."],
+ ["bench-and", "أثر and في مسار الروبوت", 421, "اختر منصة المستشعرين. كرر التقدّم 100 مم حتى يتحقق eyeNear = 1 and rangeHit = 1. انعطف يمينًا 90 درجة ثم تقدم 500 مم. لاحظ أي هدف وصلت إليه وقارن النتيجة بالمقطع الآخر."],
  ['position-bounds','الحركة داخل حدود الإحداثيات',422,'على قماش الفن ابدأ من المركز. استخدم «كرر ما دام الشرط» وأسماء المستشعرين positionX وpositionY. اشترط أن يكون كل إحداثي أكبر من -1000 وأقل من 1000، واربط الشروط باستخدام and. تحرك 100 مم في كل دورة حتى الحد.'],
  ["castle-brake-seven", "التباطؤ حتى 200 مم", 392, "في ملعب القلعة اجعل سرعة كل خطوة تساوي المسافة الأمامية بالمليمتر مقسومة على 7، بحد أقصى 100 بالمئة. كرر القياس حتى تصل إلى 200 مم ثم توقف."],
  ["castle-stop-200", "القيادة بسرعة كاملة حتى 200 مم", 392, "اختر ملعب القلعة. اضبط السرعة على 100 بالمئة، ثم تقدّم مع تحديث قراءة المسافة الأمامية. أوقف الحركة عند وصول المسافة إلى 200 مم."],
@@ -87,7 +90,7 @@ export const commands={
 };
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
 export function execute(s){
- const start=s?.field==='art'?0:-900;
+ const start=['art','bench'].includes(s?.field)?0:-900;
  let [x,y]=s?.field==='tower'?[0,-450]:s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:['transport','disk'].includes(s?.field)?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
  let diskX=0,diskY=200,carrying=false;
  const freight=redDisks.map(pos=>[...pos]);let held=-1;
@@ -165,9 +168,10 @@ export function execute(s){
   if(op==='print'){const message=String(value).slice(0,120);messages.push(message);readings.push({op,message,step:trace.length});}
   if(['ifCompare','whileCompare','untilCompare'].includes(op)){
    try{
-    const read=key=>key==='positionX'?x:key==='positionY'?y:calls.at(-1)?.param===key?calls.at(-1).arg:variables.get(key);
+    const sensor=s.field==='bench'?benchReadings(x,y,angle):{};
+    const read=key=>Object.hasOwn(sensor,key)?sensor[key]:key==='positionX'?x:key==='positionY'?y:calls.at(-1)?.param===key?calls.at(-1).arg:variables.get(key);
     const hit=conditionValue(value,read);
-    if(op==='whileCompare')readings.push({op,x,y,hit,expression:value});
+    if(op==='whileCompare'||s.field==='bench'&&op==='untilCompare')readings.push({op,x,y,hit,expression:value});
     if(op==='ifCompare'){if(!hit)pc=ends.get(pc-1)+1;}
     else if(op==='whileCompare'?hit:!hit)loops.push({condition:pc-1});
     else pc=ends.get(pc-1)+1;
@@ -264,6 +268,13 @@ export function grade(s,task){
  const id=taskId(task),{trace,messages,readings,error}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='bench-and'||id==='bench-or'){
+  const both=id==='bench-and',target=markers[both?0:1],samples=readings.filter(s=>s.op==='untilCompare'),expression=samples[0]?.expression;
+  let valid=false;
+  try{valid=[0,1].every(eyeNear=>[0,1].every(rangeHit=>conditionValue(expression,k=>({eyeNear,rangeHit})[k])===Boolean(both?eyeNear&&rangeHit:eyeNear||rangeHit)));}catch{}
+  const last=moves.at(-1);
+  return result([[s.field==='bench'&&valid,'اختبار تركيبة قراءتي المستشعر'],[valid&&turns.length===1&&turns[0].op==='right'&&turns[0].v===90&&samples.at(-1)?.hit,'الانعطاف عند تحقق الشرط'],[valid&&last&&close(last.to[0],target.x)&&close(last.to[1],target.y),'الوصول إلى الهدف '+target.key]]);
+ }
  if(id==='position-bounds'){
   const samples=readings.filter(r=>r.op==='whileCompare'),expression=samples[0]?.expression;
   const covers=(x,y)=>conditionValue(expression,key=>key==='positionX'?x:key==='positionY'?y:undefined);

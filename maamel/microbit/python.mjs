@@ -35,6 +35,7 @@ export function compilePython(source){
   else if((m=/^if input\.temperature\(\)\s*(>=|<=|<|>)\s*(-?\d+):$/.exec(text))){b={op:'ifTemp',compare:{'>=':'ge','<=':'le','>':'gt','<':'lt'}[m[1]],value:Number(m[2])};open.push('if');}
   else if(/^for i in range\(1,\s*N\s*\+\s*1\):$/.test(text)){b={op:'loop'};open.push('loop');}
   else if(/^basic\.show_number\(i\s*(?:\*\s*i|\*\*\s*2)\)$/.test(text))b={op:'square'};
+  else if((m=/^basic\.show_string\(str\(([A-Za-z_]\w*)\)\)$/.exec(text)))b={op:'showVariable',value:m[1]};
   else if((m=/^basic\.show_number\((.+)\)$/.exec(text)))b={op:'showExpression',value:m[1]};
   else if((m=/^([A-Za-z_]\w*)\s*=\s*(.+)$/.exec(text)))b={op:'assign',name:m[1],value:m[2]};
   else if((m=/^if (.+?)\s*:$/.exec(text))){b={op:'ifExpression',value:m[1]};open.push('if');}

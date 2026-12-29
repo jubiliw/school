@@ -1128,6 +1128,16 @@
       "program": "review",
       "task": "sensor-logic-snapshot",
       "page": 420
+    },
+    {
+      "program": "vex",
+      "task": "bench-and",
+      "page": 421
+    },
+    {
+      "program": "vex",
+      "task": "bench-or",
+      "page": 421
     }
   ]
 }

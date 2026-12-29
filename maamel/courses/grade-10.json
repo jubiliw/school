@@ -1043,6 +1043,36 @@
       "program": "microbit",
       "task": "button-messages",
       "page": 424
+    },
+    {
+      "program": "network",
+      "task": "router-dhcp-range",
+      "page": 393
+    },
+    {
+      "program": "network",
+      "task": "cable-two-lans",
+      "page": 394
+    },
+    {
+      "program": "microbit",
+      "task": "boolean-display",
+      "page": 449
+    },
+    {
+      "program": "review",
+      "task": "address-and-mask",
+      "page": 378
+    },
+    {
+      "program": "review",
+      "task": "network-services",
+      "page": 392
+    },
+    {
+      "program": "review",
+      "task": "python-reserved",
+      "page": 422
     }
   ]
 }

@@ -1,7 +1,14 @@
 import {compilePython} from './python.mjs';
 import {result} from '../office-common/model.mjs';
 import {numberValue,validName} from '../vex/values.mjs';
+function expressionValue(value,lookup){
+ const parts=/^([^<>=!]+)(<=|>=|==|!=|<|>)([^<>=!]+)$/.exec(String(value));
+ if(!parts)return numberValue(value,lookup);
+ const a=numberValue(parts[1],lookup),b=numberValue(parts[3],lookup);
+ return {'<':a<b,'>':a>b,'==':a===b,'!=':a!==b,'<=':a<=b,'>=':a>=b}[parts[2]];
+}
 export const tasks=[
+ ['boolean-display',449,'عرض نتائج المقارنة','أنشئ المتغير a من مقارنة 5 > 7 والمتغير b من 8 <= 8. احسب c من مقارنة a == b. اعرض المتغيرات الثلاثة بالترتيب كنصوص على اللوحة.'],
  ['lift-capacity',453,'حمولة ثلاثة ركاب','عيّن capacity وa وb وc عند البدء إلى 200 و60 و75 و65. عند ضغط A احسب المجموع في total. اعرض OK عندما يكون ضمن السعة، وOVER عند تجاوزها. اختبر عند الحد نفسه.'],
  ['arithmetic-order',436,'أولوية العمليات على اللوحة','اعرض نتائج التعبيرات الثلاثة في جدول ص436 بالتتابع عند بدء التشغيل. اكتب العمليات نفسها واستخدم الأقواس كما في الجدول.'],
  ["three-button-display", 421, "قراءة أحداث أزرار اللوحة", "برمج أحداث ص421 ثم اختبر كل زر. يعرض A كلمة Left وB كلمة Right، ويعرض ضغطهما معًا الوجه السعيد."],
@@ -25,14 +32,13 @@ export function execute(project,device,event){
   if(++steps>4000)throw Error('تجاوز البرنامج حد التكرار');
   const b=script[i];if(!b)continue;
   const value=Number(b.value)||0;
-  const lookup=name=>name==='N'?device.n:device.variables?.get(name);
+  const lookup=name=>{const n=name==='N'?device.n:device.variables?.get(name);return typeof n==='boolean'?Number(n):n;};
   if(b.op==='ifExpression'){
    let pass=false;
    if(active){
     const parts=/^([^<>=!]+)(<=|>=|==|!=|<|>)([^<>=!]+)$/.exec(String(b.value));
     if(!parts)throw Error('اكتب مقارنة عددية بين تعبيرين');
-    const a=numberValue(parts[1],lookup),c=numberValue(parts[3],lookup);
-    pass=({'<':a<c,'>':a>c,'==':a===c,'!=':a!==c,'<=':a<=c,'>=':a>=c})[parts[2]];
+    pass=expressionValue(b.value,lookup);
    }
    stack.push({kind:'if',outer:active,pass});active=active&&pass;
   }else if(['ifN','ifTemp','ifKey'].includes(b.op)){
@@ -49,7 +55,7 @@ export function execute(project,device,event){
   }else if(active){
    if(b.op==='assign'){
     if(!validName(b.name))throw Error('أدخل اسم متغير صالحًا');
-    const n=numberValue(b.value,lookup);
+    const n=expressionValue(b.value,lookup);
     if(b.name==='N')device.n=n;
     else{device.variables??=new Map();device.variables.set(b.name,n);}
    }
@@ -58,6 +64,11 @@ export function execute(project,device,event){
    let screen=null;
    if(b.op==='text')screen={text:String(b.value||'').slice(0,100)};
    if(b.op==='icon'&&Object.hasOwn(icons,b.value))screen={icon:b.value};
+   if(b.op==='showVariable'){
+    const v=b.value==='N'?device.n:device.variables?.get(b.value);
+    if(v===undefined)throw Error('متغير غير معرّف');
+    screen={text:typeof v==='boolean'?(v?'True':'False'):String(v)};
+   }
    if(b.op==='showExpression')screen={text:String(numberValue(b.value,lookup))};
    if(b.op==='number')screen={text:String(device.n)};
    if(b.op==='square'){const f=stack.findLast(f=>f.kind==='loop');if(!f)throw Error('ضع مربع العداد داخل التكرار');screen={text:String(f.index*f.index)};}
@@ -71,6 +82,10 @@ export function grade(project,id){
  try{
  if(project?.mode==='python')project=compilePython(project.python);
  const d=board(),run=e=>execute(project,d,e),last=()=>d.screen||{},start=run('start');let checks=[];
+ if(id==='boolean-display'){
+  const values=d.variables;
+  checks=[[values?.get('a')===false&&values?.get('b')===true&&values?.get('c')===false,'حفظ القيم المنطقية'],[start.map(f=>f.text).join('|')==='False|True|False','عرض النتائج بالترتيب']];
+ }
  if(id==='shake-face'){
   checks.push([start.at(-1)?.icon==='happy','الوجه عند البدء'],[run('shake').at(-1)?.icon==='confused','تغير الوجه عند الاهتزاز']);
  }

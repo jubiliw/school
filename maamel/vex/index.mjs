@@ -1,6 +1,7 @@
 import {routePanel} from './route-rules.mjs';
 import {codeView} from './code-view.mjs';
 import {drawCamera} from './camera.mjs';
+import {benchReadings,markers,referenceMarker} from './sensor-bench.mjs';
 import {drawEncoded,redDisks,transportWalls} from './sensors.mjs';
 import {mazeStart,drawMaze} from './maze.mjs';
 import {initial,commands,execute,routeDisks} from './model.mjs';
@@ -23,7 +24,7 @@ export function mount(host,input,onChange,task){
  function stop(){clearTimeout(timer);version++}
  function save(){code.textContent=codeView(state.blocks);stop();onChange(structuredClone(state));draw([]);values.textContent=''}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
- const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['colors','مسار الألوان'],['transport','ساحة نقل القرصين'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
+ const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['bench','منصة المستشعرين'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['colors','مسار الألوان'],['transport','ساحة نقل القرصين'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة']],v=>{state.field=v;save()});playground.value=state.field;
  bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
  function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
  for(const [op,[title]] of Object.entries(commands)){
@@ -60,6 +61,10 @@ export function mount(host,input,onChange,task){
    for(const [a,b,c,d] of transportWalls){ctx.beginPath();ctx.moveTo(px(a),py(b));ctx.lineTo(px(c),py(d));ctx.stroke();}
    for(const [x,y] of trace.findLast(m=>m.freight)?.freight||redDisks){ctx.fillStyle='#b52431';ctx.beginPath();ctx.arc(px(x),py(y),8,0,2*Math.PI);ctx.fill();}
   }
+  if(state.field==='bench'){
+   ctx.fillStyle='#395969';ctx.fillRect(px(referenceMarker[0])-6,py(referenceMarker[1])-6,12,12);
+   for(const m of markers){ctx.fillStyle='#007b63';ctx.beginPath();ctx.arc(px(m.x),py(m.y),10,0,Math.PI*2);ctx.fill();ctx.fillStyle='white';ctx.fillText(m.key,px(m.x)-3,py(m.y)+3);}
+  }
   if(state.field==='colors')for(const d of routeDisks){ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(px(d.x),py(d.y),12,0,2*Math.PI);ctx.fill();}
   if(state.field==='tower'){ctx.fillStyle='#976642';ctx.fillRect(px(-120),py(240),px(120)-px(-120),py(0)-py(240));}
   if(state.field==='disk'){const disk=trace.findLast(m=>m.disk)?.disk||[0,200];ctx.fillStyle='#17743e';ctx.beginPath();ctx.arc(px(disk[0]),py(disk[1]),15,0,2*Math.PI);ctx.fill();}
@@ -71,6 +76,10 @@ export function mount(host,input,onChange,task){
   const display=canvas.getContext('2d');
   if(camera.value==='top')display.drawImage(scene,0,0);
   else drawCamera(display,scene,oriented,camera.value,px(x),py(y),angle);
+  if(state.field==='bench'){
+   const {eyeNear,rangeHit}=benchReadings(x,y,angle);
+   message+=' · العين الأمامية '+eyeNear+' · مستشعر المسافة '+rangeHit;
+  }
   out.textContent='X '+Math.round(x)+' مم · Y '+Math.round(y)+' مم · المواجهة '+(last?.heading??0)+'° · الدوران '+(last?.rotation??0)+'° '+message;
  }
  function play(){

@@ -2,7 +2,7 @@ import {el,field,select,button} from '../office-common/ui.mjs';
 import {initial,execute,board,icons} from './model.mjs';
 import {compilePython} from './python.mjs';
 const events={start:'عند بدء التشغيل',tick:'باستمرار',A:'عند ضغط A',B:'عند ضغط B',AB:'عند ضغط A+B',shake:'عند الاهتزاز'};
-const ops={assign:'تعيين متغير من تعبير',ifExpression:'إذا تحققت المقارنة',showExpression:'عرض ناتج تعبير',text:'عرض نص',icon:'عرض أيقونة',number:'عرض N',set:'تعيين N',add:'تغيير N بمقدار',ifKey:'إذا كان الزر مضغوطًا',ifN:'إذا كانت قيمة N',ifTemp:'إذا كانت درجة الحرارة',else:'وإلا',end:'نهاية',loop:'كرر بالعداد من 1 إلى N',square:'عرض مربع العداد'};
+const ops={showVariable:'عرض قيمة متغير كنص',assign:'تعيين متغير من تعبير',ifExpression:'إذا تحققت المقارنة',showExpression:'عرض ناتج تعبير',text:'عرض نص',icon:'عرض أيقونة',number:'عرض N',set:'تعيين N',add:'تغيير N بمقدار',ifKey:'إذا كان الزر مضغوطًا',ifN:'إذا كانت قيمة N',ifTemp:'إذا كانت درجة الحرارة',else:'وإلا',end:'نهاية',loop:'كرر بالعداد من 1 إلى N',square:'عرض مربع العداد'};
 const choices={icon:{heart:'قلب',duck:'بطة',happy:'سعيد',confused:'حائر'},ifKey:{A:'A',B:'B',AB:'A+B'}};
 export function mount(host,input,change){
  const s=structuredClone(input||initial());let current='start',device=board(),on=false,timer,queue=[];
@@ -27,7 +27,7 @@ export function mount(host,input,change){
   }
   if(['ifTemp','ifN'].includes(b.op)){const n=select('المقارنة',[['ge','≥'],['gt','>'],['le','≤'],['lt','<']],v=>{b.compare=v;save();});n.value=b.compare||'ge';row.append(n);}
   if(choices[b.op]){const n=select('القيمة',opts(choices[b.op]),v=>{b.value=v;save();});n.value=b.value;row.append(n);}
-  else if(['add','set','text','ifTemp','ifN','assign','ifExpression','showExpression'].includes(b.op)){const n=el('input');n.type=['text','assign','ifExpression','showExpression'].includes(b.op)?'text':'number';n.value=b.value;n.maxLength=100;n.setAttribute('aria-label',ops[b.op]);n.oninput=()=>{b.value=n.value;save();};row.append(n);}
+  else if(['add','set','text','ifTemp','ifN','assign','showVariable','ifExpression','showExpression'].includes(b.op)){const n=el('input');n.type=['text','assign','showVariable','ifExpression','showExpression'].includes(b.op)?'text':'number';n.value=b.value;n.maxLength=100;n.setAttribute('aria-label',ops[b.op]);n.oninput=()=>{b.value=n.value;save();};row.append(n);}
   for(const [label,offset] of [['↑',-1],['↓',1]]){const j=i+offset;const move=button(label,()=>{[blocks[i],blocks[j]]=[blocks[j],blocks[i]];save();draw();});move.disabled=j<0||j>=blocks.length;row.append(move);}
   row.append(button('حذف',()=>{blocks.splice(i,1);save();draw();}));list.append(row);});}
  const code=el('textarea');code.dir='ltr';code.rows=15;code.style.width='100%';code.setAttribute('aria-label','MakeCode Python');code.value=s.python||'';code.placeholder='basic.show_string("Hello")';code.oninput=()=>{s.python=code.value;save();};
