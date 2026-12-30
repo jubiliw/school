@@ -398,6 +398,16 @@
     },
     {
       "program": "mail",
+      "task": "rename-project-folder",
+      "page": 211
+    },
+    {
+      "program": "mail",
+      "task": "flagged-mail",
+      "page": 212
+    },
+    {
+      "program": "mail",
       "task": "robot-dates",
       "page": 217
     },

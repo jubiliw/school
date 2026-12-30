@@ -217,7 +217,7 @@ export function replay(source,inputs){
   }
  }
  if(balance)fail();
- function block(start,end,indent,depth,inLoop=false){
+ function block(start,end,indent,depth,inLoop=false,inCondition=false){
   if(depth>12)fail();
   for(let k=start;k<end;){
    const row=program[k];if(row.indent!==indent)fail();
@@ -248,10 +248,11 @@ export function replay(source,inputs){
     statement(aug?aug[1]+'='+aug[1]+aug[2]+'('+aug[3]+')':row.line);k++;continue;
    }
    const [,type,test]=header;trace.add(type);
+   if(inCondition&&type==='if')trace.add('nested-if');
    if(inLoop&&type==='for')trace.add('nested-for');
    let next=k+1;while(next<end&&program[next].indent>indent)next++;
    if(next===k+1)fail();
-   function body(){if(++operations>30000)fail();block(k+1,next,program[k+1].indent,depth+1,inLoop||type!=='if')}
+   function body(){if(++operations>30000)fail();block(k+1,next,program[k+1].indent,depth+1,inLoop||type!=='if',inCondition||type==='if')}
    function iterate(){try{body();return true}catch(error){if(error===stopLoop)return false;throw error}}
    if(type==='for'){
     const iterable=/^([A-Za-z_]\w*)\s+in\s+([A-Za-z_]\w*)$/.exec(test);
@@ -265,7 +266,7 @@ export function replay(source,inputs){
     while(next<end&&program[next].indent===indent){
      const alternative=/^(?:elif\s+(.+?)|else)\s*:\s*(?:#.*)?$/.exec(program[next].line);if(!alternative)break;
      const first=next+1;next=first;while(next<end&&program[next].indent>indent)next++;
-     if(first===next)fail();if(!matched&&(!alternative[1]||statement(alternative[1],'expr'))){block(first,next,program[first].indent,depth+1,inLoop);matched=true}
+     if(first===next)fail();if(!matched&&(!alternative[1]||statement(alternative[1],'expr'))){block(first,next,program[first].indent,depth+1,inLoop,true);matched=true}
      if(!alternative[1])break;
     }
    }

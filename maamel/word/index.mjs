@@ -86,7 +86,7 @@ function readDoc(doc){
  }
  for(const n of doc.childNodes)walk(n);if(!ps.length)begin(null);return ps;
 }
-export function mount(host,input,onChange,task,drive){
+export function mount(host,input,onChange,task,drive,clipboard={text:''}){
  const state=structuredClone(input||initial(task));let ui,doc,savedRange,zoom=100,words,cover,topText,bottomText;
  function capture(){const sel=window.getSelection();if(sel.rangeCount&&doc.contains(sel.anchorNode)&&doc.contains(sel.focusNode))savedRange=sel.getRangeAt(0).cloneRange();}
  function restore(){doc.focus();if(savedRange&&doc.contains(savedRange.commonAncestorContainer)){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(savedRange);}}
@@ -95,8 +95,7 @@ export function mount(host,input,onChange,task,drive){
  function formatSize(v){restore();document.execCommand('styleWithCSS',false,false);document.execCommand('fontSize',false,'7');for(const n of doc.querySelectorAll('font[size="7"]')){n.removeAttribute('size');n.style.fontSize=v+'pt';}sync();}
  function blockStyle(key,value){restore();const sel=window.getSelection();if(!sel.rangeCount)return;const range=sel.getRangeAt(0);const nodes=[...doc.querySelectorAll('p,li,div')].filter(p=>range.intersectsNode(p));for(const n of nodes)n.style[key]=value;sync();}
  function color(label,fn,def){const c=el('input');c.type='color';c.value=def;c.onchange=()=>fn(c.value);return field(label,c);}
- let clipboard='';
- function copy(cut=false){restore();const selection=window.getSelection();if(!selection?.toString())return ui.notify('حدّد نصًا أولًا.');clipboard=selection.toString();if(cut)exec('delete');ui.notify(cut?'قُص النص المحدد':'نُسخ النص المحدد');}
+ function copy(cut=false){restore();const selection=window.getSelection();if(!selection?.toString())return ui.notify('حدّد نصًا أولًا.');clipboard.text=selection.toString();if(cut)exec('delete');ui.notify(cut?'قُص النص المحدد':'نُسخ النص المحدد');}
  function selectedParas(){restore();const sel=window.getSelection();if(!sel.rangeCount)return [];const rg=sel.getRangeAt(0);return [...doc.querySelectorAll('p,li,div')].filter(n=>rg.intersectsNode(n));}
  function inspectFormat(){
   restore();const sel=window.getSelection(),node=sel?.anchorNode,element=node?.nodeType===3?node.parentElement:node;
@@ -251,7 +250,7 @@ export function mount(host,input,onChange,task,drive){
   const fonts=select('نوع الخط',['Times New Roman','Simplified Arabic','Calibri','Arial','Tahoma','Georgia','serif','monospace'].map(s=>[s,s]),v=>exec('fontName',v));
   const sizes=select('حجم الخط',[4,6,8,10,11,12,13,14,16,18,20,24,32,36,48,72].map(v=>[v,v]),formatSize);sizes.value='14';
   ui.ribbon.append(
-   group('الحافظة',command('لصق','▤',()=>{if(clipboard)exec('insertText',clipboard);else ui.notify('انسخ نصًا أولًا.');}),cmd('قص','✂',()=>copy(true)),cmd('نسخ','▥',()=>copy())),
+   group('الحافظة',command('لصق','▤',()=>{if(clipboard.text)exec('insertText',clipboard.text);else ui.notify('انسخ نصًا أولًا.');}),cmd('قص','✂',()=>copy(true)),cmd('نسخ','▥',()=>copy())),
    group('خط',fonts,sizes,select('تباعد الأحرف بالنقاط',[['','تباعد الأحرف'],...[0,0.5,1.5,...visionSpacing.slice().reverse()].map(n=>[String(n),String(n)+' نقطة'])],v=>{if(!v)return;restore();if(spaceSelection(doc,savedRange,Number(v)))sync();else ui.notify('حدد النص لتغيير تباعد أحرفه.')}),select('مقياس عرض الحرف',[['','عرض الحرف'],...([75,80,100,120,150].map(n=>[String(n),n+'٪']))],v=>{
     if(!v)return;restore();if(formatSelection(doc,savedRange,span=>{span.dataset.fontScale=v;span.style.display='inline-block';span.style.transform='scaleX('+Number(v)/100+')';}))sync();else ui.notify('حدّد الكلمة لتغيير عرضها.');
    }),button('فحص التنسيق',inspectFormat),cmd('غامق','B',()=>exec('bold')),cmd('مائل','𝑰',()=>exec('italic')),cmd('تسطير','U̲',()=>exec('underline')),button('تنسيق التسطير',underlineOptions),color('لون الخط',v=>exec('foreColor',v),'#10365e'),command('تمييز أصفر','▰',()=>exec('hiliteColor','#ffff00'))),

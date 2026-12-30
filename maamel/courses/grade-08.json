@@ -524,6 +524,21 @@
     },
     {
       "program": "python",
+      "task": "signed-number",
+      "page": 140
+    },
+    {
+      "program": "python",
+      "task": "nested-grade",
+      "page": 141
+    },
+    {
+      "program": "python",
+      "task": "season-month",
+      "page": 142
+    },
+    {
+      "program": "python",
       "task": "basketball",
       "page": 143
     },

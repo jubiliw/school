@@ -17,7 +17,6 @@ export const snipWindow = `
 <div class="snip-bar"><button data-new aria-pressed="false">جديد</button><select aria-label="تحديد سطر بلوحة المفاتيح"><option value="">تحديد سطر…</option><option value="0">الأول</option><option value="1">الثاني</option><option value="2">الثالث</option></select><button data-ocr>إجراءات النص</button><button data-copy>نسخ النص</button></div>
 <div class="capture"><canvas width="620" height="220" aria-label="بطاقة علوم تحتوي ثلاثة أسطر"></canvas></div>
 <output aria-label="النص المستخرج"></output>
-<div class="doc-tools"><b>مستند المراجعة</b><button data-paste>لصق</button><button data-save>حفظ المستند</button></div><textarea aria-label="مستند المراجعة" rows="3" maxlength="2000"></textarea>
 <p role="status">يعمل التعرّف محليًا مع نصوص بطاقة التدريب.</p>`;
 export function selectionOverlay(ctx, rect, width, height) {
  const [x,y,w,h]=rect.map((n,i)=>n*(i%2?height:width));
