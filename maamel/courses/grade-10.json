@@ -1113,6 +1113,31 @@
       "program": "notebook",
       "task": "notebook-experience",
       "page": 103
+    },
+    {
+      "program": "html",
+      "task": "lists-image-link",
+      "page": 187
+    },
+    {
+      "program": "notebook",
+      "task": "tourism-site-plan",
+      "page": 172
+    },
+    {
+      "program": "gimp",
+      "task": "paint-vegetation",
+      "page": 233
+    },
+    {
+      "program": "gimp",
+      "task": "remove-pole",
+      "page": 234
+    },
+    {
+      "program": "html",
+      "task": "tourism-project-start",
+      "page": 172
     }
   ]
 }

@@ -18,7 +18,18 @@ export function mount(host,input,change){
   if(prior?.key===key)return prior.canvas;
   const layer=el('canvas');layer.width=img.width;layer.height=img.height;
   const ctx=layer.getContext('2d');ctx.drawImage(img,0,0);
-  const pixels=ctx.getImageData(0,0,layer.width,layer.height);for(const edit of edits)retouch(pixels.data,layer.width,layer.height,edit);
+  let pixels=ctx.getImageData(0,0,layer.width,layer.height);
+  for(const edit of edits){
+   if(edit.type!=='brush'&&edit.type!=='erase'){retouch(pixels.data,layer.width,layer.height,edit);continue;}
+   if(!edit.points?.length)continue;
+   ctx.putImageData(pixels,0,0);ctx.save();
+   ctx.globalCompositeOperation=edit.type==='erase'?'destination-out':'source-over';
+   ctx.lineCap=ctx.lineJoin='round';ctx.fillStyle=ctx.strokeStyle=edit.color;ctx.lineWidth=edit.radius*2;
+   ctx.beginPath();const [[x,y],...rest]=edit.points;
+   if(rest.length){ctx.moveTo(x,y);for(const [px,py] of rest)ctx.lineTo(px,py);ctx.stroke();}
+   else{ctx.arc(x,y,edit.radius,0,2*Math.PI);ctx.fill();}
+   ctx.restore();pixels=ctx.getImageData(0,0,layer.width,layer.height);
+  }
   if(Object.values(tones).some(Boolean))adjustPixels(pixels.data,tones);
   filterPixels(pixels.data,layer.width,layer.height,filter);perspective(pixels.data,layer.width,layer.height,top,bottom);ctx.putImageData(pixels,0,0);
   let result=layer;
@@ -73,7 +84,7 @@ export function mount(host,input,change){
  const color=el('input'),radius=el('input'),tolerance=el('input');color.type='color';color.value='#306faa';
  radius.type=tolerance.type='range';radius.min=1;radius.max=100;radius.value=12;tolerance.min=0;tolerance.max=100;tolerance.value=28;
  let stampSource=null;
- function applyAt(e,l){
+ function pixelAt(e,l){
   if(l.kind!=='image')return;
   const p=point(e),[cx,cy,w,h]=l.crop||[0,0,l.originalWidth,l.originalHeight];
   if(p.x<l.x||p.x>=l.x+l.w||p.y<l.y||p.y>=l.y+l.h)return;
@@ -82,15 +93,31 @@ export function mount(host,input,change){
   const a=1+(l.top||0)/100,b=1+(l.bottom||0)/100,t=py/Math.max(1,l.originalHeight-1),scale=a+(b-a)*t;
   const x=Math.round((px-(l.originalWidth-1)/2)/scale+(l.originalWidth-1)/2),y=Math.round(py*b/scale);
   if(x<0||x>=l.originalWidth||y<0||y>=l.originalHeight)return;
+  return [x,y];
+ }
+ function applyAt(e,l){
+  const pixel=pixelAt(e,l);if(!pixel)return;
+  const [x,y]=pixel;
+  if(tool==='sample'){
+   const p=point(e),rgb=canvas.getContext('2d').getImageData(Math.floor(p.x),Math.floor(p.y),1,1).data;
+   color.value='#'+Array.from(rgb.slice(0,3),v=>v.toString(16).padStart(2,'0')).join('');
+   s.sampledColor=color.value;status.textContent='اللون المختار '+color.value;saved();return;
+  }
   if(['clone','heal'].includes(tool)&&stampSource?.id!==l.id){stampSource={id:l.id,sx:x,sy:y};status.textContent='اختر الآن موضع تطبيق الفرشاة.';return;}
   if((l.edits?.length||0)>=64){status.textContent='بلغت حد اللمسات لهذه الطبقة.';return;}
+  if(tool==='brush'||tool==='erase'){
+   const edit={type:tool,points:[pixel],radius:Number(radius.value),color:color.value};
+   (l.edits||=[]).push(edit);drag={stroke:edit,layer:l};canvas.setPointerCapture(e.pointerId);paint();return;
+  }
   const edit=tool==='recolor'?{type:tool,x,y,color:color.value,tolerance:Number(tolerance.value)}:{type:tool,x,y,sx:stampSource?.sx,sy:stampSource?.sy,radius:Number(radius.value)};
   (l.edits||=[]).push(edit);touch();
  }
- bar.append(field('لون الاستبدال',color),field('تسامح التحديد اللوني',tolerance),field('نصف قطر الفرشاة',radius),button('اختيار مصدر جديد للفرشاة',()=>{stampSource=null;status.textContent='اضغط على موضع المصدر في الطبقة.';}));
- canvas.onpointerdown=e=>{const l=item();if(!l)return;if(['recolor','clone','heal','grow','shrink'].includes(tool)){applyAt(e,l);return;}canvas.setPointerCapture(e.pointerId);drag={...point(e),ox:l.x,oy:l.y};if(tool==='free')selection={points:[[drag.x,drag.y]]};};
- canvas.onpointermove=e=>{if(!drag)return;const p=point(e),l=item();if(tool==='move'){l.x=Math.round(drag.ox+p.x-drag.x);l.y=Math.round(drag.oy+p.y-drag.y);}else if(tool==='free'){if(selection.points.length<1600)selection.points.push([p.x,p.y]);}else selection={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(drag.x-p.x),h:Math.abs(drag.y-p.y)};paint();};
- canvas.onpointerup=canvas.onpointercancel=()=>{if(drag&&tool==='move')touch();drag=null;};
+ bar.append(field('لون الرسم والاستبدال',color),field('تسامح التحديد اللوني',tolerance),field('نصف قطر الفرشاة',radius),button('اختيار مصدر جديد للفرشاة',()=>{stampSource=null;status.textContent='اضغط على موضع المصدر في الطبقة.';}));
+ canvas.onpointerdown=e=>{const l=item();if(!l)return;if(['recolor','clone','heal','grow','shrink','sample','brush','erase'].includes(tool)){applyAt(e,l);return;}canvas.setPointerCapture(e.pointerId);drag={...point(e),ox:l.x,oy:l.y};if(tool==='free')selection={points:[[drag.x,drag.y]]};};
+ canvas.onpointermove=e=>{if(!drag)return;
+  if(drag.stroke){const p=pixelAt(e,drag.layer),points=drag.stroke.points,last=points.at(-1);if(p&&points.length<1024&&(last[0]!==p[0]||last[1]!==p[1])){points.push(p);paint();}return;}
+  const p=point(e),l=item();if(tool==='move'){l.x=Math.round(drag.ox+p.x-drag.x);l.y=Math.round(drag.oy+p.y-drag.y);}else if(tool==='free'){if(selection.points.length<1600)selection.points.push([p.x,p.y]);}else selection={x:Math.min(drag.x,p.x),y:Math.min(drag.y,p.y),w:Math.abs(drag.x-p.x),h:Math.abs(drag.y-p.y)};paint();};
+ canvas.onpointerup=canvas.onpointercancel=()=>{if(drag&&(tool==='move'||drag.stroke))touch();drag=null;};
  async function copySelection(){
   const l=item(),r=selection,revision=s.revision;
   if(!r||l?.kind!=='image'||s.layers.length>=16){status.textContent='حدّد جزءًا من طبقة صورة أولًا وتأكد من وجود مساحة لطبقة أخرى.';return;}
@@ -133,6 +160,6 @@ export function mount(host,input,change){
   if(downloadFile){const a=el('a');a.href=previewURL;a.download='logo.gif';a.click();s.exports.gif={revision:rev,bytes:blob.size,frames:list.length,delay:ms};saved();}
  }catch(e){status.textContent=e.message;}}
  bar.append(field('زمن الإطار (مللي ثانية)',delay),button('معاينة الحركة',()=>animation(false)),button('تصدير GIF متحرك',()=>animation(true)),button('عكس ترتيب الطبقات',()=>{s.layers.reverse();touch();draw();}),button('تكرار الطبقة',()=>{const l=item();if(!l||s.layers.length>=16)return;if(JSON.stringify(s.layers).length+JSON.stringify(l).length>480000){status.textContent='تجاوزت مساحة الطبقات';return;}const copy={...structuredClone(l),id:crypto.randomUUID(),name:l.name+' ٢'};s.layers.splice(s.layers.indexOf(l)+1,0,copy);active=copy.id;touch();draw();}));
- bar.append(field('فتح صورة كطبقة',file),select('أداة',[['move','نقل الطبقة'],['select','تحديد مستطيل'],['free','تحديد حر بالسحب'],['recolor','تحديد لون متصل واستبداله'],['clone','ختم النسخ'],['heal','فرشاة المعالجة'],['grow','تكبير موضعي'],['shrink','تصغير موضعي']],v=>{tool=v;selection=null;stampSource=null;status.textContent=['clone','heal'].includes(v)?'اضغط أولًا على مصدر الفرشاة ثم على الوجهة.':'';paint();}),button('نسخ التحديد إلى طبقة',copySelection),button('قص الطبقة إلى التحديد المستطيل',crop),button('إضافة نص',()=>{if(s.layers.length>=16)return;const l={id:crypto.randomUUID(),kind:'text',name:'عنوان',x:20,y:20,w:130,h:32,opacity:1,color:'#172e42',size:32};s.layers.push(l);active=l.id;touch();draw();}),field('جودة JPEG',quality));
+ bar.append(field('فتح صورة كطبقة',file),select('أداة',[['move','نقل الطبقة'],['sample','قطارة اللون'],['brush','فرشاة الرسم'],['erase','الممحاة'],['select','تحديد مستطيل'],['free','تحديد حر بالسحب'],['recolor','تحديد لون متصل واستبداله'],['clone','ختم النسخ'],['heal','فرشاة المعالجة'],['grow','تكبير موضعي'],['shrink','تصغير موضعي']],v=>{tool=v;selection=null;stampSource=null;status.textContent=['clone','heal'].includes(v)?'اضغط أولًا على مصدر الفرشاة ثم على الوجهة.':'';paint();}),button('نسخ التحديد إلى طبقة',copySelection),button('قص الطبقة إلى التحديد المستطيل',crop),button('إضافة نص',()=>{if(s.layers.length>=16)return;const l={id:crypto.randomUUID(),kind:'text',name:'عنوان',x:20,y:20,w:130,h:32,opacity:1,color:'#172e42',size:32};s.layers.push(l);active=l.id;touch();draw();}),field('جودة JPEG',quality));
  for(const f of ['jpeg','png','tiff'])bar.append(button('تصدير '+f.toUpperCase(),()=>download(f)));draw();paint();return ()=>{closing=true;if(previewURL)URL.revokeObjectURL(previewURL);cache.clear();};
 }

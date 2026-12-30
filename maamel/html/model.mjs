@@ -38,11 +38,13 @@ export const tasks=[
  {id:'responsive-thumbnail',page:273,title:'أبعاد الصورة وزواياها على الهاتف',instructions:'أضف صورة إلى المشروع. اجعل أبعادها 150×100 بكسل ونصف قطر زواياها 5px، ثم غيّر حجمها باستعلام وسائط عند 500px. جرّب عرض الهاتف والحاسوب.'},
  {id:'pink-breakpoint',page:274,title:'خلفية وردية عند 600 بكسل',instructions:'استخدم وسم viewport وأنماطًا داخلية. اجعل خلفية الصفحة رمادية فاتحة، ثم غيّرها إلى وردي فاتح عند عرض 600 بكسل فأقل.'},
  {id:'responsive-image',page:269,title:'صورة تتكيّف مع عرض الجهاز',instructions:'أضف وسم viewport واستعلام وسائط للشاشات بعرض 500 بكسل فأقل. اضبط عرض الصورة على 60% وارتفاعها تلقائيًا، وقارن المعاينة عند 375 و768 بكسل.'},
+ {id:'tourism-project-start',page:172,title:'إنشاء مشروع الدليل السياحي',instructions:'سمّ مجلد المشروع Adventure_website. أنشئ مجلدين باسم pages وimages. احفظ في جذر المشروع صفحة HTML لها عنوان للتبويب وعنوان ظاهر وفقرتان عن وجهتك ومعالمها وفعالياتها.'},
  {id:'tourism-media',page:187,title:'دليل السفر المصوّر',instructions:'افتح مشروعك السياحي. اربط عناصر قائمة التنقل الأربعة بأقسام الصفحة، وأدرج صورًا وفيديو من ملفات المشروع وقائمة روابط مفيدة في الأسفل.'},
  {id:'tourism-contact',page:198,title:'صفحة اتصل بنا',instructions:'أضف إلى موقع السفر صفحة نموذج بالاسم والبريد والموضوع والرسالة وزر إرسال. اربطها من شريط تنقل الصفحة الرئيسية ثم احفظ الصفحتين.'},
  {id:'profile-site',page:199,title:'موقع شخصية مؤثرة',instructions:'أنشئ صفحة تعرض صفات الشخصية وأعمالها وصورها. أضف قائمة تنقل تقود إلى صفحة نموذج الاتصال، واحفظ ملفات الموقع.'},
  {id:'first-sports-page',title:'صفحتي الإلكترونية الأولى',page:172,instructions:'اكتب عنوان الصفحة وفقرات عن رياضتين تفضلهما، واجعل لكل رياضة عنوانها. عاين النتيجة.'},
  {id:'my-page',title:'تعريف بنفسي',page:172,instructions:'استخدم My page عنوانًا يظهر في تبويب المتصفح. اكتب اسمًا تختاره في عنوان داخل الصفحة، وأضف فقرة تعريفية ثم احفظ الملف.'},
+ {id:'lists-image-link',page:187,title:'قوائم وروابط وصورة قابلة للنقر',instructions:'أنشئ قائمة مرقمة فيها ثلاثة روابط لمواقع مختلفة تُفتح في تبويب جديد، ثم قائمة بأطعمتك المفضلة. أدرج صورة من ملفات المشروع واجعل النقر عليها يفتح محرك بحث تختاره في تبويب جديد.'},
  {id:'friends-email',title:'روابط البريد الإلكتروني',page:187,instructions:'أنشئ قائمة غير مرتبة بعنوان البريد الإلكتروني للأصدقاء. استخدم عناوين تدريبية واربط كل عنوان بالبريد مع اختيار فتحه في تبويب آخر.'},
  {id:'favorite-sport-form',title:'اختيار الرياضة المفضلة',page:198,instructions:'أنشئ نموذجًا يتيح اختيار كرة القدم أو الفروسية أو كرة اليد، مع زر إرسال وخيار واحد فقط لكل إجابة.'},
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
@@ -56,7 +58,7 @@ export function initial(task){
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
-const selectors=['table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const selectors=['ol li a','ol li','a[target="_blank"][href^="https://"] img','a[target="_blank"][href^="http://"] img','table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -364,8 +366,22 @@ export async function grade(state,id){
   }
   return best;
  }
+ if(id==='tourism-project-start'){
+  const paths=[...Object.keys(state.pages||{}),...Object.keys(state.assets||{})];
+  const hasDir=name=>(state.folders||[]).includes(name)||paths.some(path=>path.startsWith(name+'/'));
+  return result([[state.projectName==='Adventure_website','اسم مجلد المشروع'],[hasDir('pages')&&hasDir('images'),'مجلدا الصفحات والصور'],[current&&!current.includes('/')&&/\.html?$/i.test(current)&&state.pages?.[current]===state.source,'حفظ ملف HTML في جذر المشروع'],[tags.title.some(t=>t.text.trim())&&heading.length&&new Set(paragraphs).size>=2,'عنوان وفقرات الدليل']]);
+ }
  if(id==='my-page')return result([[tags.title.some(e=>norm(e.text).toLowerCase()==='my page'),'عنوان تبويب My page'],[heading.length>0,'عنوان داخل الصفحة'],[paragraphs.length>0,'فقرة تعريفية'],[state.savedSource===state.source&&state.savedName===state.name&&/\.html?$/i.test(state.name),'حفظ النسخة الحالية']]);
  if(id==='first-sports-page')return result([[heading.concat(tags.title.map(e=>norm(e.text))).some(t=>t.includes('صفحتي الالكترونية الاولى')),'العنوان المطلوب'],[new Set(heading.filter(t=>!t.includes('صفحتي الالكترونية الاولى'))).size>=2,'عنوانان مختلفان للرياضتين'],[new Set(paragraphs).size>=2,'فقرتان مختلفتان']]);
+ if(id==='lists-image-link'){
+  const sites=new Set();
+  for(const link of tags['ol li a']){
+   try{const url=new URL(link.href);if(['https:','http:'].includes(url.protocol)&&link.target==='_blank'&&link.text.trim())sites.add(url.hostname);}catch{}
+  }
+  const pictures=[...tags['a[target="_blank"][href^="https://"] img'],...tags['a[target="_blank"][href^="http://"] img']];
+  const food=tags['ul li'].some(item=>item.text.trim())||tags['ol li'].filter(item=>item.text.trim()&&!tags['ol li a'].some(a=>a.text.trim()===item.text.trim())).length>=2;
+  return result([[sites.size>=3,'ثلاثة مواقع في قائمة مرقمة تفتح في تبويبات جديدة'],[food,'قائمة الأطعمة'],[pictures.some(p=>/^data:image\//i.test(state.assets?.[resolveFile(current||'',p.src)]||p.src)),'رابط خارجي من صورة المشروع']]);
+ }
  if(id==='friends-email'){const links=tags['ul li a'].filter(a=>/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(a.href)&&a.text.trim());return result([[heading.some(t=>/بريد/.test(t)&&/اصدقاء/.test(t)),'عنوان القائمة'],[new Set(links.map(l=>l.href.toLowerCase())).size>=2,'عنوانا بريد مختلفان داخل قائمة غير مرتبة'],[links.length>=2&&links.every(l=>l.target.toLowerCase()==='_blank'),'فتح الروابط في تبويب آخر']]);}
  const count=id==='favorite-sport-form'?3:2;
  const group=radios.some(r=>r.name&&new Set(radios.filter(x=>x.name===r.name&&x.value.trim()).map(x=>x.value)).size>=count);

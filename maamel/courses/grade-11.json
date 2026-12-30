@@ -570,6 +570,26 @@
       "program": "inkscape",
       "task": "raster-vector-edges",
       "page": 116
+    },
+    {
+      "program": "inkscape",
+      "task": "rectangle-to-semicircle",
+      "page": 132
+    },
+    {
+      "program": "notebook",
+      "task": "poster-editor-choice",
+      "page": 133
+    },
+    {
+      "program": "notebook",
+      "task": "animated-ad-format",
+      "page": 146
+    },
+    {
+      "program": "notebook",
+      "task": "website-planning-consequences",
+      "page": 250
     }
   ]
 }

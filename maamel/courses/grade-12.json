@@ -438,6 +438,21 @@
       "program": "review",
       "task": "system-software",
       "page": 118
+    },
+    {
+      "program": "review",
+      "task": "development-stages",
+      "page": 65
+    },
+    {
+      "program": "notebook",
+      "task": "website-release-stages",
+      "page": 68
+    },
+    {
+      "program": "notebook",
+      "task": "vertical-arrangement",
+      "page": 138
     }
   ]
 }
