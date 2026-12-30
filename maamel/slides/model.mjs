@@ -4,6 +4,7 @@ export const tasks=[
  {"id": "digital-divide", "page": 67, "title": "عرض عن الفجوة الرقمية", "instructions": "اعرض العوامل المؤثرة في الفجوة الرقمية، ثم مثالًا من محيطك، ثم حلًا ممكنًا وكيفية تطبيقه. نظّم أفكارك في شرائح واعرضها أمام زملائك. يراجع المعلم الأمثلة والحلول."},
  {id:'slide-text-types',page:186,title:'العنوان ومربع النص وWordArt',instructions:'اكتب عنوانًا للشريحة في موضعه. أدرج مربع نص مستقلًا يصف موضوعك، ثم أدرج كلمة فنية باستخدام WordArt. اكتب محتوى مختلفًا في كل موضع.'},
  {id:'four-layouts',page:187,title:'مطابقة تخطيطات الشرائح',instructions:'طابق الصور الأربع في الكتاب من الأعلى إلى الأسفل. من الشريط الرئيسي أضف أربع شرائح إجمالًا. اختر للأولى عنوانًا ومحتوى، وللثانية عنوانًا فقط، واترك الثالثة فارغة، واختر للرابعة عنوان المقطع.'},
+ {id:'undo-picture-rotation',page:193,title:'التراجع عن تدوير صورة',instructions:'أدرج صورة وحددها. دوّرها بالمقبض الدائري أو من تنسيق العنصر، ثم استخدم زر التراجع عن التدوير لإعادتها إلى زاويتها السابقة.'},
  {id:'picture-handles',page:196,title:'استخدام أدوات الصورة في العرض',instructions:'أدرج صورة من المكتبة. حدّدها ثم اسحب مقبض الزاوية لتكبيرها ومقبض التدوير لإمالتها. يمكنك أيضًا ضبط الحجم والزاوية في تبويب تنسيق العنصر.'},
  {id:'configure-playback',page:366,title:'تقديم الشرائح يدويًا وتكرارها',instructions:'أعد شريحتين بعناوين. من خيارات تقديم الشرائح اختر ملء الشاشة والتقدم اليدوي والتكرار بلا حركات. شغّل العرض وانتقل بعد آخر شريحة لتعود إلى الأولى.'},
  {id:'picture-placeholder',page:358,title:'تخطيط شريحة بعنصر صورة نائب',instructions:'أنشئ تخطيطًا باسم «المعرض» واختر نوع صورة. حدّد موضع العنصر وحجمه، ثم طبّق التخطيط على شريحتين وأدرج صورة مختلفة في كل موضع.'},
@@ -62,6 +63,10 @@ export function grade(state,task){
   return result([[filled(first.title),'العنوان في مكانه'],[!!box,'مربع نص مستقل'],[first.items?.some(o=>o.kind==='art'&&filled(o.text)&&![first.title?.trim(),box?.text.trim()].includes(o.text.trim())),'كلمة فنية مستقلة']]);
  }
  if(id==='four-layouts')return result(['content','only','blank','section'].map((layout,i)=>[ss[i]?.layout===layout,'تخطيط الشريحة '+(i+1)]));
+ if(id==='undo-picture-rotation'){
+  const images=media.filter(o=>o.kind==='image');
+  return result([[images.length,'إدراج صورة'],[images.some(o=>o.restoredRotation&&Number.isFinite(o.restoredRotation.from)&&o.restoredRotation.from!==o.angle&&o.restoredRotation.to===o.angle),'إعادة الصورة إلى زاويتها السابقة']]);
+ }
  if(id==='picture-handles'){
   const pics=media.filter(o=>o.kind==='image'),best=Math.max(0,...pics.map(o=>1+Number(o.w>28)+Number(Math.abs(o.angle)>0)));
   return {score:Math.round(100*best/3),feedback:'تُفحص الصورة نفسها بعد إدراجها وتكبيرها وتدويرها.'};

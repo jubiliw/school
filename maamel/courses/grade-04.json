@@ -1110,6 +1110,11 @@
       "program": "word",
       "task": "museum-find",
       "page": 69
+    },
+    {
+      "program": "slides",
+      "task": "undo-picture-rotation",
+      "page": 193
     }
   ]
 }

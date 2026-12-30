@@ -1,3 +1,4 @@
+import {rotationHistory} from './rotation.mjs';
 import {archive} from '../studio/workbook-write.mjs';
 import {showIndices} from './model.mjs';
 import {sequence,reorderEffect,motionStarts} from './animation-order.mjs';
@@ -18,6 +19,7 @@ const themes={plain:['#ffffff','#243944','#d6e1e5'],basis:['#f9f8ee','#45583c','
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
 export function mount(host,input,onChange,task){
  const state=structuredClone(input||initial(task));let i=0,selected=null,ui,stage,thumbs,notes;
+ const rotations=rotationHistory();
  const active=()=>state.body.slides[i],item=()=>active().items[selected],touch=()=>ui.touch();
  function set(prop,v){active()[prop]=v;touch();paint();}
  function pick(opts,label,val,cb){const s=select(label,opts,cb);s.value=val;return field(label,s);}
@@ -26,6 +28,10 @@ export function mount(host,input,onChange,task){
  function add(layout='content'){if(state.body.slides.length>=24){ui.notify('الحد 24 شريحة في هذا التدريب');return;}state.body.slides.splice(++i,0,slide(layout));selected=null;touch();render();}
  function addObject(kind,asset,extra={}){if(active().items.length>=12){ui.notify('الحد 12 عنصرًا في الشريحة');return;}active().items.push({kind,asset,text:'',x:12,y:40,w:28,angle:0,frame:'none',animation:'none',duration:0.8,delay:0,...extra});selected=active().items.length-1;touch();paint();ui.tabs.children[6].click();}
  function itemChange(k,v){if(!item())return;item()[k]=v;touch();paint();}
+ function undoRotation(){
+  if(!rotations.undo(item()))return false;
+  touch();paint();ui.tabs.children[6].click();return true;
+ }
  function duplicateSlide(){
   if(state.body.slides.length>=24){ui.notify('بلغ العرض حد الشرائح.');return;}
   const copy=structuredClone(active());delete copy.showId;state.body.slides.splice(i+1,0,copy);i++;selected=null;touch();render();
@@ -86,7 +92,9 @@ export function mount(host,input,onChange,task){
   }
  }
  function handles(){const obj=item();if(!obj){ui.ribbon.append(group('تنسيق العنصر',el('span','حدد صورة أو مربع نص داخل الشريحة.')));return;}
-  const range=(label,key,min,max)=>{const n=el('input');n.type='range';n.min=min;n.max=max;n.value=obj[key];n.oninput=()=>itemChange(key,+n.value);return field(label,n);};
+  const range=(label,key,min,max)=>{const n=el('input');n.type='range';n.min=min;n.max=max;n.value=obj[key];let before=obj[key];n.oninput=()=>itemChange(key,+n.value);
+   if(key==='angle'&&obj.kind==='image')n.onchange=()=>{rotations.record(obj,before);before=obj.angle;ui.tabs.children[6].click();};
+   return field(label,n);};
   if(['diagram','chart'].includes(obj.kind))ui.ribbon.append(group('تصميم',button('تحرير بيانات الرسم',()=>graphicDialog(ui,obj.kind,obj,props=>{Object.assign(obj,props);touch();paint()}))));
   if(obj.kind==='art'){
    const colors=[['تعبئة النص','fill','#24546a'],['حدود النص','outline','#163b46']].map(([label,key,fallback])=>{
@@ -94,6 +102,10 @@ export function mount(host,input,onChange,task){
     input.onchange=()=>itemChange(key,input.value);return field(label,input);
    });
    ui.ribbon.append(group('أنماط WordArt',...colors,pick([['none','بلا تأثير'],['shadow','ظل'],['glow','توهج']],'تأثير النص',obj.effect||'none',v=>itemChange('effect',v))));
+  }
+  if(obj.kind==='image'){
+   const undo=button('تراجع عن تدوير الصورة',undoRotation);undo.disabled=!rotations.available(obj);
+   ui.ribbon.append(group('تدوير الصورة',undo));
   }
   if(obj.kind==='shape'){const fill=el('input');fill.type='color';fill.value=obj.fill||'#4c8fb8';fill.onchange=()=>itemChange('fill',fill.value);ui.ribbon.append(group('تعبئة الشكل',field('لون التعبئة',fill)));}
   ui.ribbon.append(group('ترتيب',button('إحضار إلى المقدمة',()=>layer(true)),button('إرسال إلى الخلف',()=>layer(false)),range('الموقع الأفقي','x',0,85),range('الموقع الرأسي','y',0,80)),group('الحجم',range('الحجم','w',12,65),range('التدوير','angle',-180,180)),group('النمط',pick([['none','بلا إطار'],['frame','إطار']],'النمط',obj.frame,v=>itemChange('frame',v)),button('حذف العنصر',()=>{active().items.splice(selected,1);selected=null;touch();paint();ui.tabs.children[6].click();}))); }
@@ -163,12 +175,12 @@ export function mount(host,input,onChange,task){
      grip.onpointerdown=e=>{
       e.stopPropagation();e.preventDefault();const box=canvas.getBoundingClientRect(),rect=frame.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
       const initial=o.w,height=frame.offsetHeight,width=frame.offsetWidth,angle=o.angle||0,rad=angle*Math.PI/180,start=Math.atan2(e.clientY-cy,e.clientX-cx);
-      grip.setPointerCapture(e.pointerId);
+      selected=k;grip.setPointerCapture(e.pointerId);
       grip.onpointermove=ev=>{
        if(mode==='rotate'){o.angle=Math.round((angle+(Math.atan2(ev.clientY-cy,ev.clientX-cx)-start)*180/Math.PI+540)%360-180);frame.style.transform='rotate('+o.angle+'deg)';}
        else{const delta=(ev.clientX-e.clientX)*Math.cos(rad)+(ev.clientY-e.clientY)*Math.sin(rad);o.w=clamp(initial+delta/box.width*100,8,100-o.x);frame.style.width=o.w+'%';if(mode==='side'){o.ratio=(width+(o.w-initial)*box.width/100)/Math.max(1,height);n.style.aspectRatio=String(o.ratio);n.style.objectFit='fill';}}
       };
-      grip.onpointerup=grip.onpointercancel=()=>{grip.onpointermove=null;touch();paint()};
+      grip.onpointerup=grip.onpointercancel=()=>{grip.onpointermove=null;if(mode==='rotate')rotations.record(o,angle);touch();paint();ui.tabs.children[6].click()};
      };
     }
    }
@@ -352,5 +364,5 @@ export function mount(host,input,onChange,task){
  function render(){i=clamp(i,0,state.body.slides.length-1);ui.work.replaceChildren();ui.tabset([['الشريط الرئيسي',home],['إدراج',insert],['تصميم',design],['انتقالات',transitions],['حركات',animateTab],['تنسيق العنصر',handles],['عرض الشرائح',()=>ui.ribbon.append(group('بدء عرض الشرائح',command('من البداية • F5','▷',()=>present()),button('من الشريحة الحالية',()=>present(i)),button('تصدير شرائح نصية للاجتماع',exportMeetingCards),button('فارز الشرائح',slideSorter),button('إعداد نطاق العرض',configureRange),button('خيارات تقديم الشرائح',showOptions),button('إعداد عرض مخصص',customShow),button('تشغيل العرض المخصص',()=>present(0,true))))],['عرض',()=>ui.ribbon.append(group('العرض الرئيسي',button('الشريحة الرئيسة',masterDialog),button('إنشاء تخطيط أو تعديله',layoutDialog),button('خلفية الشريحة الرئيسة',()=>background(true)),button('خلفية الشريحة الحالية',()=>background(false))),group('الشريحة',pick([['wide','شاشة عريضة'],['standard','قياسي'],['portrait','عمودي']],'حجم الشريحة',state.body.size||'wide',v=>{state.body.size=v;touch();paint();}),button('ألوان / تدرج رمادي',()=>{state.body.grayscale=!state.body.grayscale;touch();paint();}))) ]]);
   thumbs=el('nav',null,'slide-nav');thumbs.setAttribute('aria-label','مصغرات الشرائح');stage=el('div');notes=el('textarea');notes.placeholder='ملاحظات المتحدث';notes.setAttribute('aria-label','ملاحظات المتحدث');notes.maxLength=1500;notes.className='notes-area';notes.oninput=()=>{active().notes=notes.value;touch();};const editor=el('div',null,'slide-editor'),body=el('div');body.append(stage,notes);editor.append(thumbs,body);ui.work.append(editor);paint();
  }
- ui=shell(host,'العروض التقديمية',state,onChange,()=>initial(task),render);ui.fileActions.push(['تصدير PDF',exportPDF],['حزمة عرض دون اتصال',exportPackage]);ui.r.addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();present(e.shiftKey?i:0);}});render();
+ ui=shell(host,'العروض التقديمية',state,onChange,()=>initial(task),render);ui.fileActions.push(['تصدير PDF',exportPDF],['حزمة عرض دون اتصال',exportPackage]);ui.r.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea,[contenteditable=true]')&&undoRotation()){e.preventDefault();return;}if(e.key==='F5'){e.preventDefault();present(e.shiftKey?i:0);}});render();
 }
