@@ -1115,6 +1115,11 @@
       "program": "slides",
       "task": "undo-picture-rotation",
       "page": 193
+    },
+    {
+      "program": "robot",
+      "task": "reopen-program",
+      "page": 289
     }
   ]
 }

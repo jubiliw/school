@@ -1,3 +1,4 @@
+import {projectOnly,saveProgram,openProgram} from '../robot/programs.mjs';
 import {editBackground,validDrawing} from './backdrop.mjs';
 import {sceneControls,sensors,validObjects} from '../robot/scene.mjs';
 import {createSensing} from './sensing.mjs';
@@ -40,11 +41,23 @@ export function mountEditor(host,previous,onChange,kind,initial){
  `+chromeStyle;root.append(style);if(robot)root.classList.add('robot');
  const bar=el('div');bar.className='menubar';root.append(bar);bar.append(el('strong',robot?'Open Roberta · EV3':'Scratch · سكراتش'));
  const name=el('input');name.value=state.title;name.maxLength=80;name.oninput=()=>{state.title=name.value;persist();};
- const download=button('حفظ إلى الجهاز',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({format:'maamel-'+kind,project:state})],{type:'application/json'}));const a=el('a');a.href=url;a.download=(state.title||kind)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);});
+ const download=button('حفظ إلى الجهاز',()=>{const url=URL.createObjectURL(new Blob([JSON.stringify({format:'maamel-'+kind,project:robot?projectOnly(state):state})],{type:'application/json'}));const a=el('a');a.href=url;a.download=(state.title||kind)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);});
  const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;
- file.onchange=async()=>{try{const f=file.files[0];if(!f||f.size>160000)throw Error();const data=JSON.parse(await f.text());if(data.format!=='maamel-'+kind||!isProject(data.project))throw Error();state=structuredClone(data.project);sceneEditor?.sync();target=state.blocks;name.value=state.title;sceneSelect.value=state.scene;reset();refresh();persist();status.textContent='فُتح المشروع.';}catch{status.textContent='تعذّر فتح الملف. اختر مشروعًا صالحًا من هذا المختبر.';}finally{file.value='';}};
+ file.onchange=async()=>{try{const f=file.files[0];if(!f||f.size>160000)throw Error();const data=JSON.parse(await f.text());if(data.format!=='maamel-'+kind||!isProject(data.project))throw Error();state=robot?{...projectOnly(data.project),programs:state.programs||[]}:structuredClone(data.project);sceneEditor?.sync();target=state.blocks;name.value=state.title;sceneSelect.value=state.scene;reset();refresh();persist();status.textContent='فُتح المشروع.';}catch{status.textContent='تعذّر فتح الملف. اختر مشروعًا صالحًا من هذا المختبر.';}finally{file.value='';}};
  menu(bar,robot?'تحرير':'ملف',[
-  ['مشروع جديد',()=>{if(state.blocks.length&&!globalThis.confirm('بدء مشروع جديد؟ يمكنك استعادة المشروع السابق من تراجع.'))return;load(initial());persist();}],
+  ['مشروع جديد',()=>{if(state.blocks.length&&!globalThis.confirm('بدء مشروع جديد؟ يمكنك استعادة المشروع السابق من تراجع.'))return;load(robot?{...initial(),programs:state.programs||[]}:initial());persist();}],
+  ...(robot?[
+   ['حفظ باسم في برامجي',()=>{try{state.programs=saveProgram(state);persist();status.textContent='حُفظ '+state.title.trim()+' في برامجي.';}catch(e){status.textContent=e.message;}}],
+   ['برامجي',()=>{
+    const dialog=el('dialog');dialog.append(el('h3','برامجي'));
+    for(const saved of state.programs||[])dialog.append(button(saved.title,()=>{
+     const project=openProgram(state,saved.title);if(!project||!isProject(project))return;
+     load(project);persist();dialog.close();status.textContent='فُتح '+saved.title;
+    }));
+    if(!state.programs?.length)dialog.append(el('p','لم تحفظ برنامجًا هنا بعد.'));
+    dialog.append(button('إغلاق',()=>dialog.close()));dialog.onclose=()=>dialog.remove();root.append(dialog);dialog.showModal();
+   }]
+  ]:[]),
   ['حفظ إلى الجهاز',()=>download.click()],['فتح من الجهاز',()=>file.click()]]);
  menu(bar,robot?'المقطع البرمجي':'تحرير',[['تراجع',()=>travel(history,future)],['إعادة',()=>travel(future,history)]]);
  bar.append(label('اسم المشروع',name),file);

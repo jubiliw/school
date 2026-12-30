@@ -6,6 +6,7 @@ import {houseChecks} from './house.mjs';
 import {sensors,defaultObjects} from './scene.mjs';
 import {run,assess,near} from '../scratch/runtime.mjs';
 export const tasks=[
+ ['reopen-program','فتح نسخة الروبوت من برامجي',289,'أضف لبنة قيادة وحدد اتجاهها ومسافتها. اكتب اسمًا لبرنامجك واحفظه من تحرير في برامجي. افتح مشروعًا جديدًا ثم استعد النسخة من قائمة برامجي وتحقق من لبنة القيادة.'],
  ['obstacle-turn','الانعطاف عند العوائق',376,'ضع العوائق المثلثة والمستطيلة كما في خريطة الكتاب واعرض مسار الروبوت. اجعله يستدير يمينًا ٩٠ درجة عند اكتشاف عائق على مسافة ١٠ سم أو أقل.'],
  ['exit-maze','الخروج من المتاهة',377,'أنشئ متاهة بعوائق مستطيلة وفتحة في أعلاها. ضع مساحة حمراء داخل المتاهة وأخرى صفراء خارجها، ثم استخدم مستشعري المسافة واللون للخروج والتوقف على الأصفر.'],
  ['guard','مشروع الروبوت الحارس',378,'ارسم طريقًا حول المنزل واختر نقطة الانطلاق. تحرك بسرعة ٣٠٪ مع إضاءة خضراء، واستشعر الشخص في الطريق. أوقف المحركات وأضئ الأحمر عندما تصل المسافة إلى ١٠ سم أو أقل.'],
@@ -69,6 +70,10 @@ function starterBlocks(task){
 }
 export const initial=(task)=>task==='junction-map'?{v:1,title:'خريطة التقاطعات',...mapStart,scene:'grid',objects:junctionMap(),blocks:[]}:task==='nearest-parking'?{v:1,title:'طريق المواقف',...parkingStart,scene:'parking',objects:[],blocks:[]}:({v:1,title:'برنامج الروبوت',x:0,y:0,scene:'grid',objects:task==='red-route'?[{shape:'box',x:110,y:0,color:'#40aeba'},{shape:'area',x:73,y:80,color:'#ff0000'}]:['road-decisions','road-lights'].includes(task)?roadScene():['sense-15','stop-25','stop-before-rock','avoid-wall'].includes(task)?[{shape:'disc',x:130,y:0,color:'#706651'}]:['sense-red','stop-green','stop-red','stop-on-yellow','green-signal'].includes(task)?['#0000ff','#ffff00','#00ff00','#ff0000'].map((color,i)=>({shape:'area',x:32+36*i,y:0,color})):defaultObjects(),blocks:starterBlocks(task)});
 export function grade(s,id){
+ if(id==='reopen-program'){
+  const saved=s.programs?.find(p=>p.title===s.title.trim()&&p.blocks.some(b=>b.op==='drive'&&b.distance>0));
+  return assess([['تسمية نسخة تحتوي على أمر قيادة وحفظها',!!saved],['فتح النسخة واستعادة المقطع',!!saved&&s.lastOpened===saved.title&&JSON.stringify(s.blocks)===JSON.stringify(saved.blocks)]]);
+ }
  if(id==='junction-map')return gradeRoad(s,true,true);
  if(id==='road-decisions'||id==='road-lights')return gradeRoad(s,id==='road-lights');
  const r=run(s,'robot'),tr=r.trace.filter(e=>['drive','turn','steer'].includes(e.op));
