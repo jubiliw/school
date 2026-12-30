@@ -21,6 +21,7 @@ export const tasks=[
  {"id": "balloon-selections", "page": 233, "title": "نسخ البالونات في الصورة نفسها", "instructions": "افتح صورة بالونات. حدّد كلًا من ثلاثة بالونات بالتحديد الحر أو المستطيل. انسخ كل تحديد إلى طبقة مستقلة وحرّكه بحيث يظهر الأصل والنسخة. صدّر الصورة."},
  {"id": "falcon-copies", "page": 232, "title": "تكرار الصقر في السماء", "instructions": "افتح صورة السماء ثم صورة طائر كطبقة ثانية. ارسم تحديدًا حرًا حول الطائر وانسخه إلى طبقة جديدة. أخفِ طبقة المصدر بضبط عتامتها على صفر. كرّر الطبقة المقصوصة وحرّك النسخ إلى مواضع مختلفة، ثم صدّر PNG."},
  {"id": "print-resolution", "page": 232, "title": "تصدير صورة بدقة الطباعة المحددة", "instructions": "افتح صورة بالون أو صورة تدريبية من جهازك. اختر دقة 300 نقطة لكل بوصة وصدّر TIFF. كرر التدريب بصورة حصان بدقة 200 وصورة سيارة بدقة 110. يحتفظ المعمل بسجل آخر الصادرات لمراجعة الأبعاد والدقة."},
+ {id:'reverse-gif-frames',page:146,title:'عكس تسلسل إطارات الحركة',instructions:'عاين حركة من أربع طبقات متميزة، ثم اعكس ترتيبها وعاين مجددًا. اكتب ما تغير في ترتيب ظهور الإطارات وصدّر النسخة المعكوسة بصيغة GIF.'},
  {id:'paint-vegetation',page:233,title:'رسم نباتات في الصورة',instructions:'استورد صورة محلية لمشهد خارجي. استخدم فرشاة الرسم وأحجامًا مناسبة لرسم ساق وأوراق. يمكنك التقاط لون من المشهد. صدّر نسخة PNG ليراجع المعلم الرسم.'},
  {id:'remove-pole',page:234,title:'إزالة عنصر واستعادة لون الخلفية',instructions:'اختر صورة محلية فيها عمود أو عنصر رفيع. امسح العنصر، والتقط بالقطارة لونًا من جواره وادهن الفجوة. صدّر النسخة المنقحة ليراجع المعلم تجانس حدود المنطقة.'},
  {id:'level-horizon',page:254,title:'تسوية خط الأفق',instructions:'افتح صورة مائلة وحدّد موضع دليل الأفق. دوّر الطبقة حتى تستقيم الصورة بالنسبة للدليل ثم اقتص الحدود وصدّر النتيجة.'},
@@ -41,7 +42,10 @@ export const tasks=[
  {id:'desert-collage',page:243,title:'تركيب مشهد الصحراء',instructions:'افتح الصحراء كخلفية وأضف صور البالون والجمل والسيارة كطبقات. اعزل الأجزاء المطلوبة وحرّكها، ثم سمّ الطبقات وأضف عنوانًا.'},
  {id:'school-poster',page:272,title:'ملصق لحدث مدرسي',instructions:'صمّم ملصقًا بخلفية مصورة وصور مناسبة للحدث. نظّم العنوان والتفاصيل على طبقات ثم صدّر الملصق.'}
 ];
-export const initial=()=>({width:800,height:500,layers:[],revision:0,exports:{}});
+export function initial(task){
+ const frames=task==='reverse-gif-frames'?['البداية','الخطوة الأولى','الخطوة الثانية','النهاية']:[];
+ return {width:frames.length?320:800,height:frames.length?160:500,revision:0,exports:{},layers:frames.map((name,i)=>({id:'frame-'+i,kind:'text',name,x:30+i*32,y:50,w:120,h:32,opacity:1,color:'#167d78',size:22}))};
+}
 export function grade(s,id){
  const layers=Array.isArray(s?.layers)?s.layers:[],visible=layers.filter(l=>l?.opacity>0&&l.x<s.width&&l.y<s.height&&l.x+l.w>0&&l.y+l.h>0);
  const images=visible.filter(l=>l.kind==='image'&&/^data:image\/(png|jpeg|webp);base64,/.test(l.src)),texts=visible.filter(l=>l.kind==='text'&&l.name?.trim());
@@ -50,6 +54,11 @@ export function grade(s,id){
  if(id==='print-resolution'){
   const history=Array.isArray(s?.printHistory)?s.printHistory:[];
   checks=[300,200,110].map(dpi=>history.some(r=>r.dpi===dpi&&r.width>0&&r.height>0&&r.bytes>0));
+ }else if(id==='reverse-gif-frames'){
+  const current=layers.map(l=>l.id),first=s.firstFrameOrder||[],last=s.previewFrameOrder||[];
+  const reversed=current.length===4&&first.length===4&&new Set(first).size===4&&current.every((id,i)=>id===first[3-i]);
+  const previewed=reversed&&current.every((id,i)=>last[i]===id);
+  checks=[first.length===4,reversed,previewed&&Boolean(s.frameNote?.trim()),previewed&&exported('gif')&&s.exports.gif.frames===4];
  }else if(id==='paint-vegetation'||id==='remove-pole'){
   const drawn=l=>l.edits?.filter(e=>e.type==='brush'&&e.points?.length)||[];
   if(id==='paint-vegetation')checks=[images.some(l=>drawn(l).length>=2&&drawn(l).some(e=>e.points.length>=2)),exported('png')];

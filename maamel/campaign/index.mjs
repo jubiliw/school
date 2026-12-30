@@ -2,7 +2,7 @@ import {audience} from './audience.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
 import {initial,snapshot} from './model.mjs';
-const types={text:'نص',logo:'شعار',poster:'ملصق'},templates={products:'مجموعة منتجات',seasonal:'عرض موسمي',invite:'دعوة إلى حدث',news:'نشرة إخبارية'};
+const types={text:'نص',logo:'شعار',poster:'ملصق',product:'صورة منتج'},templates={products:'مجموعة منتجات',seasonal:'عرض موسمي',invite:'دعوة إلى حدث',news:'نشرة إخبارية',offer:'إعلان خصم'};
 export function mount(host,input,change,task){
  const s=structuredClone(input||initial());let view='edit';const root=el('section'),head=el('nav'),body=el('section'),msg=el('output');root.dir='rtl';
  function save(){change(structuredClone(s));}
@@ -14,11 +14,11 @@ export function mount(host,input,change,task){
  }
  function draw(){
   body.replaceChildren();if(view==='audience'){audience(body,s,save,draw);return;}if(view==='inbox'){if(s.delivery)body.append(el('p','إلى '+s.delivery.to),preview(s.delivery.message));else body.append(el('p','صندوق الاختبار فارغ'));return;}
-  if(view==='preview'){body.append(preview(snapshot(s)));if(task==='launch-newsletter'){s.previewed=JSON.stringify(snapshot(s));save();}return;}
+  if(view==='preview'){body.append(preview(snapshot(s)));if(['launch-newsletter','catalog-template'].includes(task)){s.previewed=JSON.stringify(snapshot(s));save();}return;}
   const template=select('القالب',[['','اختر قالبًا'],...Object.entries(templates)],v=>{
    s.template=v;if(v&&!s.blocks.length)s.blocks=(v==='news'?['text','poster'] :v==='invite'?['logo','text','poster']:['logo','poster','text']).map(type=>({type,value:''}));save();draw();
   });template.value=s.template;
-  if(task==='launch-newsletter'){const reason=el('textarea');reason.maxLength=500;reason.value=s.templateReason||'';reason.oninput=()=>{s.templateReason=reason.value;save();};body.append(field('مبرر اختيار القالب',reason));}
+  if(['launch-newsletter','catalog-template'].includes(task)){const reason=el('textarea');reason.maxLength=500;reason.value=s.templateReason||'';reason.oninput=()=>{s.templateReason=reason.value;save();};body.append(field('مبرر اختيار القالب',reason));}
   const subject=el('input');subject.maxLength=140;subject.value=s.subject;subject.oninput=()=>{s.subject=subject.value;save();};
   const accent=el('input');accent.type='color';accent.value=s.accent;accent.oninput=()=>{s.accent=accent.value;save();};
   body.append(field('تصميم الرسالة',template),field('العنوان',subject),field('لون القالب',accent));

@@ -590,6 +590,21 @@
       "program": "notebook",
       "task": "website-planning-consequences",
       "page": 250
+    },
+    {
+      "program": "gimp",
+      "task": "reverse-gif-frames",
+      "page": 146
+    },
+    {
+      "program": "campaign",
+      "task": "discount-period",
+      "page": 198
+    },
+    {
+      "program": "campaign",
+      "task": "catalog-template",
+      "page": 197
     }
   ]
 }

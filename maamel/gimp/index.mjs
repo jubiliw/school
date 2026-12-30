@@ -156,9 +156,18 @@ export function mount(host,input,change){
   if(list.length<2)throw Error('أضف طبقتين على الأقل');if(s.width*s.height*list.length>12000000)throw Error('صغّر الإطارات قبل التصدير');
   const {gifEncoder}=await import('./gif.mjs'),encoder=gifEncoder(s.width,s.height,ms),target=el('canvas');
   for(const layer of list){await render(target,false,[layer]);if(closing||rev!==s.revision)return;encoder.frame(target.getContext('2d').getImageData(0,0,target.width,target.height).data);}
-  const blob=encoder.finish();if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(blob);preview.src=previewURL;preview.hidden=false;
+  const blob=encoder.finish();
+  if(!downloadFile&&list.length===4){
+   const order=list.map(layer=>layer.id);
+   if(!s.firstFrameOrder||!order.every(id=>s.firstFrameOrder.includes(id)))s.firstFrameOrder=order;
+   s.previewFrameOrder=order;saved();
+  }
+  if(previewURL)URL.revokeObjectURL(previewURL);previewURL=URL.createObjectURL(blob);preview.src=previewURL;preview.hidden=false;
   if(downloadFile){const a=el('a');a.href=previewURL;a.download='logo.gif';a.click();s.exports.gif={revision:rev,bytes:blob.size,frames:list.length,delay:ms};saved();}
  }catch(e){status.textContent=e.message;}}
+ const frameNote=el('textarea');frameNote.maxLength=450;frameNote.value=s.frameNote||'';
+ frameNote.oninput=()=>{s.frameNote=frameNote.value;saved();};
+ const frameDetails=el('details');frameDetails.append(el('summary','ملاحظات معاينة الحركة'),field('ما الذي تغير في ترتيب الإطارات؟',frameNote));root.append(frameDetails);
  bar.append(field('زمن الإطار (مللي ثانية)',delay),button('معاينة الحركة',()=>animation(false)),button('تصدير GIF متحرك',()=>animation(true)),button('عكس ترتيب الطبقات',()=>{s.layers.reverse();touch();draw();}),button('تكرار الطبقة',()=>{const l=item();if(!l||s.layers.length>=16)return;if(JSON.stringify(s.layers).length+JSON.stringify(l).length>480000){status.textContent='تجاوزت مساحة الطبقات';return;}const copy={...structuredClone(l),id:crypto.randomUUID(),name:l.name+' ٢'};s.layers.splice(s.layers.indexOf(l)+1,0,copy);active=copy.id;touch();draw();}));
  bar.append(field('فتح صورة كطبقة',file),select('أداة',[['move','نقل الطبقة'],['sample','قطارة اللون'],['brush','فرشاة الرسم'],['erase','الممحاة'],['select','تحديد مستطيل'],['free','تحديد حر بالسحب'],['recolor','تحديد لون متصل واستبداله'],['clone','ختم النسخ'],['heal','فرشاة المعالجة'],['grow','تكبير موضعي'],['shrink','تصغير موضعي']],v=>{tool=v;selection=null;stampSource=null;status.textContent=['clone','heal'].includes(v)?'اضغط أولًا على مصدر الفرشاة ثم على الوجهة.':'';paint();}),button('نسخ التحديد إلى طبقة',copySelection),button('قص الطبقة إلى التحديد المستطيل',crop),button('إضافة نص',()=>{if(s.layers.length>=16)return;const l={id:crypto.randomUUID(),kind:'text',name:'عنوان',x:20,y:20,w:130,h:32,opacity:1,color:'#172e42',size:32};s.layers.push(l);active=l.id;touch();draw();}),field('جودة JPEG',quality));
  for(const f of ['jpeg','png','tiff'])bar.append(button('تصدير '+f.toUpperCase(),()=>download(f)));draw();paint();return ()=>{closing=true;if(previewURL)URL.revokeObjectURL(previewURL);cache.clear();};
