@@ -1218,6 +1218,11 @@
       "program": "notebook",
       "task": "store-visitor-needs",
       "page": 244
+    },
+    {
+      "program": "vex",
+      "task": "grouped-sensors",
+      "page": 418
     }
   ]
 }

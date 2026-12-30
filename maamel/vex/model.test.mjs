@@ -88,3 +88,11 @@ test('tower patrol responds to both front-eye events through repeated passes',()
  routine[5]=['back',100];
  assert.ok(grade(program('tower',routine),'tower-eye-patrol').score<100);
 });
+
+test('grouped comparisons and negation work for all eight input combinations',()=>{
+ const blocks=['a','b','c'].map(name=>({op:'set',name,value:0}));
+ blocks.push({op:'ifCompare',value:'(a = 1 or b = 1) and not (c + 1 > 1)'},{op:'print',value:'تحرك'},{op:'endif'});
+ assert.equal(grade({blocks},'grouped-sensors').score,100);
+ blocks[3].value='a = 1 or b = 1 and c = 0';
+ assert.ok(grade({blocks},'grouped-sensors').score<100);
+});

@@ -1121,6 +1121,11 @@
       "program": "notebook",
       "task": "chart-design-notes",
       "page": 318
+    },
+    {
+      "program": "vex",
+      "task": "parameter-square-sizes",
+      "page": 376
     }
   ]
 }

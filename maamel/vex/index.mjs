@@ -29,19 +29,25 @@ export function mount(host,input,onChange,task){
  const regenerate=button('متاهة جديدة',()=>{state.mazeSeed=((Number(state.mazeSeed)||0)+1)>>>0;save();});
  bar.append(regenerate);
  bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
- function insert(op,index){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??''});save();render()}
+ const custom=el('div');palette.prepend(custom);
+ function customPalette(){
+  custom.replaceChildren();const names=new Set(state.blocks.filter(b=>b.op==='define'&&b.name).map(b=>b.name));
+  if(names.size)custom.append(el('strong','لبناتي'));
+  for(const name of names)custom.append(button('استدعِ '+name,()=>insert('call',state.blocks.length,{name})));
+ }
+ function insert(op,index,props={}){if(state.blocks.length>=160)return;state.blocks.splice(index,0,{op,value:commands[op][1]??'',...props});save();render()}
  for(const [op,[title]] of Object.entries(commands)){
   const b=button(title,()=>insert(op,state.blocks.length));b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',op);palette.append(b);
  }
  function render(){
-  script.replaceChildren(el('h3','عند بدء التشغيل'));
+  customPalette();script.replaceChildren(el('h3','عند بدء التشغيل'));
   function drop(node,i){node.ondragover=e=>e.preventDefault();node.ondrop=e=>{e.preventDefault();e.stopPropagation();const op=e.dataTransfer.getData('text/plain');if(Object.hasOwn(commands,op))insert(op,i)}}
   drop(script,state.blocks.length);
   state.blocks.forEach((b,i)=>{
    const row=el('div'),[label,def]=commands[b.op];row.style.cssText='padding:.35rem;margin:.15rem;background:#e0eefb;border-inline-start:4px solid #2767a0';row.append(el('span',label));drop(row,i);
    if(['set','change','distance','distanceInches','define','call'].includes(b.op)){
     const label=['set','change','distance','distanceInches'].includes(b.op)?'اسم المتغير':'اسم اللبنة';
-    const inp=el('input');inp.placeholder=label;inp.setAttribute('aria-label',label);inp.maxLength=32;inp.value=b.name||'';inp.oninput=()=>{b.name=inp.value.trim();save();};row.append(inp);
+    const inp=el('input');inp.placeholder=label;inp.setAttribute('aria-label',label);inp.maxLength=32;inp.value=b.name||'';inp.oninput=()=>{b.name=inp.value.trim();if(b.op==='define')customPalette();save();};row.append(inp);
     if(b.op==='define'){const param=el('input');param.placeholder='معامل اختياري';param.setAttribute('aria-label','اسم المعامل');param.maxLength=32;param.value=b.param||'';param.oninput=()=>{b.param=param.value.trim();save();};row.append(param);}
    }
    if(b.op==='ifEye'){

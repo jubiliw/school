@@ -18,6 +18,7 @@ function frontDisk(x,y,angle){
 }
 export const tasks=[
  ['tower-eye-patrol','دورية القلعة والعين الأمامية',407,'اختر ساحة القلعة. كرر الحركة في خطوات قصيرة. عند رؤية القلعة انعطف يمينًا 90 درجة، وعند رؤية الحافة الحمراء تراجع 260 مم ثم انعطف يمينًا 90 درجة. اختبر الدورية لعدة دورات.'],
+ ['grouped-sensors','تركيب شرط من ثلاث قراءات',418,'استخدم متغيرات a وb وc لتمثيل ثلاث قراءات قيمتها صفر أو واحد. اجعل الروبوت يطبع «تحرك» عندما تكون إحدى القراءتين a أو b تساوي 1 وتكون c تساوي 0. استعمل أقواسًا لجمع أول شرطين، واختبر حالة تمنع فيها c الحركة.'],
  ['dynamic-maze-exit','استكشاف متاهة متغيرة بمستشعر المسافة',393,'تحرك في خلايا طولها 250 مم. استعمل قراءة المسافة في القرارات والحلقة. عندما يزيد المدى الأمامي عن 3000 مم يكون الروبوت مواجهًا للمخرج. جرّب توليد متاهة أخرى وشغّل البرنامج نفسه.'],
  ["bench-or", "أثر or في مسار الروبوت", 421, "اختر منصة المستشعرين. كرر التقدّم 100 مم حتى يتحقق eyeNear = 1 or rangeHit = 1. انعطف يمينًا 90 درجة ثم تقدم 500 مم. لاحظ أي هدف وصلت إليه وقارن النتيجة بالمقطع الآخر."],
  ["bench-and", "أثر and في مسار الروبوت", 421, "اختر منصة المستشعرين. كرر التقدّم 100 مم حتى يتحقق eyeNear = 1 and rangeHit = 1. انعطف يمينًا 90 درجة ثم تقدم 500 مم. لاحظ أي هدف وصلت إليه وقارن النتيجة بالمقطع الآخر."],
@@ -62,6 +63,7 @@ export const tasks=[
  ['decelerate','إبطاء حركة الروبوت',363,'ابدأ بسرعة ١٠٠٪، ثم استخدم متغير السرعة لتتحرك بسرعات متناقصة.'],
  ['triangle-spiral','ثلاث مثلثات حلزونية',363,'على قماش الفن ارسم حلزونًا مثلثيًا من ثلاث دورات باستخدام التكرار ومتغير. اجعل كل ضلع أطول من سابقه.'],
  ['difference-parity','زوجية فرق عددين',363,'اضبط متغيرين عدديين في أول لبنتين. احسب الفرق بينهما واختبر زوجيته، ثم اطبع «العدد فردي» أو «العدد زوجي». يغيّر التصحيح قيمتي البداية للتحقق من السلوكين.'],
+ ['parameter-square-sizes','تغيير حجم المربع بمعامل',376,'على قماش الفن أنزل القلم. عرّف لبنة ترسم مربعًا بطول ضلع تستقبله في معامل. استدعِ اللبنة نفسها بثلاث قيم: 200 و300 و600 مم.'],
  ['nine-squares','سلسلة تسعة مربعات',389,'عرّف لبنة للرسم واستدعها لرسم تسعة مربعات على قطر شبكة الخريطة. طول الضلع ٢٠٠ مم.'],
  ['four-squares','مربعات بمعامل',389,'أضف معامل طول الضلع إلى تعريف لبنتك واستخدمه لرسم أربعة مربعات متتابعة على قطر شبكة الخريطة بطول ٤٠٠ مم للضلع.'],
  ['accelerate','التسارع على أربع مراحل',318,'قد الروبوت أربع مرات لمسافة ٤٠٠ مم، بسرعات ٢٥ ثم ٥٠ ثم ٧٥ ثم ١٠٠ بالمئة.'],
@@ -129,7 +131,7 @@ export function execute(s){
   if(op==='call'){
    const def=definitions.get(name);
    if(!def||calls.length>=16){error='تحقق من اسم اللبنة وعمق الاستدعاء';break;}
-   calls.push({back:pc,param:def.param,arg:v});pc=def.start+1;continue;
+   calls.push({back:pc,name,param:def.param,arg:v});pc=def.start+1;continue;
   }
   if(op==='finish'){pc=calls.pop().back;continue;}
   if(op==='set'||op==='change'){
@@ -263,13 +265,25 @@ export function execute(s){
    if(['tower','transport'].includes(s.field)&&travel>0&&distance(s.field,...from,Math.atan2(x-from[0],y-from[1])*180/Math.PI)<=travel){error='لامس الروبوت جدار القلعة';break;}
    if(held>=0)freight[held]=[x,y];
    if(carrying){diskX=x;diskY=y;}
-   trace.push({op,v,from,to:[x,y],...(s.field==='transport'?{freight:structuredClone(freight),held}:{}),...(s.field==='disk'?{disk:[diskX,diskY]}:{}),angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,width,ink:pen?color:null});
+   trace.push({op,v,from,to:[x,y],...(calls.length?{block:calls.at(-1).name,argument:calls.at(-1).arg}:{}),...(s.field==='transport'?{freight:structuredClone(freight),held}:{}),...(s.field==='disk'?{disk:[diskX,diskY]}:{}),angle,heading:headingReading(),rotation:angle+rotationOffset,speed,turnSpeed,width,ink:pen?color:null});
   }
  }
  return {trace,messages,readings,changes,error,x,y,angle,variables:Object.fromEntries(variables)};
 }
 const close=(a,b)=>Math.abs(a-b)<.01;
 export function grade(s,task){
+ if(taskId(task)==='grouped-sensors'){
+  const names=['a','b','c'],blocks=s?.blocks||[];
+  const inputs=names.map(name=>blocks.findIndex(b=>b.op==='set'&&b.name===name));
+  if(inputs.includes(-1)||!blocks.some(b=>b.op==='ifCompare'))return result([[false,'تهيئة القراءات الثلاث واستخدام شرط']]);
+  const cases=[];
+  for(const a of [0,1])for(const b of [0,1])for(const c of [0,1]){
+   const values=[a,b,c];
+   const run=execute({...s,blocks:blocks.map((block,i)=>inputs.includes(i)?{...block,value:values[inputs.indexOf(i)]}:block)});
+   cases.push({expected:Boolean((a||b)&&!c),printed:run.messages.includes('تحرك'),error:run.error});
+  }
+  return result([true,false].map(expected=>[cases.filter(row=>row.expected===expected).every(row=>!row.error&&row.printed===expected),expected?'إصدار الأمر عند تحقق الشرط':'حجب الأمر في باقي الحالات']));
+ }
  if(taskId(task)==='dynamic-maze-exit'){
   if(s?.field!=='dynamic')return result([[false,'اختيار المتاهة المتغيرة']]);
   return result([0,5,11,19].map((mazeSeed,i)=>{
@@ -494,6 +508,20 @@ export function grade(s,task){
    const run=execute({...s,blocks:[{...a,value:x},{...b,value:y},...s.blocks.slice(2)]});
    return [!run.error&&run.messages.length===1&&run.messages[0].trim()===(Math.abs(x-y)%2?'العدد فردي':'العدد زوجي'),'اختبار فرق '+x+' و'+y];
   }));
+ }
+ if(id==='parameter-square-sizes'){
+  const parameters=s.blocks.filter(b=>b.op==='define'&&b.param);
+  const sizes=[200,300,600];
+  const checks=parameters.map(def=>sizes.map(side=>{
+   const lines=moves.filter(m=>m.block===def.name&&m.argument===side&&m.ink);
+   if(lines.length!==4)return false;
+   return lines.every((m,i)=>{
+    const next=lines[(i+1)%4],dx=m.to[0]-m.from[0],dy=m.to[1]-m.from[1];
+    const nx=next.to[0]-next.from[0],ny=next.to[1]-next.from[1];
+    return close(Math.hypot(dx,dy),side)&&close(dx*nx+dy*ny,0)&&close(m.to[0],next.from[0])&&close(m.to[1],next.from[1]);
+   });
+  })).sort((a,b)=>b.filter(Boolean).length-a.filter(Boolean).length)[0]||[];
+  return result(sizes.map((side,i)=>[s.field==='art'&&checks[i],'مربع بطول ضلع '+side+' مم']));
  }
  if(['nine-squares','four-squares'].includes(id)){
   const large=id==='four-squares',n=large?4:9,side=large?400:200;
