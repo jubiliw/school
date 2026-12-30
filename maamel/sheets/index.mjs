@@ -1,3 +1,4 @@
+import {displayValue} from './display-value.mjs';
 import {countryRecord,linkCountries,extractField} from './geography.mjs';
 import {iconElement,chooseIcon} from './cell-icons.mjs';
 import {expandTable,completedLookup} from './table.mjs';
@@ -83,15 +84,7 @@ export function mount(host,input,onChange,task){
      inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Tab'){e.preventDefault();commit();if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))choose(a);else move(e.key==='Tab'?1:0,e.key==='Enter'?1:0);}else if(e.key==='Escape'){e.preventDefault();ended=true;choose(a);}};td.append(inp);
     }else {
      const value=evaluate(state.body.cells,a,new Set(),cache);
-     td.textContent=typeof value==='number'&&Number.isInteger(record.decimals)?value.toFixed(Math.max(0,Math.min(10,record.decimals))):String(value);if(typeof value==='number'){
-      const raw=record.raw?.trim().toUpperCase(),style=record.numberStyle&&record.numberStyle!=='auto'?record.numberStyle:raw==='=TODAY()'?'date':raw==='=NOW()'?'datetime':'';
-      if(style==='percent')td.textContent=new Intl.NumberFormat('ar-SA',{style:'percent',minimumFractionDigits:record.decimals??0,maximumFractionDigits:record.decimals??0}).format(value);
-      if(style==='sar')td.textContent=new Intl.NumberFormat('ar-SA',{style:'currency',currency:'SAR'}).format(value);
-      if(['date','hijri','datetime'].includes(style)&&Math.abs(value)<1000000){
-       const instant=new Date(Math.round((value-25569)*86400000));
-       td.textContent=new Intl.DateTimeFormat('ar-SA',{calendar:style==='hijri'?'islamic-umalqura':'gregory',timeZone:'UTC',dateStyle:'short',...(style==='datetime'?{timeStyle:'short'}:{})}).format(instant);
-      }
-     }if(record.angle){const label=el('span',td.textContent);label.style.display='inline-block';label.style.transform='rotate('+Number(record.angle)+'deg)';td.replaceChildren(label);}
+     td.textContent=displayValue(value,record);if(record.angle){const label=el('span',td.textContent);label.style.display='inline-block';label.style.transform='rotate('+Number(record.angle)+'deg)';td.replaceChildren(label);}
      if(record.icon){const icon=iconElement(record.icon);if(icon)td.append(icon);}
      if(tableBounds&&row>=tableBounds.top&&row<=tableBounds.bottom&&c>=tableBounds.left&&c<=tableBounds.right){
       if(row===tableBounds.top){
@@ -192,7 +185,7 @@ export function mount(host,input,onChange,task){
   }]]);
  }
  function home(){const rb=ui.ribbon;rb.append(group('أنماط',button('تنسيق كجدول',formatTable),button('إزالة تنسيق الجدول',()=>{delete state.body.table;ui.touch();drawGrid();})),group('الحافظة',command('لصق','▤',paste),command('نسخ','▥',copy,true)),
-  group('تحليل سريع',button('مخططات',()=>chartDialog()),button('تنسيق',betweenDialog),button('مخططات مصغّرة',sparkDialog)),group('تعبئة ورقم',button('تنسيق شرطي',betweenDialog),button('تعبئة أفقية',()=>{if(active[0]===anchor[0]){ui.notify('حدد خلية المصدر والأعمدة التالية.');return;}state.body.cells=fillAcross(state.body.cells,anchor,active);ui.touch();drawGrid();}),button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('تنسيق الرقم',select('تنسيق الرقم',[['auto','تلقائي'],['percent','نسبة مئوية'],['date','تاريخ ميلادي'],['hijri','تاريخ هجري'],['datetime','تاريخ ووقت'],['sar','عملة · ريال سعودي']],v=>format('numberStyle',v))),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
+  group('تحليل سريع',button('مخططات',()=>chartDialog()),button('تنسيق',betweenDialog),button('مخططات مصغّرة',sparkDialog)),group('تعبئة ورقم',button('تنسيق شرطي',betweenDialog),button('تعبئة أفقية',()=>{if(active[0]===anchor[0]){ui.notify('حدد خلية المصدر والأعمدة التالية.');return;}state.body.cells=fillAcross(state.body.cells,anchor,active);ui.touch();drawGrid();}),button('تعبئة لأسفل',()=>{if(active.slice(1)===anchor.slice(1)){ui.notify('حدد الخلية المصدر والخلايا التي أسفلها.');return;}state.body.cells=fillDown(state.body.cells,anchor,active);ui.touch();drawGrid();}),field('تنسيق الرقم',select('تنسيق الرقم',[['auto','تلقائي'],['percent','نسبة مئوية'],['date','تاريخ ميلادي'],['hijri','تاريخ هجري'],['hijri-datetime','تاريخ هجري ووقت'],['datetime','تاريخ ووقت'],['sar','عملة · ريال سعودي']],v=>format('numberStyle',v))),field('المنازل العشرية',select('عدد المنازل العشرية',[['','اختر'],...[0,1,2,3,4].map(n=>[n,n])],v=>{if(v!=='')format('decimals',Number(v));}))),group('خط',select('نوع الخط',['Arial','Tahoma','Georgia','monospace'].map(v=>[v,v]),v=>format('font',v)),select('حجم الخط',[12,14,16,18,22,26].map(n=>[n,n]),v=>format('size',Number(v))),command('غامق','B',()=>format('bold',!cell().bold),true),command('مائل','𝑰',()=>format('italic',!cell().italic),true),command('تسطير','U̲',()=>format('underline',!cell().underline),true),shades('color','لون الخط','#143329'),shades('fill','تعبئة','#e1f7de')),
   group('محاذاة',field('المحاذاة الرأسية',select('المحاذاة الرأسية',[['top','أعلى'],['middle','وسط'],['bottom','أسفل']],v=>format('vertical',v))),button('دمج وتوسيط / إلغاء الدمج',mergeSelection),button('التفاف النص',()=>format('wrap',!cell().wrap)),field('اتجاه النص',select('زاوية النص',[0,45,-45,90,-90].map(n=>[n,n+'°']),v=>format('angle',Number(v)))),...['right','center','left'].map((v,i)=>command(['يمين','وسط','يسار'][i],['⇥','≡','⇤'][i],()=>format('align',v),true))),
   group('خلايا',button('إدراج صف',()=>structure('row',true)),button('إدراج عمود',()=>structure('column',true)),button('حذف صف',()=>structure('row',false)),button('حذف عمود',()=>structure('column',false)),sizeField(true),sizeField(false),button('احتواء تلقائي لعرض العمود',autoFitColumns)));}
  function autoFitColumns(columns){
@@ -245,7 +238,10 @@ export function mount(host,input,onChange,task){
    try{
     const chosen=choice.value==='sheets'?pages.filter((_,i)=>checks[i].checked):[state.body];
     if(!chosen.length)throw Error('اختر ورقة واحدة على الأقل.');
-    state.lastPrintSheets=preview(state.body,choice.value==='selection'?range():null,chosen);ui.touch();
+    const selection=choice.value==='selection'?range():null;
+    state.lastPrintSheets=preview(state.body,selection,chosen);
+    state.body.lastPrintSelection=selection?{first:selection[0],last:selection.at(-1),orientation:state.body.print?.orientation||'portrait'}:null;
+    ui.touch();
    }catch(err){notice.textContent=err.message;return false;}
   }]]);
  }

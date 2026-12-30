@@ -1,3 +1,4 @@
+import {displayValue} from './display-value.mjs';
 import {rowVisible} from './table.mjs';
 import {evaluate} from './model.mjs';
 export const defaults={orientation:'portrait',top:2.5,right:1.9,bottom:2.5,left:1.9,centerX:false,centerY:false};
@@ -34,7 +35,7 @@ export function preview(body,selection,chosen=[body]){
   main.style.minHeight='calc('+(landscape?21:29.7)+'cm - '+margins[0]+' - '+margins[2]+')';
   if(sheet.headerText||sheet.headerDateTime){const header=doc.createElement('header');header.textContent=[sheet.headerText,sheet.headerDateTime&&new Intl.DateTimeFormat('ar-SA',{dateStyle:'medium',timeStyle:'short'}).format(new Date())].filter(Boolean).join(' · ');main.append(header);}
   main.append(table);
-  for(const line of rows){const tr=table.insertRow();for(const {a,value} of line){const td=tr.insertCell(),cell=sheet.cells[a];td.textContent=typeof value==='number'&&Number.isInteger(cell?.decimals)?value.toFixed(cell.decimals):String(value);if(cell?.fill)td.style.backgroundColor=cell.fill;if(cell?.bold)td.style.fontWeight='bold';}}
+  for(const line of rows){const tr=table.insertRow();for(const {a,value} of line){const td=tr.insertCell(),cell=sheet.cells[a];td.textContent=displayValue(value,cell);if(cell?.fill)td.style.backgroundColor=cell.fill;if(cell?.bold)td.style.fontWeight='bold';}}
   if(sheet.footerText){const footer=doc.createElement('footer');footer.textContent=sheet.footerText;main.append(footer);}
   doc.body.append(main);
  });

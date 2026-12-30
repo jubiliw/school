@@ -870,6 +870,11 @@
       "program": "python",
       "task": "trace-grade-sum",
       "page": 139
+    },
+    {
+      "program": "sheets",
+      "task": "hijri-clock",
+      "page": 109
     }
   ]
 }

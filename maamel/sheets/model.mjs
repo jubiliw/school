@@ -107,6 +107,7 @@ export const tasks=[
  {id:'language-synonyms',title:'اختبار اللغة ودوال النص',page:116,instructions:'استخدم جدول النشاط المعاد بناؤه من صورة ص116. ادمج مترادفات كل مجموعة بفواصل باستخدام CONCAT في E4 وE7 وE11، واحسب أطوال النتائج باستخدام LEN في العمود F. استخدم COUNT في C13 لعدّ المترادفات المرقمة.'},
  {id:'country-data-formats',page:101,title:'قراءة تنسيق جدول البلدان',instructions:'افحص الجدول التدريبي البديل. غيّر محاذاة اللغة في C2 إلى الوسط، وأدخل تاريخ تحديث في D2 وطبّق تنسيق التاريخ. أضف عمودًا لتكلفة زيارة افتراضية في E وأدخل المبلغ بتنسيق الريال.'},
  {id:'weekly-study',title:'جدول الدراسة الأسبوعي وأيقوناته',page:101,instructions:'أنشئ جدولًا لأيام الدراسة والمواد. طبّق تنسيق خط ومحاذاة على البيانات. أدخل تاريخًا بجوار إحدى المهام ونسّقه كتاريخ. احفظ باسم «جدول الدراسة الأسبوعي». تابع تدريب ص102 بفتح الملف وإضافة أيقونات مناسبة للتواريخ والمهام من تبويب إدراج.'},
+ {id:'hijri-clock',title:'عرض التاريخ الهجري مع الوقت',page:109,instructions:'في C2 أدخل الدالة NOW ثم اختر تنسيق تاريخ هجري ووقت. قارن العرض قبل التنسيق وبعده ولاحظ أن الصيغة بقيت في الخلية.'},
  {id:'clock-cells',title:'تاريخ اليوم والوقت الحالي',page:115,instructions:'أدخل TODAY في A1 وNOW في A2. قارن القيمتين وجرّب اختيار التقويم الهجري.'},
  {id:'name-length',title:'دمج الاسم وحساب عدد أحرفه',page:112,instructions:'أدخل اسمًا تدريبيًا في B4 واسم الأب في C4. استخدم CONCAT في D4 مع مسافة بينهما ثم LEN في E4 لحساب الأحرف.'},
  {id:'habitat-database',title:'مشروع قاعدة بيانات الحيوانات',page:127,instructions:'اكتب أسماء الحيوانات في العمود A وبيئاتها في B. أضف خاصية أخرى في C. حوّل البيانات إلى جدول، ثم صفِّ حسب البيئة وجرّب البحث عن حيوان آخر مع زميلك.'},
@@ -116,6 +117,7 @@ export const tasks=[
  {id:'filter-section',title:'عرض سجلات فصل واحد',page:121,instructions:'من سهم حقل رقم الفصل، اعرض سجلات الفصل ٢ فقط. اترك بقية السجلات محفوظة في الجدول.'},
  {id:'shape-areas',title:'قياس الأشكال وحساب المساحة',page:76,instructions:'استخدم المسطرة من لوحة الأشكال لقياس القاعدة والارتفاع بالسنتيمتر، وأدخل القياسات في B2:C4. احسب المساحات في D2:D4 باستعمال مراجع الخلايا.'},
  {id:'research-chart',title:'مشروع جمع البيانات وعرضها',page:91,instructions:'اختر موضوع الأطعمة أو التلوث أو الأجهزة. اجمع بيانات من مصدرين وسجّلهما في B12 وB13. نظّم جدولك من A1، واستخدم صيغة ومخططين مختلفين لعرض النتائج أمام زملائك.'},
+ {id:'landscape-selection',title:'طباعة خلايا مختارة بالاتجاه الأفقي',page:88,instructions:'في جدول التسوق اضبط اتجاه الصفحة على أفقي. حدّد الخلايا A2:C5 ثم افتح الطباعة واختر الخلايا المحددة. افتح المعاينة وتحقق من أول وآخر صف قبل الرجوع إلى الورقة.'},
  {id:'print-margins',title:'إعداد صفحة الطباعة',page:87,instructions:'افتح إعداد الصفحة. اضبط الهوامش الأربعة على ٢ سم ووسّط الجدول أفقيًا وعموديًا. جرّب معاينة طباعة نطاق تحدده من الورقة.'},
  {id:'animal-habitats',title:'قاعدة بيانات الحيوانات وبيئاتها',page:127,instructions:'أنشئ جدولًا بأسماء ثلاثة حيوانات أو أكثر في A وبيئاتها في B مع عناوين للحقول. رتّبه حسب البيئة. صفِّ عمود الاسم لإيجاد حيوان واحد، أزل التصفية، وكرّر مع حيوان آخر ثم اعرض السجلات كلها.'},
  {id:'produce-types',title:'قاعدة بيانات الفواكه والخضار',page:127,instructions:'أنشئ جدولًا بثلاثة أصناف أو أكثر في A ونوع كل صنف في B مع عناوين للحقول. افرز بحسب النوع. صفِّ عمود الاسم للعثور على صنف محدد، ثم أزل التصفية وكرّر لصنف آخر واعرض كل السجلات.'},
@@ -352,7 +354,7 @@ export function initial(task){
   [['الأشكال','القاعدة (سم)','الارتفاع (سم)','المساحة'],['مثلث'],['متوازي أضلاع'],['مستطيل']].forEach((r,i)=>r.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:v}));
  }
  if(id==='research-chart'){cells.A12={raw:'المصدر الأول'};cells.A13={raw:'المصدر الثاني'};}
- const table=['grocery-discount','print-margins'].includes(id)?groceries:id==='preorder-tax'?preorder:null;
+ const table=['grocery-discount','print-margins','landscape-selection'].includes(id)?groceries:id==='preorder-tax'?preorder:null;
  if(table)table.forEach((row,i)=>row.forEach((v,j)=>{cells['ABCDE'[j]+(i+1)]={raw:String(v)};}));
  if(id==='power-percent'){cells.A1={raw:'الحساب من خلال قوى'};cells.A4={raw:'الحساب بالنسبة المئوية'};}
  if(id==='order-operations'){cells.A1={raw:'العملية الحسابية دون أقواس'};cells.A3={raw:'العملية الحسابية بأقواس'};}
@@ -389,7 +391,7 @@ export function evaluate(cells,address,stack=new Set(),cache=new Map()){
  const value=cells?.[address]?.raw??'';
  if(typeof value!=='string'||value.length>350)return error.value;
  const src=arabicDigits(value.trim());
- if(['date','hijri','datetime'].includes(cells?.[address]?.numberStyle)){
+ if(['date','hijri','datetime','hijri-datetime'].includes(cells?.[address]?.numberStyle)){
   const iso=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(src),us=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(src);
   if(iso||us){
    const [year,month,day]=iso?iso.slice(1).map(Number):[Number(us[3]),Number(us[1]),Number(us[2])];
@@ -713,7 +715,7 @@ export function grade(state,task){
   const norm=s=>String(s||'').replace(/[أإآ]/g,'ا');
   const days=['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس'];
   const dayCount=days.filter(day=>used.some(c=>norm(c.raw).includes(day))).length;
-  const dated=Object.entries(cells).some(([key,c])=>['date','hijri','datetime'].includes(c.numberStyle)&&Number.isFinite(evaluate(cells,key)));
+  const dated=Object.entries(cells).some(([key,c])=>['date','hijri','datetime','hijri-datetime'].includes(c.numberStyle)&&Number.isFinite(evaluate(cells,key)));
   return result([[dayCount>=2&&used.length>dayCount,'أيام ومواد دراسية'],[used.some(c=>c.bold||c.font||c.size||c.color),'تنسيق الخط'],[used.length>0&&used.every(c=>c.align||c.vertical),'محاذاة البيانات'],[dated,'تاريخ بتنسيق مناسب'],[records.some(c=>c.icon?.id==='calendar'||c.icon?.id==='clock'),'أيقونة للتاريخ أو الوقت'],[records.some(c=>['tasks','note'].includes(c.icon?.id)),'أيقونة لمهمة'],[named(state)&&norm(state.name).replace(/\.xlsx$/i,'').trim()==='جدول الدراسة الاسبوعي','حفظ الجدول بالاسم المطلوب']]);
  }
  if(id==='fruit-prices'){
@@ -1060,8 +1062,9 @@ export function grade(state,task){
   const rows=Object.keys(cells).filter(a=>/^F[1-9]\d*$/.test(a)&&Number(a.slice(1))>=4).map(a=>Number(a.slice(1))).filter(i=>String(cells['C'+i]?.raw||'').trim()&&typeof evaluate(cells,'F'+i)==='number'&&evaluate(cells,'F'+i)>0);
   const salaries=rows.map(i=>evaluate(cells,'F'+i)),avg=salaries.reduce((a,b)=>a+b,0)/salaries.length;
   const has=(fn,expected)=>Object.keys(cells).some(a=>cells[a]?.raw?.toUpperCase().startsWith('='+fn+'(')&&typeof expected==='number'&&Math.abs(evaluate(cells,a)-expected)<1e-7);
-  return result([[rows.length>=2&&rows.every(i=>['A','B','C','D','E'].every(c=>cells[c+i]?.raw?.trim())),'سجلات الفريق والوظائف والمزايا والعيوب'],[rows.length>=2&&rows.every(i=>cells['F'+i].numberStyle==='sar'),'تنسيق الرواتب بالريال'],[rows.length>=2&&rows.every(i=>cells['G'+i]?.raw?.toUpperCase().startsWith('=CONCAT(')&&typeof evaluate(cells,'G'+i)==='string'&&evaluate(cells,'G'+i).trim()&&!String(evaluate(cells,'G'+i)).startsWith('#')),'دمج المزايا والعيوب'],[has('AVERAGE',avg),'متوسط الرواتب'],[rows.length>=2&&has('COUNT',salaries.filter(v=>v>avg).length),'عد الرواتب الأعلى من المتوسط'],[cells.A1?.raw?.toUpperCase()==='=NOW()'&&['date','datetime','hijri'].includes(cells.A1.numberStyle),'التاريخ وتنسيقه']]);
+  return result([[rows.length>=2&&rows.every(i=>['A','B','C','D','E'].every(c=>cells[c+i]?.raw?.trim())),'سجلات الفريق والوظائف والمزايا والعيوب'],[rows.length>=2&&rows.every(i=>cells['F'+i].numberStyle==='sar'),'تنسيق الرواتب بالريال'],[rows.length>=2&&rows.every(i=>cells['G'+i]?.raw?.toUpperCase().startsWith('=CONCAT(')&&typeof evaluate(cells,'G'+i)==='string'&&evaluate(cells,'G'+i).trim()&&!String(evaluate(cells,'G'+i)).startsWith('#')),'دمج المزايا والعيوب'],[has('AVERAGE',avg),'متوسط الرواتب'],[rows.length>=2&&has('COUNT',salaries.filter(v=>v>avg).length),'عد الرواتب الأعلى من المتوسط'],[cells.A1?.raw?.toUpperCase()==='=NOW()'&&['date','datetime','hijri','hijri-datetime'].includes(cells.A1.numberStyle),'التاريخ وتنسيقه']]);
  }
+ if(id==='hijri-clock')return result([[cells.C2?.raw?.replace(/\s/g,'').toUpperCase()==='=NOW()'&&Number.isFinite(evaluate(cells,'C2')),'إدراج دالة الوقت الحالي في C2'],[cells.C2?.numberStyle==='hijri-datetime','عرض التاريخ الهجري مع الوقت']]);
  if(id==='clock-cells'){
   return result([['A1','TODAY'],['A2','NOW']].map(([a,fn])=>[cells[a]?.raw?.toUpperCase().replace(/\s/g,'')==='='+fn+'()'&&Number.isFinite(evaluate(cells,a)),fn+' في '+a]));
  }
@@ -1100,6 +1103,9 @@ export function grade(state,task){
   checks.push([references.every(Boolean)&&references[0]!==references[1],'تدوين مصدرين مختلفين'],[Boolean(cells.A1?.raw?.trim())&&Boolean(cells.B1?.raw?.trim()),'عناوين الأعمدة'],
    [Object.keys(cells).some(a=>/^=.*[A-Z][1-9]/i.test(cells[a]?.raw)&&Number.isFinite(evaluate(cells,a))),'صيغة تعتمد على البيانات'],
    [new Set(charts.map(c=>c.kind)).size>=2,'مخططان مختلفان مرتبطان ببيانات رقمية']);
+ }else if(id==='landscape-selection'){
+  const selection=state.body.lastPrintSelection;
+  checks.push([state.body.print?.orientation==='landscape','اختيار الصفحة الأفقية'],[selection?.orientation==='landscape'&&selection.first==='A2'&&selection.last==='C5','معاينة الخلايا المحددة بالاتجاه المطلوب']);
  }else if(id==='print-margins'){
   const settings=state.body.print||{};
   for(const [k,label] of [['top','العلوي'],['right','الأيمن'],['left','الأيسر'],['bottom','السفلي']])checks.push([settings[k]===2,'الهامش '+label]);
