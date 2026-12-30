@@ -4,9 +4,15 @@ export function mount(host,input,onChange){
  const store=structuredClone(input||initial());
  store.trash??=[];store.categoryDetails??=[];
  let tab='Local',page=0,productId=null,message='';
- const panels=['Local','الصفحات','التصنيفات','المنتجات','الطلبات','زيارة المتجر'];
+ const panels=['Local','الصفحات','التصنيفات','المنتجات','الطلبات','تحليلات الزيارات','زيارة المتجر'];
  const save=()=>onChange(structuredClone(store));
- function open(name){tab=name;message='';draw();}
+ function visit(index){page=index;if(store.measurement){const p=store.pages[index];p.views=(p.views||0)+1;save();}}
+ function open(name){
+  tab=name;message='';
+  if(tab==='زيارة المتجر')visit(page);
+  if(tab==='تحليلات الزيارات'&&store.measurement){for(const p of store.pages)p.lastViewedCount=p.views||0;save();}
+  draw();
+ }
  function inputField(label,value,area=false){
   const node=el(area?'textarea':'input');node.value=value||'';node.maxLength=area?2400:100;
   main.append(field(label,node));return node;
@@ -85,8 +91,18 @@ export function mount(host,input,onChange){
    const image=imageField(current.image);main.append(button('حفظ المنتج',()=>{if(!name.value.trim()||!price.validity.valid||!(price.valueAsNumber>0)||!category.value||image()===null)return status('أدخل اسمًا وسعرًا واختر تصنيفًا.');if(sale.value&&(!sale.validity.valid||sale.valueAsNumber>=price.valueAsNumber))return status('يجب أن يكون سعر العرض موجبًا وأقل من السعر العادي.');if(!current.id&&store.products.length>=12)return status('بلغت حد المنتجات.');
     update(()=>{Object.assign(current,{name:name.value.trim(),description:description.value,price:price.valueAsNumber,salePrice:sale.value?sale.valueAsNumber:null,category:category.value,image:image()});if(!current.id){current.id=crypto.randomUUID();store.products.push(current);}productId=current.id;});
    }));
+  }else if(tab==='تحليلات الزيارات'){
+   main.append(el('p','يحسب هذا التقرير فتح صفحات واجهة المتجر داخل المشروع التدريبي.'));
+   main.append(button(store.measurement?'إيقاف القياس':'تفعيل القياس التدريبي',()=>{
+    if(!store.measurement&&(!store.name||!store.domain)){status('احفظ اسم الموقع ومجاله في Local أولًا.');return;}
+    update(()=>{store.measurement=!store.measurement;});
+   }));
+   const report=el('table'),row=report.insertRow();
+   for(const label of ['الصفحة','المشاهدات'])row.append(el('th',label));
+   for(const p of store.pages){const row=report.insertRow();row.insertCell().textContent=p.title;row.insertCell().textContent=p.views||0;}
+   main.append(report);
   }else if(tab==='زيارة المتجر'){
-   store.pages.forEach((p,i)=>main.append(button(p.title,()=>{page=i;draw();})));renderPage(store.pages[page]);
+   store.pages.forEach((p,i)=>main.append(button(p.title,()=>{visit(i);draw();})));renderPage(store.pages[page]);
    for(const p of store.products){const card=el('article');if(p.image){const img=el('img');img.src=p.image;img.alt=p.name;card.append(img);}card.append(el('h3',p.name),el('p',p.description),...(sellingPrice(p)!==p.price?[el('del',p.price+' ر.س')]:[]),el('span',p.category+' · '+sellingPrice(p)+' ر.س'),button('أضف إلى السلة',()=>{if(store.cart.length<99)update(()=>store.cart.push(p.id));}));main.append(card);}
    main.append(el('h3','السلة'));store.cart.forEach((id,i)=>{const p=store.products.find(p=>p.id===id);if(p)main.append(button('إزالة '+p.name,()=>update(()=>store.cart.splice(i,1))));});
    main.append(button('إتمام الطلب التجريبي',()=>{if(store.orders.length>=100)return status('بلغت حد الطلبات التدريبية.');if(placeOrder(store)){message='تم تسجيل الطلب التدريبي.';save();draw();}}));

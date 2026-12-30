@@ -1,4 +1,9 @@
 export const tasks=[
+ {id:'invoice-table',page:311,title:'جدول بنود الفاتورة',instructions:'أضف جدولًا للفاتورة بثلاثة أعمدة على الأقل. اكتب في صف العناوين الصنف والكمية والسعر، وأدخل بيانات صنف تدريبي في الصف التالي.'},
+ {id:'invoice-cell',page:312,title:'تنسيق خلية العنوان',instructions:'أدخل عنوانًا في الخلية الأولى. اخترها من خصائص الجدول، وأضف تعبئة ملونة وحدًا مزدوجًا بعرض 3 مع تظليل الحد عند 60٪. اضبط محاذاة نص الخلية رأسيًا في الوسط.'},
+ {id:'invoice-background',page:309,title:'تظليل خلفية الفاتورة وترتيبها',instructions:'أضف إطار نص لعنوان الفاتورة ومستطيلًا خلفه. اختر لون تعبئة للمستطيل واضبط تظليله عند 10٪ ثم أرسله إلى الخلف.'},
+ {id:'invoice-corners',page:310,title:'شفافية المستطيل وزواياه',instructions:'ارسم مستطيلًا للفاتورة واختر له تعبئة، ثم اضبط العتامة على 80٪ وتدوير الزوايا على 6 مم.'},
+ {id:'invoice-align',page:314,title:'محاذاة أربعة مستطيلات وتوزيعها',instructions:'كرّر المستطيل حتى يصبح لديك أربعة. باعد بين الأول والأخير ثم حدّدها في محاذاة وتوزيع. حاذِ حوافها اليمنى ووزّع الفراغات الرأسية بينها بالتساوي.'},
  {id:'cv-layout',page:297,title:'إعداد صفحة السيرة الذاتية',instructions:'خصّص صفحة للسيرة الذاتية، واضبط الهوامش وأدلة الشبكة. نظّم عنوان السيرة ومعلومات مهنية افتراضية في إطارات نص مستقلة.'},
  {id:'attendance',page:317,title:'سجل حضور الموظفين',instructions:'أنشئ نموذج سجل حضور ببيانات وظيفية افتراضية. استخدم إطارات العناوين وجدولًا لتسجيل أيام الحضور والغياب والإجازات.'},
  {id:'school-survey',page:326,title:'استطلاع عن الحياة المدرسية',instructions:'صمّم استبانة مطبوعة عن المدرسة أو المجتمع. اكتب الأسئلة ونظّم خيارات الإجابة أو مساحات الرد ثم عاين الصفحة.'},
@@ -10,6 +15,20 @@ export function grade(s,id){
  const pages=Array.isArray(s?.pages)?s.pages:[],frames=pages.flatMap(p=>p?.frames||[]),texts=frames.map(f=>String(f.text||'').trim()).filter(Boolean),words=texts.join(' ');
  const tables=frames.filter(f=>f.kind==='table'&&f.cells?.some(row=>row.some(v=>String(v).trim())));
  let checks;
+ if(id==='invoice-table')checks=[tables.some(t=>['الصنف','الكمية','السعر'].every(label=>t.cells[0].some(v=>v.trim()===label))&&t.cells.slice(1).some(row=>row.filter(v=>v.trim()).length>=3))];
+ if(id==='invoice-cell'){
+  const scores=tables.map(t=>{const c=t.cellStyles?.['0,0']||{};return [Boolean(t.cells[0][0].trim()),c.fill&&c.fill!=='#ffffff',c.border==='double'&&c.width===3&&c.shade===60,c.align==='middle'].filter(Boolean).length;});
+  return {score:25*Math.max(0,...scores),feedback:'تُفحص تعبئة خلية العنوان وحدودها والمحاذاة الرأسية للنص.'};
+ }
+ if(id==='invoice-background')checks=[pages.some(p=>p.frames[0]?.kind==='box'&&p.frames[0].fill&&p.frames[0].shade===10&&p.frames.slice(1).some(f=>f.kind==='text'&&f.text?.trim()&&f.x<p.frames[0].x+p.frames[0].w&&p.frames[0].x<f.x+f.w&&f.y<p.frames[0].y+p.frames[0].h&&p.frames[0].y<f.y+f.h))];
+ if(id==='invoice-corners')checks=[frames.some(f=>f.kind==='box'&&f.fill&&f.opacity===80&&f.radius===6)];
+ if(id==='invoice-align'){
+  const aligned=pages.some(p=>{const boxes=p.frames.filter(f=>f.kind==='box').sort((a,b)=>a.y-b.y);
+   if(boxes.length!==4)return false;
+   const gaps=boxes.slice(1).map((f,i)=>f.y-boxes[i].y-boxes[i].h);
+   return boxes.every(f=>Math.abs(f.x+f.w-boxes[0].x-boxes[0].w)<.1)&&gaps[0]>0&&gaps.every(g=>Math.abs(g-gaps[0])<.1);
+  });checks=[aligned];
+ }
  if(id==='cv-layout')checks=[Boolean(s.name?.trim()),s.margin>0&&s.margin<60,texts.length>=2,/سيرة|خبرات|مؤهلات/.test(words)];
  if(id==='attendance')checks=[/حضور/.test(words),tables.length>0,tables.some(f=>f.cells.length>=2&&f.cells[0].length>=3),/موظف|وظيف/.test(words+' '+tables.map(t=>t.cells.flat().join(' ')).join(' '))];
  if(id==='school-survey')checks=[/استطلاع|استبان|استبيان/.test(words),texts.length>=3,tables.length>0||frames.some(f=>f.kind==='box')];

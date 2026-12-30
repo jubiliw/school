@@ -466,6 +466,36 @@
     },
     {
       "program": "scribus",
+      "task": "invoice-background",
+      "page": 309
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-corners",
+      "page": 310
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-table",
+      "page": 311
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-cell",
+      "page": 312
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-cell",
+      "page": 313
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-align",
+      "page": 314
+    },
+    {
+      "program": "scribus",
       "page": 317,
       "task": "attendance"
     },

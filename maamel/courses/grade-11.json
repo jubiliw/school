@@ -452,6 +452,21 @@
       "page": 163
     },
     {
+      "program": "notebook",
+      "task": "computer-store-presence",
+      "page": 163
+    },
+    {
+      "program": "localwp",
+      "task": "store-analytics",
+      "page": 164
+    },
+    {
+      "program": "notebook",
+      "task": "store-measurement-setup",
+      "page": 164
+    },
+    {
       "program": "web",
       "task": "vision-profile",
       "page": 164
