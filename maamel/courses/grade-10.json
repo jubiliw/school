@@ -506,6 +506,21 @@
     },
     {
       "program": "scribus",
+      "task": "invoice-caption",
+      "page": 307
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-swatches",
+      "page": 308
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-preview",
+      "page": 315
+    },
+    {
+      "program": "scribus",
       "task": "invoice-align",
       "page": 314
     },

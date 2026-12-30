@@ -1,20 +1,21 @@
 import {logoSource} from './vector.mjs';
 import {paintCell,formatPanel} from './cell-format.mjs';
-import {el,field,button} from '../office-common/ui.mjs';
+import {colorRange,editRanges,showText} from './text-color.mjs';
+import {el,field,button,select} from '../office-common/ui.mjs';
 import {arrange,dragCoordinate} from './arrange.mjs';
 import {initial} from './model.mjs';
 export function mount(host,input,change){
  const s=structuredClone(input||initial());let current=0,selected=null,preview=false,drag=null;
  const root=el('section'),bar=el('header'),nav=el('nav'),work=el('div'),sheet=el('div'),props=el('aside');
  root.dir='rtl';root.className='publishing';const css=el('style');css.textContent='.publishing header,.publishing nav{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;padding:.6rem 0}.publishing main{display:flex;flex-wrap:wrap;align-items:start;gap:1rem}.pub-sheet{width:min(100%,510px);aspect-ratio:210/297;background:white;color:#1c2a33;position:relative;overflow:hidden;border:1px solid #adb4bb}.pub-frame{position:absolute;white-space:pre-wrap;overflow:hidden;box-sizing:border-box;touch-action:none}.pub-frame table{width:100%;height:100%;border-collapse:collapse}.pub-frame td{border:1px solid #667;padding:.1rem}.publishing aside{display:grid;gap:.4rem}.publishing input[type=number]{width:5em}';sheet.className='pub-sheet';const main=el('main');main.append(sheet,props);root.append(css,el('h2','النشر المكتبي'),bar,nav,main);host.replaceChildren(root);
- const page=()=>s.pages[current],item=()=>page().frames.find(f=>f.id===selected),touch=()=>change(structuredClone(s));
+ const page=()=>s.pages[current],item=()=>page().frames.find(f=>f.id===selected),touch=()=>{delete s.previewPage;change(structuredClone(s));};
  function number(label,value,min,max,fn){const n=el('input');n.type='number';n.step=label.includes('مم')?'0.1':'1';n.min=min;n.max=max;n.value=value;n.onchange=()=>{const v=Math.min(max,Math.max(min,(n.value===''?min:Number(n.value))));fn(v);touch();draw();};return field(label,n);}
  function add(kind){if(page().frames.length>=50)return;const f={id:crypto.randomUUID(),kind,text:'',x:s.margin,y:Math.min(240,s.margin+page().frames.length*20),w:140,h:kind==='table'?60:23,size:16,color:'#20394a',cells:[['',''],['','']]};page().frames.push(f);selected=f.id;touch();draw();}
  function table(f){const t=el('table');f.cells.forEach((values,i)=>{const row=t.insertRow();values.forEach((value,j)=>{const cell=row.insertCell();cell.textContent=value;paintCell(cell,f.cellStyles?.[i+','+j]);});});return t;}
  function place(n,f){Object.assign(n.style,{left:f.x/210*100+'%',top:f.y/297*100+'%',width:f.w/210*100+'%',height:f.h/297*100+'%',fontSize:f.size+'px',color:f.color});}
  function drawSheet(){sheet.replaceChildren();sheet.style.backgroundImage=s.grid&&!preview?'radial-gradient(#aaa .7px,transparent 1px)':'';sheet.style.backgroundSize='12px 12px';
   if(!preview){const guide=el('div');guide.style.cssText='pointer-events:none;position:absolute;border:1px dashed #94aeb7;inset:'+s.margin/297*100+'% '+s.margin/210*100+'%';sheet.append(guide);}
-  for(const f of page().frames){const n=el('div',null,'pub-frame');place(n,f);if(f.kind==='table')n.append(table(f));else if(f.kind==='logo'&&/^data:image\/svg\+xml;base64,/.test(f.src)){const img=el('img');img.src=f.src;img.alt=f.text;img.draggable=false;img.style.cssText='width:100%;height:100%;object-fit:contain';n.append(img);}else n.textContent=f.text;
+  for(const f of page().frames){const n=el('div',null,'pub-frame');place(n,f);if(f.kind==='table')n.append(table(f));else if(f.kind==='logo'&&/^data:image\/svg\+xml;base64,/.test(f.src)){const img=el('img');img.src=f.src;img.alt=f.text;img.draggable=false;img.style.cssText='width:100%;height:100%;object-fit:contain';n.append(img);}else if(f.kind==='text')showText(n,f);else n.textContent=f.text;
    if(f.kind==='box'){
     n.style.backgroundColor=f.fill?'color-mix(in srgb, '+f.fill+' '+(f.shade??100)+'%, white)':'transparent';
     n.style.opacity=(f.opacity??100)/100;
@@ -49,7 +50,14 @@ export function mount(host,input,change){
    props.append(number('صفوف',f.cells.length,1,20,v=>{while(f.cells.length<v)f.cells.push(Array(f.cells[0].length).fill(''));f.cells.length=v;for(const key of Object.keys(f.cellStyles||{}))if(Number(key.split(',')[0])>=v)delete f.cellStyles[key];}),number('أعمدة',f.cells[0].length,1,10,v=>f.cells.forEach(row=>{while(row.length<v)row.push('');row.length=v;for(const key of Object.keys(f.cellStyles||{}))if(Number(key.split(',')[1])>=v)delete f.cellStyles[key];})));
    f.cells.forEach((row,i)=>row.forEach((v,j)=>{const n=el('input');n.maxLength=100;n.value=v;n.oninput=()=>{row[j]=n.value;touch();drawSheet();};props.append(field('خلية '+(i+1)+'، '+(j+1),n));}));
    formatPanel(props,f,touch,drawSheet);
-  }else if(f.kind==='text'){const n=el('textarea');n.value=f.text;n.maxLength=4800;n.oninput=()=>{f.text=n.value;touch();drawSheet();};props.append(field('نص الإطار',n),number('حجم الخط',f.size,8,56,v=>f.size=v));}
+  }else if(f.kind==='text'){const n=el('textarea');n.value=f.text;n.maxLength=4800;n.oninput=()=>{f.ranges=editRanges(f.text,n.value,f.ranges);f.text=n.value;touch();drawSheet();};props.append(field('نص الإطار',n),number('حجم الخط',f.size,8,56,v=>f.size=v));
+   const ink=el('input');ink.type='color';ink.value=f.color;
+   const palette=select('ألوان المستند',[['','اختر لونًا'],...(s.swatches||[]).map(c=>[c.value,c.name])],v=>{if(v)ink.value=v;});
+   props.append(field('ألوان المستند',palette),field('لون النص المحدد',ink),button('تلوين النص المحدد',()=>{
+    if(n.selectionStart===n.selectionEnd){note.textContent='حدّد جزءًا من نص الإطار أولًا.';return;}
+    f.ranges=colorRange(f.ranges,n.selectionStart,n.selectionEnd,ink.value);touch();drawSheet();
+   }));
+  }
   if(f.kind==='box'){
    const fill=el('input');fill.type='color';fill.value=f.fill||'#ffffff';
    fill.oninput=()=>{f.fill=fill.value;touch();drawSheet();};
@@ -81,6 +89,19 @@ export function mount(host,input,change){
    dest.frames.push(f);if(page()===dest)selected=f.id;touch();draw();note.textContent='أُدرج الشعار المتجهي.';
   }catch(error){note.textContent=error.message;}
  };
- bar.append(field('استيراد شعار SVG',upload),note);
- bar.append(field('اسم المستند',name),number('الهامش (مم)',s.margin,0,60,v=>s.margin=v),number('مسافة الالتقاط (بكسل)',s.snapDistance??3,0,20,v=>s.snapDistance=v),number('نصف قطر المقبض (بكسل)',s.grabRadius??4,1,16,v=>s.grabRadius=v),button('الشبكة',()=>{s.grid=!s.grid;touch();draw();}),button('إطار نص',()=>add('text')),button('مستطيل',()=>add('box')),button('جدول',()=>add('table')),button('محاذاة وتوزيع',arrangeFrames),button('إضافة صفحة',()=>{if(s.pages.length>=30)return;s.pages.push({frames:[]});current=s.pages.length-1;selected=null;touch();draw();}),button('تبديل المعاينة',()=>{preview=!preview;draw();}));draw();
+ function colors(){
+  const panel=el('dialog'),title=el('input'),value=el('input'),list=el('ul'),msg=el('output');
+  title.maxLength=60;value.type='color';
+  const refresh=()=>{list.replaceChildren();for(const c of s.swatches||[])list.append(el('li',c.name+' · '+c.value));};
+  panel.append(el('h3','ألوان المستند'),list,field('اسم اللون',title),field('قيمة اللون',value),button('حفظ اللون',()=>{
+   const name=title.value.trim();if(!name)return;
+   const swatches=s.swatches??=[],existing=swatches.find(c=>c.name===name);
+   if(existing)existing.value=value.value;
+   else if(swatches.length<32)swatches.push({name,value:value.value});
+   else{msg.textContent='بلغت الحد الأقصى للألوان.';return;}
+   refresh();drawProps();touch();title.value='';title.focus();
+  }),msg,button('إغلاق',()=>panel.close()));refresh();root.append(panel);panel.onclose=()=>panel.remove();panel.showModal();
+ }
+ bar.append(field('استيراد شعار SVG',upload),button('ألوان وتعبئة',colors),note);
+ bar.append(field('اسم المستند',name),number('الهامش (مم)',s.margin,0,60,v=>s.margin=v),number('مسافة الالتقاط (بكسل)',s.snapDistance??3,0,20,v=>s.snapDistance=v),number('نصف قطر المقبض (بكسل)',s.grabRadius??4,1,16,v=>s.grabRadius=v),button('الشبكة',()=>{s.grid=!s.grid;touch();draw();}),button('إطار نص',()=>add('text')),button('مستطيل',()=>add('box')),button('جدول',()=>add('table')),button('محاذاة وتوزيع',arrangeFrames),button('إضافة صفحة',()=>{if(s.pages.length>=30)return;s.pages.push({frames:[]});current=s.pages.length-1;selected=null;touch();draw();}),button('تبديل المعاينة',()=>{preview=!preview;if(preview){s.previewPage=current;change(structuredClone(s));}draw();}));draw();
 }

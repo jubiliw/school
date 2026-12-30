@@ -1,4 +1,7 @@
 export const tasks=[
+ {id:'invoice-caption',page:307,title:'تلوين جزء من عنوان الفاتورة',instructions:'أدرج إطار نص، واكتب فيه عنوانًا للفاتورة يتضمن اسم المتجر. حدّد اسم المتجر وحده وطبّق عليه لونًا مختلفًا.'},
+ {id:'invoice-swatches',page:308,title:'لوحة ألوان الفاتورة',instructions:'افتح ألوان وتعبئة وأنشئ لونين باسم برتقالي وأخضر واختر قيمة مناسبة لكل منهما. طبّق أحد اللونين على جزء من نص الفاتورة.'},
+ {id:'invoice-preview',page:315,title:'معاينة الفاتورة قبل الطباعة',instructions:'ضع مستطيلًا ملوّنًا خلف عنوان الفاتورة واجعل العتامة 100٪. فعّل الشبكة ثم افتح المعاينة لرؤية الصفحة بلا أدلة.'},
  {id:'invoice-guides',page:305,title:'إعداد هامش الفاتورة وأدلة الشبكة',instructions:'اضبط هامش صفحة A4 على 12.7 مم وأظهر الشبكة. عيّن مسافة الالتقاط إلى 9 بكسل ونصف قطر المقبض إلى 4 بكسل. جرّب سحب إطار ثم تغيير حجمه من زاويته اليمنى السفلية.'},
  {id:'invoice-logo',page:306,title:'استيراد شعار متجهي للفاتورة',instructions:'اختر شعار SVG من جهازك أو صدّر رسمًا من معمل الرسم المتجهي. استورده، ثم ضع الشعار في رأس الفاتورة واضبط عرضه وعاين النتيجة.'},
  {id:'invoice-table',page:311,title:'جدول بنود الفاتورة',instructions:'أضف جدولًا للفاتورة بثلاثة أعمدة على الأقل. اكتب في صف العناوين الصنف والكمية والسعر، وأدخل بيانات صنف تدريبي في الصف التالي.'},
@@ -17,6 +20,14 @@ export function grade(s,id){
  const pages=Array.isArray(s?.pages)?s.pages:[],frames=pages.flatMap(p=>p?.frames||[]),texts=frames.map(f=>String(f.text||'').trim()).filter(Boolean),words=texts.join(' ');
  const tables=frames.filter(f=>f.kind==='table'&&f.cells?.some(row=>row.some(v=>String(v).trim())));
  let checks;
+ if(id==='invoice-caption')checks=[frames.some(f=>f.kind==='text'&&f.text?.includes('فاتورة')&&f.ranges?.some(r=>r.end>r.start&&r.end-r.start<f.text.length&&r.color!==f.color))];
+ if(id==='invoice-swatches'){
+  const sw=s?.swatches||[],orange=sw.find(c=>c.name==='برتقالي'),green=sw.find(c=>c.name==='أخضر');
+  checks=[!!orange,!!green&&green.value!==orange?.value,frames.some(f=>f.ranges?.some(r=>[orange?.value,green?.value].includes(r.color)))];
+ }
+ if(id==='invoice-preview'){
+  const p=pages[s?.previewPage];checks=[s?.grid===true,p?.frames?.[0]?.kind==='box'&&p.frames[0].fill&&(p.frames[0].opacity??100)===100,p?.frames?.some(f=>f.kind==='text'&&f.text?.includes('فاتورة'))];
+ }
  if(id==='invoice-guides')checks=[s?.margin===12.7,s?.grid===true,s?.snapDistance===9,(s?.grabRadius??4)===4&&frames.length>0];
  if(id==='invoice-logo'){const logos=frames.filter(f=>f.kind==='logo'&&/^data:image\/svg\+xml;base64,/.test(f.src));checks=[logos.length>0,logos.some(f=>f.y<=50&&f.w>0&&f.w!==50)];}
  if(id==='invoice-table')checks=[tables.some(t=>['الصنف','الكمية','السعر'].every(label=>t.cells[0].some(v=>v.trim()===label))&&t.cells.slice(1).some(row=>row.filter(v=>v.trim()).length>=3))];
