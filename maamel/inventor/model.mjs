@@ -2,6 +2,8 @@ import {startGlobals,pickerItems,pick} from './variables.mjs';
 import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'quiz-sketch',page:160,title:'رسم مخطط تطبيق الاختبار',instructions:'افتح خطة التطبيق وارسم مخططًا يدويًا للشاشات والأسهم التي تمثل مسارات الإجابة. صف فكرة الاختبار في الخطة.'},
+ {id:'quiz-apk',page:160,title:'تنزيل تطبيق الاختبار للهاتف',instructions:'بعد تصميم أسئلة الاختبار وربط شاشاته، جرّب أحد مسارات الإجابة في الهاتف الافتراضي ثم ابنِ ملف APK ونزّله.'},
  {id:'build-android',page:157,title:'بناء ملف تطبيق Android',instructions:'سمّ المشروع وأضف مكونات الشاشة، ثم افتح بناء تطبيق Android وجهّز ملف APK ونزّله.'},
  {id:'visit-apk',page:159,title:'تصدير تطبيق زيارة بلد',instructions:'اختبر زر الانتقال من الصفحة الرئيسية إلى شاشة المعالم ثم ابنِ التطبيق ونزّل ملف APK.'},
  {id:'grain-sublist',page:156,title:'تبديل قائمة الأطعمة عند اختيار الحبوب',instructions:'اربط منتقي الطعام بمتغير قائمة وأضف إليه الحبوب وصنفًا آخر. عند اختيار الحبوب استبدل محتوى المتغير بقائمة الشوفان والأرز والخبز. افتح المنتقي مرة أخرى واختر أحد الحبوب.'},
@@ -38,6 +40,14 @@ export function destination(project,screenId,componentId,choice='',globals){
 export function grade(p,task){
  const screens=p?.screens||[],home=screens[0],controls=home?.components||[],labels=controls.filter(c=>c.type==='button').map(c=>c.text);
  const id=taskId(task);
+ if(id==='quiz-sketch'){
+  const lines=(p?.plan?.strokes||[]).filter(line=>line.length>=2&&line.some(([x,y])=>Math.hypot(x-line[0][0],y-line[0][1])>=12));
+  return result([[p?.plan?.idea?.trim(),'وصف فكرة الاختبار'],[lines.length>=3,'رسم مخطط متعدد الخطوط يراجعه المعلم']]);
+ }
+ if(id==='quiz-apk'){
+  const e=p?.lastTransition,target=e&&destination(p,e.from,e.source,e.choice);
+  return result([[grade(p,'quiz').score===100,'شاشات الاختبار ومسارات الإجابة'],[target&&target.id===e.to&&/^(correct answer|try again|الإجابة صحيحة|حاول مرة أخرى)$/i.test(target.name.trim()),'تجربة مسار إجابة في الهاتف'],[grade(p,'build-android').score===100,'تنزيل حزمة التطبيق الحالي']]);
+ }
  if(id==='build-android'||id==='visit-apk'){
   const checks=[[p?.name?.trim()&&controls.length,'تسمية المشروع وتصميم واجهته'],[p?.androidExport?.bytes>0&&/^[0-9a-f]{64}$/.test(p.androidExport.digest),'تنزيل حزمة المشروع الحالي']];
   if(id==='visit-apk'){const e=p?.lastTransition;checks.push([e&&home?.id===e.from&&e.to!==e.from&&destination(p,e.from,e.source,e.choice)?.id===e.to,'اختبار الانتقال من الشاشة الرئيسة']);}

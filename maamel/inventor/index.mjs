@@ -1,3 +1,4 @@
+import {storyboard} from './sketch.mjs';
 import {mountExport} from './export-view.mjs';
 import {projectData} from './project-data.mjs';
 import {pickerItems} from './variables.mjs';
@@ -28,7 +29,7 @@ export function mount(host,input,change){
    for(const [key,label] of [['idea','فكرة التطبيق'],['goal','هدف التطبيق'],['audience','الفئة المستهدفة'],['interface','واجهة المستخدم: صف عنصرًا ظاهرًا ووظيفته'],['experience','تجربة المستخدم: ما الذي سهّل أو صعّب إنجاز المهمة؟'],['planning','كيف ساعدك التخطيط في اتخاذ قرار تصميم؟'],['comparison','قارن بين بناء التطبيق باللبنات وبكتابته بلغة برمجة']]){
     body.append(field(label,textField(p.plan[key]||'',value=>p.plan[key]=value,true)));
    }
-   body.append(button('بناء الشكل المبدئي للشاشة',()=>{tab='designer';draw();}));return;
+   body.append(storyboard(p.plan,save),button('بناء الشكل المبدئي للشاشة',()=>{tab='designer';draw();}));return;
   }
   const scr=p.screens.find(q=>q.id===current),c=scr.components.find(x=>x.id===selected);
   if(tab!=='run'){

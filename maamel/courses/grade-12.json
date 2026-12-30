@@ -191,6 +191,16 @@
     },
     {
       "program": "inventor",
+      "task": "quiz-sketch",
+      "page": 160
+    },
+    {
+      "program": "inventor",
+      "task": "quiz-apk",
+      "page": 160
+    },
+    {
+      "program": "inventor",
       "task": "quiz",
       "page": 160
     },
