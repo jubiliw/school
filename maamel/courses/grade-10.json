@@ -1173,6 +1173,16 @@
       "program": "review",
       "task": "ai-language-tools",
       "page": 133
+    },
+    {
+      "program": "gimp",
+      "task": "sign-color",
+      "page": 252
+    },
+    {
+      "program": "gimp",
+      "task": "retouch-field",
+      "page": 262
     }
   ]
 }

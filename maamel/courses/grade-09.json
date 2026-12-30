@@ -1183,6 +1183,16 @@
       "program": "notebook",
       "task": "commerce-technologies",
       "page": 124
+    },
+    {
+      "program": "review",
+      "task": "store-launch-review",
+      "page": 274
+    },
+    {
+      "program": "notebook",
+      "task": "store-search-descriptions",
+      "page": 275
     }
   ]
 }

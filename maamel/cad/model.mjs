@@ -1,9 +1,10 @@
 import {organizerScore} from './assembly.mjs';
 import {subtract} from './subtract.mjs';
 export const dimensions={box:[40,20,20],cylinder:[30,30,20],roof:[20,20,30]};
-export const labels={roundRoof:'سقف قوسي',box:'صندوق',cylinder:'أسطوانة',roof:'سقف',sphere:'كرة',cone:'مخروط',wedge:'وتد',polygon:'مضلع سداسي',parabola:'قطاع مكافئ'};
-export const defaultColors={roundRoof:'blue',box:'red',cylinder:'orange',roof:'green',sphere:'pink',cone:'purple',wedge:'blue',polygon:'purple',parabola:'green'};
+export const labels={pyramid:'هرم رباعي',roundRoof:'سقف قوسي',box:'صندوق',cylinder:'أسطوانة',roof:'سقف',sphere:'كرة',cone:'مخروط',wedge:'وتد',polygon:'مضلع سداسي',parabola:'قطاع مكافئ'};
+export const defaultColors={pyramid:'green',roundRoof:'blue',box:'red',cylinder:'orange',roof:'green',sphere:'pink',cone:'purple',wedge:'blue',polygon:'purple',parabola:'green'};
 export const tasks=[
+ {id:'space-ornament',page:55,title:'تركيب مجسم فضائي بالأشكال',instructions:'رتّب صندوقًا رأسيًا وفوقه هرم رباعي بقاعدة مطابقة. ضع وتدًا عند كل جانب من أسفل الصندوق، واجعل الحافة المرتفعة لكل وتد ملاصقة للجسم. يمكنك تجويف نافذة باستخدام أسطوانة أفقية.'},
  {id:'lift-roof',title:'رفع السقف عن مستوى العمل',page:25,instructions:'أضف سقفًا وارفعه بمقبض السهم إلى 20 مم فوق مستوى العمل. حافظ على ارتفاع المجسّم نفسه.'},
  {id:'chimney-size',title:'ضبط أبعاد المدخنة',page:28,instructions:'أضف أسطوانة وحدّد طولها وعرضها بمقدار 2 مم، واضبط ارتفاعها بمقبض الارتفاع أو الحقل إلى 10 مم.'},
  {id:'stretch-box',title:'إطالة صندوق على محور X',page:24,instructions:'أضف صندوقًا ثم اسحب المقبض الأبيض لزيادة طوله إلى 40 مم. حافظ على عرض 20 مم وارتفاع 20 مم.'},
@@ -75,6 +76,17 @@ export function applyCut(outer,hole){
 }
 export function grade(state,task){
  const solids=(Array.isArray(state?.objects)?state.objects:[]).filter(o=>o&&!o.hole);
+ if(task==='space-ornament'){
+  const close=(a,b)=>Math.abs(a-b)<=0.5;
+  const upright=solids.filter(o=>!o.rx&&!o.ry);
+  let best=0;
+  for(const body of upright.filter(o=>o.kind==='box'&&o.height>o.length&&!(o.rz%180))){
+   const roof=upright.some(o=>o.kind==='pyramid'&&!(o.rz%180)&&close(o.x,body.x)&&close(o.y,body.y)&&close(o.z,body.z+body.height)&&close(o.length,body.length)&&close(o.width,body.width));
+   const wings=[-1,1].map(side=>upright.some(o=>o.kind==='wedge'&&close(o.x,body.x+side*(body.length+o.length)/2)&&close(o.y,body.y)&&close(o.z,body.z)&&o.height<body.height&&((o.rz%360)+360)%360===(side===1?0:180)));
+   best=Math.max(best,25*(1+Number(roof)+wings.filter(Boolean).length));
+  }
+  return {score:best,feedback:'تُفحص محاذاة الهرم وتلامس الوتدين مع جانبي الصندوق واتجاه كل منهما.'};
+ }
  if(task==='three-buildings'){
   const matches=[];
   for(const [base,roof] of [['box','roundRoof'],['cylinder','cone'],['box','roof']]){
@@ -173,15 +185,16 @@ export function faces(o){
   const cap=y=>[[-l/2,y,0],[l/2,y,0],[o.kind==='wedge'?-l/2:0,y,h]];
   section=[cap(-w/2),cap(w/2)];
  }else{
-  const n=o.kind==='box'?4:o.kind==='polygon'?6:32;
-  const ring=z=>Array.from({length:n},(_,i)=>o.kind==='box'?
+  const square=['box','pyramid'].includes(o.kind);
+  const n=square?4:o.kind==='polygon'?6:32;
+  const ring=z=>Array.from({length:n},(_,i)=>square?
    [[-l/2,-w/2,z],[l/2,-w/2,z],[l/2,w/2,z],[-l/2,w/2,z]][i]:
    [l/2*Math.cos(2*Math.PI*i/n),w/2*Math.sin(2*Math.PI*i/n),z]);
   section=[ring(0),ring(h)];
  }
  const [a,b]=section;
  let mesh=[a,b,...a.map((p,i)=>[p,a[(i+1)%a.length],b[(i+1)%a.length],b[i]])];
- if(o.kind==='cone')mesh=[a,...a.map((p,i)=>[p,a[(i+1)%a.length],[0,0,h]])];
+ if(['cone','pyramid'].includes(o.kind))mesh=[a,...a.map((p,i)=>[p,a[(i+1)%a.length],[0,0,h]])];
  if(o.kind==='sphere'){
   const lat=(i,j)=>{const v=Math.PI*i/12-Math.PI/2,t=2*Math.PI*j/24;return [Math.cos(v)*Math.cos(t)*l/2,Math.cos(v)*Math.sin(t)*w/2,(1+Math.sin(v))*h/2];};
   mesh=Array.from({length:288},(_,k)=>{const i=Math.floor(k/24),j=k%24;return [lat(i,j),lat(i+1,j),lat(i+1,j+1),lat(i,j+1)];});

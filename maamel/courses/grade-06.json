@@ -1035,6 +1035,11 @@
       "program": "scratch",
       "task": "session-countdown",
       "page": 190
+    },
+    {
+      "program": "cad",
+      "task": "space-ornament",
+      "page": 55
     }
   ]
 }

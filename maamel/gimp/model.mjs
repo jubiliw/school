@@ -22,6 +22,8 @@ export const tasks=[
  {"id": "falcon-copies", "page": 232, "title": "تكرار الصقر في السماء", "instructions": "افتح صورة السماء ثم صورة طائر كطبقة ثانية. ارسم تحديدًا حرًا حول الطائر وانسخه إلى طبقة جديدة. أخفِ طبقة المصدر بضبط عتامتها على صفر. كرّر الطبقة المقصوصة وحرّك النسخ إلى مواضع مختلفة، ثم صدّر PNG."},
  {"id": "print-resolution", "page": 232, "title": "تصدير صورة بدقة الطباعة المحددة", "instructions": "افتح صورة بالون أو صورة تدريبية من جهازك. اختر دقة 300 نقطة لكل بوصة وصدّر TIFF. كرر التدريب بصورة حصان بدقة 200 وصورة سيارة بدقة 110. يحتفظ المعمل بسجل آخر الصادرات لمراجعة الأبعاد والدقة."},
  {id:'reverse-gif-frames',page:146,title:'عكس تسلسل إطارات الحركة',instructions:'عاين حركة من أربع طبقات متميزة، ثم اعكس ترتيبها وعاين مجددًا. اكتب ما تغير في ترتيب ظهور الإطارات وصدّر النسخة المعكوسة بصيغة GIF.'},
+ {id:'sign-color',page:252,title:'ضبط لون لافتة في صورة',instructions:'افتح عينة اللافتة التدريبية أو استورد صورة محلية. حدد منطقة اللون المتصل واستبدل لون اللافتة بالأحمر، ثم اضبط تشبع الطبقة وصدّر PNG. افحص أن الحروف بقيت واضحة.'},
+ {id:'retouch-field',page:262,title:'تنقيح منظر الحقل',instructions:'افتح عينة الحقل البديلة أو صورة محلية. حدّد مصدرًا من الغطاء النباتي السليم ثم أزل البقعة بختم النسخ أو فرشاة المعالجة. صحّح إضاءة الصورة أو تشبعها، وصدّر النتيجة لمقارنتها بالأصل.'},
  {id:'paint-vegetation',page:233,title:'رسم نباتات في الصورة',instructions:'استورد صورة محلية لمشهد خارجي. استخدم فرشاة الرسم وأحجامًا مناسبة لرسم ساق وأوراق. يمكنك التقاط لون من المشهد. صدّر نسخة PNG ليراجع المعلم الرسم.'},
  {id:'remove-pole',page:234,title:'إزالة عنصر واستعادة لون الخلفية',instructions:'اختر صورة محلية فيها عمود أو عنصر رفيع. امسح العنصر، والتقط بالقطارة لونًا من جواره وادهن الفجوة. صدّر النسخة المنقحة ليراجع المعلم تجانس حدود المنطقة.'},
  {id:'level-horizon',page:254,title:'تسوية خط الأفق',instructions:'افتح صورة مائلة وحدّد موضع دليل الأفق. دوّر الطبقة حتى تستقيم الصورة بالنسبة للدليل ثم اقتص الحدود وصدّر النتيجة.'},
@@ -59,6 +61,10 @@ export function grade(s,id){
   const reversed=current.length===4&&first.length===4&&new Set(first).size===4&&current.every((id,i)=>id===first[3-i]);
   const previewed=reversed&&current.every((id,i)=>last[i]===id);
   checks=[first.length===4,reversed,previewed&&Boolean(s.frameNote?.trim()),previewed&&exported('gif')&&s.exports.gif.frames===4];
+ }else if(id==='sign-color'){
+  checks=[images.some(l=>l.edits?.some(e=>e.type==='recolor'&&/^#[0-9a-f]{6}$/i.test(e.color)&&parseInt(e.color.slice(1,3),16)>Math.max(parseInt(e.color.slice(3,5),16),parseInt(e.color.slice(5),16))*1.4)),images.some(l=>l.tones?.saturation),exported('png')];
+ }else if(id==='retouch-field'){
+  checks=[images.some(l=>l.edits?.some(e=>['clone','heal'].includes(e.type)&&(e.sx!==e.x||e.sy!==e.y))),images.some(l=>l.tones?.saturation||l.tones?.exposure||l.tones?.brightness),exported('png')];
  }else if(id==='paint-vegetation'||id==='remove-pole'){
   const drawn=l=>l.edits?.filter(e=>e.type==='brush'&&e.points?.length)||[];
   if(id==='paint-vegetation')checks=[images.some(l=>drawn(l).length>=2&&drawn(l).some(e=>e.points.length>=2)),exported('png')];

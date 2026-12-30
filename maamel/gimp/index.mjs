@@ -1,3 +1,4 @@
+import {trainingPhoto} from './training-photo.mjs';
 import {retouch,filterPixels,perspective} from './retouch.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {initial,encodeTiff,adjustPixels} from './model.mjs';
@@ -76,10 +77,13 @@ export function mount(host,input,change){
   if(!file.accept.split(',').includes(f.type)||f.size>6000000)throw Error('اختر صورة بحجم يصل إلى ٦ ميغابايت.');
   const bmp=await createImageBitmap(f);if(closing){bmp.close();return;}const ow=bmp.width,oh=bmp.height,tmp=el('canvas');if(ow*oh>12000000){bmp.close();throw Error('اختر صورة أصغر من ١٢ مليون بكسل.');}tmp.width=ow;tmp.height=oh;tmp.getContext('2d').drawImage(bmp,0,0,tmp.width,tmp.height);bmp.close();
   const src=tmp.toDataURL('image/webp',.82);if(s.layers.length>=16||JSON.stringify(s.layers).length+src.length>480000)throw Error('اختر صورة أصغر لتناسب مساحة العمل.');
-  if(!s.layers.length){if(ow*oh>12000000)throw Error('اختر صورة أصغر من ١٢ مليون بكسل.');s.width=ow;s.height=oh;}
-  const fit=Math.min(1,s.width/ow,s.height/oh),l={kind:'image',id:crypto.randomUUID(),name:f.name,src,x:0,y:0,w:Math.round(ow*fit)||1,h:Math.round(oh*fit)||1,opacity:1,originalWidth:ow,originalHeight:oh};
-  s.layers.push(l);active=l.id;selection=null;touch();draw();
+  addImage(src,ow,oh,f.name);
  }catch(e){status.textContent=e.message;}finally{file.value='';}};
+ function addImage(src,ow,oh,name){
+  if(!s.layers.length){if(ow*oh>12000000)throw Error('اختر صورة أصغر من ١٢ مليون بكسل.');s.width=ow;s.height=oh;}
+  const fit=Math.min(1,s.width/ow,s.height/oh),l={kind:'image',id:crypto.randomUUID(),name,src,x:0,y:0,w:Math.round(ow*fit)||1,h:Math.round(oh*fit)||1,opacity:1,originalWidth:ow,originalHeight:oh};
+  s.layers.push(l);active=l.id;selection=null;touch();draw();
+ }
  function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*s.width/r.width,y:(e.clientY-r.top)*s.height/r.height};}
  const color=el('input'),radius=el('input'),tolerance=el('input');color.type='color';color.value='#306faa';
  radius.type=tolerance.type='range';radius.min=1;radius.max=100;radius.value=12;tolerance.min=0;tolerance.max=100;tolerance.value=28;
@@ -169,6 +173,12 @@ export function mount(host,input,change){
  frameNote.oninput=()=>{s.frameNote=frameNote.value;saved();};
  const frameDetails=el('details');frameDetails.append(el('summary','ملاحظات معاينة الحركة'),field('ما الذي تغير في ترتيب الإطارات؟',frameNote));root.append(frameDetails);
  bar.append(field('زمن الإطار (مللي ثانية)',delay),button('معاينة الحركة',()=>animation(false)),button('تصدير GIF متحرك',()=>animation(true)),button('عكس ترتيب الطبقات',()=>{s.layers.reverse();touch();draw();}),button('تكرار الطبقة',()=>{const l=item();if(!l||s.layers.length>=16)return;if(JSON.stringify(s.layers).length+JSON.stringify(l).length>480000){status.textContent='تجاوزت مساحة الطبقات';return;}const copy={...structuredClone(l),id:crypto.randomUUID(),name:l.name+' ٢'};s.layers.splice(s.layers.indexOf(l)+1,0,copy);active=copy.id;touch();draw();}));
+ const sample=select('عينة تدريبية',[['sign','لافتة'],['field','حقل زهور']],()=>{});
+ bar.append(field('عينة تدريبية بديلة',sample),button('إضافة العينة كطبقة',()=>{
+  const img=trainingPhoto(sample.value),src=img.toDataURL('image/png');
+  if(s.layers.length>=16||JSON.stringify(s.layers).length+src.length>480000){status.textContent='لا توجد مساحة كافية للطبقة.';return;}
+  addImage(src,img.width,img.height,sample.value==='field'?'حقل تدريبي':'لافتة تدريبية');
+ }));
  bar.append(field('فتح صورة كطبقة',file),select('أداة',[['move','نقل الطبقة'],['sample','قطارة اللون'],['brush','فرشاة الرسم'],['erase','الممحاة'],['select','تحديد مستطيل'],['free','تحديد حر بالسحب'],['recolor','تحديد لون متصل واستبداله'],['clone','ختم النسخ'],['heal','فرشاة المعالجة'],['grow','تكبير موضعي'],['shrink','تصغير موضعي']],v=>{tool=v;selection=null;stampSource=null;status.textContent=['clone','heal'].includes(v)?'اضغط أولًا على مصدر الفرشاة ثم على الوجهة.':'';paint();}),button('نسخ التحديد إلى طبقة',copySelection),button('قص الطبقة إلى التحديد المستطيل',crop),button('إضافة نص',()=>{if(s.layers.length>=16)return;const l={id:crypto.randomUUID(),kind:'text',name:'عنوان',x:20,y:20,w:130,h:32,opacity:1,color:'#172e42',size:32};s.layers.push(l);active=l.id;touch();draw();}),field('جودة JPEG',quality));
  for(const f of ['jpeg','png','tiff'])bar.append(button('تصدير '+f.toUpperCase(),()=>download(f)));draw();paint();return ()=>{closing=true;if(previewURL)URL.revokeObjectURL(previewURL);cache.clear();};
 }

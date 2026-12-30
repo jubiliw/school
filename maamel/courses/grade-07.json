@@ -865,6 +865,11 @@
       "program": "python",
       "task": "robot-face-turtle",
       "page": 160
+    },
+    {
+      "program": "python",
+      "task": "trace-grade-sum",
+      "page": 139
     }
   ]
 }
