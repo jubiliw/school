@@ -12,3 +12,10 @@ export function arrange(frames,mode){
  for(const f of order){f.y=y;y+=f.h+gap;}
  return true;
 }
+
+export function dragCoordinate(mm,scale,min,max,tolerance){
+ const pixels=mm*scale;
+ const near=Math.round((pixels-6)/12)*12+6;
+ const value=tolerance>0&&Math.abs(near-pixels)<=tolerance?near/scale:mm;
+ return Math.min(max,Math.max(min,value));
+}

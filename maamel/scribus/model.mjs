@@ -1,4 +1,6 @@
 export const tasks=[
+ {id:'invoice-guides',page:305,title:'إعداد هامش الفاتورة وأدلة الشبكة',instructions:'اضبط هامش صفحة A4 على 12.7 مم وأظهر الشبكة. عيّن مسافة الالتقاط إلى 9 بكسل ونصف قطر المقبض إلى 4 بكسل. جرّب سحب إطار ثم تغيير حجمه من زاويته اليمنى السفلية.'},
+ {id:'invoice-logo',page:306,title:'استيراد شعار متجهي للفاتورة',instructions:'اختر شعار SVG من جهازك أو صدّر رسمًا من معمل الرسم المتجهي. استورده، ثم ضع الشعار في رأس الفاتورة واضبط عرضه وعاين النتيجة.'},
  {id:'invoice-table',page:311,title:'جدول بنود الفاتورة',instructions:'أضف جدولًا للفاتورة بثلاثة أعمدة على الأقل. اكتب في صف العناوين الصنف والكمية والسعر، وأدخل بيانات صنف تدريبي في الصف التالي.'},
  {id:'invoice-cell',page:312,title:'تنسيق خلية العنوان',instructions:'أدخل عنوانًا في الخلية الأولى. اخترها من خصائص الجدول، وأضف تعبئة ملونة وحدًا مزدوجًا بعرض 3 مع تظليل الحد عند 60٪. اضبط محاذاة نص الخلية رأسيًا في الوسط.'},
  {id:'invoice-background',page:309,title:'تظليل خلفية الفاتورة وترتيبها',instructions:'أضف إطار نص لعنوان الفاتورة ومستطيلًا خلفه. اختر لون تعبئة للمستطيل واضبط تظليله عند 10٪ ثم أرسله إلى الخلف.'},
@@ -15,6 +17,8 @@ export function grade(s,id){
  const pages=Array.isArray(s?.pages)?s.pages:[],frames=pages.flatMap(p=>p?.frames||[]),texts=frames.map(f=>String(f.text||'').trim()).filter(Boolean),words=texts.join(' ');
  const tables=frames.filter(f=>f.kind==='table'&&f.cells?.some(row=>row.some(v=>String(v).trim())));
  let checks;
+ if(id==='invoice-guides')checks=[s?.margin===12.7,s?.grid===true,s?.snapDistance===9,(s?.grabRadius??4)===4&&frames.length>0];
+ if(id==='invoice-logo'){const logos=frames.filter(f=>f.kind==='logo'&&/^data:image\/svg\+xml;base64,/.test(f.src));checks=[logos.length>0,logos.some(f=>f.y<=50&&f.w>0&&f.w!==50)];}
  if(id==='invoice-table')checks=[tables.some(t=>['الصنف','الكمية','السعر'].every(label=>t.cells[0].some(v=>v.trim()===label))&&t.cells.slice(1).some(row=>row.filter(v=>v.trim()).length>=3))];
  if(id==='invoice-cell'){
   const scores=tables.map(t=>{const c=t.cellStyles?.['0,0']||{};return [Boolean(t.cells[0][0].trim()),c.fill&&c.fill!=='#ffffff',c.border==='double'&&c.width===3&&c.shade===60,c.align==='middle'].filter(Boolean).length;});

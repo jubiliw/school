@@ -466,6 +466,21 @@
     },
     {
       "program": "scribus",
+      "task": "invoice-guides",
+      "page": 304
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-guides",
+      "page": 305
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-logo",
+      "page": 306
+    },
+    {
+      "program": "scribus",
       "task": "invoice-background",
       "page": 309
     },

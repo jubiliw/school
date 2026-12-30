@@ -1,6 +1,7 @@
+import {logoSource} from './vector.mjs';
 import {paintCell,formatPanel} from './cell-format.mjs';
 import {el,field,button} from '../office-common/ui.mjs';
-import {arrange} from './arrange.mjs';
+import {arrange,dragCoordinate} from './arrange.mjs';
 import {initial} from './model.mjs';
 export function mount(host,input,change){
  const s=structuredClone(input||initial());let current=0,selected=null,preview=false,drag=null;
@@ -13,14 +14,32 @@ export function mount(host,input,change){
  function place(n,f){Object.assign(n.style,{left:f.x/210*100+'%',top:f.y/297*100+'%',width:f.w/210*100+'%',height:f.h/297*100+'%',fontSize:f.size+'px',color:f.color});}
  function drawSheet(){sheet.replaceChildren();sheet.style.backgroundImage=s.grid&&!preview?'radial-gradient(#aaa .7px,transparent 1px)':'';sheet.style.backgroundSize='12px 12px';
   if(!preview){const guide=el('div');guide.style.cssText='pointer-events:none;position:absolute;border:1px dashed #94aeb7;inset:'+s.margin/297*100+'% '+s.margin/210*100+'%';sheet.append(guide);}
-  for(const f of page().frames){const n=el('div',null,'pub-frame');place(n,f);if(f.kind==='table')n.append(table(f));else n.textContent=f.text;
+  for(const f of page().frames){const n=el('div',null,'pub-frame');place(n,f);if(f.kind==='table')n.append(table(f));else if(f.kind==='logo'&&/^data:image\/svg\+xml;base64,/.test(f.src)){const img=el('img');img.src=f.src;img.alt=f.text;img.draggable=false;img.style.cssText='width:100%;height:100%;object-fit:contain';n.append(img);}else n.textContent=f.text;
    if(f.kind==='box'){
     n.style.backgroundColor=f.fill?'color-mix(in srgb, '+f.fill+' '+(f.shade??100)+'%, white)':'transparent';
     n.style.opacity=(f.opacity??100)/100;
     n.style.borderRadius=((f.radius||0)/f.w*100)+'% / '+((f.radius||0)/f.h*100)+'%';
    }
    n.style.border=f.kind==='box'?'1px solid '+f.color:preview?'none':f.id===selected?'2px solid #16776e':'1px dotted #82939d';
-   if(!preview){n.tabIndex=0;n.setAttribute('aria-label',f.text||'إطار');n.onfocus=()=>{selected=f.id;drawProps();};n.onpointerdown=e=>{selected=f.id;drawProps();n.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,left:f.x,top:f.y};};n.onpointermove=e=>{if(!drag||!n.hasPointerCapture(e.pointerId))return;const r=sheet.getBoundingClientRect();f.x=Math.round(Math.max(0,Math.min(210-f.w,drag.left+(e.clientX-drag.x)*210/r.width)));f.y=Math.round(Math.max(0,Math.min(297-f.h,drag.top+(e.clientY-drag.y)*297/r.height)));place(n,f);};n.onpointerup=n.onpointercancel=()=>{if(drag){drag=null;touch();drawSheet();drawProps();}};}
+   if(!preview){n.tabIndex=0;n.setAttribute('aria-label',f.text||'إطار');n.onfocus=()=>{selected=f.id;drawProps();};n.onpointerdown=e=>{
+    selected=f.id;drawProps();n.setPointerCapture(e.pointerId);
+    const box=n.getBoundingClientRect(),radius=s.grabRadius??4;
+    const resize=e.clientX>=box.right-radius&&e.clientY>=box.bottom-radius;
+    drag={x:e.clientX,y:e.clientY,left:f.x,top:f.y,w:f.w,h:f.h,resize};
+   };n.onpointermove=e=>{
+    if(!drag||!n.hasPointerCapture(e.pointerId))return;
+    const sx=sheet.clientWidth/210,sy=sheet.clientHeight/297;
+    const dx=(e.clientX-drag.x)/sx,dy=(e.clientY-drag.y)/sy,tolerance=s.grid?(s.snapDistance??3):0;
+    if(drag.resize){
+     f.w=dragCoordinate(f.x+drag.w+dx,sx,f.x+5,210,tolerance)-f.x;
+     f.h=dragCoordinate(f.y+drag.h+dy,sy,f.y+5,297,tolerance)-f.y;
+    }else{
+     f.x=dragCoordinate(drag.left+dx,sx,0,210-f.w,tolerance);
+     f.y=dragCoordinate(drag.top+dy,sy,0,297-f.h,tolerance);
+    }
+    place(n,f);
+   };n.onpointerup=n.onpointercancel=()=>{if(drag){drag=null;touch();drawSheet();drawProps();}};}
+   if(!preview&&selected===f.id){const grip=el('span');grip.setAttribute('aria-hidden','true');grip.style.cssText='position:absolute;bottom:0;right:0;background:#16776e;pointer-events:none;width:'+((s.grabRadius??4)*2)+'px;height:'+((s.grabRadius??4)*2)+'px';n.append(grip);}
    sheet.append(n);
   }
  }
@@ -51,5 +70,17 @@ export function mount(host,input,change){
  }
  function draw(){nav.replaceChildren();s.pages.forEach((p,i)=>{const b=button('صفحة '+(i+1),()=>{current=i;selected=null;draw();});b.setAttribute('aria-pressed',String(current===i));nav.append(b);});drawSheet();drawProps();}
  const name=el('input');name.maxLength=80;name.value=s.name;name.oninput=()=>{s.name=name.value;touch();};
- bar.append(field('اسم المستند',name),number('الهامش (مم)',s.margin,0,60,v=>s.margin=v),button('الشبكة',()=>{s.grid=!s.grid;touch();draw();}),button('إطار نص',()=>add('text')),button('مستطيل',()=>add('box')),button('جدول',()=>add('table')),button('محاذاة وتوزيع',arrangeFrames),button('إضافة صفحة',()=>{if(s.pages.length>=30)return;s.pages.push({frames:[]});current=s.pages.length-1;selected=null;touch();draw();}),button('تبديل المعاينة',()=>{preview=!preview;draw();}));draw();
+ const upload=el('input'),note=el('output');upload.type='file';upload.accept='.svg,image/svg+xml';
+ upload.onchange=async()=>{
+  const file=upload.files[0],dest=page();upload.value='';if(!file)return;
+  try{
+   if(file.size>100000)throw Error('اختر شعار SVG أصغر من 100 كيلوبايت.');
+   const src=logoSource(await file.text());
+   if(dest.frames.length>=50||new Blob([JSON.stringify(s),src]).size>380000)throw Error('لا تتسع الصفحة أو مساحة المشروع لهذا الشعار.');
+   const f={id:crypto.randomUUID(),kind:'logo',src,text:file.name.slice(0,80),x:s.margin,y:s.margin,w:50,h:35,size:16,color:'#20394a'};
+   dest.frames.push(f);if(page()===dest)selected=f.id;touch();draw();note.textContent='أُدرج الشعار المتجهي.';
+  }catch(error){note.textContent=error.message;}
+ };
+ bar.append(field('استيراد شعار SVG',upload),note);
+ bar.append(field('اسم المستند',name),number('الهامش (مم)',s.margin,0,60,v=>s.margin=v),number('مسافة الالتقاط (بكسل)',s.snapDistance??3,0,20,v=>s.snapDistance=v),number('نصف قطر المقبض (بكسل)',s.grabRadius??4,1,16,v=>s.grabRadius=v),button('الشبكة',()=>{s.grid=!s.grid;touch();draw();}),button('إطار نص',()=>add('text')),button('مستطيل',()=>add('box')),button('جدول',()=>add('table')),button('محاذاة وتوزيع',arrangeFrames),button('إضافة صفحة',()=>{if(s.pages.length>=30)return;s.pages.push({frames:[]});current=s.pages.length-1;selected=null;touch();draw();}),button('تبديل المعاينة',()=>{preview=!preview;draw();}));draw();
 }
