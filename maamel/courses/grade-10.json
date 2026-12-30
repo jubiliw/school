@@ -531,6 +531,16 @@
     },
     {
       "program": "scribus",
+      "task": "survey-rating",
+      "page": 322
+    },
+    {
+      "program": "scribus",
+      "task": "survey-columns",
+      "page": 324
+    },
+    {
+      "program": "scribus",
       "page": 326,
       "task": "school-survey"
     },

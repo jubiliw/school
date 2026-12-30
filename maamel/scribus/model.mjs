@@ -1,4 +1,6 @@
 export const tasks=[
+ {id:'survey-rating',page:322,title:'تحويل دوائر التقييم إلى إطارات نص',instructions:'أدرج دائرة بجانب سؤال التقييم وكرّرها. حوّل ثلاث دوائر إلى إطارات نص واكتب فيها الأرقام 1 و2 و3 مع إبقاء شكل الدائرة.'},
+ {id:'survey-columns',page:324,title:'خيارات الاستطلاع في خمسة أعمدة',instructions:'أضف إطار نص بخمسة أعمدة ومسافة علوية 2 مم. اكتب خيارًا مختلفًا في كل عمود وأضف إطارًا مستقلًا لشكر المشارك. افتح معاينة الصفحة.'},
  {id:'invoice-caption',page:307,title:'تلوين جزء من عنوان الفاتورة',instructions:'أدرج إطار نص، واكتب فيه عنوانًا للفاتورة يتضمن اسم المتجر. حدّد اسم المتجر وحده وطبّق عليه لونًا مختلفًا.'},
  {id:'invoice-swatches',page:308,title:'لوحة ألوان الفاتورة',instructions:'افتح ألوان وتعبئة وأنشئ لونين باسم برتقالي وأخضر واختر قيمة مناسبة لكل منهما. طبّق أحد اللونين على جزء من نص الفاتورة.'},
  {id:'invoice-preview',page:315,title:'معاينة الفاتورة قبل الطباعة',instructions:'ضع مستطيلًا ملوّنًا خلف عنوان الفاتورة واجعل العتامة 100٪. فعّل الشبكة ثم افتح المعاينة لرؤية الصفحة بلا أدلة.'},
@@ -20,6 +22,12 @@ export function grade(s,id){
  const pages=Array.isArray(s?.pages)?s.pages:[],frames=pages.flatMap(p=>p?.frames||[]),texts=frames.map(f=>String(f.text||'').trim()).filter(Boolean),words=texts.join(' ');
  const tables=frames.filter(f=>f.kind==='table'&&f.cells?.some(row=>row.some(v=>String(v).trim())));
  let checks;
+ if(id==='survey-rating')checks=['1','2','3'].map((digit,i)=>frames.some(f=>f.shape==='ellipse'&&f.kind==='text'&&f.w===f.h&&[digit,'١٢٣'[i]].includes(f.text?.trim())));
+ if(id==='survey-columns'){
+  const p=pages[s?.previewPage],columns=frames.filter(f=>f.kind==='text'&&f.columns===5);
+  const complete=f=>f.insetTop===2&&new Set([f.text,...(f.columnText||[]).slice(0,4)].map(x=>(x||'').trim()).filter(Boolean)).size===5;
+  checks=[columns.length>0,columns.some(complete),p?.frames.some(complete)&&p.frames.some(f=>f.kind==='text'&&/شكر/.test(f.text))];
+ }
  if(id==='invoice-caption')checks=[frames.some(f=>f.kind==='text'&&f.text?.includes('فاتورة')&&f.ranges?.some(r=>r.end>r.start&&r.end-r.start<f.text.length&&r.color!==f.color))];
  if(id==='invoice-swatches'){
   const sw=s?.swatches||[],orange=sw.find(c=>c.name==='برتقالي'),green=sw.find(c=>c.name==='أخضر');
