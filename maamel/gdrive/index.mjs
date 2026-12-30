@@ -1,7 +1,11 @@
 import {el,field,button,select} from '../office-common/ui.mjs';
+import {mount as sheetEditor} from '../sheets/index.mjs';
+import {initial as newSheet} from '../sheets/model.mjs';
+import {mount as slidesEditor} from '../slides/index.mjs';
+import {initial as newSlides} from '../slides/model.mjs';
 import {initial,peers,permission} from './model.mjs';
 export function mount(host,input,onChange){
- const s=structuredClone(input||initial());let user='المالك',folder=null,file=null,sharing=false,sharedView=false,copiedLink='';
+ const s=structuredClone(input||initial());let user='المالك',folder=null,file=null,sharing=false,sharedView=false,copiedLink='',closeEditor=null;
  const root=el('section'),bar=el('header'),area=el('article'),status=el('output');root.dir='rtl';host.replaceChildren(root);root.append(bar,area,status);
  const style=el('style');style.textContent='.drive-lab{background:#f5f8fc;color:#22354a;padding:1rem;border:1px solid #ccd7e2;border-radius:1rem}.drive-lab header,.drive-lab article{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.7rem}.drive-lab article{background:white}.drive-lab img{max-width:140px}.drive-lab label{display:inline-grid}.drive-lab h2{width:100%}';root.className='drive-lab';root.append(style);
  const save=()=>{onChange(structuredClone(s));draw();};
@@ -20,6 +24,7 @@ export function mount(host,input,onChange){
   zone.ondrop=e=>{e.preventDefault();acceptFile(e.dataTransfer?.files[0]);};
  }
  function draw(){
+  closeEditor?.();closeEditor=null;
   bar.replaceChildren(el('strong','Drive'));area.replaceChildren();
   const actor=select('الدور التدريبي',['المالك',...peers].map(p=>[p,p]),v=>{user=v;sharedView=false;navigate(null,null);});actor.value=user;
   bar.append(field('معاينة بصفة',actor),button(user==='المالك'?'ملفاتي':'تمت مشاركتها معي',()=>{sharedView=false;navigate(null,null);}));
@@ -39,7 +44,16 @@ export function mount(host,input,onChange){
   }
   if(file){
    area.append(button('نسخ الرابط داخل المعمل',()=>{copiedLink='drive-lab/'+file.id;entry.value=copiedLink;status.textContent='نُسخ الرابط إلى حافظة المعمل.';}));
-   if(typeof file.body==='string'){
+   if(file.kind==='sheets'||file.kind==='slides'){
+    const panel=el('section'),doc=file,editor=user;
+    panel.style.width='100%';area.append(panel);
+    const mount=doc.kind==='sheets'?sheetEditor:slidesEditor;
+    closeEditor=mount(panel,doc.content,updated=>{
+     if(file!==doc||user!==editor||permission(s,doc,user)!=='محرر')return;
+     doc.content=updated;doc.edited=true;onChange(structuredClone(s));
+    });
+    if(rights!=='محرر')panel.inert=true;
+   }else if(typeof file.body==='string'){
     const editor=el('textarea');editor.value=file.body;editor.readOnly=rights!=='محرر';editor.maxLength=6000;
     editor.oninput=()=>{file.body=editor.value;onChange(structuredClone(s));};area.append(field('نص المستند',editor));
    }
@@ -48,6 +62,14 @@ export function mount(host,input,onChange){
     if(file.images.some(img=>img.data===data))throw Error('هذه الصورة موجودة في المستند.');file.images.push({author:user,name:f.name,mime:f.name.toLowerCase().endsWith('.png')?'png':f.name.toLowerCase().endsWith('.webp')?'webp':'jpeg',data});
    });
    for(const im of file.images){const img=el('img');img.alt=im.name;img.src='data:image/'+im.mime+';base64,'+im.data;area.append(img,el('span',im.author));}
+   if(file.native&&['محرر','معلّق'].includes(rights)){
+    const chat=el('details'),history=el('div'),message=el('input');message.maxLength=400;
+    chat.append(el('summary','محادثة داخل الملف التدريبي'),history,field('رسالة قصيرة',message),button('إضافة إلى المحادثة',()=>{
+     if(!message.value.trim()||(file.chat||[]).length>=40)return;
+     const entry={author:user,text:message.value.trim()};(file.chat||=[]).push(entry);history.append(el('p',entry.author+' · '+entry.text));message.value='';onChange(structuredClone(s));
+    }));
+    for(const entry of file.chat||[])history.append(el('p',entry.author+' · '+entry.text));area.append(chat);
+   }
    for(const c of file.comments)area.append(el('p',c.author+' · '+c.text));
    if(['محرر','معلّق'].includes(rights)){const box=el('textarea');box.maxLength=500;area.append(field('تعليق',box),button('إرسال التعليق',()=>{if(box.value.trim()&&file.comments.length<40){file.comments.push({author:user,text:box.value.trim()});save();}}));}return;
   }
@@ -57,16 +79,19 @@ export function mount(host,input,onChange){
   }
   if(rights==='محرر'&&!sharedView){
    const title=el('input');title.maxLength=100;
-   area.append(field('اسم المستند الجديد',title),button('إنشاء مستند',()=>{
+   function create(kind){
+
     const name=title.value.trim();if(!name||s.files.length>=40){status.textContent='اكتب اسمًا وتحقق من مساحة الملفات.';return;}
     const doc={id:crypto.randomUUID(),native:true,name,body:'',parent:folder?.id||null,access:{},author:user,comments:[],images:[]};
+    if(kind!=='document'){delete doc.body;doc.kind=kind;doc.content=kind==='sheets'?newSheet('drive-blank'):newSlides();}
     s.files.push(doc);file=doc;save();
-   }));
+   }
+   area.append(field('اسم المستند الجديد',title),button('إنشاء مستند',()=>create('document')),button('إنشاء جدول بيانات',()=>create('sheets')),button('إنشاء عرض تقديمي',()=>create('slides')));
   }
   if(rights==='محرر'&&!sharedView)upload('اختر ملفًا أو أسقطه هنا','.docx,.doc,.txt,.odt',(f,data)=>{if(s.files.length>=40)throw Error('بلغت حد الملفات.');s.files.push({id:crypto.randomUUID(),name:f.name,data,parent:folder?.id||null,access:{},author:user,comments:[],images:[]});});
   for(const f of s.files.filter(f=>permission(s,f,user)&&(user!=='المالك'||Boolean(f.shared)===sharedView)&&(folder?f.parent===folder.id:!f.parent||user!=='المالك'&&!permission(s,s.folders.find(d=>d.id===f.parent)||{},user)))){
    area.append(button(f.name,()=>navigate(folder,f)));if(rights==='محرر'&&!f.shared)area.append(button('حذف '+f.name,()=>{if(confirm('حذف هذا الملف من المجلد؟')){s.files=s.files.filter(x=>x!==f);save();}}));
   }
  }
- draw();
+ draw();return ()=>closeEditor?.();
 }

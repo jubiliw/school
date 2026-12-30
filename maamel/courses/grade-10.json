@@ -1143,6 +1143,36 @@
       "program": "freeplane",
       "task": "food-map-format",
       "page": 113
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-team-formats",
+      "page": 77
+    },
+    {
+      "program": "review",
+      "task": "cloud-file-access",
+      "page": 77
+    },
+    {
+      "program": "review",
+      "task": "meeting-controls",
+      "page": 90
+    },
+    {
+      "program": "notebook",
+      "task": "remote-slides-audience",
+      "page": 96
+    },
+    {
+      "program": "review",
+      "task": "osi-layer-order",
+      "page": 53
+    },
+    {
+      "program": "review",
+      "task": "ai-language-tools",
+      "page": 133
     }
   ]
 }

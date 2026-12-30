@@ -1,5 +1,6 @@
 export const tasks=[
  {"id": "peer-permission-comparison", "page": 307, "title": "اختبار دور المعلّق والمشاهد", "instructions": "أنشئ مستندًا تجريبيًا واكتب فيه نصًا. شاركه مع الزميل الأول كمعلّق والثاني كمشاهد. انتقل إلى حساب الزميل الأول وأضف تعليقًا، ثم افتح رابط المستند بالزميل الثاني لمعاينة النتيجة."},
+ {id:'drive-team-formats',page:77,title:'ملفات الفريق ومحادثته',instructions:'أنشئ مستندًا واكتب فيه هدف الفريق. أنشئ جدول بيانات وسجّل قيمة، ثم أنشئ عرضًا واكتب عنوان شريحة. شارك أحد الملفات مع زميل كمحرر. أضف رسالة في محادثة الملف وردّ عليها من حساب الزميل التدريبي.'},
  {id:'create-drive-doc',page:75,title:'إنشاء مستند في Drive',instructions:'أنشئ مستندًا جديدًا باسم «خطة المجموعة»، واكتب فيه جملة توضّح هدف الفريق. ارجع إلى ملفاتي ثم افتحه لمراجعة النص المحفوظ.'},
  {id:'review-drive-link',page:76,title:'مراجعة مستند من رابط تدريبي',instructions:'افتح مستند الفريق وامنح الزميل الأول دور معلّق. انسخ الرابط داخل المعمل، وانتقل إلى معاينة الزميل الأول وافتح الرابط وأضف تعليقًا على الخطة.'},
  {id:'drive-upload-download',page:296,title:'رفع مستند وتنزيل نسخة منه',instructions:'أنشئ مجلدًا وارفع داخله مستندًا باستخدام اختيار الملف أو إسقاطه. افتح المستند ونزّل نسخة من الملف الأصلي.'},
@@ -32,6 +33,10 @@ export function grade(s,id){
    f.comments?.some(c=>c.author===peers[0]&&c.text?.trim()),f.linkVisits?.includes(peers[1])
   ].filter(Boolean).length);
   return {score:25*Math.max(0,...scores),feedback:'راجع دور كل زميل والتعليق وزيارة الرابط من حساب المشاهد.'};
+ }
+ if(id==='drive-team-formats'){
+  const checks=[files.some(f=>f.native&&f.body?.trim()),files.some(f=>f.kind==='sheets'&&f.edited&&Object.values(f.content?.body?.cells||{}).some(cell=>String(cell.raw??'').trim())),files.some(f=>f.kind==='slides'&&f.edited&&f.content?.body?.slides?.some(slide=>slide.title?.trim())),files.some(f=>f.chat?.some(e=>e.author==='المالك'&&e.text?.trim())&&f.chat.some(e=>peers.includes(e.author)&&permission(s,f,e.author)==='محرر'&&e.text?.trim()))];
+  return {score:checks.filter(Boolean).length*25,feedback:'تُفحص محتويات الملفات الثلاثة ورسالتان من دورين مختلفين في المحادثة نفسها.'};
  }
  if(id==='create-drive-doc'){
   const file=files.find(f=>f.name==='خطة المجموعة'&&f.native);

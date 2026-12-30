@@ -605,6 +605,21 @@
       "program": "campaign",
       "task": "catalog-template",
       "page": 197
+    },
+    {
+      "program": "notebook",
+      "task": "validation-workflow",
+      "page": 43
+    },
+    {
+      "program": "notebook",
+      "task": "model-accuracy-applications",
+      "page": 86
+    },
+    {
+      "program": "notebook",
+      "task": "clone-purpose",
+      "page": 92
     }
   ]
 }
