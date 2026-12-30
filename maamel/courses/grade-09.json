@@ -386,6 +386,16 @@
     },
     {
       "program": "python",
+      "task": "canvas-final-square",
+      "page": 225
+    },
+    {
+      "program": "python",
+      "task": "nested-final-read",
+      "page": 227
+    },
+    {
+      "program": "python",
       "task": "fruit-order",
       "page": 224
     },

@@ -3,6 +3,7 @@ import {replay} from './check-program.mjs';
 const grades=[89,88,98,95];
 const angle=Math.PI/3;
 export const ninthSequences=[
+ {id:'nested-final-read',page:227,title:'تتبّع الفهرسين في قوائم متداخلة',instructions:'اكتب القوائم الثلاث الواردة في السؤال الحادي عشر ص227. اقرأ العنصر [2][1] من الأولى ثم [1][0] من الثانية ثم [0][1] من الثالثة. اطبع النتائج في ثلاثة أسطر بالترتيب.',expected:['e','a',2],operations:['index']},
  {id:'nested-positions',page:196,title:'فهرسة قائمة تحتوي على قائمة',instructions:'عرّف القائمة ["a","b",["c","d"],"e","f"]. اطبع طولها، ثم العنصر ذا الفهرس 3، ثم العنصر ذا الفهرس −3.',expected:[5,'e',['c','d']],operations:['len','index','index-negative']},
  {id:'nested-rows',page:197,title:'القراءة من صفوف متعددة',instructions:'أنشئ القائمة [[1,2],["c","d"],[15,62,79]]. اطبع كل صف ثم عناصره كلًا في سطر حسب ترتيب الصفوف.',expected:[[1,2],1,2,['c','d'],'c','d',[15,62,79],15,62,79],operations:['index']},
  {id:'nested-numbers',page:198,title:'المرور على شبكة الأعداد',instructions:'استخدم حلقتين متداخلتين لقراءة صفوف القائمة [[1,2,3],[4,5,6],[7,8,9]] وطباعة كل عدد منفردًا من 1 إلى 9.',expected:[1,2,3,4,5,6,7,8,9],operations:['nested-for']},

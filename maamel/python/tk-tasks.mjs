@@ -5,7 +5,15 @@ const tasks=[
  ['canvas-rectangle',178,'مستطيل له إطار','ارسم مستطيلًا أبيض بين (100،150) و(400،250) بإطار coral وعرض 3.','rectangle',[100,150,400,250],'white','coral',3],
  ['canvas-hexagon',180,'مضلع من قائمة إحداثيات','ارسم مضلعًا أخضر بإحداثيات قائمة الرؤوس في ص180.','polygon',[100,80,180,80,220,150,180,220,100,220,60,150],'green']
 ];
+export const rectangleExercise=`from ____ import *
+window=Tk()
+window.title("____")
+canvas=Canvas(bg="____", width=400, height=400)
+canvas.pack()
+canvas.create_rectangle(150, ____, 300, ____, width=3, outline="____", fill="yellow")
+window.mainloop()`;
 const sceneTasks=[
+ ['canvas-final-square','إكمال برنامج النافذة والمربع',225,'أكمل الفراغات في البرنامج. استخدم tkinter وسمّ النافذة My Window. اختر خلفية blue وارسم مربعًا أصفر ظاهرًا داخل اللوحة بإطار أحمر عرضه 3. شغّل البرنامج وقارن الرسم بصورة الكتاب.'],
  ['canvas-two-circles','دائرتان على لوحة سوداء',182,'ارسم دائرتين متجاورتين ومتساويتين بالحجم على خلفية سوداء. ضع الدائرة الخضراء على اليسار والصفراء على اليمين كما في شكل التدريب.'],
  ['canvas-click-lines','خطوط تتغير ألوانها بالنقر',182,'اربط حدث <Button-1> على اللوحة بدالة ترسم خطًا بلون مختلف في كل نقرة. شغّل البرنامج ثم انقر داخل اللوحة ثلاث مرات.'],
  ['canvas-start','إعداد لوحة الرسم',171,'أنشئ نافذة Tk ولوحة Canvas عرضها وارتفاعها 400 وخلفيتها teal. أظهرها باستخدام pack وشغّل البرنامج.'],
@@ -22,6 +30,12 @@ export function gradeTk(state,id){
  if(scene){
   const canvas=run.events[start],lines=run.events.slice(start+1).filter(e=>e?.[0]==='line');
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  if(id==='canvas-final-square'){
+   const title=run.events.filter(e=>e?.[0]==='title').at(-1)?.[1];
+   const rectangle=run.events.slice(start+1).find(e=>e?.[0]==='rectangle'&&e[1]?.[0]===150&&e[1]?.[2]===300&&Math.abs(e[1][1]-e[1][3])===150&&[e[1][1],e[1][3]].every(y=>y>=0&&y<=400));
+   const checks=[title==='My Window',canvas?.[1]===400&&canvas?.[2]===400&&['blue','#0000ff'].includes(canvas[3]),Boolean(rectangle),rectangle?.[4]===3&&['yellow','#ffff00'].includes(rectangle[2])&&['red','#ff0000'].includes(rectangle[3])];
+   return {score:25*checks.filter(Boolean).length,feedback:'تُفحص تسمية النافذة وخلفية اللوحة وأبعاد المربع وألوانه عند التشغيل.'};
+  }
   if(id==='canvas-click-lines'){
    const colors=Array.isArray(run.colors)?run.colors.slice(-3):[];
    const ok=colors.length===3&&colors.every(Boolean)&&colors[0]!==colors[1]&&colors[1]!==colors[2];
