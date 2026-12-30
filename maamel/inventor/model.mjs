@@ -2,6 +2,8 @@ import {startGlobals,pickerItems,pick} from './variables.mjs';
 import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'build-android',page:157,title:'بناء ملف تطبيق Android',instructions:'سمّ المشروع وأضف مكونات الشاشة، ثم افتح بناء تطبيق Android وجهّز ملف APK ونزّله.'},
+ {id:'visit-apk',page:159,title:'تصدير تطبيق زيارة بلد',instructions:'اختبر زر الانتقال من الصفحة الرئيسية إلى شاشة المعالم ثم ابنِ التطبيق ونزّل ملف APK.'},
  {id:'grain-sublist',page:156,title:'تبديل قائمة الأطعمة عند اختيار الحبوب',instructions:'اربط منتقي الطعام بمتغير قائمة وأضف إليه الحبوب وصنفًا آخر. عند اختيار الحبوب استبدل محتوى المتغير بقائمة الشوفان والأرز والخبز. افتح المنتقي مرة أخرى واختر أحد الحبوب.'},
  {id:'image-percent',page:148,title:'أبعاد صورة الصنف بالنسبة إلى الشاشة',instructions:'في شاشة الصنف أدرج صورة من الجهاز. اجعل عرض الصورة 50 بالمئة من عرض الشاشة وارتفاعها 30 بالمئة من ارتفاعها ثم شغّل الهاتف.'},
  {id:'verify-blocks',page:158,title:'تجربة لبنات التهيئة والتعيين وفتح شاشة',instructions:'هيّئ متغيرًا نصيًا بقيمة أولية. أضف منتقي قائمة واجعل الاختيار يعيّن قيمة مختلفة للمتغير ويفتح شاشة أخرى. شغّل الهاتف واختبر الاختيار ثم افحص القيمة الجديدة.'},
@@ -36,6 +38,11 @@ export function destination(project,screenId,componentId,choice='',globals){
 export function grade(p,task){
  const screens=p?.screens||[],home=screens[0],controls=home?.components||[],labels=controls.filter(c=>c.type==='button').map(c=>c.text);
  const id=taskId(task);
+ if(id==='build-android'||id==='visit-apk'){
+  const checks=[[p?.name?.trim()&&controls.length,'تسمية المشروع وتصميم واجهته'],[p?.androidExport?.bytes>0&&/^[0-9a-f]{64}$/.test(p.androidExport.digest),'تنزيل حزمة المشروع الحالي']];
+  if(id==='visit-apk'){const e=p?.lastTransition;checks.push([e&&home?.id===e.from&&e.to!==e.from&&destination(p,e.from,e.source,e.choice)?.id===e.to,'اختبار الانتقال من الشاشة الرئيسة']);}
+  return result(checks);
+ }
  if(id==='interface-experience'||id==='design-reflection'){
   const fields=id==='interface-experience'?['interface','experience']:['planning','comparison'];
   const [first,second]=fields.map(k=>p?.plan?.[k]?.trim()||'');

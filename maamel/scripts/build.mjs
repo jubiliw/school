@@ -17,6 +17,7 @@ import {books} from '../courses/index.mjs';
 const catalog=createCatalog(labs,books);
 assets['/studio/python-frame.html']=read('studio/python-frame.html').replace('<!--BRIDGE-->',()=>'<script>'+read('studio/python-frame.mjs')+'</script>').replace('<!--RUNTIME-->',()=>'<script type="text/plain" id="runtime">'+[read('vendor/skulpt/skulpt.min.js'),read('vendor/skulpt/skulpt-stdlib.js'),'const maamelTextFiles='+JSON.stringify(read('studio/textfiles.py'))+';const maamelTurtle='+JSON.stringify(read('studio/turtle.py'))+';const maamelTk='+JSON.stringify(read('studio/tkinter.py'))+';const maamelWorkbook='+JSON.stringify(read('studio/openpyxl.py'))+';',read('studio/python-engine.js')].join('\n').replace(/<\/script/gi,'<\\/script')+'</script>');
 assets['/vendor/skulpt/LICENSE']=read('vendor/skulpt/LICENSE');
+assets['/inventor/android-player.js']=execFileSync(process.env.ESBUILD_BIN||path.resolve('node_modules/.bin/esbuild'),['inventor/android-player-entry.mjs','--bundle','--format=iife','--target=es2019'],{encoding:'utf8'});
 assets['/catalog.json']=JSON.stringify(catalog);
 for(const lab of catalog){if(!assets['/'+lab.id+'/index.mjs'])throw Error('Missing simulator '+lab.id)}
 fs.mkdirSync('.generated',{recursive:true});fs.mkdirSync('dist/server',{recursive:true});fs.mkdirSync('dist/.openai',{recursive:true});

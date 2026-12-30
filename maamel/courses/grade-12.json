@@ -166,6 +166,16 @@
     },
     {
       "program": "inventor",
+      "task": "build-android",
+      "page": 157
+    },
+    {
+      "program": "inventor",
+      "task": "visit-apk",
+      "page": 159
+    },
+    {
+      "program": "inventor",
       "task": "visit-picker",
       "page": 159
     },
