@@ -1275,6 +1275,16 @@
       "program": "audacity",
       "task": "selection-delete",
       "page": 117
+    },
+    {
+      "program": "audacity",
+      "task": "mp3-mix",
+      "page": 124
+    },
+    {
+      "program": "audacity",
+      "task": "balance-two-tracks",
+      "page": 121
     }
   ]
 }

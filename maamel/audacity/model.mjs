@@ -1,5 +1,7 @@
 import {rate,pack,unpack} from '../av/model.mjs'
 export const tasks=[
+ {id:'mp3-mix',page:124,title:'تصدير ملف MP3',instructions:'استورد تسجيلًا أو أضف عينة تدريبية. اكتب اسم الملف ثم جهّز نسخة MP3 واضغط رابط تنزيلها. افتح الملف في مشغل الصوت للمقارنة.'},
+ {id:'balance-two-tracks',page:121,title:'مزج مسارين وضبط مستواهما',instructions:'أضف صوتين مختلفين في مسارين متداخلين زمنيًا. استمع إلى المزيج ثم خفّض مستوى أحد المسارين مقارنة بالآخر.'},
  ...[['pitch',118,'تغيير نغمة جزء من الصوت'],['speed',120,'تغيير سرعة جزء من الصوت'],['delete',117,'حذف جزء من الصوت']].map(([effect,page,title])=>({id:'selection-'+effect,page,title,instructions:'أضف عينة تدريبية، وحدد جزءًا داخليًا من شكلها الموجي بإدخال زمن البداية والنهاية. اختر «'+title+'» وعاين الصوت ثم طبّق التعديل.'})),
 
  {id:'school-podcast',page:131,title:'البودكاست المدرسي',instructions:'سجّل فقرة قصيرة للإذاعة المدرسية أو استورد تسجيلك. استمع إليها واضبط مستواها وصدّر نسخة WAV باسم تختاره. ناقش وضوح الصوت مع زميلك.'},{id:'forest',title:'إنشاء مشهد صوتي للغابة',page:131,instructions:'استورد مقاطع صوتية من جهازك أو استخدم العينات التدريبية. غيّر نغمة مقطع وسرعته، وأضف خمسة أصوات مختلفة في مسارات مستقلة. قصّ نهايات المسارات لتنتهي معًا. استمع للمزيج وصدّره باسم G5.S2.2.1_Sample2.wav.'}]
@@ -72,6 +74,15 @@ export function mix(tracks){
 }
 export function grade(state,task='forest'){
  const tracks=(state?.tracks??[]).filter(t=>Number.isFinite(t.speed)&&t.speed>=.5&&t.speed<=2&&t.gain>0&&t.gain<=2&&t.offset>=0&&t.offset<=10&&unpack(t.pcm)?.some(v=>Math.abs(v-128)>3))
+ if(task==='mp3-mix'){
+  const exported=state?.exported;
+  const done=tracks.length&&exported?.format==='mp3'&&/\.mp3$/i.test(exported.name)&&exported.bytes>0;
+  return {score:done?100:tracks.length?50:0,feedback:done?'تم تجهيز وتنزيل ملف MP3.':'أضف مقطعًا ثم جهّز نسخة MP3 ونزّلها.'};
+ }
+ if(task==='balance-two-tracks'){
+  const overlap=tracks.some((a,i)=>tracks.slice(i+1).some(b=>a.pcm!==b.pcm&&a.gain!==b.gain&&Math.min(a.gain,b.gain)<1&&Math.max(a.offset,b.offset)<Math.min(endTime(a),endTime(b))));
+  return {score:overlap?100:new Set(tracks.map(t=>t.pcm)).size>=2?50:0,feedback:overlap?'يمتزج الصوتان بمستويين مختلفين.':'أضف صوتين مختلفين واضبط المستوى والتداخل الزمني.'};
+ }
  if(['selection-pitch','selection-speed','selection-delete'].includes(task)){
   const mode=task.slice(10);
   const correct=tracks.some(t=>{

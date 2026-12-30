@@ -14,7 +14,7 @@ export function mount(host,previous,onChange){
  function render(){
   previewAudio.hidden=true;previewAudio.pause();previewAudio.removeAttribute('src');previewAudio.load();
   if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
-  list.replaceChildren()
+  clearExport();list.replaceChildren()
   state.tracks.forEach((track,i)=>{
    const row=el('section'),canvas=el('canvas'),title=el('strong',track.name);canvas.width=600;canvas.height=60
    displayWave(canvas,unpack(track.pcm))
@@ -91,6 +91,28 @@ export function mount(host,previous,onChange){
   const filename=name.value.trim().replace(/\.wav$/i,'')+'.wav',anchor=el('a');anchor.href=url;anchor.download=filename;anchor.click()
   state={...state,exported:{name:filename,pcm:pack(mix(state.tracks))}};onChange(state);message('صُدّر المزيج بصيغة WAV.')
  }
+ const downloadArea=el('span');let mp3Url='',worker=null;
+ function clearExport(){
+  worker?.terminate();worker=null;downloadArea.replaceChildren();
+  if(mp3Url)URL.revokeObjectURL(mp3Url);mp3Url='';
+ }
+ function prepareMp3(){
+  if(!state.tracks.length||!name.value.trim())return message('أضف مسارًا واكتب اسم الملف.');
+  clearExport();
+  const filename=name.value.trim().replace(/\.(?:wav|mp3)$/i,'')+'.mp3';
+  try{
+   worker=new Worker(new URL('mp3-worker.mjs',import.meta.url));
+   worker.onerror=()=>{clearExport();message('تعذر ترميز الصوت. أعد المحاولة.');};
+   worker.onmessage=({data})=>{
+    worker.terminate();worker=null;
+    if(!(data instanceof Blob)||!data.size)return message('تعذر إنشاء MP3.');
+    mp3Url=URL.createObjectURL(data);const link=el('a','تنزيل '+filename);link.href=mp3Url;link.download=filename;
+    link.onclick=()=>{state={...state,exported:{format:'mp3',name:filename,bytes:data.size}};onChange(state);};
+    downloadArea.append(link);message('نسخة MP3 جاهزة للتنزيل.');
+   };
+   message('جارٍ ترميز المزيج على الجهاز…');const pcm=mix(state.tracks);worker.postMessage({pcm,rate},[pcm.buffer]);
+  }catch{clearExport();message('تعذر تشغيل مرمّز الصوت.');}
+ }
  const project=el('input');project.type='file';project.accept='.json';project.hidden=true
  project.onchange=async()=>{const f=project.files[0];project.value='';if(!f)return
   try{if(f.size>395000)throw Error('المشروع أكبر من مساحة المعمل.');const tracks=readProject(await f.text());if(!disposed)change(next=>{next.tracks=tracks})}catch{message('تعذر فتح مشروع الصوت.')}
@@ -101,6 +123,6 @@ export function mount(host,previous,onChange){
  }
  root.tabIndex=0;root.onkeydown=e=>{if(e.code==='Space'&&!['INPUT','BUTTON','SELECT','AUDIO'].includes(e.target.tagName)){e.preventDefault();if(audio.paused&&url)audio.play().catch(()=>message('تعذر التشغيل.'));else audio.pause()}}
  toolbar.append(button('فتح مشروع',()=>project.click()),project,button('حفظ المشروع على الجهاز',saveProject),record,button('استيراد صوت',()=>file.click()),file,field('عينة تدريبية',samples),button('إضافة مسار',()=>add(samples.selectedOptions[0].text,sample(Number(samples.value)))),button('تراجع',()=>{if(history.length){state=history.pop();onChange(state);render()}}))
- root.append(el('h2','محرر الصوت متعدد المسارات'),toolbar,list,previewAudio,audio,field('اسم ملف التصدير',name),button('تصدير WAV',exportFile),status);host.replaceChildren(link,root);render()
- return ()=>{disposed=true;previewAudio.pause();if(previewUrl)URL.revokeObjectURL(previewUrl);if(recorder?.state==='recording')recorder.stop();else release();audio.pause();if(url)URL.revokeObjectURL(url)}
+ root.append(el('h2','محرر الصوت متعدد المسارات'),toolbar,list,previewAudio,audio,field('اسم ملف التصدير',name),button('تصدير WAV',exportFile),button('تجهيز MP3',prepareMp3),downloadArea,status);const credits=el('details'),license=el('a','ترخيص LAME'),source=el('a','شفرة المرمّز'),upstream=el('a','مشروع LAME');license.href='/vendor/lamejs/COPYING';source.href='/vendor/lamejs/lame.all.js';upstream.href='https://lame.sourceforge.net/';upstream.rel='noreferrer';credits.append(el('summary','مرمّز MP3'),el('p','يستخدم المعمل LAME عبر lamejs 1.2.1. يعمل الترميز داخل الجهاز.'),license,' · ',source,' · ',upstream);root.append(credits);host.replaceChildren(link,root);render()
+ return ()=>{disposed=true;clearExport();previewAudio.pause();if(previewUrl)URL.revokeObjectURL(previewUrl);if(recorder?.state==='recording')recorder.stop();else release();audio.pause();if(url)URL.revokeObjectURL(url)}
 }
