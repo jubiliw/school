@@ -1183,6 +1183,11 @@
       "program": "gimp",
       "task": "retouch-field",
       "page": 262
+    },
+    {
+      "program": "pencil2d",
+      "task": "drawing-layers",
+      "page": 265
     }
   ]
 }

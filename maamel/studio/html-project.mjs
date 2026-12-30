@@ -27,7 +27,7 @@ export function projectTools(header,getState,update,open){
 }
 export function previewPage(frame,state,start){
  // Construct the display from an inert template. Navigation stays inside the private project.
- const allowed=new Set('style mark small sub sup del ins article section header footer main nav aside h1 h2 h3 h4 h5 h6 p br hr div span strong em b i u ul ol li a img video source form fieldset legend label input textarea button select option table tr td th thead tbody dl dt dd blockquote pre code'.split(' '));
+ const allowed=new Set('style mark small big font sub sup del ins article section header footer main nav aside h1 h2 h3 h4 h5 h6 p br hr div span strong em b i u ul ol li a img video source form fieldset legend label input textarea button select option table tr td th thead tbody dl dt dd blockquote pre code'.split(' '));
  const files={...state.pages,[start]:state.source};
  if(cssName(start)||jsName(start))start=Object.keys(files).find(k=>pageName(k)&&files[k].includes(state.name))||Object.keys(files).find(pageName)||'';
  const openers=[];
@@ -51,6 +51,11 @@ export function previewPage(frame,state,start){
    const node=allowed.has(tag)?doc.createElement(tag):parent;
    if(node!==parent){
     for(const attr of ['class','style','id','dir','lang','title','alt','width','height','placeholder','for','rows','cols','value','required','checked','controls','name','type','multiple','selected'])if(n.hasAttribute(attr))node.setAttribute(attr,n.getAttribute(attr));
+    if(tag==='font')for(const attr of ['face','color','size'])if(n.hasAttribute(attr))node.setAttribute(attr,n.getAttribute(attr));
+    if(tag==='img'&&/^\d{1,2}$/.test(n.getAttribute('border')||''))node.setAttribute('border',n.getAttribute('border'));
+    if(tag==='video'&&n.hasAttribute('muted')){
+     node.defaultMuted=true;node.muted=true;node.playsInline=true;node.autoplay=n.hasAttribute('autoplay');
+    }
     if(tag==='img'||tag==='video'||tag==='source'){const raw=n.getAttribute('src')||'',key=resolveFile(name,raw);const src=Object.hasOwn(state.assets||{},key)?state.assets[key]:raw;if(/^data:(?:image\/(?:png|jpeg|webp)|video\/(?:mp4|webm));base64,/i.test(src))node.setAttribute('src',src);}
     if(tag==='a'&&n.hasAttribute('href')){node.href='#';node.onclick=e=>{e.preventDefault();const [target,fragment]=n.getAttribute('href').replace(/^\.\//,'').split('#');if(!target)doc.getElementById(fragment)?.scrollIntoView();else {const key=resolveFile(name,target);if(pageName(key)&&Object.hasOwn(files,key)){
       if(n.getAttribute('target')?.toLowerCase()==='_blank')openers.push(name);

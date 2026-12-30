@@ -620,6 +620,21 @@
       "program": "notebook",
       "task": "clone-purpose",
       "page": 92
+    },
+    {
+      "program": "html",
+      "task": "font-markup",
+      "page": 207
+    },
+    {
+      "program": "html",
+      "task": "marked-edits",
+      "page": 208
+    },
+    {
+      "program": "html",
+      "task": "image-alt-border",
+      "page": 210
     }
   ]
 }

@@ -1,3 +1,5 @@
+import {downloadWorkbook} from '../studio/workbook-write.mjs';
+import {projectSheets} from './spreadsheet.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {initial,snapshot,schedule,nextYear,priorities,linkTypes} from './model.mjs';
 import {encode,decode} from './file.mjs';
@@ -116,6 +118,10 @@ export function mount(host,input,change){
    doc.head.append(style);const copy=JSON.stringify(snapshot(s));
    const print=button('طباعة أو حفظ PDF',()=>{if(root.isConnected&&JSON.stringify(snapshot(s))===copy){s.printRequested=copy;save();}tab.print();});
    doc.body.append(el('h1',doc.title),el('p',s.requirements),chart.cloneNode(true),print);
+  }));
+  root.append(button('تصدير جدول المشروع XLSX',()=>{
+   try{downloadWorkbook((s.name||'خطة المشروع')+'.xlsx',projectSheets(s,times));s.spreadsheet=JSON.stringify(snapshot(s));save();}
+   catch(e){msg.textContent=e.message;}
   }));
   root.append(chart,button('تصدير المخطط كصورة',()=>{
    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=80+s.rows.length*48;

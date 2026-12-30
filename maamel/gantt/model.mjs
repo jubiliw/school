@@ -2,6 +2,7 @@ import {result,taskId} from '../office-common/model.mjs';
 export const linkTypes=[['FS','نهاية ثم بداية'],['FF','نهايتان'],['SS','بدايتان'],['SF','بداية ثم نهاية']];
 export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'schedule-workbook',page:49,title:'تصدير خطة المشروع إلى جدول بيانات',instructions:'سمّ مشروعك وأضف مهمتين بتواريخ صالحة. أسند مهمة إلى عضو فريق ثم صدّر جدول المشروع بصيغة XLSX. افتح المصنف وراجع تاريخي البداية والنهاية وتوزيع الموارد.'},
  {id:'resource-task-list',page:44,title:'استعراض مهام عضو الفريق',instructions:'أضف وليد إلى فريق مشروع المسرحية، وأسند إليه مهمتين مختلفتين. افتح اسمه في مخطط الموارد واقرأ قائمة المهام ونسبة مشاركته في كل مهمة.'},
  {id:'project-calendar',page:26,title:'تقويم خطة المسرحية',instructions:'سمّ المشروع والمؤسسة وحدد تاريخ البدء. اختر الجمعة والسبت عطلة أسبوعية ثم أضف مهمة وراجع تاريخها واحفظ الخطة.'},
  {id:'production-date',page:30,title:'تاريخ الإنتاج ومدته',instructions:'أنشئ خطة للمسرحية، وأضف مهمة الإنتاج بتاريخ بدء من اختيارك ومدتها يوم واحد. احفظ الخطة.'},
@@ -65,6 +66,7 @@ export function grade(s,task){
  let spans;try{spans=schedule(rows,s)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
+ if(id==='schedule-workbook')return result([...checks,[named.some(r=>r.owner||r.resources?.some(a=>a.name&&a.units>0)),'تعيين مسؤول أو مورد'],[named.length>=2&&s.spreadsheet===JSON.stringify(snapshot(s)),'تصدير النسخة الحالية من الخطة']]);
  if(id==='resource-task-list'){
   const assigned=named.filter(r=>r.name!=='مهمة جديدة'&&(r.owner==='وليد'||r.resources?.some(a=>a.name==='وليد'&&a.units>0)));
   const member=s.members?.some(m=>m.name==='وليد');
