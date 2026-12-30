@@ -7,6 +7,8 @@ export function mountStory(host,initial,changed){
  const panel=el('section'),bar=el('header'),board=el('div'),tools=el('div'),canvas=el('canvas'),status=el('output')
  panel.className='photo-story';canvas.width=640;canvas.height=360;canvas.style.cssText='width:100%;max-width:640px;display:block;background:#182427'
  const cache=new Map(),note=s=>status.textContent=s
+ let dragging=null;
+ function reorder(from,to){if(from===to||from<0||to<0||from>=story.scenes.length||to>=story.scenes.length)return;const scenes=[...story.scenes],original=scenes.splice(from,1)[0],moved={...original,id:original.id||crypto.randomUUID()};scenes.splice(to,0,moved);if(update({...story,scenes,lastMove:{from,to,id:moved.id}})){index=to;draw();}}
  let exportUrl='';const movie=el('video');movie.controls=true;movie.hidden=true;movie.style.maxWidth='100%'
  function image(src){if(!cache.has(src)){const img=new Image();img.src=src;cache.set(src,img.decode().then(()=>img))}return cache.get(src)}
  function update(next){if(dead)return false;if(new Blob([JSON.stringify(next)]).size>475000){note('المساحة ممتلئة. استخدم صورًا أصغر أو صوتًا أقصر.');return false}
@@ -14,7 +16,7 @@ export function mountStory(host,initial,changed){
  function edit(patch){const scenes=story.scenes.map((s,i)=>i===index?{...s,...patch}:s);if(update({...story,scenes}))draw()}
  function draw(){
   const ticket=++view;board.replaceChildren();tools.replaceChildren()
-  story.scenes.forEach((s,i)=>{const b=button((i+1)+' · '+s.name,()=>{index=i;draw()});b.setAttribute('aria-pressed',String(i===index));board.append(b)})
+  story.scenes.forEach((s,i)=>{const b=button((i+1)+' · '+s.name,()=>{index=i;draw()});b.setAttribute('aria-pressed',String(i===index));b.draggable=true;b.ondragstart=e=>{dragging=i;e.dataTransfer.setData('text/plain',String(i));};b.ondragover=e=>{if(dragging!==null)e.preventDefault();};b.ondrop=e=>{if(dragging===null)return;e.preventDefault();const from=dragging;dragging=null;reorder(from,i);};b.ondragend=()=>{dragging=null;};board.append(b)})
   if(story.audio){
    const length=(unpack(story.audio.pcm)?.length||0)/rate,from=el('input'),until=el('input')
    for(const input of [from,until]){input.type='number';input.min=0;input.max=length;input.step='any'}
@@ -28,7 +30,7 @@ export function mountStory(host,initial,changed){
   const scene=story.scenes[index];paintFrame(canvas,null,{},0);if(!scene)return
   image(scene.src).then(img=>{if(!dead&&ticket===view&&!stop)paintFrame(canvas,img,scene,.35)}).catch(()=>note('تعذرت قراءة الصورة.'))
   const title=el('input'),seconds=el('input');title.maxLength=80;title.value=scene.title;title.onchange=()=>edit({title:title.value.trim()});seconds.type='number';seconds.min=1;seconds.max=10;seconds.value=scene.duration;seconds.onchange=()=>{if(seconds.reportValidity()&&Number.isInteger(seconds.valueAsNumber))edit({duration:seconds.valueAsNumber})}
-  function choice(label,key,options){const c=select(label,options,value=>edit({[key]:value}));c.value=scene[key];return field(label,c)}
+  function choice(label,key,options){const c=select(label,options,value=>edit({[key]:value}));c.value=scene[key]??options[0][0];return field(label,c)}
   const meta=el('details');meta.append(el('summary','مصدر الصورة وبيانات الحيوان'))
   for(const [key,label] of [['subject','الحيوان'],['description','وصفه'],['sourceUrl','رابط مصدر الصورة'],['license','ترخيص الاستخدام'],['videoUrl','رابط مقطع الحيوان'],['minutes','مدة الفيديو بالدقائق']]){
    const input=el('input');input.value=scene[key]||'';input.maxLength=key.endsWith('Url')?1000:150;
@@ -36,8 +38,7 @@ export function mountStory(host,initial,changed){
    input.onchange=()=>{const scenes=story.scenes.map((s,i)=>i===index?{...s,[key]:input.value.trim()}:s);if(!update({...story,scenes}))input.value=scene[key]||''};meta.append(field(label,input))
   }
   tools.append(meta)
-  function move(step){const dest=index+step;if(dest<0||dest>=story.scenes.length)return;const scenes=[...story.scenes];[scenes[index],scenes[dest]]=[scenes[dest],scenes[index]];index=dest;update({...story,scenes});draw()}
-  tools.append(field('النص',title),choice('نمط النص','style',[['plain','عادي'],['adventure','المغامرة']]),choice('التأثير','effect',[['none','بدون'],['sparkles','بريق العدسة']]),choice('الحركة','motion',[['none','ثابتة'],['panzoom','تحريك وتكبير']]),field('المدة بالثواني',seconds),button('تقديم',()=>move(-1)),button('تأخير',()=>move(1)),button('إزالة',()=>{const scenes=story.scenes.filter((_,i)=>i!==index);index=Math.max(0,index-1);update({...story,scenes});draw()}))
+  tools.append(field('النص',title),choice('موضع النص','position',[['bottom','أسفل'],['center','وسط'],['top','أعلى']]),choice('نمط النص','style',[['plain','عادي'],['adventure','المغامرة']]),choice('التأثير','effect',[['none','بدون'],['sparkles','بريق العدسة']]),choice('الحركة','motion',[['none','ثابتة'],['panzoom','تحريك وتكبير']]),field('المدة بالثواني',seconds),button('تقديم',()=>reorder(index,index-1)),button('تأخير',()=>reorder(index,index+1)),button('إزالة',()=>{const scenes=story.scenes.filter((_,i)=>i!==index);index=Math.max(0,index-1);update({...story,scenes});draw()}))
  }
  function upload(label,accept,multiple,handler){const f=el('input');f.type='file';f.accept=accept;f.multiple=multiple;f.hidden=true;f.onchange=async()=>{try{for(const file of f.files){if(dead)return;await handler(file)}}catch{note('تعذرت قراءة الملف.')}finally{f.value=''}};bar.append(button(label,()=>f.click()),f)}
  upload('إضافة صور','image/jpeg,image/png,image/webp',true,async file=>{

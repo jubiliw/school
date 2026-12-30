@@ -99,6 +99,6 @@ export function mount(host,previous,onChange,task){
   else cleanup=mountPhotos(work,state,changed)
  }
  for(const [key,label] of [['inspect','فحص ملفات الوسائط'],['photos','مجموعة الصور'],['story','محرر الفيديو'],['comparison','مقارنة الصور'],['viewing','مشاهدة المقطع']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset.mode=key;b.onclick=()=>show(key);modes.append(b)}
- show(task==='inspect-extensions'?'inspect':task==='wildlife-viewing'?'viewing':task==='camel-details'?'comparison':['video-quality','licensed-gallery','forest-resources','forest-media','forest-story','gardens-film'].includes(task)?'story':'photos')
+ show(task==='inspect-extensions'?'inspect':task==='wildlife-viewing'?'viewing':task==='camel-details'?'comparison':['title-position','reorder-motion','video-quality','licensed-gallery','forest-resources','forest-media','forest-story','gardens-film'].includes(task)?'story':'photos')
  return ()=>{disposed=true;epoch++;cleanup?.()}
 }

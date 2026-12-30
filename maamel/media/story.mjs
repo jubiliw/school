@@ -1,6 +1,8 @@
 import {sourceLink} from './story-files.mjs'
 import {unpack,rate} from '../av/model.mjs'
 export const storyTasks=[
+ {id:'title-position',page:145,title:'اختيار موضع عنوان الفيديو',instructions:'أضف صورة واكتب عنوانًا مناسبًا لها. اختر نمط المغامرة وضع العنوان أعلى الصورة. شاهد النتيجة في لوحة المعاينة.'},
+ {id:'reorder-motion',page:142,title:'تغيير ترتيب الصور وإضافة حركة',instructions:'أضف صورتين مختلفتين. انقل الثانية إلى بداية لوحة العمل بالسحب أو بزر تقديم، ثم طبّق عليها حركة التحريك والتكبير.'},
  {id:'video-quality',title:'تصدير فيلم للمشاركة',page:146,instructions:'أضف صورًا إلى لوحة العمل، واكتب اسمًا للفيلم واختر الجودة المتوسطة. صدّر الفيلم ثم شغّل النسخة الناتجة في المشغّل.'},
  {id:'licensed-gallery',title:'مجموعة صور مرخّصة',page:149,instructions:'اجمع صورًا من اختيارك برخصة مشاع إبداعي. أضف كل صورة وسجّل المصدر والترخيص في بياناتها. قارن مجموعتك مع زملائك. يراجع المعلم صحة الترخيص.'},
  {id:'forest-resources',title:'مجلد ملفات حيوانات الغابة',page:150,instructions:'أنشئ مجلد G5.S2.2.2_Forest_Files في محرر الفيديو. أضف صوت الغابة وخمس صور مختلفة. اكتب اسم كل حيوان ووصفه ورابط فيديو تزيد مدته عن خمس دقائق. نزّل المجلد واحفظه في المستندات. يراجع المعلم صلاحية الروابط ومدة المقاطع.'},
@@ -11,6 +13,10 @@ export const storyTasks=[
 export function gradeStory(story,id){
  const scenes=Array.isArray(story?.scenes)?story.scenes:[]
  const picture=s=>typeof s?.src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(s.src)&&s.src.length>100
+ if(id==='title-position'||id==='reorder-motion'){
+  const first=scenes[0],checks=id==='title-position'?[scenes.some(picture),scenes.some(c=>picture(c)&&c.title?.trim()&&c.style==='adventure'&&c.position==='top')]:[new Set(scenes.filter(picture).map(s=>s.src)).size>=2,story?.lastMove?.from===1&&story.lastMove.to===0&&picture(first)&&first.id&&story.lastMove.id===first.id&&first.motion==='panzoom'];
+  return {score:checks.filter(Boolean).length*50,feedback:id==='title-position'?'راجع العنوان ونمطه وموضعه في الصورة.':'راجع ترتيب الصورتين وحركة الصورة المنقولة.'};
+ }
  if(id==='video-quality'){const checks=[scenes.some(picture),!!story?.name?.trim(),story?.quality===480||story?.quality==null&&scenes.some(picture),Number.isSafeInteger(story?.revision)&&story.exportRevision===story.revision];return {score:25*checks.filter(Boolean).length,feedback:checks.every(Boolean)?'صُدّر الفيلم المسمّى بجودة متوسطة.':'أضف صورة، وسمّ الفيلم، واختر الجودة المتوسطة وصدّر النسخة الحالية.'}}
  if(id==='licensed-gallery'||id==='forest-resources'){
   const photos=scenes.filter(picture),different=new Set(photos.map(s=>s.src)).size;
@@ -42,5 +48,5 @@ export function paintFrame(canvas,img,scene,fraction){
   for(let i=0;i<14;i++){const x=((i*71+31)%997)/997*w,y=((i*131+67)%953)/953*h,r=2+5*Math.abs(Math.sin(fraction*9+i))
    g.fillStyle='rgba(255,245,180,.85)';g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.25,y-r*.25);g.lineTo(x+r,y);g.lineTo(x+r*.25,y+r*.25);g.lineTo(x,y+r);g.lineTo(x-r*.25,y+r*.25);g.lineTo(x-r,y);g.lineTo(x-r*.25,y-r*.25);g.closePath();g.fill()}
  }
- if(scene.title){g.textAlign='center';g.font=(scene.style==='adventure'?'bold 40px':'30px')+' sans-serif';g.lineWidth=5;g.strokeStyle='#193039';g.strokeText(scene.title,w/2,h*.82,w*.94);g.fillStyle=scene.style==='adventure'?'#ffdc75':'white';g.fillText(scene.title,w/2,h*.82,w*.94)}
+ if(scene.title){const y=h*({top:.18,center:.52,bottom:.82}[scene.position]??.82);g.textAlign='center';g.font=(scene.style==='adventure'?'bold 40px':'30px')+' sans-serif';g.lineWidth=5;g.strokeStyle='#193039';g.strokeText(scene.title,w/2,y,w*.94);g.fillStyle=scene.style==='adventure'?'#ffdc75':'white';g.fillText(scene.title,w/2,y,w*.94)}
 }

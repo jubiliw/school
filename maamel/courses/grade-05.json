@@ -498,6 +498,16 @@
     },
     {
       "program": "media",
+      "task": "title-position",
+      "page": 145
+    },
+    {
+      "program": "media",
+      "task": "reorder-motion",
+      "page": 142
+    },
+    {
+      "program": "media",
       "task": "video-quality",
       "page": 146
     },
