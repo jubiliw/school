@@ -71,3 +71,20 @@ test('page 329 rings retain lengths and the pen-up relocation',()=>{
  s.blocks[8].value=50;
  assert.ok(grade(s,'two-rings').score<100);
 });
+
+test('the same wall follower finds the open exit in four changing layouts',()=>{
+ const range={op:'distance',name:'r'};
+ const blocks=[range,{op:'whileCompare',value:'r < 3000'},{op:'left',value:90},range,
+  {op:'whileCompare',value:'r < 250'},{op:'right',value:90},range,{op:'end'},
+  {op:'ifCompare',value:'r < 3000'},{op:'drive',value:250},{op:'endif'},range,{op:'end'}];
+ assert.equal(grade({field:'dynamic',blocks},'dynamic-maze-exit').score,100);
+ assert.equal(grade({field:'dynamic',blocks:[range]},'dynamic-maze-exit').score,0);
+});
+
+test('tower patrol responds to both front-eye events through repeated passes',()=>{
+ const routine=[['repeat',85],['ifEye','castle'],['right',90],['endif'],['ifEye','red'],
+  ['back',260],['right',90],['endif'],['drive',50],['end']];
+ assert.equal(grade(program('tower',routine),'tower-eye-patrol').score,100);
+ routine[5]=['back',100];
+ assert.ok(grade(program('tower',routine),'tower-eye-patrol').score<100);
+});

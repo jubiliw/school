@@ -1193,6 +1193,16 @@
       "program": "notebook",
       "task": "store-search-descriptions",
       "page": 275
+    },
+    {
+      "program": "vex",
+      "task": "dynamic-maze-exit",
+      "page": 393
+    },
+    {
+      "program": "vex",
+      "task": "tower-eye-patrol",
+      "page": 407
     }
   ]
 }
