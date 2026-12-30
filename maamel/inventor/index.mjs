@@ -27,6 +27,7 @@ export function mount(host,input,change){
    const chooser=select('الشاشة',p.screens.map(q=>[q.id,q.name]),id=>{current=id;selected='';draw();});chooser.value=current;body.append(field('الشاشة',chooser));
   }
   function fire(widget,choice=''){
+   const target=destination(p,scr.id,widget.id,choice,globals);
    if(widget.type==='picker'&&!pick(p,widget,choice,globals))return;
    const rule=p.rules.find(r=>r.source===widget.id&&r.choice===choice);
    function respond(value){const out=assistantEvent(rule,value);
@@ -41,14 +42,16 @@ export function mount(host,input,change){
      const mic=button('استخدام ميكروفون الجهاز',()=>{stopListening();try{const rec=new Engine();recognition=rec;rec.processLocally=true;rec.lang=/[؀-ۿ]/.test(rule.question)?'ar-SA':'en-US';rec.onresult=e=>respond(e.results[0][0].transcript);rec.onerror=()=>{msg.append(el('p','تعذر التعرف المحلي. اكتب عبارة الاختبار.'));};rec.onend=()=>{recognition=null;};rec.start();}catch{msg.append(el('p','تعذر تشغيل الميكروفون المحلي'));}});msg.append(mic);
     }return;
    }
-   const target=destination(p,scr.id,widget.id,choice);if(!target&&widget.type==='picker'){draw();return;}
+   if(!target&&widget.type==='picker'){draw();return;}
    if(target){
     p.lastTransition={from:scr.id,source:widget.id,choice,to:target.id};
     save();go(target.id);
    }}
   function addWidget(type,parent=''){const w={id:crypto.randomUUID(),type,text:types[type],items:[]};if(!isContainer(w)&&parent)w.parent=parent;scr.components.push(w);selected=w.id;save();draw();}
   function dropZone(n,parent){n.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-maamel-widget'))e.preventDefault();};n.ondrop=e=>{const type=e.dataTransfer.getData('application/x-maamel-widget');if(!Object.hasOwn(types,type))return;e.preventDefault();e.stopPropagation();addWidget(type,parent);};}
-  function phone(edit){const ph=el('div',null,'phone');if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(scr.background))ph.style.backgroundImage='url('+scr.background+')';ph.append(el('strong',scr.title||scr.name));if(edit)dropZone(ph,'');ph.style.justifyContent=scr.alignY||'start';ph.style.alignItems=scr.alignX||'stretch';
+  function phone(edit){const ph=el('div',null,'phone');if(/^data:image\/jpeg;base64,[\w+/=]+$/.test(scr.background))ph.style.backgroundImage='url('+scr.background+')';ph.append(el('strong',scr.title||scr.name));if(scr.components.some(c=>[c.widthUnit,c.heightUnit].includes('percent'))){
+    ph.style.containerType='size';ph.style.height='min(32rem,75vh)';ph.style.overflow='auto';
+   }if(edit)dropZone(ph,'');ph.style.justifyContent=scr.alignY||'start';ph.style.alignItems=scr.alignX||'stretch';
    const containers=new Map();for(const box of scr.components.filter(isContainer)){
     const area=el('div');area.style.cssText='display:flex;gap:.25rem;min-height:2rem;flex-wrap:wrap;max-width:100%;';area.style.flexDirection=box.type==='horizontal'?'row':'column';
     area.style.justifyContent=(box.type==='horizontal'?box.alignX:box.alignY)||'start';area.style.alignItems=(box.type==='horizontal'?box.alignY:box.alignX)||'start';
@@ -65,7 +68,10 @@ export function mount(host,input,change){
     else if(widget.type==='textbox'){const t=el('input');t.value=inputs[widget.id]||'';t.oninput=()=>{inputs[widget.id]=t.value;};n=field(widget.text,t);}
     else if(widget.type==='label')n=el('p',captions.get(widget.id)??widget.text);
     else n=field(widget.text,select(widget.text,[['','اختر'],...pickerItems(p,widget,globals).map(v=>[v,v])],v=>fire(widget,v)));
-    if(edit&&widget===c)n.style.outline='2px solid #067e75';if(['button','image'].includes(widget.type)&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(widget.image||'')){const pic=el('img');pic.src=widget.image;pic.alt=widget.alt||widget.text||'صورة';pic.style.cssText='max-width:100%;object-fit:contain';pic.width=widget.width||120;pic.height=widget.height||100;n.prepend(pic);}
+    if(edit&&widget===c)n.style.outline='2px solid #067e75';if(['button','image'].includes(widget.type)&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(widget.image||'')){const pic=el('img');pic.src=widget.image;pic.alt=widget.alt||widget.text||'صورة';pic.style.cssText='max-width:100%;object-fit:contain';pic.width=widget.width||120;pic.height=widget.height||100;
+     if(widget.widthUnit==='percent')pic.style.width=widget.width+'cqw';
+     if(widget.heightUnit==='percent')pic.style.height=widget.height+'cqh';
+     if(widget.type==='image')n.style.margin='0';n.prepend(pic);}
     if(widget.textAlign)n.style.textAlign=widget.textAlign;if(widget.bold)n.style.fontWeight='bold';if(widget.bg)n.style.backgroundColor=widget.bg;if(widget.ink)n.style.color=widget.ink;(containers.get(widget.parent)||ph).append(n);
    }return ph;
   }
@@ -86,7 +92,21 @@ export function mount(host,input,change){
    for(const w of events){
     if(w.type==='picker'){for(const [key,title,isList] of [['listVariable','قبل الاختيار: عناصر القائمة من',true],['selectionVariable','بعد الاختيار: خزّن العنصر في',false]]){
      const chooser=select(title,[['','بدون ربط'],...vars.filter(v=>Array.isArray(v.value)===isList).map(v=>[v.id,v.name])],id=>{w[key]=id;save();draw();});chooser.value=w[key]||'';body.append(field(w.text+' · '+title,chooser));}}
-    const values=w.type==='button'?['']:pickerItems(p,w);
+    const rootItems=pickerItems(p,w);
+    if(w.type==='picker'&&w.listVariable){
+     for(const choice of rootItems){
+      const items=w.sublists?.find(rule=>rule.choice===choice)?.items||[];
+      rowForSublist(choice,items);
+     }
+     function rowForSublist(choice,items){
+      body.append(field('عند اختيار '+choice+' استبدل القائمة بهذه العناصر (عنصر في كل سطر)',textField(items.join('\n'),value=>{
+       const list=[...new Set(value.split('\n').map(s=>s.trim()).filter(Boolean))];
+       w.sublists=(w.sublists||[]).filter(r=>r.choice!==choice);
+       if(list.length)w.sublists.push({choice,items:list});
+      },true)));
+     }
+    }
+    const values=w.type==='button'?['']:[...new Set([...rootItems,...(w.sublists||[]).filter(r=>rootItems.includes(r.choice)).flatMap(r=>r.items)])];
     for(const choice of values){const row=el('div',null,'rule');row.append(el('span',choice?'عند اختيار '+choice+' من '+w.text:'عند نقر '+w.text));
      const target=select('افتح الشاشة',[['','بدون إجراء'],...p.screens.map(q=>[q.id,q.name])],id=>{p.rules=p.rules.filter(r=>r.source!==w.id||r.choice!==choice);if(id)p.rules.push({source:w.id,choice,target:id});save();});target.value=p.rules.find(r=>r.source===w.id&&r.choice===choice)?.target||'';row.append(field('افتح الشاشة',target));
      if(w.type==='button'){
@@ -123,12 +143,14 @@ export function mount(host,input,change){
    }else{const parent=select('الحاوية',[['','الشاشة'],...scr.components.filter(isContainer).map((q,i)=>[q.id,q.text+' '+(i+1)])],id=>{c.parent=id;save();draw();});parent.value=c.parent||'';props.append(field('الحاوية',parent));
     const bold=el('input');bold.type='checkbox';bold.checked=!!c.bold;bold.onchange=()=>{c.bold=bold.checked;save();draw();};props.append(field('خط غامق',bold));}
    props.append(field('اسم المكون',textField(c.name||'',v=>c.name=v)));
-   if(['button','image'].includes(c.type)){imageField('صورة المكون',c,'image');for(const [key,label] of [['width','عرض الصورة'],['height','ارتفاع الصورة']]){const n=el('input');n.type='number';n.min=1;n.max=640;n.value=c[key]||(key==='width'?120:100);n.onchange=()=>{c[key]=Math.max(1,Math.min(640,Math.round(Number(n.value)||100)));save();draw();};props.append(field(label,n));}}
+   if(['button','image'].includes(c.type)){imageField('صورة المكون',c,'image');for(const [key,label] of [['width','عرض الصورة'],['height','ارتفاع الصورة']]){const n=el('input');n.type='number';n.min=1;const unitKey=key+'Unit',limit=c[unitKey]==='percent'?100:640;
+    const unit=select('وحدة '+label,[['px','بكسل'],['percent','نسبة من الشاشة']],v=>{c[unitKey]=v;c[key]=Math.min(v==='percent'?100:640,Number(n.value)||1);save();draw();});
+    unit.value=c[unitKey]||'px';props.append(field('وحدة '+label,unit));n.max=limit;n.value=c[key]||(key==='width'?120:100);n.onchange=()=>{c[key]=Math.max(1,Math.min(limit,Math.round(Number(n.value)||100)));save();draw();};props.append(field(label,n));}}
    if(['button','label'].includes(c.type)){
     const alignment=select('محاذاة النص',[['start','بداية'],['center','توسيط'],['end','نهاية']],v=>{c.textAlign=v;save();draw();});
     alignment.value=c.textAlign||'start';props.append(field('محاذاة النص',alignment));
     for(const [key,label,def] of [['ink','لون النص','#17342d'],['bg','لون الخلفية','#ffffff']]){const color=el('input');color.type='color';color.value=c[key]||def;color.onchange=()=>{c[key]=color.value;save();draw();};props.append(field(label,color));}}
-   props.append(field('نص المكون',textField(c.text,v=>c.text=v)));if(c.type==='picker')props.append(field('عناصر القائمة، كل عنصر في سطر',textField(c.items.join('\n'),v=>{c.items=[...new Set(v.split('\n').map(x=>x.trim()).filter(Boolean))];p.rules=p.rules.filter(r=>r.source!==c.id||c.items.includes(r.choice));},true)));
+   props.append(field('نص المكون',textField(c.text,v=>c.text=v)));if(c.type==='picker')props.append(field('عناصر القائمة، كل عنصر في سطر',textField(c.items.join('\n'),v=>{c.items=[...new Set(v.split('\n').map(x=>x.trim()).filter(Boolean))];if(!c.listVariable)p.rules=p.rules.filter(r=>r.source!==c.id||c.items.includes(r.choice));},true)));
    props.append(button('حذف المكون',()=>{for(const w of scr.components)if(w.parent===c.id)delete w.parent;scr.components=scr.components.filter(w=>w!==c);p.rules=p.rules.filter(r=>r.source!==c.id);selected='';save();draw();}));}
  }draw();return ()=>{stopListening();globalThis.speechSynthesis?.cancel();};
 }

@@ -1,5 +1,6 @@
 import {named,result} from '../office-common/model.mjs';
 export const activities=[
+ {id:'museum-find',page:69,title:'البحث عن كلمة في مستند الزيارة',instructions:'افتح مستند الزيارة التدريبي. ابحث عن كلمة متحف باستخدام أمر بحث أو Ctrl+F. اختر النتيجة الثانية من قائمة النتائج للانتقال إلى مكانها في النص.'},
  {id:'keyboard-map',page:51,title:'مطابقة مفاتيح لوحة المفاتيح',instructions:'أكمل المفاتيح بالاستعانة بلوحة جهازك، ثم حدّد الأرقام والحروف المطلوبة.'},
  {id:'format-tools',page:72,title:'معنى التنسيق وأدواته',instructions:'أجب عن الأسئلة الثلاثة ثم طابق كل رمز بوظيفته. يراجع معلمك الإجابات المفتوحة.'},
  {id:'illustrated-profile',page:263,title:'مستند وليد المصوّر',instructions:'أنشئ مستندًا يعرّف بوليد ومدينته جدة وحبه لجميع أنواع الأطعمة وفاكهته المفضلة الفراولة. حرّر أربع صور مناسبة في معمل الصور ثم أدرجها بجوار النص واحفظ الملف.'},
@@ -16,6 +17,7 @@ const starters={
  'letter-format':['الرياض','15 صفر 1442هـ','عزيزتي سارة،','السلام عليكم ورحمة الله وبركاته.','شكرًا لك على دعوتك إلى معرض المدرسة. سررت بزيارة ركن العلوم، وأتطلع إلى لقائك في النشاط القادم.','والسلام عليكم،','لمياء']
 };
 export function starter(id){
+ if(id==='museum-find')return {version:1,name:'زيارة الصف',body:{paragraphs:['زيارة الصف','بدأت الزيارة في متحف المدينة.','دوّن الطلاب أسماء المعروضات.','اختتم الطلاب جولتهم في متحف العلوم.'].map(text=>({runs:[{text}]}))},files:[]};
  if(!Object.hasOwn(starters,id))return null;
  const name=id==='letter-format'?'رسالة غير منسقة':'G4.S1.2.3_Climate_Change';
  const body={paragraphs:starters[id].map(text=>({runs:[{text}]}))};
@@ -29,6 +31,10 @@ function phrase(p,needle,key){
 }
 export function assess(state,id){
  const ps=state?.body?.paragraphs||[],raw=ps.map(plain);
+ if(id==='museum-find'){
+  const evidence=state?.body?.museumFind,occurrences=raw.reduce((n,t)=>n+t.split('متحف').length-1,0);
+  return result([[occurrences>=2&&evidence?.count===occurrences,'العثور على مواضع الكلمة'],[occurrences>=2&&evidence?.count===occurrences&&evidence?.selected===2,'الانتقال إلى النتيجة الثانية']]);
+ }
  if(id==='english-direction')return result([[raw.some(t=>t.trim()==='hello'),'كتابة hello'],[ps.some(p=>plain(p).trim()==='hello'&&p.dir==='ltr'),'اتجاه الفقرة من اليسار لليمين']]);
  if(id==='keyboard-lines'){
   const expected=['تفاحة','مدرسة','كوب','قلم','كتاب','مسطرة','منزل'];

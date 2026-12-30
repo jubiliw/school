@@ -2,6 +2,8 @@ import {startGlobals,pickerItems,pick} from './variables.mjs';
 import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'grain-sublist',page:156,title:'تبديل قائمة الأطعمة عند اختيار الحبوب',instructions:'اربط منتقي الطعام بمتغير قائمة وأضف إليه الحبوب وصنفًا آخر. عند اختيار الحبوب استبدل محتوى المتغير بقائمة الشوفان والأرز والخبز. افتح المنتقي مرة أخرى واختر أحد الحبوب.'},
+ {id:'image-percent',page:148,title:'أبعاد صورة الصنف بالنسبة إلى الشاشة',instructions:'في شاشة الصنف أدرج صورة من الجهاز. اجعل عرض الصورة 50 بالمئة من عرض الشاشة وارتفاعها 30 بالمئة من ارتفاعها ثم شغّل الهاتف.'},
  {id:'verify-blocks',page:158,title:'تجربة لبنات التهيئة والتعيين وفتح شاشة',instructions:'هيّئ متغيرًا نصيًا بقيمة أولية. أضف منتقي قائمة واجعل الاختيار يعيّن قيمة مختلفة للمتغير ويفتح شاشة أخرى. شغّل الهاتف واختبر الاختيار ثم افحص القيمة الجديدة.'},
  {id:'assistant-images',page:168,title:'واجهة المساعد وزر الميكروفون',instructions:'أضف صورة إلى ترتيب أفقي بعرض الشاشة ومحاذاة وسطية. أدرج تسمية فارغة وزرًا بصورة ميكروفون من جهازك، واضبط أبعاد صورة الزر وامسح نصه.'},
  {id:'assistant-state',page:171,title:'حفظ الاسم والرسالة أثناء التشغيل',instructions:'هيّئ name وmessage كنصين فارغين. اربط تحية زر الحفظ بمربع الاسم ومتغير name، وحدّد تسمية تعرض دعوة لطرح سؤال. اربط زر السؤال بمتغير message ثم اختبر تغير القيم في الهاتف.'},
@@ -25,9 +27,9 @@ export const tasks=[
 ];
 export const screen=(name)=>({id:crypto.randomUUID(),name,background:'',components:[]});
 export const initial=()=>({name:'',screens:[screen('Screen1')],rules:[]});
-export function destination(project,screenId,componentId,choice=''){
+export function destination(project,screenId,componentId,choice='',globals){
  const c=project.screens.find(q=>q.id===screenId)?.components.find(q=>q.id===componentId);
- if(!c||!(c.type==='button'&&choice===''||c.type==='picker'&&pickerItems(project,c).includes(choice)))return null;
+ if(!c||!(c.type==='button'&&choice===''||c.type==='picker'&&pickerItems(project,c,globals).includes(choice)))return null;
  const rule=project.rules.find(r=>r.source===componentId&&r.choice===choice);
  return project.screens.find(q=>q.id===rule?.target)||null;
 }
@@ -78,6 +80,23 @@ export function grade(p,task){
   const target=screens.find(q=>/نصائح/.test(q.title||q.name))||home,components=target?.components||[];
   const arranged=components.filter(c=>c.type==='vertical');
   return result([[screens.some(q=>/نصائح/.test(q.title||q.name)),'عنوان شاشة النصائح'],[arranged.length,'حاوية عمودية'],[arranged.some(box=>new Set(components.filter(c=>c.parent===box.id&&c.type==='label').map(c=>c.text?.trim()).filter(Boolean)).size>=2),'تسميات مستقلة داخل الحاوية']]);
+ }
+ if(id==='grain-sublist'){
+  const checks=[];
+  for(const q of screens)for(const c of q.components.filter(w=>w.type==='picker')){
+   const globals=startGlobals(p),items=pickerItems(p,c,globals);
+   const clean=t=>String(t).trim().toLowerCase().replace(/[أإآ]/g,'ا').replace(/^ال/,'');
+   const grain=items.find(t=>['حبوب','grains','cereals'].includes(clean(t)));
+   const bound=Array.isArray(globals.get(c.listVariable))&&items.length>=2&&Boolean(grain);
+   if(bound)pick(p,c,grain,globals);
+   const next=pickerItems(p,c,globals).map(clean);
+   checks.push(result([[bound,'قائمة رئيسة مرتبطة بمتغير'],[bound&&[['شوفان','oats'],['ارز','rice'],['خبز','bread']].every(group=>group.some(v=>next.includes(v)))&&!next.includes(clean(grain)),'استبدال عناصر القائمة بأصناف الحبوب']]));
+  }
+  return checks.sort((a,b)=>b.score-a.score)[0]||result([[false,'إضافة منتقي الطعام']]);
+ }
+ if(id==='image-percent'){
+  const images=screens.slice(1).flatMap(s=>s.components).filter(c=>c.type==='image'&&/^data:image\/jpeg;base64,[a-z0-9+/]+=*$/i.test(c.image||''));
+  return result([[images.length,'إدراج الصورة في شاشة الصنف'],[images.some(c=>c.widthUnit==='percent'&&c.width===50&&c.heightUnit==='percent'&&c.height===30),'تعيين البعدين النسبيين على الصورة نفسها']]);
  }
  if(id==='food-image'){
   const target=screens.slice(1).flatMap(q=>q.components).filter(c=>c.type==='image');

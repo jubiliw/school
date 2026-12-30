@@ -1105,6 +1105,11 @@
       "program": "review",
       "task": "photo-edit-actions",
       "page": 261
+    },
+    {
+      "program": "word",
+      "task": "museum-find",
+      "page": 69
     }
   ]
 }

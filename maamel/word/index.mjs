@@ -272,6 +272,11 @@ export function mount(host,input,onChange,task,drive){
   function update(){
    if(replacing)return;
    clearMarks();results.replaceChildren();const ranges=matches=[],q=input.value.trim();
+   function record(selected){
+    if(taskId(task)==='museum-find'&&q==='متحف'&&ranges.length>=2){
+     state.body.museumFind={count:ranges.length,selected};ui.touch();
+    }
+   }
    if(q)for(const p of doc.querySelectorAll('p,li,div')){
     if(p.querySelector('p,li,div'))continue;
     const walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),parts=[];let n,full='';
@@ -281,12 +286,12 @@ export function mount(host,input,onChange,task,drive){
      const end=index+q.length,lo=parts.find(x=>x.start+x.n.length>index),hi=parts.find(x=>x.start+x.n.length>=end);
      if(!lo||!hi)break;
      const range=document.createRange();range.setStart(lo.n,index-lo.start);range.setEnd(hi.n,end-hi.start);ranges.push(range);
-     results.append(button(full.slice(Math.max(0,index-18),end+18),()=>{savedRange=range.cloneRange();restore();p.scrollIntoView({block:'nearest'});}));
+     const ordinal=ranges.length;results.append(button(full.slice(Math.max(0,index-18),end+18),()=>{savedRange=range.cloneRange();restore();p.scrollIntoView({block:'nearest'});record(ordinal);}));
      from=end;
     }
    }
    if(globalThis.CSS?.highlights&&globalThis.Highlight){CSS.highlights.set('maamel-matches',new Highlight(...ranges));clearMarks=()=>CSS.highlights.delete('maamel-matches');}
-   count.textContent=q?'عدد النتائج: '+ranges.length:'';
+   record(0);count.textContent=q?'عدد النتائج: '+ranges.length:'';
   }
   function replace(all){
    if(!matches.length)return;

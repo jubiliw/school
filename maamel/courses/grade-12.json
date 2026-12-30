@@ -458,6 +458,16 @@
       "program": "notebook",
       "task": "security-software-coordination",
       "page": 107
+    },
+    {
+      "program": "inventor",
+      "task": "grain-sublist",
+      "page": 156
+    },
+    {
+      "program": "inventor",
+      "task": "image-percent",
+      "page": 148
     }
   ]
 }
