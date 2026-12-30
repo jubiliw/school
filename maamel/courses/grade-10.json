@@ -531,6 +531,16 @@
     },
     {
       "program": "scribus",
+      "task": "survey-guides-line",
+      "page": 320
+    },
+    {
+      "program": "scribus",
+      "task": "survey-answer-column",
+      "page": 321
+    },
+    {
+      "program": "scribus",
       "task": "survey-rating",
       "page": 322
     },

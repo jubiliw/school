@@ -1,4 +1,6 @@
 export const tasks=[
+ {id:'survey-answer-column',page:321,title:'إدراج عمود إجابات الاستطلاع',instructions:'اكتب سؤالين في عمود واحد. أدرج عمودًا فارغًا في بداية الجدول للإجابات وتحقق من انتقال السؤالين إلى العمود الثاني. وسّط نص السؤالين رأسيًا واضبط مسافة النص اليمنى في الخليتين على 2 مم.'},
+ {id:'survey-guides-line',page:320,title:'أدلة الاستطلاع والخط المنقط',instructions:'اسحب دليلًا رأسيًا وآخر أفقيًا من المسطرة أو عيّن موضعيهما. ارسم خطًا في صفحة الاستطلاع واضبط نوعه إلى منقط ولونه أخضر وسماكته 0.300 بوصة. افتح المعاينة لمشاهدة الخط واختفاء الأدلة.'},
  {id:'survey-rating',page:322,title:'تحويل دوائر التقييم إلى إطارات نص',instructions:'أدرج دائرة بجانب سؤال التقييم وكرّرها. حوّل ثلاث دوائر إلى إطارات نص واكتب فيها الأرقام 1 و2 و3 مع إبقاء شكل الدائرة.'},
  {id:'survey-columns',page:324,title:'خيارات الاستطلاع في خمسة أعمدة',instructions:'أضف إطار نص بخمسة أعمدة ومسافة علوية 2 مم. اكتب خيارًا مختلفًا في كل عمود وأضف إطارًا مستقلًا لشكر المشارك. افتح معاينة الصفحة.'},
  {id:'invoice-caption',page:307,title:'تلوين جزء من عنوان الفاتورة',instructions:'أدرج إطار نص، واكتب فيه عنوانًا للفاتورة يتضمن اسم المتجر. حدّد اسم المتجر وحده وطبّق عليه لونًا مختلفًا.'},
@@ -22,6 +24,21 @@ export function grade(s,id){
  const pages=Array.isArray(s?.pages)?s.pages:[],frames=pages.flatMap(p=>p?.frames||[]),texts=frames.map(f=>String(f.text||'').trim()).filter(Boolean),words=texts.join(' ');
  const tables=frames.filter(f=>f.kind==='table'&&f.cells?.some(row=>row.some(v=>String(v).trim())));
  let checks;
+ if(id==='survey-answer-column'){
+  const scores=tables.map(f=>{
+   const rows=f.cells.filter(row=>row.length>=2&&row[0]===''&&row[1]?.trim());
+   const styled=f.cells.filter((row,i)=>rows.includes(row)&&f.cellStyles?.[i+',1']?.align==='middle'&&f.cellStyles[i+',1'].rightInset===2);
+   return [new Set(rows.map(row=>row[1].trim())).size>=2,styled.length>=2].filter(Boolean).length;
+  });checks=[Math.max(0,...scores)>0,Math.max(0,...scores)===2];
+ }
+ if(id==='survey-guides-line'){
+  const p=pages[s?.previewPage];
+  checks=[['x','y'].every(axis=>p?.guides?.some(g=>g.axis===axis)),p?.frames?.some(f=>{
+   if(f.kind!=='line'||!f.dotted||f.inches!==.3)return false;
+   const rgb=/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(f.color);
+   return rgb&&parseInt(rgb[2],16)>Math.max(parseInt(rgb[1],16),parseInt(rgb[3],16));
+  })];
+ }
  if(id==='survey-rating')checks=['1','2','3'].map((digit,i)=>frames.some(f=>f.shape==='ellipse'&&f.kind==='text'&&f.w===f.h&&[digit,'١٢٣'[i]].includes(f.text?.trim())));
  if(id==='survey-columns'){
   const p=pages[s?.previewPage],columns=frames.filter(f=>f.kind==='text'&&f.columns===5);

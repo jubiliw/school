@@ -1,3 +1,4 @@
+import {chartImage} from './chart-image.mjs';
 import {downloadWorkbook} from '../studio/workbook-write.mjs';
 import {projectSheets} from './spreadsheet.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
@@ -124,9 +125,7 @@ export function mount(host,input,change){
    catch(e){msg.textContent=e.message;}
   }));
   root.append(chart,button('تصدير المخطط كصورة',()=>{
-   const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=80+s.rows.length*48;
-   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.font='18px sans-serif';ctx.direction='rtl';ctx.textAlign='right';ctx.fillStyle='#183536';ctx.fillText(s.name,1180,32);
-   s.rows.forEach((r,i)=>{const t=times.get(r.id),y=70+i*48;ctx.fillStyle='#203436';ctx.fillText(r.name,1180,y,350);ctx.fillStyle='#17786f';ctx.fillRect(810-780*(t.end-min)/(max-min),y-12,Math.max(4,780*(t.end-t.start)/(max-min)),14);});
+   const canvas=chartImage(s,times);
    const exported=JSON.stringify(snapshot(s));canvas.toBlob(blob=>{if(!blob)return;const a=el('a');a.href=URL.createObjectURL(blob);a.download=(s.name||'مخطط')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);s.image=exported;save();},'image/png');
   }));
  }draw();
