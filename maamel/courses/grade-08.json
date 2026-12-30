@@ -1111,6 +1111,16 @@
       "program": "review",
       "task": "canva-editing-basics",
       "page": 103
+    },
+    {
+      "program": "review",
+      "task": "chart-data-review",
+      "page": 331
+    },
+    {
+      "program": "notebook",
+      "task": "chart-design-notes",
+      "page": 318
     }
   ]
 }
