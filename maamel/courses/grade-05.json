@@ -1260,6 +1260,21 @@
       "program": "review",
       "task": "algorithm-concepts",
       "page": 167
+    },
+    {
+      "program": "audacity",
+      "task": "selection-pitch",
+      "page": 118
+    },
+    {
+      "program": "audacity",
+      "task": "selection-speed",
+      "page": 120
+    },
+    {
+      "program": "audacity",
+      "task": "selection-delete",
+      "page": 117
     }
   ]
 }

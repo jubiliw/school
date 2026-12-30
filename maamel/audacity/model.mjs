@@ -1,5 +1,7 @@
 import {rate,pack,unpack} from '../av/model.mjs'
 export const tasks=[
+ ...[['pitch',118,'تغيير نغمة جزء من الصوت'],['speed',120,'تغيير سرعة جزء من الصوت'],['delete',117,'حذف جزء من الصوت']].map(([effect,page,title])=>({id:'selection-'+effect,page,title,instructions:'أضف عينة تدريبية، وحدد جزءًا داخليًا من شكلها الموجي بإدخال زمن البداية والنهاية. اختر «'+title+'» وعاين الصوت ثم طبّق التعديل.'})),
+
  {id:'school-podcast',page:131,title:'البودكاست المدرسي',instructions:'سجّل فقرة قصيرة للإذاعة المدرسية أو استورد تسجيلك. استمع إليها واضبط مستواها وصدّر نسخة WAV باسم تختاره. ناقش وضوح الصوت مع زميلك.'},{id:'forest',title:'إنشاء مشهد صوتي للغابة',page:131,instructions:'استورد مقاطع صوتية من جهازك أو استخدم العينات التدريبية. غيّر نغمة مقطع وسرعته، وأضف خمسة أصوات مختلفة في مسارات مستقلة. قصّ نهايات المسارات لتنتهي معًا. استمع للمزيج وصدّره باسم G5.S2.2.1_Sample2.wav.'}]
 export function initial(){return {tracks:[],exported:null}}
 export function sample(kind){
@@ -30,6 +32,22 @@ function transpose(pcm,semitones){
  }
  return out
 }
+export function editSelection(track,start,end,mode,value){
+ const pcm=unpack(track.pcm),first=Math.round(start*rate),last=Math.round(end*rate);
+ if(!pcm||!Number.isFinite(first)||!Number.isFinite(last)||first<0||last>pcm.length||last<=first)throw Error('حدد فترة داخل المقطع قبل تطبيق التعديل.');
+ const part=pcm.slice(first,last);
+ let edited;
+ if(mode==='delete')edited=new Uint8Array();
+ else if(mode==='pitch'&&Number.isInteger(value)&&value!==0&&Math.abs(value)<=12)edited=transpose(part,value);
+ else if(mode==='speed'&&Number.isFinite(value)&&value>=.5&&value<=2&&value!==1){
+  edited=Uint8Array.from({length:Math.max(1,Math.round(part.length/value))},(_,i)=>part[Math.min(part.length-1,Math.floor(i*value))]);
+ }else throw Error('اختر قيمة تغير النغمة أو السرعة ضمن النطاق.');
+ const length=pcm.length-part.length+edited.length;
+ if(!length||length>rate*15)throw Error('يجب أن يكون طول المقطع بعد التعديل أكبر من صفر وحتى 15 ثانية.');
+ const output=new Uint8Array(length);
+ output.set(pcm.subarray(0,first));output.set(edited,first);output.set(pcm.subarray(last),first+edited.length);
+ return {...track,pcm:pack(output),selectionEdit:{mode,first,last,value}};
+}
 export function readProject(text){
  if(text.length>395000)throw Error('حجم المشروع يتجاوز مساحة المعمل.')
  const data=JSON.parse(text)
@@ -38,7 +56,7 @@ export function readProject(text){
   if(!t||typeof t.name!=='string'||t.name.length>80||!unpack(t.pcm)?.length||
    !Number.isFinite(t.speed)||t.speed<.5||t.speed>2||!Number.isFinite(t.offset)||t.offset<0||t.offset>10||
    !Number.isFinite(t.gain)||t.gain<0||t.gain>2||!Number.isInteger(t.pitch??0)||Math.abs(t.pitch??0)>12)throw Error('بيانات المسار غير صالحة.')
-  return {name:t.name,pcm:t.pcm,source:['microphone','import'].includes(t.source)?t.source:'sample',gain:t.gain,speed:t.speed,offset:t.offset,pitch:t.pitch??0,trimmed:t.trimmed===true}
+  return {name:t.name,pcm:t.pcm,source:['microphone','import'].includes(t.source)?t.source:'sample',gain:t.gain,speed:t.speed,offset:t.offset,pitch:t.pitch??0,trimmed:t.trimmed===true,...(t.selectionEdit&&['speed','pitch','delete'].includes(t.selectionEdit.mode)?{selectionEdit:{mode:t.selectionEdit.mode,first:Number(t.selectionEdit.first),last:Number(t.selectionEdit.last),value:Number(t.selectionEdit.value)}}:{})}
  })
 }
 export function mix(tracks){
@@ -54,6 +72,17 @@ export function mix(tracks){
 }
 export function grade(state,task='forest'){
  const tracks=(state?.tracks??[]).filter(t=>Number.isFinite(t.speed)&&t.speed>=.5&&t.speed<=2&&t.gain>0&&t.gain<=2&&t.offset>=0&&t.offset<=10&&unpack(t.pcm)?.some(v=>Math.abs(v-128)>3))
+ if(['selection-pitch','selection-speed','selection-delete'].includes(task)){
+  const mode=task.slice(10);
+  const correct=tracks.some(t=>{
+   const e=t.selectionEdit;
+   if(!e||e.mode!==mode||e.first<=0||e.last>=rate*2)return false;
+   return Array.from({length:6},(_,i)=>i).some(i=>{
+    try{return editSelection({pcm:pack(sample(i))},e.first/rate,e.last/rate,mode,e.value).pcm===t.pcm}catch{return false}
+   });
+  });
+  return {score:correct?100:0,feedback:correct?'تغير الجزء المحدد وبقي طرفا العينة كما هما.':'اختر عينة تدريبية وطبّق التعديل داخلها مع إبقاء الصوت قبل التحديد وبعده.'};
+ }
  if(task==='school-podcast'){
   const voice=tracks.some(t=>['microphone','import'].includes(t.source))
   const exported=voice&&!!state.exported?.name?.trim()&&state.exported.pcm===pack(mix(tracks))
