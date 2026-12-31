@@ -64,7 +64,12 @@ export function mount(host,state,onChange,task){
  }
  function go(u){
   const now=Date.now(),privacy=s.privacy||{},records=privacy.records??privacyRecords(now);
-  change({...navigate(s,u),privacy:{...privacy,records:[...records,{kind:'history',site:u,time:now}].slice(-128)}});draw();
+  let next=navigate(s,u);
+  if(task==='keyword-counts'){
+   const index=trafficQueries.findIndex(query=>u===HOME+'?q='+encodeURIComponent(query));
+   if(index>=0)next.trafficResults={...s.trafficResults,[index]:search(trafficQueries[index]).map(page=>page.url)};
+  }
+  change({...next,privacy:{...privacy,records:[...records,{kind:'history',site:u,time:now}].slice(-128)}});draw();
  }
  function visit(value){const v=value.trim();if(!v)return;
  const alias=v.toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/^www\./,'').replace(/\/$/,'');
@@ -139,7 +144,13 @@ export function mount(host,state,onChange,task){
   const body=table.createTBody();trafficQueries.forEach((q,i)=>{const row=body.insertRow();row.insertCell().textContent=q;
    for(const [key,title] of [['predicted','توقعي'],['observed','عدد النتائج']]){const input=document.createElement('input');input.inputMode='numeric';input.maxLength=9;input.size=6;input.value=s.traffic?.[i]?.[key]??'';input.setAttribute('aria-label',title+' · '+q);
     input.oninput=()=>change({...s,traffic:{...s.traffic,[i]:{...s.traffic?.[i],[key]:input.value}}});row.insertCell().append(input);}
-  });article.after(table);
+  });
+  const discussion=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent='مناقشة نتائج البحث';discussion.append(legend);
+  for(const [key,prompt] of [['comparison','ماذا تغير في النتائج عند إضافة كلمات إلى العبارة؟'],['source','من أي موقع ستبدأ بحثك، ولماذا تراه موثوقًا؟']]){
+   const label=document.createElement('label'),answer=document.createElement('textarea');answer.maxLength=800;answer.value=s.trafficDiscussion?.[key]||'';
+   label.append(prompt,answer);discussion.append(label);answer.oninput=()=>change({...s,trafficDiscussion:{...s.trafficDiscussion,[key]:answer.value}});
+  }
+  article.after(table,discussion);
  }
  if(['search-math','search-translation','internet-terms'].includes(task)){
   const questions=task==='search-math'?exercises:(task==='internet-terms'?internetTerms:vocabulary).map(pair=>pair[0]);
@@ -154,8 +165,8 @@ export function mount(host,state,onChange,task){
   article.after(panel);
  }
  $('form').onsubmit=e=>{e.preventDefault();visit(address.value);};$('[data-back]').onclick=()=>{change({...s,cursor:s.cursor-1});draw();};$('[data-next]').onclick=()=>{change({...s,cursor:s.cursor+1});draw();};$('[data-home]').onclick=()=>{const home=s.homePage||HOME;change({...navigate(s,home),homeVisit:home});draw();};
- for(const [key,sel]of [['filename','[data-file]'],['source','[data-source]'],['note','textarea']]){const el=$(sel);el.value=s[key];el.oninput=()=>change({...s,[key]:el.value});}
- $('[data-paste]').onclick=()=>{if(!clip)return status('انسخ مقتطفًا من الصفحة أولًا.');const a=$('details textarea');a.setRangeText(clip,a.selectionStart,a.selectionEnd,'end');change({...s,note:a.value});status('أُلصق النص.');};
+ for(const [key,sel]of [['filename','[data-file]'],['source','[data-source]'],['note','[data-note]']]){const el=$(sel);el.value=s[key];el.oninput=()=>change({...s,[key]:el.value});}
+ $('[data-paste]').onclick=()=>{if(!clip)return status('انسخ مقتطفًا من الصفحة أولًا.');const a=$('[data-note]');a.setRangeText(clip,a.selectionStart,a.selectionEnd,'end');change({...s,note:a.value});status('أُلصق النص.');};
  const imagePreview=document.createElement('div');$('footer').before(imagePreview);
  function showDocumentPicture(){imagePreview.replaceChildren();const image=savedPicture(s.documentPicture);if(!image)return;
   const img=document.createElement('img');img.src=image.url;img.alt=image.title;img.width=160;imagePreview.append(img);

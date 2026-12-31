@@ -888,6 +888,11 @@
     },
     {
       "program": "sheets",
+      "task": "clear-marks-column",
+      "page": 296
+    },
+    {
+      "program": "sheets",
       "task": "marks-delete",
       "page": 296
     },

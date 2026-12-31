@@ -140,6 +140,7 @@ export const tasks=[
  {id:'sports-layout',title:'تنظيم استبانة الرياضات',page:302,instructions:'استورد ورقة G5.S3.1.1_Sports.xlsx. عدّل B2 إلى 10 ووسّط A1:C6. أدرج صف عنوان وادمج A1:C1 واكتب الرياضات المفضلة. اضبط عرض الأعمدة أو ارتفاع الصفوف واحفظ.'},
  {id:'sports-totals',title:'تحليل أصوات الفصلين',page:314,instructions:'افتح جدول الرياضات المنظم من التدريب السابق أو استورد مصنف الرياضات المنظم. في D1 اكتب مجموع أصوات الطلبة، واجمع أصوات الفصلين لكل رياضة في D3:D7. احسب مجموع كل فصل في B8 وC8 واكتب الرياضة الأكثر أصواتًا في E8.'},
  {id:'marks-insert',title:'إدراج عمود المتوسط وصف المهارات الرقمية',page:293,instructions:'أدرج عمودًا قبل F واكتب متوسط الدرجات في F2. أدرج صفًا قبل الصف 9 واكتب المهارات الرقمية ودرجاتها بالترتيب 100، 99، 98، 100. احتفظ بالمواد السابقة.'},
+ {id:'clear-marks-column',title:'مسح محتوى العمود مع إبقاء تنسيقه',page:296,instructions:'في جدول التدريب حدد العمود C بالضغط على عنوانه. اضغط Delete أو مسح محتويات التحديد. تحقق أن لون خلية العنوان باقٍ وأن درجات العمود D في أماكنها.'},
  {id:'marks-delete',title:'حذف صف من جدول الدرجات',page:296,instructions:'احذف صف التربية الفنية رقم 10 كاملًا واحتفظ بصف المهارات الرقمية ودرجات المواد الأخرى.'},
  {id:'marks-merge',title:'توسيط عنوان الدرجات',page:291,instructions:'حدّد A1:F1 ثم اختر دمج وتوسيط ليظهر عنوان درجات سعد في وسط الجدول.'},
  {id:'marks-format',title:'تنسيق خلايا جدول الدرجات',page:298,instructions:'ارفع ارتفاع الصفوف ٣–٩، وفعّل التفاف النص في E2. وسّط الدرجات في B3:E9. اكتب Max في A11 وMin في A12 واضبط زاوية النص للخليتين على ٤٥ درجة.'},
@@ -358,7 +359,8 @@ export function initial(task){
  if(table)table.forEach((row,i)=>row.forEach((v,j)=>{cells['ABCDE'[j]+(i+1)]={raw:String(v)};}));
  if(id==='power-percent'){cells.A1={raw:'الحساب من خلال قوى'};cells.A4={raw:'الحساب بالنسبة المئوية'};}
  if(id==='order-operations'){cells.A1={raw:'العملية الحسابية دون أقواس'};cells.A3={raw:'العملية الحسابية بأقواس'};}
- if(['marks-width','marks-format','marks-sum','marks-merge','marks-summary'].includes(id)){marks.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEF'[j]+(i+1)]={raw:String(v)}));}
+ if(['clear-marks-column','marks-width','marks-format','marks-sum','marks-merge','marks-summary'].includes(id)){marks.forEach((row,i)=>row.forEach((v,j)=>cells['ABCDEF'[j]+(i+1)]={raw:String(v)}));}
+ if(id==='clear-marks-column')cells.C2.fill='#d6edf5';
  if(id==='marks-insert'||id==='marks-delete'){
   const rows=marks.map(row=>[...row]);
   rows[8]=['التربية الفنية',98,99,99,100];
@@ -1143,6 +1145,10 @@ export function grade(state,task){
    }
   }
   checks.push([Boolean(cells.B8?.raw?.trim()),'تدوين المصدر بجوار عنوانه'],[Boolean(cells.B9?.raw?.trim()),'تدوين الاستنتاج بجوار عنوانه']);
+ }else if(id==='clear-marks-column'){
+  const cleared=marks.every((_,i)=>!cells['C'+(i+1)]?.raw);
+  const neighbours=marks.every((row,i)=>row.every((v,j)=>j===2||cells['ABCDEF'[j]+(i+1)]?.raw===String(v)));
+  checks.push([cleared,'مسح محتويات C'],[cleared&&cells.C2?.fill==='#d6edf5','بقاء تعبئة العنوان'],[cleared&&neighbours,'بقاء الأعمدة المجاورة في مواضعها']);
  }else if(id==='marks-table'){
   marks.forEach((row,i)=>row.forEach((v,j)=>{const a='ABCDEF'[j]+(i+1);checks.push([String(evaluate(cells,a)).trim()===String(v),a]);}));
   checks.push([[...'ABCDEF'].every(c=>cells[c+'2']?.fill&&cells[c+'2'].fill!=='#ffffff'),'تعبئة صف الرؤوس'],[Array.from({length:7},(_,i)=>cells['F'+(i+3)]?.raw??'').every(v=>v===''),'ترك عمود المجموع فارغًا']);

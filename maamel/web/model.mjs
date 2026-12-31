@@ -70,7 +70,7 @@ export const tasks=[
  {id:'park-search',title:'البحث عن مشروع حديقة الملك سلمان',page:246,instructions:'ابحث عن مشروع حديقة الملك سلمان. افتح بطاقة المشروع ثم أدرج عنوانها في حقل المصدر.'},
  {id:'ien-favorite',title:'حفظ بوابة عين في المفضلة',page:249,instructions:'اكتب www.ien.edu.sa في شريط العنوان. أضف الصفحة إلى المفضلة واختر اسمًا يسهل تذكّره.'},
  {id:'translator-phrase',title:'ترجمة عبارة',page:250,instructions:'افتح المترجم التدريبي. اختر العربية أو الكشف التلقائي لغةً للمصدر والإنجليزية للترجمة، ثم اكتب «المخدرات طريق إلى الموت».'},
- {id:'keyword-counts',title:'تضييق البحث بالكلمات الأساسية',page:98,instructions:'سجّل توقعك لعدد النتائج لكل عبارة، ثم ابحث عنها في مكتبة التدريب المحلية وسجّل العدد الظاهر. ناقش أثر الكلمات الإضافية.'},
+ {id:'keyword-counts',title:'تضييق البحث بالكلمات الأساسية',page:98,instructions:'سجّل توقعك لعدد النتائج لكل عبارة، ثم ابحث عنها في مكتبة التدريب المحلية وسجّل العدد الظاهر. اكتب كيف تغيّرت النتائج واختر مصدرًا تراه موثوقًا وعلّل اختيارك.'},
  {id:'neom-visit',title:'استكشاف موقع نيوم',page:93,instructions:'انتقل إلى https://www.neom.com/ar-sa في المتصفح التدريبي. سجّل عنوان الصفحة ووصفًا لها ورأيك مع السبب، ثم احفظ مستندك.'},
  {id:'shop-sort',page:107,title:'فرز المنتجات واختيار العرض',instructions:'افتح المتجر التدريبي ورتّب المنتجات من الأقل سعرًا، ثم أضف كوبًا واحدًا بالسعر المخفّض وراجع السلة.'},
  {id:'shop-address',page:120,title:'تحديث عنوان الشحن',instructions:'افتح سلة المتجر واختر عنوان شحن تدريبيًا. حدّث العنوان وتحقق من ظهوره كعنوان محفوظ.'},
@@ -148,8 +148,11 @@ export function grade(s,id){
  }
  if(id==='keyword-counts'){
   const number=v=>String(v??'').trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
-  const marks=trafficQueries.flatMap((q,i)=>{const row=s.traffic?.[i]||{},observed=number(row.observed);return [/^\d+$/.test(number(row.predicted)),/^\d+$/.test(observed)&&Number(observed)===search(q).length];});
-  return {score:Math.round(100*marks.filter(Boolean).length/marks.length),feedback:'يُقارن العدد المسجّل بنتائج العبارة في مكتبة التدريب. يُقبل أي توقع عددي.'};
+  const marks=trafficQueries.flatMap((q,i)=>{const row=s.traffic?.[i]||{},observed=number(row.observed);const urls=s.trafficResults?.[i],expected=search(q).map(p=>p.url);
+    const searched=Array.isArray(urls)?JSON.stringify(urls)===JSON.stringify(expected):s.history?.includes(HOME+'?q='+encodeURIComponent(q));
+    return [/^\d+$/.test(number(row.predicted)),searched&&/^\d+$/.test(observed)&&Number(observed)===expected.length];});
+  for(const key of ['comparison','source'])marks.push(typeof s.trafficDiscussion?.[key]==='string'&&!!s.trafficDiscussion[key].trim());
+  return {score:Math.round(100*marks.filter(Boolean).length/marks.length),feedback:'يراجع المعلم التفسير وسبب اختيار المصدر. يُقارن العدد المسجّل بنتائج العبارة في مكتبة التدريب. يُقبل أي توقع عددي.'};
  }
  if(id==='neom-visit'){
   const saved=s.saved||{},url=pages.find(p=>p.title==='نيوم').url;
