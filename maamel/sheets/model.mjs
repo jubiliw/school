@@ -117,6 +117,7 @@ export const tasks=[
  {id:'filter-section',title:'عرض سجلات فصل واحد',page:121,instructions:'من سهم حقل رقم الفصل، اعرض سجلات الفصل ٢ فقط. اترك بقية السجلات محفوظة في الجدول.'},
  {id:'shape-areas',title:'قياس الأشكال وحساب المساحة',page:76,instructions:'استخدم المسطرة من لوحة الأشكال لقياس القاعدة والارتفاع بالسنتيمتر، وأدخل القياسات في B2:C4. احسب المساحات في D2:D4 باستعمال مراجع الخلايا.'},
  {id:'research-chart',title:'مشروع جمع البيانات وعرضها',page:91,instructions:'اختر موضوع الأطعمة أو التلوث أو الأجهزة. اجمع بيانات من مصدرين وسجّلهما في B12 وB13. نظّم جدولك من A1، واستخدم صيغة ومخططين مختلفين لعرض النتائج أمام زملائك.'},
+ {id:'paper-preview',title:'تغيير حجم ورق الطباعة ومعاينته',page:89,instructions:'افتح إعداد الصفحة لجدول التسوق واختر حجم الورق A5. افتح معاينة طباعة ورقة العمل قبل إرسالها إلى الطابعة.'},
  {id:'landscape-selection',title:'طباعة خلايا مختارة بالاتجاه الأفقي',page:88,instructions:'في جدول التسوق اضبط اتجاه الصفحة على أفقي. حدّد الخلايا A2:C5 ثم افتح الطباعة واختر الخلايا المحددة. افتح المعاينة وتحقق من أول وآخر صف قبل الرجوع إلى الورقة.'},
  {id:'print-margins',title:'إعداد صفحة الطباعة',page:87,instructions:'افتح إعداد الصفحة. اضبط الهوامش الأربعة على ٢ سم ووسّط الجدول أفقيًا وعموديًا. جرّب معاينة طباعة نطاق تحدده من الورقة.'},
  {id:'animal-habitats',title:'قاعدة بيانات الحيوانات وبيئاتها',page:127,instructions:'أنشئ جدولًا بأسماء ثلاثة حيوانات أو أكثر في A وبيئاتها في B مع عناوين للحقول. رتّبه حسب البيئة. صفِّ عمود الاسم لإيجاد حيوان واحد، أزل التصفية، وكرّر مع حيوان آخر ثم اعرض السجلات كلها.'},
@@ -355,7 +356,7 @@ export function initial(task){
   [['الأشكال','القاعدة (سم)','الارتفاع (سم)','المساحة'],['مثلث'],['متوازي أضلاع'],['مستطيل']].forEach((r,i)=>r.forEach((v,j)=>cells['ABCD'[j]+(i+1)]={raw:v}));
  }
  if(id==='research-chart'){cells.A12={raw:'المصدر الأول'};cells.A13={raw:'المصدر الثاني'};}
- const table=['grocery-discount','print-margins','landscape-selection'].includes(id)?groceries:id==='preorder-tax'?preorder:null;
+ const table=['grocery-discount','print-margins','landscape-selection','paper-preview'].includes(id)?groceries:id==='preorder-tax'?preorder:null;
  if(table)table.forEach((row,i)=>row.forEach((v,j)=>{cells['ABCDE'[j]+(i+1)]={raw:String(v)};}));
  if(id==='power-percent'){cells.A1={raw:'الحساب من خلال قوى'};cells.A4={raw:'الحساب بالنسبة المئوية'};}
  if(id==='order-operations'){cells.A1={raw:'العملية الحسابية دون أقواس'};cells.A3={raw:'العملية الحسابية بأقواس'};}
@@ -1105,6 +1106,8 @@ export function grade(state,task){
   checks.push([references.every(Boolean)&&references[0]!==references[1],'تدوين مصدرين مختلفين'],[Boolean(cells.A1?.raw?.trim())&&Boolean(cells.B1?.raw?.trim()),'عناوين الأعمدة'],
    [Object.keys(cells).some(a=>/^=.*[A-Z][1-9]/i.test(cells[a]?.raw)&&Number.isFinite(evaluate(cells,a))),'صيغة تعتمد على البيانات'],
    [new Set(charts.map(c=>c.kind)).size>=2,'مخططان مختلفان مرتبطان ببيانات رقمية']);
+ }else if(id==='paper-preview'){
+  const ready=state.body.print?.paper==='A5';checks.push([ready,'اختيار مقاس A5'],[ready&&state.body.lastPreviewPaper==='A5','معاينة الورقة بالمقاس المحدد']);
  }else if(id==='landscape-selection'){
   const selection=state.body.lastPrintSelection;
   checks.push([state.body.print?.orientation==='landscape','اختيار الصفحة الأفقية'],[selection?.orientation==='landscape'&&selection.first==='A2'&&selection.last==='C5','معاينة الخلايا المحددة بالاتجاه المطلوب']);

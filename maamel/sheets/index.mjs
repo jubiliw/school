@@ -9,7 +9,7 @@ import {diagramEditor,drawDiagrams} from './diagram.mjs';
 import {sparkColumns,sparkValues,matchesRule,drawSpark} from './cell-charts.mjs';
 import {bounds,rowVisible,sortRecords,visibleTableValues} from './table.mjs';
 import {measurementBoard} from './ruler.mjs';
-import {defaults,preview} from './printing.mjs';
+import {defaults,paperSizes,preview} from './printing.mjs';
 import {shiftSheet,mergedRow,fillDown,fillAcross,copyFormula} from './structure.mjs';
 import {readCSV,writeCSV} from './csv.mjs';
 import {chartData,drawChart} from './charts.mjs';
@@ -212,14 +212,16 @@ export function mount(host,input,onChange,task){
  function pageSetup(){
   const settings={...defaults,...state.body.print};
   const orientation=select('اتجاه الصفحة',[['portrait','عمودي'],['landscape','أفقي']],()=>{});orientation.value=settings.orientation;
-  const fields=[field('الاتجاه',orientation)],margins={};
+  const paper=select('حجم الورق',Object.keys(paperSizes).map(name=>[name,name]),()=>{});
+  paper.value=Object.hasOwn(paperSizes,settings.paper)?settings.paper:'A4';
+  const fields=[field('الاتجاه',orientation),field('حجم الورق',paper)],margins={};
   for(const [k,label] of Object.entries({top:'أعلى',right:'يمين',bottom:'أسفل',left:'يسار'})){
    const i=el('input');i.type='number';i.min=0;i.max=5;i.step=.1;i.value=settings[k];margins[k]=i;fields.push(field('هامش '+label+' (سم)',i));
   }
   const x=el('input'),y=el('input');x.type=y.type='checkbox';x.checked=settings.centerX;y.checked=settings.centerY;fields.push(field('توسيط أفقي',x),field('توسيط عمودي',y));
   ui.dialog('إعداد الصفحة',fields,[['موافق',()=>{
    for(const [k,i] of Object.entries(margins)){if(!i.value||!i.reportValidity())return false;settings[k]=Number(i.value);}
-   state.body.print={...settings,orientation:orientation.value,centerX:x.checked,centerY:y.checked};ui.touch();
+   state.body.print={...settings,paper:paper.value,orientation:orientation.value,centerX:x.checked,centerY:y.checked};ui.touch();
   }]]);
  }
  function printLabels(){
@@ -246,6 +248,7 @@ export function mount(host,input,onChange,task){
     if(!chosen.length)throw Error('اختر ورقة واحدة على الأقل.');
     const selection=choice.value==='selection'?range():null;
     state.lastPrintSheets=preview(state.body,selection,chosen);
+    if(chosen.includes(state.body))state.body.lastPreviewPaper=state.body.print?.paper||'A4';
     state.body.lastPrintSelection=selection?{first:selection[0],last:selection.at(-1),orientation:state.body.print?.orientation||'portrait'}:null;
     ui.touch();
    }catch(err){notice.textContent=err.message;return false;}

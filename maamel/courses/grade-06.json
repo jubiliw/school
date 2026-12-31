@@ -1048,6 +1048,11 @@
     },
     {
       "program": "sheets",
+      "task": "paper-preview",
+      "page": 89
+    },
+    {
+      "program": "sheets",
       "task": "landscape-selection",
       "page": 88
     }

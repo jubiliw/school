@@ -1,7 +1,8 @@
 import {displayValue} from './display-value.mjs';
 import {rowVisible} from './table.mjs';
 import {evaluate} from './model.mjs';
-export const defaults={orientation:'portrait',top:2.5,right:1.9,bottom:2.5,left:1.9,centerX:false,centerY:false};
+export const paperSizes={A4:[21,29.7],A5:[14.8,21],A3:[29.7,42],Letter:[21.59,27.94]};
+export const defaults={paper:'A4',orientation:'portrait',top:2.5,right:1.9,bottom:2.5,left:1.9,centerX:false,centerY:false};
 export function printRange(cells,selection){
  const addresses=selection||Object.keys(cells).filter(key=>cells[key]?.raw!=='');
  if(!addresses.length)return [];
@@ -25,14 +26,15 @@ export function preview(body,selection,chosen=[body]){
  const print=doc.createElement('button');print.textContent='طباعة';print.onclick=()=>tab.print();doc.body.append(print);
  pages.forEach(({sheet,rows},index)=>{
   const settings={...defaults,...sheet.print},landscape=settings.orientation==='landscape';
+  const paper=Object.hasOwn(paperSizes,settings.paper)?settings.paper:'A4',dimensions=paperSizes[paper];
   const margins=['top','right','bottom','left'].map(k=>Math.min(5,Math.max(0,Number(settings[k])||0))+'cm');
   const position=sheet.pageNumberPosition;
   const numbering=['left','center','right'].includes(position)?'@bottom-'+position+'{content:counter(page) " / " counter(pages);direction:ltr;font:10pt sans-serif}':'';
-  css.textContent+='@page sheet' +index+'{size:A4 '+(landscape?'landscape':'portrait')+';margin:'+margins.join(' ')+';'+numbering+'}';
+  css.textContent+='@page sheet' +index+'{size:'+paper+' '+(landscape?'landscape':'portrait')+';margin:'+margins.join(' ')+';'+numbering+'}';
   const main=doc.createElement('main'),table=doc.createElement('table');
   main.style.page='sheet'+index;main.dir=sheet.dir||'rtl';
   main.style.alignItems=settings.centerX?'center':'start';main.style.justifyContent=settings.centerY?'center':'start';
-  main.style.minHeight='calc('+(landscape?21:29.7)+'cm - '+margins[0]+' - '+margins[2]+')';
+  main.style.minHeight='calc('+dimensions[landscape?0:1]+'cm - '+margins[0]+' - '+margins[2]+')';
   if(sheet.headerText||sheet.headerDateTime){const header=doc.createElement('header');header.textContent=[sheet.headerText,sheet.headerDateTime&&new Intl.DateTimeFormat('ar-SA',{dateStyle:'medium',timeStyle:'short'}).format(new Date())].filter(Boolean).join(' · ');main.append(header);}
   main.append(table);
   for(const line of rows){const tr=table.insertRow();for(const {a,value} of line){const td=tr.insertCell(),cell=sheet.cells[a];td.textContent=displayValue(value,cell);if(cell?.fill)td.style.backgroundColor=cell.fill;if(cell?.bold)td.style.fontWeight='bold';}}
