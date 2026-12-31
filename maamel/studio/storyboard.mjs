@@ -5,6 +5,10 @@ export function emptyBoard(){
 export function showBoard(host,board,save){
  host.replaceChildren();
  function editor(label,value,update){
+  if(!save){
+   const block=document.createElement('div'),heading=document.createElement('strong'),body=document.createElement('p');
+   heading.textContent=label;body.textContent=value;body.style.whiteSpace='pre-wrap';block.append(heading,body);return block;
+  }
   const field=document.createElement('label'),input=document.createElement('textarea');
   input.maxLength=600;input.value=value;input.oninput=()=>{update(input.value);save()};
   field.append(label,input);return field;
@@ -16,13 +20,14 @@ export function showBoard(host,board,save){
    const title='اللقطة '+(2*i+j+1),canvas=document.createElement('canvas'),undo=document.createElement('button');
    canvas.width=240;canvas.height=150;canvas.style.cssText='background:white;border:1px solid #697780;max-width:100%;touch-action:none';
    canvas.setAttribute('aria-label','رسم '+title);undo.textContent='تراجع عن آخر خط';undo.type='button';
-   group.append(editor(title,shot.description,v=>shot.description=v),canvas,undo);
+   group.append(editor(title,shot.description,v=>shot.description=v),canvas);if(save)group.append(undo);
    const ctx=canvas.getContext('2d');
    function paint(){
     ctx.clearRect(0,0,240,150);ctx.lineWidth=2;
     for(const line of shot.lines){ctx.beginPath();line.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()}
     undo.disabled=!shot.lines.length;
    }
+   if(!save){paint();return;}
    let pointer=null,line;
    function sample(e){
     const r=canvas.getBoundingClientRect();
