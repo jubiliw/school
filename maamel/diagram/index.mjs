@@ -10,8 +10,15 @@ export function mount(host,input,change){
  board.style.cssText='width:100%;max-height:70vh;background:white;border:1px solid #a7c1ba;touch-action:none';
  const section=el('section');section.dir='rtl';title.value=s.name;title.maxLength=160;title.oninput=()=>{s.name=title.value;save();};const scroll=el('div');scroll.style.cssText='overflow:auto;max-height:70vh';scroll.append(board);section.append(field('اسم المخطط',title),bar,scroll,panel,status);host.replaceChildren(section);
  function save(){change(structuredClone(s));}
- function add(type){if(s.nodes.length>=150)return;const pos=s.nodes.length;const node={id:crypto.randomUUID(),type,label:'',x:110+180*(pos%5),y:65+95*(Math.floor(pos/5)%6),color:'#dcf1ed'};s.nodes.push(node);active=node.id;save();draw();}
- for(const [type,name] of Object.entries(shapes))bar.append(button(name,()=>add(type)));
+ function add(type,position){if(s.nodes.length>=150)return;const pos=s.nodes.length;const node={id:crypto.randomUUID(),type,label:'',x:110+180*(pos%5),y:65+95*(Math.floor(pos/5)%6),color:'#dcf1ed'};
+  if(position){node.x=Math.max(80,Math.min(880,position.x));node.y=Math.max(35,Math.min(605,position.y));}
+  s.nodes.push(node);active=node.id;save();draw();}
+ for(const [type,name] of Object.entries(shapes)){
+  const tool=button(name,()=>add(type));tool.draggable=true;
+  tool.ondragstart=e=>{e.dataTransfer.setData('text/x-maamel-shape',type);e.dataTransfer.effectAllowed='copy';};bar.append(tool);
+ }
+ board.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-maamel-shape'))e.preventDefault();};
+ board.ondrop=e=>{e.preventDefault();const type=e.dataTransfer.getData('text/x-maamel-shape');if(Object.hasOwn(shapes,type))add(type,point(e));};
  function point(e){const m=board.getScreenCTM();return new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());}
  function canvas(){
   board.replaceChildren();board.style.width=(zoom*100)+'%';board.style.maxHeight='none';

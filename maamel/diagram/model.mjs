@@ -2,6 +2,7 @@ import {classFileFlow,gradeFlow,absoluteFlow,liftFlow} from './grade-flow.mjs';
 import {algorithmGrade} from './algorithms.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'decision-process-document',page:81,title:'إضافة أشكال سير العمل',instructions:'من لوحة الأشكال أضف معين قرار وخطوة معالجة وشكل مستند. اسحب الأشكال إلى مواضع متباعدة أو أضفها بالأزرار. سمّ القرار بالسؤال الذي تختبره، والعملية بما ستنفذه، والمستند باسم المخرج.'},
  {id:'driving-age-flow',page:128,title:'مخطط التحقق من العمر',instructions:'في هذا التمرين الحد 18. صل البداية بإدخال age ثم بقرار age>=18 أو age<18. سمّ سهمي القرار نعم ولا، واكتب YES أو NO في شكلي الإخراج ثم صلهما بالنهاية.'},
  {id:'class-file-flow',page:214,title:'مخطط فرز نتائج الصف',instructions:'صل «بداية» بقرار «طالب آخر؟». صل نعم بشكل إدخال «الاسم،الدرجة» ولا بشكل «نهاية». بعد الإدخال ارسم قرار «الدرجة>=50». صل نعم بإخراج Success.txt ولا بإخراج Fails.txt، وأعد الفرعين إلى قرار «طالب آخر؟».'},
  {id:'lift-flow',page:453,title:'مخطط قرار حمولة المصعد',instructions:'أدخل capacity,a,b,c في شكل إدخال واحد. احسب total=a+b+c، ثم اختبر total<=capacity. سمّ سهمي القرار نعم ولا واكتب OK أو OVER في شكلي الإخراج. صلهما بالنهاية.'},
@@ -62,6 +63,9 @@ export function grade(s,task){
   return result([[choices.length>0,'معين قرار مسمّى'],[complete,'مسارا نعم ولا إلى خطوتين مختلفتين']]);
  }
  const algorithm=algorithmGrade(taskId(task),used,links);if(algorithm)return algorithm;
+ if(taskId(task)==='decision-process-document'){
+  return result([['decision','القرار'],['process','العملية'],['document','المستند']].map(([kind,label])=>[used.some(n=>n.type===kind),'إضافة '+label+' وتسميته']));
+ }
  if(taskId(task)==='format-shape'){
   const candidates=used.filter(n=>n.type==='terminal');const matches=n=>[true,n.font==='Tahoma',n.size===24,!!n.bold];
   const best=candidates.map(matches).sort((a,b)=>b.filter(Boolean).length-a.filter(Boolean).length)[0]||[false,false,false,false];

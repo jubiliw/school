@@ -281,6 +281,11 @@
     },
     {
       "program": "diagram",
+      "task": "decision-process-document",
+      "page": 81
+    },
+    {
+      "program": "diagram",
       "task": "connector-types",
       "page": 82
     },

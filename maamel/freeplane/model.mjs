@@ -1,4 +1,5 @@
 export const tasks=[{id:'computer-map',title:'خريطة جهاز الحاسب',page:114,instructions:'ضع جهاز الحاسب في المركز وفرّع منه الأجهزة والبرامج. أضف إلى كل فئة أمثلة أو أنواعًا، ونسّق العقد. احفظ الخريطة باسم جهاز الحاسب.'}];
+tasks.push({id:'branch-sides',page:108,title:'نقل فروع الخريطة بين الجانبين',instructions:'أضف فرعين باسمين مختلفين إلى المركز وتفصيلًا لأحدهما. اسحب الفرع المفصّل إلى يمين المركز واترك الآخر على يساره. يمكنك استخدام زري نقل الفرع. احفظ الخريطة بصيغة MM.'});
 tasks.push({id:'renewable-map',title:'مصادر الطاقة المتجددة',page:113,instructions:'ابدأ من المفهوم المركزي، وأضف مصادر للطاقة وفروعًا تشرحها. حدد عقدتين مرتبطتين وأنشئ رابطًا بينهما.'});
 tasks.push({id:'fold-energy',title:'طيّ فرع من خريطة الطاقة',page:111,instructions:'أضف إلى خريطة الطاقة فرعين مختلفين، ثم أضف تفصيلًا لأحدهما. اطوِ الفرع المفصّل واترك الفرع الآخر ظاهرًا.'},
  {id:'energy-outline',title:'تصدير خريطة الطاقة',page:112,instructions:'أنشئ خريطة بمصدرين مختلفين للطاقة وتفصيل لأحدهما. اكتب اسم الملف وصدّر المخطط النصي للخريطة.'});
@@ -19,6 +20,13 @@ export const initial=task=>task==='food-map-format'?{name:'',nodes:foodNodes.map
 const normalize=s=>String(s||'').trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' ');
 export function grade(s,task){
  const nodes=Array.isArray(s?.nodes)?s.nodes:[],root=nodes.find(n=>n?.id==='root'&&n.parent===null);
+ if(task==='branch-sides'){
+  const branches=nodes.filter(n=>n.parent==='root'&&n.label?.trim()&&n.label!=='عقدة جديدة');
+  const right=branches.filter(n=>n.side==='right'&&nodes.some(c=>c.parent===n.id&&c.label?.trim()&&c.label!=='عقدة جديدة'));
+  const split=right.some(n=>branches.some(b=>b.side!=='right'&&normalize(n.label)!==normalize(b.label)));
+  const checks=[right.length>0,split,split&&!!s.name?.trim()&&s.savedMap===serialize(nodes)];
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'يتحقق المعمل من موقع الفرعين وانتقال التفصيل مع فرعه وحفظ الترتيب الحالي.'};
+ }
  if(task==='food-map-format'){
   const original=new Set(foodNodes.map(n=>n[2]));
   const checks=[nodes.some(n=>n.parent==='root'&&n.bold&&n.italic&&n.label.trim()&&n.label!=='عقدة جديدة'&&!original.has(n.label)),
@@ -53,6 +61,6 @@ export function grade(s,task){
 }
 export function serialize(nodes){
  const escape=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'})[c]);
- function write(n){return '<node ID="'+escape(n.id)+'" TEXT="'+escape(n.label)+'" COLOR="'+escape(n.color)+'"'+(n.folded?' FOLDED="true"':'')+'>'+((n.font||n.size||n.bold||n.italic)?'<font NAME="'+escape(n.font||'sans-serif')+'" SIZE="'+(Number(n.size)||16)+'" BOLD="'+Boolean(n.bold)+'" ITALIC="'+Boolean(n.italic)+'"/>':'')+(n.links||[]).map(id=>'<arrowlink DESTINATION="'+escape(id)+'"/>').join('')+nodes.filter(child=>child.parent===n.id).map(write).join('')+'</node>';}
+ function write(n){return '<node ID="'+escape(n.id)+'" TEXT="'+escape(n.label)+'" COLOR="'+escape(n.color)+'"'+(n.parent==='root'&&['left','right'].includes(n.side)?' POSITION="'+n.side+'"':'')+(n.folded?' FOLDED="true"':'')+'>'+((n.font||n.size||n.bold||n.italic)?'<font NAME="'+escape(n.font||'sans-serif')+'" SIZE="'+(Number(n.size)||16)+'" BOLD="'+Boolean(n.bold)+'" ITALIC="'+Boolean(n.italic)+'"/>':'')+(n.links||[]).map(id=>'<arrowlink DESTINATION="'+escape(id)+'"/>').join('')+nodes.filter(child=>child.parent===n.id).map(write).join('')+'</node>';}
  return '<?xml version="1.0" encoding="UTF-8"?><map version="freeplane 1.9.0">'+write(nodes.find(n=>n.parent===null))+'</map>';
 }

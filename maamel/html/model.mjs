@@ -11,6 +11,8 @@ export const tasks=[
  {"id": "table-style-rows", "page": 312, "title": "جدول بخمسة تنسيقات", "instructions": "أنشئ جدولًا من خمسة صفوف وفي كل صف خلية نصية. استخدم الخاصية style في وسم الجدول لضبط عرضه على 100% وحدوده وحشو 25px. نسّق خلايا الصفوف على الترتيب بخلفية ملوّنة، ومحاذاة وسط، ومحاذاة يسار، وخط 25px، وخط غامق."},
  {"id": "robot-team-notice", "page": 293, "title": "تنبيه البطولة ومواعيد فريق الروبوت", "instructions": "اكتب صفحة عن بطولة الروبوت. اعرض عند فتحها تنبيهًا عن البطولة في نوفمبر. اربط زر التفاصيل بدالة تعرض موعد تدريب الفريق يومي الاثنين والأربعاء الساعة 14:00."},
  {"id": "civic-external-style", "page": 251, "title": "تصميم معرض الذوق العام وتذييله", "instructions": "افتح صفحة الذوق العام في محرر المعمل وأضف قسمًا للصور وتذييلًا. استخدم فئتي gallery وfooter على القسمين. اربط ملف CSS محليًا واضبط فيه خلفية كل قسم وحواشيه الداخلية ثم عاين الصفحة."},
+ {id:'heading-fonts',page:226,title:'خصائص خط العناوين',instructions:'في قواعد CSS اجعل h1 بخط Tahoma مائل وحجم 50px. اجعل h2 بخط Arial غامق وحجم 120%. عاين الفرق بين الحجم الثابت والنسبي.'},
+ {id:'three-text-lines',page:228,title:'زخرفة نصوص الصفحة',instructions:'اكتب داخل style قاعدة لكل عنصر. ضع خطًا تحت العنوان الأول وفوق العنوان الثاني، واشطب نص الفقرة بخط أفقي. عاين الصفحة.'},
  {id:'six-list-colors',page:229,title:'ستة ألوان بقواعد CSS داخلية',instructions:'أضف معرّفًا مختلفًا لكل عنصر في القائمة. اكتب في style قاعدة لكل معرّف تحدد لون النص بخانة سداسية من 3 أو 6 أرقام. اختر ستة ألوان مختلفة وعاين النتيجة.'},
  {id:'subject-list-format',page:211,title:'تنسيق عناصر قائمة المواد',instructions:'افتح القائمة في محرر HTML. ضع اسم الرياضيات داخل وسم التغميق، واللغة العربية داخل وسم الإمالة، والتاريخ داخل وسم التسطير. اعرض النتيجة ثم احفظ.'},
  {id:'greeting-button',page:279,title:'تغيير التحية من زر',instructions:'ضع فقرة بمعرّف p_id ونص أولي، ثم أنشئ زرًا يستدعي دالة تغيّر نص الفقرة إلى «صباح الخير».'},
@@ -58,6 +60,7 @@ export function initial(task){
   return {name:'index.html',source:'<DOCTYPE html>\n<html lang="ar" dir="rtl">\n<title>مدرستي</title><meta charset="UTF-8"></head>\n<body>'+content+'\n</html>',stdin:''};
  }
  const sections={'six-list-colors':'<ul>'+['واحد','اثنان','ثلاثة','أربعة','خمسة','ستة'].map(n=>'<li>'+n+'</li>').join('')+'</ul>','subject-list-format':'<h1>المواد الدراسية</h1><ul><li>الرياضيات</li><li>اللغة العربية</li><li>التاريخ</li></ul>','responsive-section':'<div class="paragraph_2"><p>الفصل الأول</p><p>الفصل الثاني</p></div>','responsive-thumbnail':'<img src="picture.png" alt="صورة المشروع">'};
+ if(['heading-fonts','three-text-lines'].includes(task))sections[task]='<h1>فعاليات المدرسة</h1><h2>موعد النشاط</h2><p>الموعد السابق</p>';
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
@@ -110,7 +113,7 @@ export async function grade(state,id){
   return result([[structure,'تعريف HTML والرأس والجسم وإغلاقها'],[structure&&/<title>[^<>]+<\/title>/i.test(source)&&/<html\b[^>]*\blang\s*=\s*["']ar["']/i.test(source)&&/<html\b[^>]*\bdir\s*=\s*["']rtl["']/i.test(source),'العنوان واللغة والاتجاه'],[heading===(id==='repair-list'?'المواد الدراسية':'هذا عنوان'),'فتح العنوان وإغلاقه'],[content,'بنية المحتوى وأزواج وسومه']]);
  }
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
- if(['six-list-colors','subject-list-format'].includes(id)&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'نسّق عناصر قائمة المواد في المحرر']]);
+ if(['six-list-colors','subject-list-format','heading-fonts','three-text-lines'].includes(id)&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'نسّق عناصر قائمة المواد في المحرر']]);
  if((id==='responsive-section'||id==='responsive-thumbnail')&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'أضف قواعد التنسيق إلى صفحة التدريب']]);
  const files={...state.pages,[state.name]:state.source};
  const current=/\.(?:css|js)$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
@@ -199,6 +202,22 @@ export async function grade(state,id){
  }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>resolveFile(current||'',l.href)).filter(k=>/\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
+ if(id==='heading-fonts'||id==='three-text-lines'){
+  const rules={h1:new Map(),h2:new Map(),p:new Map()};
+  for(const [,selectors,body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+   for(const selector of selectors.split(',').map(s=>s.trim())){
+    if(!Object.hasOwn(rules,selector))continue;
+    for(const declaration of body.split(';')){
+     const colon=declaration.indexOf(':');if(colon<0)continue;
+     rules[selector].set(declaration.slice(0,colon).trim(),declaration.slice(colon+1).trim());
+    }
+   }
+  }
+  const has=(tag,key,value)=>tags[tag].some(row=>row.text.trim())&&rules[tag].get(key)===value;
+  if(id==='three-text-lines')return result([['h1','underline'],['h2','overline'],['p','line-through']].map(([tag,value])=>[has(tag,'text-decoration',value)||has(tag,'text-decoration-line',value),'زخرفة '+tag]));
+  const family=(tag,name)=>(rules[tag].get('font-family')||'').split(',')[0].trim().replace(/['"]/g,'')===name;
+  return result([[has('h1','font-size','50px')&&family('h1','tahoma'),'نوع خط العنوان الأول وحجمه'],[has('h1','font-style','italic'),'إمالة العنوان الأول'],[has('h2','font-size','120%')&&family('h2','arial'),'نوع خط العنوان الثاني وحجمه'],[has('h2','font-weight','bold')||has('h2','font-weight','700'),'تغليظ العنوان الثاني']]);
+ }
  if(id==='six-list-colors'){
   const palette=new Map();
   const rules=tags.style.map(tag=>tag.text).join('\n').replace(/\/\*[\s\S]*?\*\//g,'');

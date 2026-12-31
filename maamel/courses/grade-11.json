@@ -523,6 +523,16 @@
     },
     {
       "program": "html",
+      "task": "heading-fonts",
+      "page": 226
+    },
+    {
+      "program": "html",
+      "task": "three-text-lines",
+      "page": 228
+    },
+    {
+      "program": "html",
       "task": "six-list-colors",
       "page": 229
     },
