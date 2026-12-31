@@ -2,6 +2,7 @@ import {titleMoves} from '../studio/title-motion.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export {initial} from '../studio/video.mjs';
 export const tasks=[
+ {id:'still-duration',page:31,title:'تغيير مدة عرض الصورة الثابتة',instructions:'أضف صورة ثابتة من جهازك إلى قائمة التشغيل ثم أدرجها في المخطط الزمني. مدّد عرضها إلى ست ثوانٍ باستخدام مقبض المدة أو حقلي البداية والنهاية.'},
  {id:'gain-minus-twenty',page:58,title:'خفض الصوت بمقدار عشرين ديسيبل',instructions:'أدرج ملفًا صوتيًا في مسار الصوت. اضبط الكسب على ‎−20 ديسيبل واستمع إلى النتيجة.'},
  {id:'two-audio-fades',page:60,title:'تلاشي الصوت عند طرفي المقطع',instructions:'أضف مسارًا صوتيًا وحدّد مدة تلاشي البداية ومدة تلاشي النهاية. استمع إلى بداية المقطع ونهايته.'},
  {id:'riyadh-timeline-export',page:61,title:'تصدير فيلم الرياض من المخطط الزمني',instructions:'أضف لقطاتك إلى المخطط الزمني بالترتيب المطلوب ثم صدّر الفيلم باسم الرياض_المملكة العربية السعودية. استخدم MP4 إذا كان المتصفح يدعمه؛ يقبل المعمل WebM عند توفره بدلًا منه.'},
@@ -13,9 +14,13 @@ export const tasks=[
  {id:'school-film',page:64,title:'مشروع فيديو المدرسة',instructions:'اختر مع فريقك موضوعًا من التقنيات الحديثة أو التدوير أو المدن الذكية أو الظواهر السلبية. اجمع مواد مناسبة، ورتّبها وحرّر ألوانها وأضف النص والمؤثرات والانتقالات والصوت، ثم صدّر الفيلم واعرضه على زملائك. يراجع المعلم جودة المحتوى والعمل الجماعي.'},{id:'wildlife-colors',page:47,title:'الحياة البرية · مرشحات اللون',instructions:'استورد صور ومقاطع مجلد G8.S3.1.2 من جهازك وأضفها إلى المخطط الزمني. طبّق موازنة الأبيض وتدريج الألوان والبني الداكن على لقطات المشروع، ثم احفظه باسم الحياة البرية.'},{id:'hobby-film',page:47,title:'فيلم عن هوايتي المفضلة',instructions:'اختر لقطات من جهازك تعبّر عن هوايتك، وأضفها إلى المخطط الزمني بالترتيب الذي تريده ثم احفظ مشروعك في المستندات لتعود إليه في الدرس التالي. يراجع المعلم ملاءمة المحتوى لموضوع الفيلم.'}];
 export function grade(state,task){
  const clips=Array.isArray(state?.clips)?state.clips:[],files=Array.isArray(state?.files)?state.files:[];
- const valid=clips.length>0&&clips.every(c=>files.some(f=>f.id===(c.fileId??c.id)&&Number.isFinite(f.duration)&&c.end<=f.duration+.001)&&c.start>=0&&c.end>c.start);
+ const valid=clips.length>0&&clips.every(c=>files.some(f=>f.id===(c.fileId??c.id)&&Number.isFinite(f.duration)&&(f.kind==='image'?Number.isFinite(c.end):c.end<=f.duration+.001))&&c.start>=0&&c.end>c.start);
  const saved=state?.projectName&&state.projects?.some?.(p=>p.name===state.projectName&&JSON.stringify(p.clips)===JSON.stringify(clips));
  const id=taskId(task);
+ if(id==='still-duration'){
+  const still=clips.filter(c=>files.some(f=>f.kind==='image'&&f.id===(c.fileId??c.id)));
+  return result([[valid&&still.length>0,'إضافة صورة إلى المخطط الزمني'],[valid&&still.some(c=>Math.abs(c.end-c.start-6)<.01),'مدة عرض قدرها ست ثوانٍ']]);
+ }
  if(id==='gain-minus-twenty'||id==='two-audio-fades'){
   const a=state?.audio,loaded=!!a?.id&&a.duration>0;
   return result([[loaded,'إدراج المسار الصوتي'],id==='gain-minus-twenty'?[loaded&&Math.abs(a.volume-10)<0.01,'ضبط الكسب على ‎−20 ديسيبل']:[loaded&&a.fadeIn>0&&a.fadeOut>0,'تلاشي بداية المقطع ونهايته']]);

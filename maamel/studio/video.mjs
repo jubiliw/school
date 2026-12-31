@@ -4,7 +4,7 @@ import {audioLevel,drawOverlay} from './film-effects.mjs';
 import {colorFrame} from './film-color.mjs';
 export function initial(){return {files:[],clips:[],selected:null}}
 export function trim(clip,start,end){
- if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>clip.duration+.001||end-start<.05)throw Error('اختر بداية ونهاية داخل مدة المقطع.');
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||(clip.kind!=='image'&&end>clip.duration+.001)||end-start<.05)throw Error('اختر بداية ونهاية داخل مدة المقطع.');
  return {...clip,start,end};
 }
 function openMedia(){
@@ -139,6 +139,20 @@ export function mount(host,state,change){
   for(const [i,clip] of state.clips.entries()){
    const b=document.createElement('button');b.textContent=(i+1)+' · '+clip.name+' ('+(clip.end-clip.start).toFixed(1)+' ث)';b.setAttribute('aria-pressed',String(c===clip));b.onclick=()=>{state.selected=clip.id;save();draw()};$('.track').append(b);
 
+   if(clip.kind==='image'){
+    const grip=document.createElement('button');grip.type='button';grip.textContent='↔';
+    grip.setAttribute('aria-label','مدة عرض '+clip.name);grip.title='اسحب يمينًا لزيادة المدة أو يسارًا لتقليلها';grip.style.touchAction='none';
+    grip.onpointerdown=e=>{
+     if(e.button!==0)return;
+     const x=e.clientX,original=clip.end;
+     const endAt=ev=>Math.max(clip.start+.1,Math.round((original+(ev.clientX-x)/30)*10)/10);
+     grip.setPointerCapture(e.pointerId);grip.onpointermove=ev=>{grip.textContent=(endAt(ev)-clip.start).toFixed(1)+' ث';};
+     grip.onpointercancel=()=>{grip.textContent='↔';grip.onpointermove=grip.onpointerup=null;};
+     grip.onpointerup=ev=>{grip.onpointermove=grip.onpointerup=null;clip.end=endAt(ev);state.selected=clip.id;save();draw();};
+    };
+    grip.onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();clip.end=Math.max(clip.start+.1,clip.end+(e.key==='ArrowRight'?.5:-.5));state.selected=clip.id;save();draw();$('.track').querySelectorAll('[data-duration]')[state.clips.filter(c=>c.kind==='image').indexOf(clip)]?.focus();};
+    grip.dataset.duration='';$('.track').append(grip);
+   }
   }
   for(const op of ['trim','before','after','remove','export'])$('[data-'+op+']').disabled=!c;
   $('[data-before]').disabled=index<1;$('[data-after]').disabled=!c||index===state.clips.length-1;
@@ -156,7 +170,7 @@ export function mount(host,state,change){
  $('[data-import]').onclick=()=>file.click();file.onchange=async()=>{
   try{for(const f of file.files){const url=URL.createObjectURL(f);try{const kind=f.type.startsWith('image/')?'image':'video';
     if(kind==='image'){const img=new Image();img.src=url;await img.decode()}
-    const duration=kind==='image'?5:await metadata(url),id=crypto.randomUUID();if(dead)return;await media(id,f);if(dead)return;state.files.push({id,name:f.name,duration,kind});save();message('أُضيف الملف إلى قائمة التشغيل. اضغط ＋ لإضافته إلى المخطط الزمني.')}finally{URL.revokeObjectURL(url)}}}catch(e){message(e)}finally{if(!dead){file.value='';draw()}}
+    const duration=kind==='image'?4:await metadata(url),id=crypto.randomUUID();if(dead)return;await media(id,f);if(dead)return;state.files.push({id,name:f.name,duration,kind});save();message('أُضيف الملف إلى قائمة التشغيل. اضغط ＋ لإضافته إلى المخطط الزمني.')}finally{URL.revokeObjectURL(url)}}}catch(e){message(e)}finally{if(!dead){file.value='';draw()}}
  };
  $('[data-trim]').onclick=()=>{try{const c=selected();state.clips[state.clips.indexOf(c)]=trim(c,$('[data-start]').valueAsNumber,$('[data-end]').valueAsNumber);save();draw()}catch(e){message(e)}};
  for(const [op,step] of [['before',-1],['after',1]])$('[data-'+op+']').onclick=()=>{const i=state.clips.indexOf(selected());const [clip]=state.clips.splice(i,1);state.clips.splice(i+step,0,clip);save();draw()};

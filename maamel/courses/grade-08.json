@@ -239,6 +239,11 @@
     },
     {
       "program": "video",
+      "task": "still-duration",
+      "page": 31
+    },
+    {
+      "program": "video",
       "task": "story-script",
       "page": 44
     },
