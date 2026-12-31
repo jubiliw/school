@@ -19,6 +19,7 @@ function objectWizard(type,existing){
   try{
    if(!spec.name)throw Error('اكتب اسمًا');const items=db[type]||=[];
    if(items.some(o=>o!==existing&&o.name===spec.name))throw Error('الاسم مستخدم');
+   if(type==='reports'&&existing?.format)spec.format=existing.format;
    queryRows(db,spec);
    if(existing)items[items.indexOf(existing)]=spec;else items.push(spec);
    save();closeModal();renderObjects();showResult(type,spec);
@@ -27,21 +28,35 @@ function objectWizard(type,existing){
  $('qop').value=existing?.operator||'eq';
  if($('qlayout'))$('qlayout').value=existing?.layout||'table';
 }
+function formatReport(spec){
+ const format=spec.format||{};
+ const rows=spec.fields.map((ref,i)=>{
+  const style=format.fields?.[JSON.stringify(ref)]||{};
+  return '<fieldset><legend>'+esc(ref.join(' · '))+'</legend><label><input type="checkbox" id="hide'+i+'" '+(style.hide?'checked':'')+'>إخفاء تسمية الحقل</label> <label><input id="bold'+i+'" type="checkbox" '+(style.bold?'checked':'')+'>خط غامق</label> <label>محاذاة القيم <select id="align'+i+'"><option value="start">تلقائي</option><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label></fieldset>';
+ });
+ modal('تنسيق تخطيط التقرير','<label><input id="titlebold" type="checkbox" '+(format.bold?'checked':'')+'>عنوان التقرير بخط غامق</label>'+rows.join(''),'تطبيق',()=>{
+  spec.format={bold:$('titlebold').checked,fields:Object.fromEntries(spec.fields.map((ref,i)=>[JSON.stringify(ref),{hide:$('hide'+i).checked,bold:$('bold'+i).checked,align:$('align'+i).value}]))};
+  save();closeModal();showResult('reports',spec);
+ });
+ spec.fields.forEach((ref,i)=>{$('align'+i).value=format.fields?.[JSON.stringify(ref)]?.align||'start';});
+}
 function showResult(type,spec){
  active='';view='result';const host=$('work');host.replaceChildren();
- const title=document.createElement('h2');title.textContent=spec.name;host.append(title);
+ const title=document.createElement('h2');title.textContent=spec.name;if(type==='reports')title.style.fontWeight=spec.format?.bold?'bold':'normal';host.append(title);
  const edit=document.createElement('button');edit.textContent='تعديل التصميم';edit.onclick=()=>objectWizard(type,spec);host.append(edit);
  let rows;try{rows=queryRows(db,spec);}catch(e){msg(e.message);return;}
  const table=document.createElement('table'),header=table.insertRow();
- for(const [,f] of spec.fields){const th=document.createElement('th');th.textContent=f;header.append(th);}
+ const styles=spec.fields.map(ref=>type==='reports'?spec.format?.fields?.[JSON.stringify(ref)]||{}:{});
+ for(const [i,[,f]] of spec.fields.entries()){const th=document.createElement('th');th.scope='col';th.textContent=styles[i].hide?'':f;if(styles[i].hide)th.setAttribute('aria-label',f);if(styles[i].bold)th.style.fontWeight='bold';header.append(th);}
  let group,subgroup;
  for(const row of rows){
   if(spec.group&&group!==row.group){group=row.group;subgroup=undefined;const cell=table.insertRow().insertCell();cell.colSpan=spec.fields.length;cell.textContent=group;cell.style.fontWeight='bold';}
   if(spec.subgroup&&subgroup!==row.subgroup){subgroup=row.subgroup;const cell=table.insertRow().insertCell();cell.colSpan=spec.fields.length;cell.textContent=subgroup;cell.style.paddingInlineStart="1.4rem";}
-  const tr=table.insertRow();for(const v of row.values){const td=tr.insertCell();td.textContent=v;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
+  const tr=table.insertRow();for(const [i,v] of row.values.entries()){const td=tr.insertCell();td.textContent=v;if(styles[i].bold)td.style.fontWeight='bold';if(['left','right','center'].includes(styles[i].align))td.style.textAlign=styles[i].align;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
  }
  host.append(table);
  if(type==='reports'){
+  const layout=document.createElement('button');layout.textContent='تنسيق تخطيط التقرير';layout.onclick=()=>formatReport(spec);host.insertBefore(layout,table);
   const print=document.createElement('button');print.textContent='طباعة التقرير';print.onclick=()=>window.print();host.insertBefore(print,table);
  }
  msg('عدد السجلات: '+rows.length);
