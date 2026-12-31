@@ -32,10 +32,10 @@ function formatReport(spec){
  const format=spec.format||{};
  const rows=spec.fields.map((ref,i)=>{
   const style=format.fields?.[JSON.stringify(ref)]||{};
-  return '<fieldset><legend>'+esc(ref.join(' · '))+'</legend><label><input type="checkbox" id="hide'+i+'" '+(style.hide?'checked':'')+'>إخفاء تسمية الحقل</label> <label><input id="bold'+i+'" type="checkbox" '+(style.bold?'checked':'')+'>خط غامق</label> <label>محاذاة القيم <select id="align'+i+'"><option value="start">تلقائي</option><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label></fieldset>';
+  return '<fieldset><legend>'+esc(ref.join(' · '))+'</legend><label><input type="checkbox" id="hide'+i+'" '+(style.hide?'checked':'')+'>إخفاء تسمية الحقل</label> <label><input id="bold'+i+'" type="checkbox" '+(style.bold?'checked':'')+'>خط غامق</label> <label>إزاحة القيم يمينًا أو يسارًا <input id="shift'+i+'" type="range" min="-40" max="40" value="'+(Number(style.shift)||0)+'"></label> <label>محاذاة القيم <select id="align'+i+'"><option value="start">تلقائي</option><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label></fieldset>';
  });
  modal('تنسيق تخطيط التقرير','<label><input id="titlebold" type="checkbox" '+(format.bold?'checked':'')+'>عنوان التقرير بخط غامق</label>'+rows.join(''),'تطبيق',()=>{
-  spec.format={bold:$('titlebold').checked,fields:Object.fromEntries(spec.fields.map((ref,i)=>[JSON.stringify(ref),{hide:$('hide'+i).checked,bold:$('bold'+i).checked,align:$('align'+i).value}]))};
+  spec.format={bold:$('titlebold').checked,fields:Object.fromEntries(spec.fields.map((ref,i)=>[JSON.stringify(ref),{hide:$('hide'+i).checked,bold:$('bold'+i).checked,align:$('align'+i).value,shift:Number($('shift'+i).value)}]))};
   save();closeModal();showResult('reports',spec);
  });
  spec.fields.forEach((ref,i)=>{$('align'+i).value=format.fields?.[JSON.stringify(ref)]?.align||'start';});
@@ -52,7 +52,24 @@ function showResult(type,spec){
  for(const row of rows){
   if(spec.group&&group!==row.group){group=row.group;subgroup=undefined;const cell=table.insertRow().insertCell();cell.colSpan=spec.fields.length;cell.textContent=group;cell.style.fontWeight='bold';}
   if(spec.subgroup&&subgroup!==row.subgroup){subgroup=row.subgroup;const cell=table.insertRow().insertCell();cell.colSpan=spec.fields.length;cell.textContent=subgroup;cell.style.paddingInlineStart="1.4rem";}
-  const tr=table.insertRow();for(const [i,v] of row.values.entries()){const td=tr.insertCell();td.textContent=v;if(styles[i].bold)td.style.fontWeight='bold';if(['left','right','center'].includes(styles[i].align))td.style.textAlign=styles[i].align;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
+  const tr=table.insertRow();for(const [i,v] of row.values.entries()){const td=tr.insertCell();td.textContent=v;
+   if(type==='reports'){
+    const value=document.createElement('span');value.textContent=v;td.replaceChildren(value);
+    const key=JSON.stringify(spec.fields[i]),shift=Math.min(40,Math.max(-40,Number(styles[i].shift)||0));
+    value.style.cssText='display:inline-block;position:relative;cursor:ew-resize;touch-action:none';value.style.left=shift+'px';value.title='اسحب لتغيير موضع قيم الحقل';
+    value.onpointerdown=event=>{
+     if(event.button!==0)return;
+     const start=event.clientX;value.setPointerCapture(event.pointerId);
+     const move=x=>Math.round(Math.min(40,Math.max(-40,shift+x-start)));
+     value.onpointermove=e=>{value.style.left=move(e.clientX)+'px';};
+     value.onpointercancel=()=>{value.style.left=shift+'px';value.onpointermove=null;value.onpointerup=null;};
+     value.onpointerup=e=>{
+      value.onpointermove=null;value.onpointerup=null;const next=move(e.clientX);if(next===shift)return;
+      spec.format??={};spec.format.fields??={};spec.format.fields[key]={...styles[i],shift:next};save();showResult(type,spec);
+     };
+    };
+   }
+   if(styles[i].bold)td.style.fontWeight='bold';if(['left','right','center'].includes(styles[i].align))td.style.textAlign=styles[i].align;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
  }
  host.append(table);
  if(type==='reports'){

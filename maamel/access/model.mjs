@@ -1,7 +1,7 @@
 import {queryRows} from './query.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
- {id:'school-layout',page:90,title:'تعديل تخطيط تقرير الطلبة',instructions:'افتح تقرير بيانات الطلبة، ثم اختر تنسيق تخطيط التقرير. أخفِ تسمية الاسم وحاذِ قيمه إلى اليمين. اجعل عنوان التقرير وحقل رقم الفصل بخط غامق ثم طبّق التعديلات.'},
+ {id:'school-layout',page:90,title:'تعديل تخطيط تقرير الطلبة',instructions:'افتح تقرير بيانات الطلبة، ثم اختر تنسيق تخطيط التقرير. أخفِ تسمية الاسم وحاذِ قيمه إلى اليمين. اسحب إحدى قيم الاسم نحو اليمين أو استخدم شريط الإزاحة. اجعل عنوان التقرير وحقل رقم الفصل بخط غامق ثم طبّق التعديلات.'},
  {id:'grade-field-rule',page:54,title:'ضبط خصائص حقل الدرجة',instructions:'في جدول درجات الطلبة أنشئ حقلًا رقميًا باسم الدرجة التجريبية. اجعله مطلوبًا وحدد قيمته الافتراضية 50، وأدخل قاعدة <=50 ثم اختبر إدخال 51 و49.'},
  {id:'school-report',page:86,title:'تقرير بيانات الطلبة',instructions:'أنشئ تقرير بيانات الطلبة من جميع حقول جدول الطلبة عدا رقم الطالب. جمّع حسب رقم الفصل ثم الاسم، وافرز بالعناوين الوطنية تصاعديًا واختر التخطيط المفصّل.'},
  {id:'school-under95',page:80,title:'استعلام الدرجات الأقل من 95',instructions:'في قاعدة التدريب أنشئ استعلامًا يعرض اسم الطالب واسم المادة والدرجة النهائية من الجداول المرتبطة. حدّد معيار الدرجة أقل من 95 ثم احفظ الاستعلام وشغّله.'},
@@ -66,7 +66,7 @@ export function grade(s,task){
  const id=taskId(task);
  if(id==='school-layout'){
   const report=s?.reports?.find(r=>r.name==='بيانات الطلبة'),style=name=>report?.format?.fields?.[JSON.stringify(['بيانات الطلبة',name])];
-  return result([[style('الاسم')?.hide&&style('الاسم')?.align==='right','إخفاء تسمية الاسم ومحاذاة القيم يمينًا'],[report?.format?.bold&&style('رقم الفصل')?.bold,'تمييز العنوان ورقم الفصل']]);
+  return result([[style('الاسم')?.hide&&style('الاسم')?.align==='right','إخفاء تسمية الاسم ومحاذاة القيم يمينًا'],[style('الاسم')?.shift>0,'نقل موضع قيم الاسم إلى اليمين'],[report?.format?.bold&&style('رقم الفصل')?.bold,'تمييز العنوان ورقم الفصل']]);
  }
  const runs=(spec,min=1)=>{try{return queryRows(s,spec).length>=min;}catch{return false;}};
  const hasColumns=(q,cols)=>cols.every(col=>q.fields?.some(([,f])=>normalize(f)===normalize(col)));
