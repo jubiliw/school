@@ -428,6 +428,16 @@
     },
     {
       "program": "slides",
+      "task": "audio-icon",
+      "page": 277
+    },
+    {
+      "program": "slides",
+      "task": "audio-options",
+      "page": 279
+    },
+    {
+      "program": "slides",
       "task": "cities-motion",
       "page": 283
     },

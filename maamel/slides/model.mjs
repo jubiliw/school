@@ -1,5 +1,8 @@
 import {named,result,taskId} from '../office-common/model.mjs';
+import {safeSource} from '../word/picture.mjs';
 export const tasks=[
+ {id:'audio-icon',page:277,title:'صورة لتشغيل الصوت',instructions:'أدرج مقطعًا صوتيًا من جهازك ثم غيّر صورته من تنسيق العنصر. شغّل العرض واضغط على الصورة لسماع المقطع.'},
+ {id:'audio-options',page:279,title:'إعداد تشغيل المقطع',instructions:'أدرج مقطعًا صوتيًا. من خيارات تشغيل الصوت اختر البدء التلقائي والتكرار، واضبط مستوى الصوت على النصف ثم جرّب العرض.'},
  {"id": "transition-six-ten", "page": 281, "title": "توقيت الشريحة وحركة النص", "instructions": "أنشئ شريحتين. اختر انتقالًا للأولى مدته 6 ثوانٍ وتقدمًا تلقائيًا بعد 10 ثوانٍ إضافية. على نص الشريحة اضبط حركة مدتها ثانيتان وتأخيرها 3 ثوانٍ ثم شغّل العرض."},
  {"id": "digital-divide", "page": 67, "title": "عرض عن الفجوة الرقمية", "instructions": "اعرض العوامل المؤثرة في الفجوة الرقمية، ثم مثالًا من محيطك، ثم حلًا ممكنًا وكيفية تطبيقه. نظّم أفكارك في شرائح واعرضها أمام زملائك. يراجع المعلم الأمثلة والحلول."},
  {id:'slide-text-types',page:186,title:'العنوان ومربع النص وWordArt',instructions:'اكتب عنوانًا للشريحة في موضعه. أدرج مربع نص مستقلًا يصف موضوعك، ثم أدرج كلمة فنية باستخدام WordArt. اكتب محتوى مختلفًا في كل موضع.'},
@@ -161,6 +164,10 @@ export function grade(state,task){
   const details=[...new Set(cities.map(name=>ss.slice(2).find(s=>normalize(s.title).includes(normalize(name)))).filter(Boolean))];
   const foot=b.footer||{};
   return result([[first.layout==='title'&&normalize(first.title).includes('خمس مدن')&&filled(first.text),'شريحة العنوان'],[second.layout==='content'&&cities.length===5,'قائمة المدن الخمس'],[details.length===5&&details.every(s=>s.layout==='caption'&&/[٠-٩0-9]/.test(s.text)&&s.text.length>12),'شريحة وصف وتعداد لكل مدينة'],[details.length===5&&details.every(s=>s.items?.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/'))),'صور المدن'],[foot.date&&foot.number&&foot.skipTitle,'تاريخ وترقيم باستثناء العنوان'],[named(state)&&state.name.includes('مشروع المدن'),'حفظ مشروع المدن']]);
+ }
+ if(id==='audio-icon'||id==='audio-options'){
+  const clips=media.filter(o=>o.kind==='audio'&&typeof o.src==='string'&&o.src.startsWith('data:audio/'));
+  return result([[clips.length>0,'إدراج مقطع صوتي'],id==='audio-icon'?[clips.some(o=>safeSource(o.icon)),'اختيار صورة للمقطع']:[clips.some(o=>o.auto&&o.loop&&o.volume===50),'تشغيل المقطع تلقائيًا وتكراره بنصف مستوى الصوت']]);
  }
  if(id==='cities-motion'){
   const multi=ss.length>=2;
