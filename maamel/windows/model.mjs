@@ -18,7 +18,7 @@ export const animals = [
 export const projectImages={worldMap:{name:'خريطة العالم',symbol:'🗺️'},trees:{name:'الأشجار',symbol:'🌳'},park:{name:'الحديقة',symbol:'🌿'},floppy:{name:'قرص مرن',symbol:'💾'},disc:{name:'قرص ضوئي',symbol:'💿'},cloud:{name:'تخزين سحابي',symbol:'☁️'}}
 const prompts = {
   animals:'داخل المستندات أنشئ «الحيوانات» وبداخله الطيور والأسماك والثدييات. افتح صور التدريب، ثم سمّها نورس وسمكة وقطة مع الإبقاء على الامتداد .png وانقل كل صورة إلى فئتها.',
-  continents:'أنشئ «قارات العالم» على سطح المكتب، وأضف آسيا وأستراليا وأفريقيا وأمريكا وأوروبا بداخله. أضف بلدك داخل آسيا، ثم جرّب نسخ مجلد بلد آخر ونقله وحذفه.',
+  continents:'أنشئ «قارات العالم» على سطح المكتب، وأضف آسيا وأستراليا وأفريقيا وأمريكا وأوروبا بداخله. داخل آسيا أنشئ مجلدًا باسم بلدك وآخر باسم بلد تود زيارته. انسخ مجلد الزيارة إلى إحدى القارات الأخرى، ثم أرسل النسخة إلى سلة المحذوفات واترك الأصل داخل آسيا.',
   project:'أنشئ على سطح المكتب المستندات والصور ومقاطع الفيديو. داخل كل منها أنشئ مجلدين باسم المعلمين والطلبة. ارسم أجزاء الحاسب واحفظ الرسم واستخدمه خلفية.'
 }
 export const resolutions=['640×480','800×600','1024×768','1280×800','1280×1024','1600×1200','1920×1200']
@@ -346,7 +346,7 @@ export function apply(state,op){
       else{
         const originals=s.nodes.slice(),clone=(src,parent,name)=>{
           if(s.nodes.length>=600)err('وصلت مساحة التدريب إلى حدها.')
-          const id=generate();s.nodes.push({...structuredClone(src),parent,name,id})
+          const id=generate();s.nodes.push({...structuredClone(src),parent,name,id,copiedFrom:src.id})
           originals.filter(v=>v.parent===src.id).forEach(c=>clone(c,id,c.name))
         };clone(n,op.parent,copyName(s,op.parent,n.name))
       }
@@ -550,7 +550,14 @@ export function grade(state,task='animals'){
   }else if(task==='continents'){
     const root=sub('desktop','قارات العالم');add('وجود قارات العالم على سطح المكتب',root)
     for(const name of ['آسيا','أستراليا','أفريقيا','أمريكا','أوروبا'])add('مجلد '+name,sub(root,name))
-    add('مجلد البلد داخل آسيا',children(s,sub(root,'آسيا')).some(n=>n.kind==='folder'))
+    const asia=sub(root,'آسيا'),countries=asia?children(s,asia).filter(n=>n.kind==='folder'):[];
+    const destinations=['أستراليا','أفريقيا','أمريكا','أوروبا'].map(name=>sub(root,name)).filter(Boolean);
+    const copies=s.nodes.filter(n=>n.kind==='folder'&&countries.some(country=>country.id===n.copiedFrom));
+    const placed=n=>destinations.includes(n.parent)||(n.parent==='bin'&&destinations.includes(n.originalParent));
+    add('مجلد البلد داخل آسيا',countries.length>0);
+    add('مجلدان مختلفان داخل آسيا',countries.length>=2);
+    add('نسخة من مجلد الزيارة في قارة أخرى',copies.some(placed));
+    add('حذف النسخة وبقاء الأصل',copies.some(n=>n.parent==='bin'&&placed(n)));
   }else if(task==='project'){
     for(const name of ['المستندات','الصور','مقاطع الفيديو']){
       const f=sub('desktop',name);add(name,f)

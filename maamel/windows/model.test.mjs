@@ -44,7 +44,11 @@ test('invalid submissions cannot earn points; bad drawing data rejected',()=>{
 })
 test('continents task recognizes normalized Arabic names and nested placement',()=>{
  const f=fixture(),r=f.folder('قارات العالم','desktop');for(const n of ['آسيا','أفريقيا','أمريكا','أوروبا','أستراليا']){const id=f.folder(n,r);if(n==='آسيا')f.folder('السعودية',id)}
- assert.equal(grade(f.state,'continents').score,100)
+ const asia=children(f.state,r).find(n=>n.name==='آسيا').id,europe=children(f.state,r).find(n=>n.name==='أوروبا').id;
+ const original=f.folder('إيطاليا',asia),unrelated=f.folder('إيطاليا',europe);
+ f.op({type:'trash',id:unrelated});assert.ok(grade(f.state,'continents').score<100);
+ const copy=f.op({type:'copy',id:original,parent:europe});assert.ok(grade(f.state,'continents').score<100);
+ f.op({type:'trash',id:copy});assert.equal(grade(JSON.parse(JSON.stringify(f.state)),'continents').score,100)
 })
 test('restoring a file whose original parent is recycled falls back to desktop',()=>{
  const f=fixture(),p=f.folder('أب'),c=f.folder('ابن',p);f.op({type:'trash',id:c});f.op({type:'trash',id:p})
