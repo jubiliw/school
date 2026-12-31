@@ -35,3 +35,30 @@ export function mount(host,input,onChange,task){
  }
  draw();
 }
+
+export function mountReview(host,book){
+ if(!validBook(book)){host.replaceChildren(el('p','تعذّر عرض الدفتر المحفوظ.'));return;}
+ const article=el('article');
+ article.dir='rtl';
+ article.append(el('h3',book.name||'دفتر بلا اسم'));
+ if(!book.sections.length)article.append(el('p','الدفتر فارغ.'));
+ for(const section of book.sections){
+  const group=el('details');
+  group.append(el('summary',section.title||'قسم بلا عنوان'));
+  if(!section.pages.length)group.append(el('p','لا توجد صفحات في هذا القسم.'));
+  for(const page of section.pages){
+   const details=el('details'),notes=el('p',page.text);
+   notes.style.whiteSpace='pre-wrap';
+   details.append(el('summary',page.title||'صفحة بلا عنوان'),notes);
+   if(page.image){
+    const img=el('img');img.src=page.image;img.alt=page.title||'صورة الصفحة';img.style.maxWidth='100%';details.append(img);
+   }
+   const jobs=el('ul');
+   for(const job of page.jobs)jobs.append(el('li',[job.task,job.owner,job.done?'منجزة':'قيد التنفيذ'].filter(Boolean).join(' · ')));
+   if(jobs.childElementCount)details.append(jobs);
+   group.append(details);
+  }
+  article.append(group);
+ }
+ host.replaceChildren(article);
+}

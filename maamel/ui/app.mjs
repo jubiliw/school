@@ -105,7 +105,9 @@ dialogBody.querySelectorAll('[data-act]').forEach((b,n)=>b.onclick=async()=>{
  const lab=d.assignment.lab;if(!lessonTask(lab,d.assignment.task))return;
  const ui=await import('/'+lab+'/index.mjs');
  modal('عمل '+x.name,'<p class="meta">نسخة المحاولة المحفوظة · '+h.attempts[n].score+'٪</p><div id="snapshot"></div>');
- dialog.classList.add('wide');const target=dialogBody.querySelector('#snapshot');const cleanup=ui.mount(target,structuredClone(h.attempts[n].state),()=>{},d.assignment.task);target.inert=true;
+ dialog.classList.add('wide');const target=dialogBody.querySelector('#snapshot');const snapshot=structuredClone(h.attempts[n].state);
+ const cleanup=ui.mountReview?ui.mountReview(target,snapshot):ui.mount(target,snapshot,()=>{},d.assignment.task);
+ target.inert=!ui.mountReview;
  dialog.addEventListener('close',()=>{dialog.classList.remove('wide');if(typeof cleanup==='function')cleanup();target.replaceChildren()},{once:true});
 })}catch(e){notify(e.message)}})})}
 import {mountSharedPages} from './shared-pages.mjs';
