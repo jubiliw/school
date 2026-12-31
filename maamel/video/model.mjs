@@ -2,6 +2,8 @@ import {titleMoves} from '../studio/title-motion.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export {initial} from '../studio/video.mjs';
 export const tasks=[
+ {id:'gain-minus-twenty',page:58,title:'خفض الصوت بمقدار عشرين ديسيبل',instructions:'أدرج ملفًا صوتيًا في مسار الصوت. اضبط الكسب على ‎−20 ديسيبل واستمع إلى النتيجة.'},
+ {id:'two-audio-fades',page:60,title:'تلاشي الصوت عند طرفي المقطع',instructions:'أضف مسارًا صوتيًا وحدّد مدة تلاشي البداية ومدة تلاشي النهاية. استمع إلى بداية المقطع ونهايته.'},
  {id:'riyadh-timeline-export',page:61,title:'تصدير فيلم الرياض من المخطط الزمني',instructions:'أضف لقطاتك إلى المخطط الزمني بالترتيب المطلوب ثم صدّر الفيلم باسم الرياض_المملكة العربية السعودية. استخدم MP4 إذا كان المتصفح يدعمه؛ يقبل المعمل WebM عند توفره بدلًا منه.'},
  {id:'story-script',page:44,title:'سيناريو الموقف الأخلاقي',instructions:'اختر مع فريقك موقفًا أخلاقيًا واكتب حوار الشخصيات وأحداث كل مشهد في مخطط القصة. المطلوب أربعة مشاهد.'},
  {id:'shot-list',page:45,title:'جدول لقطات القصة',instructions:'في مخطط القصة صف لقطتين لكل مشهد بالترتيب، ليضم جدول التصوير ثماني لقطات.'},
@@ -14,6 +16,10 @@ export function grade(state,task){
  const valid=clips.length>0&&clips.every(c=>files.some(f=>f.id===(c.fileId??c.id)&&Number.isFinite(f.duration)&&c.end<=f.duration+.001)&&c.start>=0&&c.end>c.start);
  const saved=state?.projectName&&state.projects?.some?.(p=>p.name===state.projectName&&JSON.stringify(p.clips)===JSON.stringify(clips));
  const id=taskId(task);
+ if(id==='gain-minus-twenty'||id==='two-audio-fades'){
+  const a=state?.audio,loaded=!!a?.id&&a.duration>0;
+  return result([[loaded,'إدراج المسار الصوتي'],id==='gain-minus-twenty'?[loaded&&Math.abs(a.volume-10)<0.01,'ضبط الكسب على ‎−20 ديسيبل']:[loaded&&a.fadeIn>0&&a.fadeOut>0,'تلاشي بداية المقطع ونهايته']]);
+ }
  if(id==='riyadh-timeline-export'){
   const exported=state?.lastExport,updated=valid&&exported&&JSON.stringify(exported.clips)===JSON.stringify(clips)&&JSON.stringify(exported.audio)===JSON.stringify(state.audio||null);
   return result([[valid,'لقطات صالحة في المخطط الزمني'],[updated&&/^video\/(mp4|webm)/.test(exported.type),'تصدير الفيلم الحالي'],[updated&&exported.name==='الرياض_المملكة العربية السعودية','اسم ملف الفيلم']]);

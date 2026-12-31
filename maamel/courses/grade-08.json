@@ -264,6 +264,16 @@
     },
     {
       "program": "video",
+      "task": "gain-minus-twenty",
+      "page": 58
+    },
+    {
+      "program": "video",
+      "task": "two-audio-fades",
+      "page": 60
+    },
+    {
+      "program": "video",
       "task": "wildlife-effects",
       "page": 63
     },
