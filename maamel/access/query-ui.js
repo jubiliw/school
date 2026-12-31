@@ -28,21 +28,25 @@ function objectWizard(type,existing){
  $('qop').value=existing?.operator||'eq';
  if($('qlayout'))$('qlayout').value=existing?.layout||'table';
 }
+const reportPointSizes=[10,12,14,16,18,20,24,28,32];
+function sizeMenu(id,size){
+ return '<label>حجم الخط بالنقاط <select id="'+id+'"><option value="">تلقائي</option>'+reportPointSizes.map(pt=>'<option value="'+pt+'" '+(size===pt?'selected':'')+'>'+pt+'</option>').join('')+'</select></label>';
+}
 function formatReport(spec){
  const format=spec.format||{};
  const rows=spec.fields.map((ref,i)=>{
   const style=format.fields?.[JSON.stringify(ref)]||{};
-  return '<fieldset><legend>'+esc(ref.join(' · '))+'</legend><label><input type="checkbox" id="hide'+i+'" '+(style.hide?'checked':'')+'>إخفاء تسمية الحقل</label> <label><input id="bold'+i+'" type="checkbox" '+(style.bold?'checked':'')+'>خط غامق</label> <label>إزاحة القيم يمينًا أو يسارًا <input id="shift'+i+'" type="range" min="-40" max="40" value="'+(Number(style.shift)||0)+'"></label> <label>محاذاة القيم <select id="align'+i+'"><option value="start">تلقائي</option><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label></fieldset>';
+  return '<fieldset><legend>'+esc(ref.join(' · '))+'</legend><label><input type="checkbox" id="hide'+i+'" '+(style.hide?'checked':'')+'>إخفاء تسمية الحقل</label> <label><input id="bold'+i+'" type="checkbox" '+(style.bold?'checked':'')+'>خط غامق</label> '+sizeMenu('size'+i,style.size)+' <label>إزاحة القيم يمينًا أو يسارًا <input id="shift'+i+'" type="range" min="-40" max="40" value="'+(Number(style.shift)||0)+'"></label> <label>محاذاة القيم <select id="align'+i+'"><option value="start">تلقائي</option><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label></fieldset>';
  });
- modal('تنسيق تخطيط التقرير','<label><input id="titlebold" type="checkbox" '+(format.bold?'checked':'')+'>عنوان التقرير بخط غامق</label>'+rows.join(''),'تطبيق',()=>{
-  spec.format={bold:$('titlebold').checked,fields:Object.fromEntries(spec.fields.map((ref,i)=>[JSON.stringify(ref),{hide:$('hide'+i).checked,bold:$('bold'+i).checked,align:$('align'+i).value,shift:Number($('shift'+i).value)}]))};
+ modal('تنسيق تخطيط التقرير','<label><input id="titlebold" type="checkbox" '+(format.bold?'checked':'')+'>عنوان التقرير بخط غامق</label>'+sizeMenu('titlesize',format.titleSize)+rows.join(''),'تطبيق',()=>{
+  spec.format={bold:$('titlebold').checked,titleSize:Number($('titlesize').value),fields:Object.fromEntries(spec.fields.map((ref,i)=>[JSON.stringify(ref),{hide:$('hide'+i).checked,bold:$('bold'+i).checked,align:$('align'+i).value,shift:Number($('shift'+i).value),size:Number($('size'+i).value)}]))};
   save();closeModal();showResult('reports',spec);
  });
  spec.fields.forEach((ref,i)=>{$('align'+i).value=format.fields?.[JSON.stringify(ref)]?.align||'start';});
 }
 function showResult(type,spec){
  active='';view='result';const host=$('work');host.replaceChildren();
- const title=document.createElement('h2');title.textContent=spec.name;if(type==='reports')title.style.fontWeight=spec.format?.bold?'bold':'normal';host.append(title);
+ const title=document.createElement('h2');title.textContent=spec.name;if(type==='reports')title.style.fontWeight=spec.format?.bold?'bold':'normal';if(type==='reports'&&reportPointSizes.includes(spec.format?.titleSize))title.style.fontSize=spec.format.titleSize+'pt';host.append(title);
  const edit=document.createElement('button');edit.textContent='تعديل التصميم';edit.onclick=()=>objectWizard(type,spec);host.append(edit);
  let rows;try{rows=queryRows(db,spec);}catch(e){msg(e.message);return;}
  const table=document.createElement('table'),header=table.insertRow();
@@ -69,7 +73,7 @@ function showResult(type,spec){
      };
     };
    }
-   if(styles[i].bold)td.style.fontWeight='bold';if(['left','right','center'].includes(styles[i].align))td.style.textAlign=styles[i].align;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
+   if(reportPointSizes.includes(styles[i].size))td.style.fontSize=styles[i].size+'pt';if(styles[i].bold)td.style.fontWeight='bold';if(['left','right','center'].includes(styles[i].align))td.style.textAlign=styles[i].align;if(spec.layout==='outline')td.style.paddingInlineStart='1.4rem';}
  }
  host.append(table);
  if(type==='reports'){

@@ -1,6 +1,7 @@
 import {queryRows} from './query.mjs';
 import {taskId,result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'report-text-size',page:91,title:'تغيير حجم خط التقرير ومحاذاته',instructions:'افتح تقرير بيانات الطلبة. اختر 24 نقطة للعنوان، ثم حدّد 16 نقطة لقيم الاسم ووسّط محاذاتها. طبّق التغييرات وراجع التقرير.'},
  {id:'school-layout',page:90,title:'تعديل تخطيط تقرير الطلبة',instructions:'افتح تقرير بيانات الطلبة، ثم اختر تنسيق تخطيط التقرير. أخفِ تسمية الاسم وحاذِ قيمه إلى اليمين. اسحب إحدى قيم الاسم نحو اليمين أو استخدم شريط الإزاحة. اجعل عنوان التقرير وحقل رقم الفصل بخط غامق ثم طبّق التعديلات.'},
  {id:'grade-field-rule',page:54,title:'ضبط خصائص حقل الدرجة',instructions:'في جدول درجات الطلبة أنشئ حقلًا رقميًا باسم الدرجة التجريبية. اجعله مطلوبًا وحدد قيمته الافتراضية 50، وأدخل قاعدة <=50 ثم اختبر إدخال 51 و49.'},
  {id:'school-report',page:86,title:'تقرير بيانات الطلبة',instructions:'أنشئ تقرير بيانات الطلبة من جميع حقول جدول الطلبة عدا رقم الطالب. جمّع حسب رقم الفصل ثم الاسم، وافرز بالعناوين الوطنية تصاعديًا واختر التخطيط المفصّل.'},
@@ -23,7 +24,7 @@ const definitions=[
 export function initial(task){
  const db={name:'',tables:[],relationships:[],forms:[],queries:[],reports:[]};
  const id=taskId(task);
- if(['grade-field-rule','school-links','school-form','school-under95','school-report','school-layout'].includes(id)){
+ if(['grade-field-rule','school-links','school-form','school-under95','school-report','school-layout','report-text-size'].includes(id)){
   db.name='درجات المدرسة';
   for(const [name,key,textFields,numbers] of [
    ['بيانات الطلبة','رقم الطالب',['الاسم','اسم العائلة','الصف الدراسي'],['رقم الفصل']],
@@ -33,13 +34,13 @@ export function initial(task){
     ...textFields.map(n=>({name:n,type:'نص مختصر',size:255,required:n==='الاسم'||n==='اسم المادة'})),
     ...numbers.map(n=>({name:n,type:'رقم'}))]});
   }
-  if(id==='school-report'||id==='school-layout'){
+  if(['school-report','school-layout','report-text-size'].includes(id)){
    const pupils=db.tables[0];
    pupils.fields.push({name:'العنوان الوطني',type:'نص مختصر',size:255});
    const records=[[1,'نور','أ','الثالث',2,'تدريب 3'],[2,'نور','ب','الثالث',1,'تدريب 2'],[3,'سعد','ج','الثالث',1,'تدريب 4'],[4,'نور','د','الثالث',1,'تدريب 1']];
    pupils.records=records.map(row=>Object.fromEntries(pupils.fields.map((f,i)=>[f.name,row[i]])));
    pupils.nextId=5;
-   if(id==='school-layout')db.reports.push({name:'بيانات الطلبة',fields:pupils.fields.slice(1).map(f=>[pupils.name,f.name]),sort:[],layout:'table'});
+   if(id!=='school-report')db.reports.push({name:'بيانات الطلبة',fields:pupils.fields.slice(1).map(f=>[pupils.name,f.name]),sort:[],layout:'table'});
   }
   if(id==='school-under95'){
    const [students,subjects,grades]=db.tables;
@@ -64,6 +65,10 @@ export function grade(s,task){
  const find=name=>tables.find(t=>normalize(t?.name)===normalize(name));
  const players=find('اللاعبين'),events=find('الأحداث'),medals=find('الميداليات'),scores=find('النتائج');
  const id=taskId(task);
+ if(id==='report-text-size'){
+  const format=s?.reports?.find(r=>r.name==='بيانات الطلبة')?.format,field=format?.fields?.[JSON.stringify(['بيانات الطلبة','الاسم'])];
+  return result([[format?.titleSize===24,'حجم عنوان التقرير'],[field?.size===16,'حجم قيم الاسم'],[field?.align==='center','توسيط قيم الاسم']]);
+ }
  if(id==='school-layout'){
   const report=s?.reports?.find(r=>r.name==='بيانات الطلبة'),style=name=>report?.format?.fields?.[JSON.stringify(['بيانات الطلبة',name])];
   return result([[style('الاسم')?.hide&&style('الاسم')?.align==='right','إخفاء تسمية الاسم ومحاذاة القيم يمينًا'],[style('الاسم')?.shift>0,'نقل موضع قيم الاسم إلى اليمين'],[report?.format?.bold&&style('رقم الفصل')?.bold,'تمييز العنوان ورقم الفصل']]);
