@@ -9,14 +9,35 @@ export function playbackDialog(ui,object,save){
  const times=[['start','بداية المقطع بالثواني'],['end','نهاية المقطع بالثواني (صفر حتى النهاية)'],['fadeIn','مدة التلاشي عند البداية'],['fadeOut','مدة التلاشي عند النهاية']].map(([key,label])=>{
   const input=el('input');input.type='number';input.min=0;input.step='any';input.value=object[key]||0;return {key,input,node:field(label,input)};
  });
- const notice=el('output');
- ui.dialog('تشغيل الصوت',[field('مستوى الصوت ٪',volume),...flags.map(f=>f.node),...times.map(t=>t.node),notice],[['تطبيق',()=>{
+ const notice=el('output'),sample=el('div');
+ let player=soundPlayer({...object,icon:null,auto:false},{});
+ let duration=NaN;
+ sample.append(player);
+ function readSettings(){
   const values=Object.fromEntries(times.map(t=>[t.key,t.input.valueAsNumber]));
   if(Object.values(values).some(n=>!Number.isFinite(n)||n<0)||(values.end&&values.end<=values.start)){
-   notice.textContent='أدخل مددًا موجبة أو صفرًا ونهاية بعد البداية.';return false;
+   notice.textContent='أدخل مددًا موجبة أو صفرًا ونهاية بعد البداية.';return null;
   }
-  Object.assign(object,values);object.volume=Number(volume.value);for(const {key,input} of flags)object[key]=input.checked;save();
+  if(Number.isFinite(player.duration))duration=player.duration;
+  if((values.start||values.end)&&!Number.isFinite(duration)){
+   notice.textContent='انتظر تحميل مدة المقطع قبل الاقتطاع.';return null;
+  }
+  if(Number.isFinite(duration)&&(values.start>=duration||values.end>duration)){
+   notice.textContent='يجب أن تقع بداية الاقتطاع ونهايته داخل مدة الملف.';return null;
+  }
+  notice.textContent='';
+  return {...values,volume:Number(volume.value),...Object.fromEntries(flags.map(({key,input})=>[key,input.checked])),...(Number.isFinite(duration)?{audioDuration:duration}:{})};
+ }
+ const preview=button('معاينة الإعدادات',()=>{
+  const values=readSettings();if(!values)return;
+  player.pause();player=soundPlayer({...object,...values,icon:null,auto:false},{});
+  sample.replaceChildren(player);player.play().catch(()=>{notice.textContent='تعذرت المعاينة. تحقق من صيغة الملف.';});
+ });
+ const dialog=ui.dialog('تشغيل الصوت',[field('مستوى الصوت ٪',volume),...flags.map(f=>f.node),...times.map(t=>t.node),preview,sample,notice],[['تطبيق',()=>{
+  const values=readSettings();if(!values)return false;
+  Object.assign(object,values);save();
  }]]);
+ dialog.addEventListener('close',()=>player.pause(),{once:true});
 }
 
 export function soundPlayer(object,options){

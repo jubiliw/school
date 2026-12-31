@@ -433,6 +433,11 @@
     },
     {
       "program": "slides",
+      "task": "trim-sound",
+      "page": 279
+    },
+    {
+      "program": "slides",
       "task": "audio-options",
       "page": 279
     },

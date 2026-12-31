@@ -2,6 +2,7 @@ import {named,result,taskId} from '../office-common/model.mjs';
 import {safeSource} from '../word/picture.mjs';
 export const tasks=[
  {id:'audio-icon',page:277,title:'صورة لتشغيل الصوت',instructions:'أدرج مقطعًا صوتيًا من جهازك ثم غيّر صورته من تنسيق العنصر. شغّل العرض واضغط على الصورة لسماع المقطع.'},
+ {id:'trim-sound',page:279,title:'اقتطاع الصوت وتلاشي طرفيه',instructions:'أدرج ملفًا صوتيًا. اختر بداية بعد الصفر ونهاية داخل مدة الملف، ثم أضف تلاشيًا عند الطرفين وفعّل الإرجاع إلى البداية. عاين المقطع ثم طبّق إعداداته.'},
  {id:'audio-options',page:279,title:'إعداد تشغيل المقطع',instructions:'أدرج مقطعًا صوتيًا. من خيارات تشغيل الصوت اختر البدء التلقائي والتكرار، واضبط مستوى الصوت على النصف ثم جرّب العرض.'},
  {"id": "transition-six-ten", "page": 281, "title": "توقيت الشريحة وحركة النص", "instructions": "أنشئ شريحتين. اختر انتقالًا للأولى مدته 6 ثوانٍ وتقدمًا تلقائيًا بعد 10 ثوانٍ إضافية. على نص الشريحة اضبط حركة مدتها ثانيتان وتأخيرها 3 ثوانٍ ثم شغّل العرض."},
  {"id": "digital-divide", "page": 67, "title": "عرض عن الفجوة الرقمية", "instructions": "اعرض العوامل المؤثرة في الفجوة الرقمية، ثم مثالًا من محيطك، ثم حلًا ممكنًا وكيفية تطبيقه. نظّم أفكارك في شرائح واعرضها أمام زملائك. يراجع المعلم الأمثلة والحلول."},
@@ -164,6 +165,11 @@ export function grade(state,task){
   const details=[...new Set(cities.map(name=>ss.slice(2).find(s=>normalize(s.title).includes(normalize(name)))).filter(Boolean))];
   const foot=b.footer||{};
   return result([[first.layout==='title'&&normalize(first.title).includes('خمس مدن')&&filled(first.text),'شريحة العنوان'],[second.layout==='content'&&cities.length===5,'قائمة المدن الخمس'],[details.length===5&&details.every(s=>s.layout==='caption'&&/[٠-٩0-9]/.test(s.text)&&s.text.length>12),'شريحة وصف وتعداد لكل مدينة'],[details.length===5&&details.every(s=>s.items?.some(o=>o.kind==='image'&&o.src?.startsWith('data:image/'))),'صور المدن'],[foot.date&&foot.number&&foot.skipTitle,'تاريخ وترقيم باستثناء العنوان'],[named(state)&&state.name.includes('مشروع المدن'),'حفظ مشروع المدن']]);
+ }
+ if(id==='trim-sound'){
+  const clips=media.filter(o=>o.kind==='audio'&&typeof o.src==='string'&&o.src.startsWith('data:audio/')&&Number.isFinite(o.audioDuration));
+  const trimmed=clips.filter(o=>o.start>0&&o.end>o.start&&o.end<=o.audioDuration);
+  return result([[trimmed.length>0,'اقتطاع جزء من الملف'],[trimmed.some(o=>o.fadeIn>0&&o.fadeOut>0&&o.rewind),'تلاشي الطرفين وإرجاع المقطع']]);
  }
  if(id==='audio-icon'||id==='audio-options'){
   const clips=media.filter(o=>o.kind==='audio'&&typeof o.src==='string'&&o.src.startsWith('data:audio/'));
