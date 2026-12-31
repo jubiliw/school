@@ -7,18 +7,32 @@ import {encode,decode} from './file.mjs';
 export function mount(host,input,change){
  const s={...initial(),...structuredClone(input||{})},root=el('section'),msg=el('output');
  root.dir='rtl';msg.setAttribute('role','status');host.replaceChildren(root);
- function save(){change(structuredClone(s));}
+ const back=[],forward=[];
+ const timeline=()=>JSON.stringify({rows:s.rows,shift:s.shift});
+ let last=timeline();
+ function resetHistory(){back.length=forward.length=0;last=timeline();delete s.restoredTasks;}
+ function save(){
+  const next=timeline();
+  if(next!==last){back.push(last);if(back.length>30)back.shift();forward.length=0;last=next;}
+  change(structuredClone(s));
+ }
+ function restore(from,to){
+  if(!from.length)return;
+  const prior=new Set(s.rows.map(row=>row.id));to.push(last);last=from.pop();
+  Object.assign(s,JSON.parse(last));s.restoredTasks=s.rows.filter(row=>!prior.has(row.id)).map(row=>row.id);
+  change(structuredClone(s));draw();
+ }
  function control(type,value,fn){const n=el('input');n.type=type;if(type==='text')n.maxLength=500;n.value=value;n.onchange=()=>fn(n.value);return n;}
  function draw(){
   root.replaceChildren(el('h2','مخطط المشروع'),msg);
   const upload=el('input');upload.type='file';upload.accept='.json';upload.onchange=async()=>{
    const f=upload.files[0];if(!f)return;
    if(s.rows.length&&!s.closed&&JSON.stringify(s.file)!==JSON.stringify(snapshot(s))){msg.textContent='احفظ المشروع المفتوح قبل فتح ملف آخر';upload.value='';return;}
-   try{if(f.size>500000)throw Error();const project=decode(await f.text());Object.assign(s,initial(),{roles:[]},project,{file:structuredClone(project)});save();msg.textContent='فُتح ملف المشروع';draw();}
+   try{if(f.size>500000)throw Error();const project=decode(await f.text());Object.assign(s,initial(),{roles:[]},project,{file:structuredClone(project)});resetHistory();save();msg.textContent='فُتح ملف المشروع';draw();}
    catch{msg.textContent='تعذّر فتح ملف مخطط معامل';upload.value='';}
   };root.append(field('فتح مخطط من الجهاز',upload));
   if(s.file)root.append(button('تنزيل الملف المحفوظ',()=>{const blob=new Blob([encode(s.file)],{type:'application/json'}),a=el('a');a.href=URL.createObjectURL(blob);a.download=s.file.name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}));
-  if(s.closed){root.append(button('فتح '+s.file.name,()=>{Object.assign(s,structuredClone(s.file),{closed:false});save();draw();}));return;}
+  if(s.closed){root.append(button('فتح '+s.file.name,()=>{Object.assign(s,structuredClone(s.file),{closed:false});resetHistory();save();draw();}));return;}
   root.append(field('اسم المشروع',control('text',s.name,v=>{s.name=v;save();})),field('المتطلبات',control('text',s.requirements,v=>{s.requirements=v;save();})));
   const calendar=el('fieldset');calendar.append(el('legend','تقويم المشروع'),field('المؤسسة',control('text',s.organization,v=>{s.organization=v;save();})),field('تاريخ بدء المشروع',control('date',s.startDate,v=>{s.startDate=v;save();draw();})));
   ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].forEach((label,index)=>{
@@ -60,6 +74,8 @@ export function mount(host,input,change){
    s.shift=Object.fromEntries(s.rows.map(r=>[r.id,r.start]));
    for(const r of s.rows){r.start=nextYear(r.start);if(r.deadline)r.deadline=nextYear(r.deadline);}save();draw();
   }));
+  const undo=button('تراجع عن تعديل المهام',()=>restore(back,forward)),redo=button('إعادة تعديل المهام',()=>restore(forward,back));
+  undo.disabled=!back.length;redo.disabled=!forward.length;root.append(undo,redo);
   root.append(button('إضافة مهمة',()=>{if(s.rows.length>=250){msg.textContent='الحد 250 مهمة';return;}s.rows.push({id:crypto.randomUUID(),name:'مهمة جديدة',start:s.startDate||new Date().toISOString().slice(0,10),days:1,parent:'',after:'',owner:'',progress:0,milestone:false});save();draw();}));
   const times=schedule(s.rows,s);
   for(const r of s.rows){

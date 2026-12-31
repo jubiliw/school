@@ -5,6 +5,7 @@ export const tasks=[
  {id:'schedule-workbook',page:49,title:'تصدير خطة المشروع إلى جدول بيانات',instructions:'سمّ مشروعك وأضف مهمتين بتواريخ صالحة. أسند مهمة إلى عضو فريق ثم صدّر جدول المشروع بصيغة XLSX. افتح المصنف وراجع تاريخي البداية والنهاية وتوزيع الموارد.'},
  {id:'resource-task-list',page:44,title:'استعراض مهام عضو الفريق',instructions:'أضف وليد إلى فريق مشروع المسرحية، وأسند إليه مهمتين مختلفتين. افتح اسمه في مخطط الموارد واقرأ قائمة المهام ونسبة مشاركته في كل مهمة.'},
  {id:'project-calendar',page:26,title:'تقويم خطة المسرحية',instructions:'سمّ المشروع والمؤسسة وحدد تاريخ البدء. اختر الجمعة والسبت عطلة أسبوعية ثم أضف مهمة وراجع تاريخها واحفظ الخطة.'},
+ {id:'restore-task',page:31,title:'استعادة مهمة محذوفة وعلاقتها',instructions:'في خطة التدريب احذف مهمة التجهيز، ثم تراجع عن حذفها. تحقق من عودة مهمة العرض إلى الاعتماد على التجهيز واحفظ الخطة.'},
  {id:'production-date',page:30,title:'تاريخ الإنتاج ومدته',instructions:'أنشئ خطة للمسرحية، وأضف مهمة الإنتاج بتاريخ بدء من اختيارك ومدتها يوم واحد. احفظ الخطة.'},
  {id:'production-subtasks',page:32,title:'تقسيم الإنتاج إلى ثلاث مهام فرعية',instructions:'أضف مهمة الإنتاج في خطة المسرحية. سمّ ثلاث مهام فرعية بأسماء مختلفة واختر الإنتاج مهمةً رئيسة لكل منها. رتّبها بالأسهم حسب خطتك واحفظ المشروع.'},
  {id:'premiere-team',page:43,title:'توزيع الموارد على العرض الأول',instructions:'أضف شخصين إلى الفريق. كلّفهما بمهمة العرض الأول وحدّد نسبة وقت كل منهما، بحيث يشارك أحدهما بدوام جزئي.'},
@@ -22,7 +23,7 @@ export const tasks=[
  {id:'recycling-team',page:51,title:'فريق منصة إعادة التدوير',instructions:'افتح خطة المنصة، وأضف أعضاء الفريق وأدوارهم وعيّن المهام والتبعيات. أجّل المشروع عامًا واحفظه.'},
  {id:'infrastructure',page:52,title:'خطة مشروع تنموي',instructions:'اختر محطات الشحن أو شبكة النقل أو المستشفى. اكتب المتطلبات وحدد المهام والأدوار والمعالم والتتابع والتزامن.'}
 ];
-export const initial=()=>({name:'',requirements:'',organization:'',startDate:'',weekend:[],rows:[],members:[],shift:null,image:null,file:null,closed:false});
+export const initial=task=>({name:taskId(task)==='restore-task'?'خطة العرض':'',requirements:'',organization:'',startDate:'',weekend:[],rows:taskId(task)==='restore-task'?['التجهيز','العرض'].map((name,i)=>({id:i?'show':'setup',name,start:'2026-12-01',days:1,parent:'',after:i?'setup':'',owner:'',progress:0,milestone:false})):[],members:[],shift:null,image:null,file:null,closed:false});
 export const day=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)?Date.parse(date+'T00:00:00Z')/86400000:NaN;
 export const snapshot=s=>structuredClone({name:s.name,requirements:s.requirements,...(s.organization?{organization:s.organization}:{}),...(s.startDate?{startDate:s.startDate}:{}),...(s.weekend?.length?{weekend:s.weekend}:{}),rows:s.rows,members:s.members||[],shift:s.shift||null,...(s.roles?.length?{roles:s.roles}:{})});
 export function schedule(rows,project={}){
@@ -73,6 +74,10 @@ export function grade(s,task){
   return result([[member,'إضافة وليد إلى الفريق'],[member&&new Set(assigned.map(r=>r.name.trim())).size>=2,'مهمتان مسندتان إلى وليد'],[member&&assigned.length>0&&s.openResources?.includes('وليد'),'استعراض مهام وليد']]);
  }
  if(id==='project-calendar')return result([[title.trim()&&s.organization?.trim(),'اسم المشروع والمؤسسة'],[Number.isFinite(day(s.startDate)),'تاريخ بدء المشروع'],[s.weekend?.length===2&&s.weekend.includes(5)&&s.weekend.includes(6),'عطلة الجمعة والسبت'],[named.length>0&&s.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'جدولة المهمة وحفظ الخطة']]);
+ if(id==='restore-task'){
+  const restored=s?.restoredTasks?.includes('setup')&&rows.some(r=>r.id==='setup'&&r.name==='التجهيز');
+  return result([[restored,'استعادة مهمة التجهيز'],[restored&&rows.some(r=>r.id==='show'&&r.after==='setup'),'استعادة علاقة التبعية'],[restored&&s.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s)),'حفظ الخطة بعد الاستعادة']]);
+ }
  if(id==='production-date'||id==='production-subtasks'){
   const production=parents.find(r=>/إنتاج|انتاج/.test(r.name)),saved=s?.file&&JSON.stringify(s.file)===JSON.stringify(snapshot(s));
   if(id==='production-date')return result([[!!production,'مهمة الإنتاج بتاريخ صالح'],[production?.days===1&&!production.milestone,'مدة الإنتاج يوم واحد'],[!!title.trim()&&saved,'حفظ الخطة باسم']]);

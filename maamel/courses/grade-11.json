@@ -538,6 +538,11 @@
     },
     {
       "program": "html",
+      "task": "navigation-hover",
+      "page": 245
+    },
+    {
+      "program": "html",
       "task": "civic-external-style",
       "page": 251
     },

@@ -101,6 +101,11 @@
     },
     {
       "program": "gantt",
+      "task": "restore-task",
+      "page": 31
+    },
+    {
+      "program": "gantt",
       "task": "production-date",
       "page": 30
     },

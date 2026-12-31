@@ -1,4 +1,5 @@
 export const tasks=[{id:'computer-map',title:'خريطة جهاز الحاسب',page:114,instructions:'ضع جهاز الحاسب في المركز وفرّع منه الأجهزة والبرامج. أضف إلى كل فئة أمثلة أو أنواعًا، ونسّق العقد. احفظ الخريطة باسم جهاز الحاسب.'}];
+tasks.push({id:'repair-map-link',page:110,title:'تعديل رابط في الخريطة',instructions:'أزل الرابط بين الشمس والرياح. حدّد الشمس ثم الماء باستخدام Ctrl واضغط Ctrl+L لربطهما، أو استخدم زر ربط عقدتين. احفظ الخريطة بعد تعديلها.'});
 tasks.push({id:'branch-sides',page:108,title:'نقل فروع الخريطة بين الجانبين',instructions:'أضف فرعين باسمين مختلفين إلى المركز وتفصيلًا لأحدهما. اسحب الفرع المفصّل إلى يمين المركز واترك الآخر على يساره. يمكنك استخدام زري نقل الفرع. احفظ الخريطة بصيغة MM.'});
 tasks.push({id:'renewable-map',title:'مصادر الطاقة المتجددة',page:113,instructions:'ابدأ من المفهوم المركزي، وأضف مصادر للطاقة وفروعًا تشرحها. حدد عقدتين مرتبطتين وأنشئ رابطًا بينهما.'});
 tasks.push({id:'fold-energy',title:'طيّ فرع من خريطة الطاقة',page:111,instructions:'أضف إلى خريطة الطاقة فرعين مختلفين، ثم أضف تفصيلًا لأحدهما. اطوِ الفرع المفصّل واترك الفرع الآخر ظاهرًا.'},
@@ -16,10 +17,16 @@ const foodNodes=[
  ['root',null,'الغذاء'],['veg','root','الخضراوات'],['carrot','veg','الجزر'],['tomato','veg','الطماطم'],
  ['oil','root','الزيوت'],['olive','oil','زيت الزيتون'],['protein','root','اللحوم والفاصوليا'],['beans','protein','الفاصوليا']
 ];
-export const initial=task=>task==='food-map-format'?{name:'',nodes:foodNodes.map(([id,parent,label])=>({id,parent,label,color:'#315979',folded:id!=='root'}))}:({nodes:[{id:'root',parent:null,label:['renewable-map','fold-energy','energy-outline'].includes(task)?'مصادر الطاقة المتجددة':'موضوع مركزي',color:'#315979'}],name:''});
+export const initial=task=>task==='repair-map-link'?{name:'مصادر الطاقة',nodes:[['root',null,'الطاقة'],['sun','root','الشمس'],['wind','root','الرياح'],['water','root','الماء']].map(([id,parent,label])=>({id,parent,label,color:'#315979',side:id==='water'?'right':'left',links:id==='sun'?['wind']:[]}))}:task==='food-map-format'?{name:'',nodes:foodNodes.map(([id,parent,label])=>({id,parent,label,color:'#315979',folded:id!=='root'}))}:({nodes:[{id:'root',parent:null,label:['renewable-map','fold-energy','energy-outline'].includes(task)?'مصادر الطاقة المتجددة':'موضوع مركزي',color:'#315979'}],name:''});
 const normalize=s=>String(s||'').trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' ');
 export function grade(s,task){
  const nodes=Array.isArray(s?.nodes)?s.nodes:[],root=nodes.find(n=>n?.id==='root'&&n.parent===null);
+ if(task==='repair-map-link'){
+  const source=nodes.find(n=>n.label==='الشمس'),wind=nodes.find(n=>n.label==='الرياح'),water=nodes.find(n=>n.label==='الماء');
+  const removed=source&&wind&&!source.links?.includes(wind.id),linked=source&&water&&source.links?.includes(water.id);
+  const checks=[removed,linked,removed&&linked&&s.savedMap===serialize(nodes)];
+  return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'تُفحص إزالة الرابط السابق وحفظ الرابط الجديد.'};
+ }
  if(task==='branch-sides'){
   const branches=nodes.filter(n=>n.parent==='root'&&n.label?.trim()&&n.label!=='عقدة جديدة');
   const right=branches.filter(n=>n.side==='right'&&nodes.some(c=>c.parent===n.id&&c.label?.trim()&&c.label!=='عقدة جديدة'));
