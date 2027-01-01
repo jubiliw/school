@@ -273,6 +273,13 @@
       "lesson": "مراجعة أنواع البيانات",
       "start": 174,
       "end": 174
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة الحركات وفرز الشرائح",
+      "start": 355,
+      "end": 356
     }
   ],
   "activities": [
@@ -965,6 +972,16 @@
       "program": "python",
       "task": "literal-groups",
       "page": 174
+    },
+    {
+      "program": "slides",
+      "task": "review-object-trigger",
+      "page": 355
+    },
+    {
+      "program": "slides",
+      "task": "review-sort-present",
+      "page": 356
     }
   ]
 }

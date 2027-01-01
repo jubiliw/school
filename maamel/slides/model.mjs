@@ -1,6 +1,8 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 import {safeSource} from '../word/picture.mjs';
 export const tasks=[
+ {id:'review-object-trigger',page:355,title:'تشغيل حركة بالضغط على عنصر',instructions:'أدرج صورة أو شكلًا. اختر له تأثيرًا مدته ثانيتان وتأخيره ثانية واحدة. اضبط بدء الحركة عند الضغط على العنصر، ثم شغّل العرض واضغط عليه.'},
+ {id:'review-sort-present',page:356,title:'فرز الشرائح وعرضها من البداية',instructions:'رتّب الشرائح في فارز الشرائح لتصبح المقدمة ثم التجربة ثم النتيجة. شغّل العرض من البداية بالزر أو F5.'},
  {id:'audio-icon',page:277,title:'صورة لتشغيل الصوت',instructions:'أدرج مقطعًا صوتيًا من جهازك ثم غيّر صورته من تنسيق العنصر. شغّل العرض واضغط على الصورة لسماع المقطع.'},
  {id:'trim-sound',page:279,title:'اقتطاع الصوت وتلاشي طرفيه',instructions:'أدرج ملفًا صوتيًا. اختر بداية بعد الصفر ونهاية داخل مدة الملف، ثم أضف تلاشيًا عند الطرفين وفعّل الإرجاع إلى البداية. عاين المقطع ثم طبّق إعداداته.'},
  {id:'audio-options',page:279,title:'إعداد تشغيل المقطع',instructions:'أدرج مقطعًا صوتيًا. من خيارات تشغيل الصوت اختر البدء التلقائي والتكرار، واضبط مستوى الصوت على النصف ثم جرّب العرض.'},
@@ -55,9 +57,18 @@ export function showIndices(body,custom=false){
 }
 export function initial(task){
  const slides=['show-first-three','arrange-custom-show','copy-custom-show'].includes(taskId(task))?['جولة في الطبيعة','الغابات','الجبال','السواحل','الخاتمة'].map(title=>({...slide(),title})):[slide()];
+ if(taskId(task)==='review-sort-present')slides.splice(0,slides.length,...['النتيجة','المقدمة','التجربة'].map(title=>({...slide(),title})));
  return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='review-object-trigger'){
+  const animated=media.filter(o=>['image','shape'].includes(o.kind)&&o.animation&&o.animation!=='none');
+  return result([[animated.length>0,'تأثير للصورة أو الشكل'],[animated.some(o=>o.motionTrigger==='click'),'التشغيل بالضغط على العنصر'],[animated.some(o=>o.motionTrigger==='click'&&o.motionDuration===2&&o.delay===1),'مدة ثانيتين وتأخير ثانية للعنصر نفسه']]);
+ }
+ if(id==='review-sort-present'){
+  const target=['المقدمة','التجربة','النتيجة'];
+  return result([[ss.length===3&&target.every((title,i)=>title===ss[i]?.title),'ترتيب الشرائح'],[target.every((title,i)=>title===b.previewOrder?.[i]),'تشغيل العرض المرتب من البداية']]);
+ }
  if(id==='digital-divide'){
   const content=ss.filter(s=>filled(s.title)&&filled(s.text));
   return result([[ss.some(s=>(s.title+' '+s.text).includes('الفجوة الرقمية')),'تحديد موضوع العرض'],[content.length>=3,'شرائح للعوامل والمثال والحل'],[new Set(content.map(s=>s.text.trim())).size>=3,'تطوير ثلاث أفكار مختلفة']]);

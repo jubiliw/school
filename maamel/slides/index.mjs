@@ -89,6 +89,7 @@ export function mount(host,input,onChange,task,review=false){
  function transitions(){ui.ribbon.append(group('نقل إلى هذه الشريحة',pick(effects,'انتقال الشريحة',active().transition,v=>set('transition',v)),command('معاينة','▷',()=>motion(stage,active().transition,active().duration))),group('التوقيت',pick([0,1,2,3,5,10,15,20,30].map(v=>[v,v?v+' ث':'بالنقر']),'تقدم الشريحة بعد',active().advance||0,v=>set('advance',+v)),pick([.3,.6,1,2,6].map(v=>[v,v+' ث']),'مدة الانتقال',active().duration,v=>set('duration',+v)),button('تطبيق على الكل',()=>{const a=active();state.body.slides.forEach(s=>{s.transition=a.transition;s.duration=a.duration;s.advance=a.advance||0;});touch();ui.notify('طُبّق الانتقال على الشرائح');})));}
  function animateTab(){const node=item()||active(),key=item()?'animation':'textAnimation';ui.ribbon.append(group('حركة',el('span',item()?'العنصر المحدد':'نص الشريحة'),pick(effects,'الحركة',node[key],v=>{node[key]=v;if(v!=='none'&&!Number.isInteger(node.motionOrder))node.motionOrder=Math.max(-1,...sequence(active()).map(n=>n.motionOrder??-1))+1;touch();paint();ui.tabs.children[5].click();})),group('التوقيت',
    pick([.3,.8,1,2,3].map(v=>[v,v+' ث']),'مدة الحركة',node.motionDuration||.8,v=>{node.motionDuration=+v;touch();}),pick([0,.5,1,2,3].map(v=>[v,v+' ث']),'تأخير الحركة',node.delay||0,v=>{node.delay=+v;touch();})));
+  if(item()&&['image','shape','text','art'].includes(node.kind))ui.ribbon.append(group('بدء حركة العنصر',pick([['auto','تلقائي'],['click','عند الضغط على العنصر']],'بدء الحركة',node.motionTrigger||'auto',v=>{node.motionTrigger=v;touch();})));
   const order=sequence(active()),position=order.indexOf(node);
   if(position>=0){
    const move=offset=>{if(reorderEffect(active(),node,offset)){touch();ui.tabs.children[5].click();}};
@@ -185,7 +186,15 @@ export function mount(host,input,onChange,task,review=false){
      n.style.textShadow=o.effect==='glow'?'0 0 5px currentColor':o.effect==='shadow'||!o.effect?'1px 2px #c89253':'none';
     }}
    n.style.width='100%';if(o.kind==='image'&&o.ratio)n.style.aspectRatio=String(o.ratio),n.style.objectFit='fill';frame.append(n);canvas.append(frame);
-   if(show){if(!options.noAnimations)motion(frame,o.animation,o.motionDuration,starts.get(o));return;}
+   if(show){
+    if(options.noAnimations || options.static)return;
+    if(o.motionTrigger==='click' && o.animation && o.animation!=='none' && options.presenting){
+     frame.tabIndex=0;frame.setAttribute('role','button');frame.setAttribute('aria-label','تشغيل حركة '+(o.text||n.alt||'العنصر'));
+     const play=e=>{e.preventDefault();e.stopPropagation();motion(frame,o.animation,o.motionDuration,o.delay);};
+     frame.onclick=play;frame.onkeydown=e=>{if(['Enter',' '].includes(e.key))play(e);};
+    }else motion(frame,o.animation,o.motionDuration,starts.get(o));
+    return;
+   }
    if(o.kind==='image'){
     frame.classList.add('slide-picture');frame.classList.toggle('chosen',selected===k);
     for(const [mode,label] of [['corner','تغيير الحجم من الزاوية'],['side','تغيير عرض الصورة'],['rotate','تدوير الصورة']]){
@@ -373,6 +382,7 @@ export function mount(host,input,onChange,task,review=false){
   const next=()=>{if(cursor<indices.length-1){cursor++;update();}else if(options.loop){cursor=0;update();}else dlg.close();},prev=()=>{if(cursor>0){cursor--;update();}};
   tools.append(button('السابق',prev),counter,button('التالي',next),button('ملاحظات المتحدث',()=>{speaker.hidden=!speaker.hidden;}),button('إنهاء العرض',()=>dlg.close()));dlg.append(board,tools,speaker);board.onclick=e=>{if(!['VIDEO','AUDIO'].includes(e.target.tagName))next();};ui.r.append(dlg);dlg.onclose=()=>{clearTimeout(timer);board.querySelectorAll('audio,video').forEach(media=>media.pause());dlg.remove();};
   dlg.onkeydown=e=>{if(['ArrowRight','ArrowDown','Enter',' '].includes(e.key)&&e.target.tagName!=='BUTTON'){e.preventDefault();next();}else if(['Backspace','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();prev();}};update();dlg.showModal();dlg.tabIndex=-1;dlg.focus();
+  if(task==='review-sort-present' && cursor===0 && indices[0]===0){state.body.previewOrder=indices.map(k=>state.body.slides[k].title);touch();}
   if(task==='healthy-auto-show'&&!custom&&!options.manual&&!options.loop){state.body.presented=true;touch();}
   if(options.fullscreen&&document.documentElement.requestFullscreen&&!document.fullscreenElement){
    const leave=()=>{if(document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{});};

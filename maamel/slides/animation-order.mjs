@@ -18,6 +18,7 @@ export function motionStarts(slide){
  const starts=new Map();
  let elapsed=0;
  for(const entry of sequence(slide)){
+  if(entry.motionTrigger==='click')continue;
   elapsed+=Number(entry.delay)||0;
   starts.set(entry,elapsed);
   elapsed+=Number(entry.motionDuration)||0.8;
