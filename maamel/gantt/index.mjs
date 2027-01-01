@@ -1,6 +1,6 @@
 import {chartImage} from './chart-image.mjs';
 import {downloadWorkbook} from '../studio/workbook-write.mjs';
-import {projectSheets} from './spreadsheet.mjs';
+import {projectSheets,projectTables} from './spreadsheet.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {initial,snapshot,schedule,nextYear,priorities,linkTypes} from './model.mjs';
 import {encode,decode} from './file.mjs';
@@ -145,4 +145,37 @@ export function mount(host,input,change){
    const exported=JSON.stringify(snapshot(s));canvas.toBlob(blob=>{if(!blob)return;const a=el('a');a.href=URL.createObjectURL(blob);a.download=(s.name||'مخطط')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);s.image=exported;save();},'image/png');
   }));
  }draw();
+}
+
+export function mountReview(host,input){
+ const project={...initial(),...input},root=el('section');
+ root.dir='rtl';host.replaceChildren(root);
+ root.append(el('h3',project.name||'خطة المشروع'));
+ if(project.requirements)root.append(el('p',project.requirements));
+ if(!project.rows.length){root.append(el('p','لا توجد مهام في الخطة.'));return;}
+ try{
+  const spans=schedule(project.rows,project);
+  for(const [name,rows] of projectTables(project,spans)){
+   const wrap=el('div'),table=el('table');wrap.style.overflowX='auto';
+   table.append(el('caption',name));
+   rows.forEach((values,i)=>{
+    const row=el('tr');
+    for(const value of values){
+     const cell=el(i?'td':'th',typeof value==='boolean'?(value?'نعم':'لا'):String(value??''));
+     if(!i)cell.scope='col';
+     row.append(cell);
+    }
+    table.append(row);
+   });
+   wrap.append(table);root.append(wrap);
+  }
+  const links=el('ul'),names=new Map(project.rows.map(row=>[row.id,row.name]));
+  for(const row of project.rows){
+   for(const id of new Set([row.after,...(row.alsoAfter||[])].filter(Boolean))){
+    const relation=linkTypes.find(([key])=>key===(row.linkTypes?.[id]||'FS'))?.[1];
+    links.append(el('li',[names.get(id),relation,row.name].join(' · ')));
+   }
+  }
+  if(links.childElementCount)root.append(el('h4','العلاقات بين المهام'),links);
+ }catch(error){root.append(el('p',error.message));}
 }

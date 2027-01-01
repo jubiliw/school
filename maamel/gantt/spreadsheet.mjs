@@ -5,7 +5,7 @@ function cells(rows){
  rows.forEach((row,i)=>row.forEach((value,j)=>{result[column(j+1)+(i+1)]=value;}));
  return result;
 }
-export function projectSheets(project,spans){
+export function projectTables(project,spans){
  const tasks=[['المهمة','البداية المجدولة','النهاية المجدولة','المدة بالأيام','الإنجاز ٪','المسؤول','المهمة الرئيسة','معلم رئيس']];
  const assignments=[['المهمة','عضو الفريق','الدور','نسبة التخصيص ٪']];
  const names=new Map(project.rows.map(row=>[row.id,row.name]));
@@ -18,5 +18,9 @@ export function projectSheets(project,spans){
   if(row.owner&&!assigned.has(row.owner))assigned.set(row.owner,100);
   for(const [member,units] of assigned)assignments.push([row.name,member,roles.get(member)||'',units]);
  }
- return [['المهام',cells(tasks)],['توزيع الموارد',cells(assignments)]];
+ return [['المهام',tasks],['توزيع الموارد',assignments]];
+}
+
+export function projectSheets(project,spans){
+ return projectTables(project,spans).map(([name,rows])=>[name,cells(rows)]);
 }

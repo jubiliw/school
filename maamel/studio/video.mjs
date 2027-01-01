@@ -1,3 +1,4 @@
+import {attachExport} from '../video/export-copy.mjs';
 import {positionAt,editFrame} from './title-motion.mjs';
 import {emptyBoard,showBoard} from './storyboard.mjs';
 import {audioLevel,drawOverlay} from './film-effects.mjs';
@@ -212,7 +213,11 @@ export function mount(host,state,change){
    }
    if(recorder.state!=='inactive')recorder.stop();await finished;if(dead)return;
    const blob=new Blob(chunks,{type:recorder.mimeType});if(!blob.size)throw Error('التصدير فارغ');
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const name=$('[data-export-name]').value.trim()||state.projectName||'فيلمي';a.download=name+'.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();state.lastExport={name,type:blob.type,clips:structuredClone(clips),audio:track};save();setTimeout(()=>URL.revokeObjectURL(url),2000);message('تم تصدير الفيلم');
+   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const name=$('[data-export-name]').value.trim()||state.projectName||'فيلمي';a.download=name+'.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();state.lastExport={name,type:blob.type,clips:structuredClone(clips),audio:track};
+   setTimeout(()=>URL.revokeObjectURL(url),2000);
+   const attached=await attachExport(state,blob).catch(()=>false);
+   if(dead)return;
+   save();message(attached?'صُدّر الفيلم وأُرفقت نسخة قابلة للتشغيل مع العمل.':'صُدّر الفيلم إلى جهازك. ستُحفظ قرارات المونتاج فقط مع هذا العمل.');
   }catch(e){message(e)}finally{soundtrack.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();cancelAnimationFrame(frame);clipPlayer.pause();clipPlayer.removeAttribute('src');clipPlayer.load();stream?.getTracks().forEach(t=>t.stop());await ctx?.close();busy=false;cancelExport=null;editor.inert=false}
  };
  draw();return ()=>{dead=true;epoch++;audio.pause();cancelAnimationFrame(previewFrame);cancelExport?.();player.pause();for(const url of urls.values())URL.revokeObjectURL(url)};
