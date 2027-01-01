@@ -1,3 +1,4 @@
+import {uploadFilm} from '../video/film-parts.mjs';
 import {attachExport} from '../video/export-copy.mjs';
 import {positionAt,editFrame} from './title-motion.mjs';
 import {emptyBoard,showBoard} from './storyboard.mjs';
@@ -18,7 +19,7 @@ async function media(id,blob){
 function metadata(url){
  return new Promise((resolve,reject)=>{const probe=document.createElement('video');probe.preload='metadata';probe.onloadedmetadata=()=>{const duration=probe.duration;probe.removeAttribute('src');probe.load();Number.isFinite(duration)&&duration>.05?resolve(duration):reject(Error('مدة غير مدعومة'))};probe.onerror=()=>reject(Error('تعذر قراءة صيغة الفيديو'));probe.src=url});
 }
-export function mount(host,state,change){
+export function mount(host,state,change,task,putFilm){
  host.innerHTML='<section class="cut-studio"><header><label>اسم المشروع <input data-name maxlength="80"></label><button data-save>حفظ في المستندات</button><label>المستندات <select data-projects></select></label><button data-open>فتح المشروع</button><button data-import>فتح صور وملفات فيديو</button><input hidden type="file" multiple accept="video/*,image/png,image/jpeg,image/webp"><button data-export>تصدير الفيلم</button></header><details><summary>السيناريو ومخطط القصة</summary><div data-board></div></details><div class="cut-panels"><section><h3>قائمة التشغيل</h3><div data-bin></div></section><section><h3>المصدر</h3><canvas data-preview width="640" height="360" style="width:100%" aria-label="معاينة المرشحات"></canvas><video controls playsinline style="width:100%;height:4rem"></video></section></div><h3>المخطط الزمني</h3><div class="track"></div><div class="cut-controls"><label>من <input data-start type="number" step=".01" min="0"></label><label>إلى <input data-end type="number" step=".01"></label><button data-trim>قص</button><button data-before>تقديم</button><button data-after>تأخير</button><button data-remove>إزالة</button></div><fieldset data-filters><legend>مرشحات الفيديو</legend></fieldset><fieldset data-titles><legend>النص والحركة</legend><label>النص <input data-caption maxlength="120"></label><label><input type="checkbox" data-motion>تحريك من اليمين إلى اليسار</label><label><input type="checkbox" data-slide>انتقال انزلاق للداخل</label><input data-position type="range" min="0" max="100" value="0" aria-label="موضع معاينة الحركة"><label>موضع النص الأفقي <input type="range" min="0" max="100" data-title-x></label><label>موضع النص الرأسي <input type="range" min="0" max="100" data-title-y></label><label><input type="checkbox" data-smooth>حركة سلسة حتى الإطار التالي</label><button data-add-frame>حفظ الإطار المفتاحي عند المؤشر</button><button data-remove-frame>حذف الإطار الحالي</button><span data-frame-list></span></fieldset><fieldset><legend>مسار الصوت</legend><button data-import-audio>إضافة صوت</button><input hidden type="file" data-audio-file accept="audio/*"><audio controls data-audio></audio><label>مستوى الصوت <input type="range" min="0" max="100" data-volume></label><label>الكسب بالديسيبل <input type="number" step="0.1" min="-60" max="0" data-gain-db></label><label>تلاشٍ للداخل (ث) <input type="number" min="0" max="30" data-fade-in></label><label>تلاشٍ للخارج (ث) <input type="number" min="0" max="30" data-fade-out></label><button data-clear-audio>إزالة الصوت</button></fieldset><label>اسم الفيلم عند التصدير <input data-export-name maxlength="80"></label><output role="status"></output></section>';
  state.files??=state.clips.map(c=>({...c}));
  const $=s=>host.querySelector(s),player=$('video'),file=$('[type=file]'),note=$('output');
@@ -215,9 +216,18 @@ export function mount(host,state,change){
    const blob=new Blob(chunks,{type:recorder.mimeType});if(!blob.size)throw Error('التصدير فارغ');
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;const name=$('[data-export-name]').value.trim()||state.projectName||'فيلمي';a.download=name+'.'+(blob.type.includes('mp4')?'mp4':'webm');a.click();state.lastExport={name,type:blob.type,clips:structuredClone(clips),audio:track};
    setTimeout(()=>URL.revokeObjectURL(url),2000);
-   const attached=await attachExport(state,blob).catch(()=>false);
+   let attached=await attachExport(state,blob).catch(()=>false);
+   let uploadError='';
+   if(!attached&&putFilm){
+    message('جارٍ إرفاق الفيلم بالواجب…');
+    try{
+     const file=await uploadFilm(blob,putFilm,()=>!dead);
+     if(file){state.lastExport.file=file;attached=true;}
+     else uploadError='يتجاوز الفيلم حد المرفق (12 ميبيبايت).';
+    }catch(error){uploadError=error.message;}
+   }
    if(dead)return;
-   save();message(attached?'صُدّر الفيلم وأُرفقت نسخة قابلة للتشغيل مع العمل.':'صُدّر الفيلم إلى جهازك. ستُحفظ قرارات المونتاج فقط مع هذا العمل.');
+   save();message(attached?'صُدّر الفيلم وأُرفقت نسخة قابلة للتشغيل مع العمل.':'صُدّر الفيلم إلى جهازك. ستُحفظ قرارات المونتاج فقط مع هذا العمل. '+uploadError);
   }catch(e){message(e)}finally{soundtrack.pause();if(recorder&&recorder.state!=='inactive')recorder.stop();cancelAnimationFrame(frame);clipPlayer.pause();clipPlayer.removeAttribute('src');clipPlayer.load();stream?.getTracks().forEach(t=>t.stop());await ctx?.close();busy=false;cancelExport=null;editor.inert=false}
  };
  draw();return ()=>{dead=true;epoch++;audio.pause();cancelAnimationFrame(previewFrame);cancelExport?.();player.pause();for(const url of urls.values())URL.revokeObjectURL(url)};

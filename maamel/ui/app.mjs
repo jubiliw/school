@@ -106,7 +106,7 @@ dialogBody.querySelectorAll('[data-act]').forEach((b,n)=>b.onclick=async()=>{
  const ui=await import('/'+lab+'/index.mjs');
  modal('عمل '+x.name,'<p class="meta">نسخة المحاولة المحفوظة · '+h.attempts[n].score+'٪</p><div id="snapshot"></div>');
  dialog.classList.add('wide');const target=dialogBody.querySelector('#snapshot');const snapshot=structuredClone(h.attempts[n].state);
- const cleanup=ui.mountReview?ui.mountReview(target,snapshot):ui.mount(target,snapshot,()=>{},d.assignment.task);
+ const cleanup=ui.mountReview?ui.mountReview(target,snapshot,lab==='video'?part=>api('assignments/'+id+'/film?studentId='+encodeURIComponent(x.studentId)+'&version='+h.attempts[n].version+'&part='+part):undefined):ui.mount(target,snapshot,()=>{},d.assignment.task);
  target.inert=!ui.mountReview;
  dialog.addEventListener('close',()=>{dialog.classList.remove('wide');if(typeof cleanup==='function')cleanup();target.replaceChildren()},{once:true});
 })}catch(e){notify(e.message)}})})}
@@ -134,7 +134,7 @@ async function workspace(lab,taskId,assignmentId,epoch,grade,term,page){
  if(submit&&assignmentId)host.inert=true;
  try{if(revision&&!submit){status.textContent=cache()?'مسودة محفوظة في هذه الجلسة. اعتمدها بإعادة التسليم.':'تعذّر حفظ المسودة';return}if(assignmentId){status.textContent='جارٍ الحفظ…';const saved=await api('assignments/'+assignmentId+'/'+(submit?'submit':'work'),submit?'POST':'PUT',{state,version});version=saved.version;dirty=seq!==changeNo;if(dirty)cache();else storage.removeItem(key);locked=saved.status==='submitted';if(!dead){status.textContent=locked?'تم تسليم الواجب':'حُفظ في حسابك';if(locked){result(saved.score,saved.feedback);main.querySelectorAll('.workbar button').forEach(b=>b.remove())}}}else{const ok=cache();status.textContent=ok?'حُفظ التدريب على هذا الجهاز':'لم تتوفر مساحة للحفظ على هذا الجهاز';if(submit){const g=await model.grade(state,taskId);if(!dead)result(g.score,g.feedback)}}}
  catch(error){if(error.status===409){conflict=true;status.textContent='تغيّرت نسخة الواجب. أعد فتحه لتحميل النسخة الحالية.'}else{const ok=cache();status.textContent=error.message+(ok?' مسودتك محفوظة في هذه الجلسة.':' تعذّر حفظ نسخة في المتصفح.')}}finally{busy=false;if(submitButton)submitButton.disabled=false;if(!locked)host.inert=false;if(dirty&&seq!==changeNo&&!dead&&!conflict)timer=setTimeout(()=>persist(),450)}}
- const cleanup=ui.mount(host,state,next=>{if(locked||dead)return;state=next;changeNo++;dirty=true;const ok=cache();status.textContent=assignmentId?(ok?'مسودة على الجهاز · بانتظار المزامنة':'تغييرات بانتظار الحفظ'):(ok?'محفوظ على الجهاز':'تعذر الحفظ على الجهاز');if(assignmentId){clearTimeout(timer);timer=setTimeout(()=>persist(),650)}},taskId);
+ const cleanup=ui.mount(host,state,next=>{if(locked||dead)return;state=next;changeNo++;dirty=true;const ok=cache();status.textContent=assignmentId?(ok?'مسودة على الجهاز · بانتظار المزامنة':'تغييرات بانتظار الحفظ'):(ok?'محفوظ على الجهاز':'تعذر الحفظ على الجهاز');if(assignmentId){clearTimeout(timer);timer=setTimeout(()=>persist(),650)}},taskId,lab==='video'&&assignmentId?body=>api('assignments/'+assignmentId+'/film','PUT',body):undefined);
  status.textContent=revision?'سبق التسليم. يمكنك تعديل العمل وإعادة تسليمه قبل النهاية.':locked?'تم التسليم':resumable?'استُعيدت المسودة':assignmentId?'العمل مرتبط بحسابك':'تدريب حر على هذا الجهاز';host.inert=locked;
  if(locked||revision)result(detail.work.score,detail.work.feedback);
  const sharedPages=assignmentId&&['national-day-planning','school-project','holiday-book'].includes(taskId)?

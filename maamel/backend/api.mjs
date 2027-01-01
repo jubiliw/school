@@ -1,3 +1,4 @@
+import {partBytes,partCount,validFilm} from '../video/film-parts.mjs';
 import {adminApi} from './admin.mjs';
 const encoder = new TextEncoder();
 const MAX_BODY = 640 * 1024;
@@ -245,7 +246,7 @@ export function createApi({grade,initial,validateLab,isAssigned}){
   await db.batch([query('INSERT INTO assignments VALUES(?,?,?,?,?,?,?)',assignment.id,c.id,title,lab,JSON.stringify(persisted),assignment.dueAt,assignment.createdAt),query("UPDATE class_settings SET programs=json_insert(programs,'$[#]',?) WHERE classId=? AND programs IS NOT NULL AND NOT EXISTS(SELECT 1 FROM json_each(programs) WHERE value=?)",lab,c.id,lab),audit(user.id,'assignment.create',assignment.id)]);
   return json({assignment,id:assignment.id},201);
  }
- const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|grade|discussion|pages|broadcast))?$/);
+ const match=path.match(/^\/api\/assignments\/([\da-f-]{36})(?:\/(work|submit|results|export|reopen|attempts|film|grade|discussion|pages|broadcast))?$/);
  if(match){
   const [,assignmentId,action]=match;
   const record=await one(select+' AND a.id=?',user.id,assignmentId);
@@ -256,6 +257,35 @@ export function createApi({grade,initial,validateLab,isAssigned}){
    assignment.dueAt=extension?.extendedUntil??assignment.dueAt;
   }
   if(!teacher && assignment.startsAt>today())fail(403,'لم يبدأ وقت الواجب.');
+  if(action==='film'){
+   if(assignment.lab!=='video')return unrecognized();
+   if(method==='GET'){
+    role(user,'teacher');
+    const student=url.searchParams.get('studentId'),version=Number(url.searchParams.get('version')),part=Number(url.searchParams.get('part'));
+    const row=await one("SELECT p.data FROM attempts a JOIN film_parts p ON p.assignmentId=a.assignmentId AND p.studentId=a.studentId AND p.filmId=json_extract(a.state,'$.lastExport.file.id') WHERE a.assignmentId=? AND a.studentId=? AND a.version=? AND p.part=?",assignmentId,student,version,part);
+    if(!row)return unrecognized();
+    return json(row);
+   }
+   if(method==='PUT'){
+    role(user,'student');
+    if(assignment.dueAt&&assignment.dueAt<today())fail(403,'انتهى وقت التسليم.');
+    const current=await one('SELECT status FROM work WHERE assignmentId=? AND studentId=?',assignmentId,user.id);
+    if(current?.status==='submitted'&&!(assignment.startsAt&&assignment.dueAt>=today()))fail(409,'سُلّم الواجب.');
+    const {file,part,data}=await input();
+    if(!validFilm(file)||!Number.isSafeInteger(part)||part<0||part>=partCount(file)||typeof data!=='string')fail(400,'جزء فيلم غير صالح.');
+    const bytes=Math.min(partBytes,file.size-part*partBytes);
+    const padding=(3-bytes%3)%3;
+    if(data.length!==4*Math.ceil(bytes/3)||!(/^[A-Za-z0-9+/]+={0,2}$/.test(data))||!data.endsWith('='.repeat(padding))||data[data.length-padding-1]==='=')fail(400,'حجم جزء الفيلم غير صالح.');
+    const keys=[assignmentId,user.id,file.id,part];
+    const cutoff=new Date(Date.now()-86400000).toISOString();
+    if(!part)await query("DELETE FROM film_parts AS p WHERE assignmentId=? AND studentId=? AND createdAt<? AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.assignmentId=p.assignmentId AND a.studentId=p.studentId AND json_extract(a.state,'$.lastExport.file.id')=p.filmId) AND NOT EXISTS (SELECT 1 FROM work w WHERE w.assignmentId=p.assignmentId AND w.studentId=p.studentId AND json_extract(w.state,'$.lastExport.file.id')=p.filmId)",assignmentId,user.id,cutoff).run();
+    await query('INSERT OR IGNORE INTO film_parts SELECT ?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM film_parts WHERE assignmentId=? AND studentId=?)<256',...keys,data,today(),assignmentId,user.id).run();
+    const existing=await one('SELECT data=? AS matches FROM film_parts WHERE assignmentId=? AND studentId=? AND filmId=? AND part=?',data,...keys);
+    if(!existing)fail(413,'بلغت الأفلام مساحة التخزين لهذا الواجب.');
+    if(!existing.matches)fail(409,'تعارض جزء الفيلم مع نسخة محفوظة.');
+    return json({ok:true});
+   }
+  }
   if(action==='broadcast'){
    if(assignment.lab!=='teams'||assignment.task!=='class-broadcast')return unrecognized();
    if(method==='GET'){
@@ -325,6 +355,12 @@ export function createApi({grade,initial,validateLab,isAssigned}){
    role(user,'student');
    const b=await input();
    if(!Number.isSafeInteger(b.version)||b.version<0 || !b.state || typeof b.state!=='object'||Array.isArray(b.state))fail(400,'نسخة العمل غير صالحة.');
+   if(assignment.lab==='video'&&b.state.lastExport?.file){
+    const file=b.state.lastExport.file;
+    if(!validFilm(file))fail(400,'مرجع الفيلم غير صالح.');
+    const parts=await list('SELECT part,length(data) AS size FROM film_parts WHERE assignmentId=? AND studentId=? AND filmId=? ORDER BY part',assignmentId,user.id,file.id);
+    if(parts.length!==partCount(file)||parts.some((p,i)=>p.part!==i||p.size!==4*Math.ceil(Math.min(partBytes,file.size-i*partBytes)/3)))fail(422,'لم يكتمل رفع الفيلم.');
+   }
    const current=await one('SELECT version,status,reopened FROM work WHERE assignmentId=? AND studentId=?',assignmentId,user.id);
    if((current?.version||0)!==b.version)fail(409,'تغيرت النسخة المحفوظة. أعد فتح العمل قبل الحفظ.');
    if(assignment.dueAt && assignment.dueAt<today())fail(403,'انتهى وقت التسليم.');

@@ -174,3 +174,32 @@ test('teacher edits own class and grades the last submitted attempt, retaining i
  assert.equal(result.score,83);assert.equal(result.autoScore,100);assert.equal(result.attempts,1);
  assert.equal((await request(path,'GET',undefined,s.session)).data.work.teacherPoints,83);
 });
+
+
+test('private film chunks survive retries and only the submitted attempt grants teacher access',async()=>{
+ const {db,request,newUser}=fixture();
+ const teacher=await newUser('filmteacher','teacher'),student=await newUser('filmpupil','student');
+ const peer=await newUser('filmpeer','student');
+ const room=await request('classes','POST',{name:'فصل الأفلام'},teacher.session);
+ for(const user of [student,peer])await request('join','POST',{code:room.data.code},user.session);
+ await request('classes/'+room.data.id+'/approve','POST',{students:[student.id,peer.id]},teacher.session);
+ const a=await request('assignments','POST',{title:'الفيلم',classId:room.data.id,lab:'files',task:'التصدير'},teacher.session);
+ db.prepare("UPDATE assignments SET lab='video' WHERE id=?").run(a.data.id);
+ const path='assignments/'+a.data.id,file={id:crypto.randomUUID(),size:192*1024+4,mime:'video/webm'};
+ const state={folders:[],lastExport:{file}},body={file,part:0,data:Buffer.alloc(192*1024).toString('base64')};
+ const put=payload=>request(path+'/film','PUT',payload,student.session);
+ const url=path+'/film?version=1&studentId='+student.id+'&part=1';
+ assert.equal((await put(body)).status,200);
+ assert.equal((await put(body)).status,200);
+ assert.equal((await put({...body,data:'B'+body.data.slice(1)})).status,409);
+ assert.equal((await request(path+'/submit','POST',{version:0,state},student.session)).status,422);
+ const tail={file,part:1,data:'AQIDBA=='};
+ assert.equal((await put(tail)).status,200);
+ assert.equal((await request(url,'GET',undefined,teacher.session)).status,404);
+ assert.equal((await request(path+'/submit','POST',{version:0,state},peer.session)).status,422);
+ assert.equal((await request(path+'/submit','POST',{version:0,state},student.session)).status,200);
+ assert.equal((await request(url,'GET',undefined,teacher.session)).data.data,tail.data);
+ assert.equal((await request(url,'GET',undefined,peer.session)).status,403);
+ db.prepare('DELETE FROM work WHERE assignmentId=?').run(a.data.id);
+ assert.equal(db.prepare('SELECT COUNT(*) AS n FROM film_parts').get().n,0);
+});
