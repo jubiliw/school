@@ -155,6 +155,15 @@ export function mountReview(host,input){
  if(!project.rows.length){root.append(el('p','لا توجد مهام في الخطة.'));return;}
  try{
   const spans=schedule(project.rows,project);
+  const preview=el('details');
+  preview.append(el('summary','عرض مخطط المشروع'));
+  preview.ontoggle=()=>{
+   if(!preview.open||preview.querySelector('canvas'))return;
+   const canvas=chartImage(project,spans);
+   canvas.style.cssText='width:100%;height:auto';canvas.setAttribute('aria-label','المخطط الزمني للمهام والمواعيد النهائية');
+   preview.append(canvas);
+  };
+  root.append(preview);
   for(const [name,rows] of projectTables(project,spans)){
    const wrap=el('div'),table=el('table');wrap.style.overflowX='auto';
    table.append(el('caption',name));

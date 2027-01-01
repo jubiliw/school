@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS class_devices (
 );
 --> statement-breakpoint
 
-CREATE TABLE assignment_messages (
+CREATE TABLE IF NOT EXISTS assignment_messages (
  assignmentId TEXT NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
  authorId TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  messageId TEXT NOT NULL,
@@ -100,8 +100,8 @@ CREATE TABLE assignment_messages (
  PRIMARY KEY(assignmentId,authorId,messageId)
 );
 --> statement-breakpoint
-CREATE INDEX messages_by_assignment ON assignment_messages(assignmentId,createdAt);
-CREATE TABLE assignment_pages (
+CREATE INDEX IF NOT EXISTS messages_by_assignment ON assignment_messages(assignmentId,createdAt);
+CREATE TABLE IF NOT EXISTS assignment_pages (
  assignmentId TEXT NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
  pageId TEXT NOT NULL, version INTEGER NOT NULL, section TEXT NOT NULL,
  title TEXT NOT NULL, body TEXT NOT NULL, PRIMARY KEY(assignmentId,pageId)
