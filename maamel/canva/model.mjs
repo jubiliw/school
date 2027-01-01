@@ -1,5 +1,6 @@
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ ['io-infographic','تصميم مخطط لأجهزة الإدخال والإخراج',397,'اطلب من مساعد التصميم التدريبي مخططًا رأسيًا عن أجهزة الإدخال والإخراج. راجع توزيع الأجهزة وعدّل التسميات بما يوضح وظيفة كل فئة.'],
  ['peripheral-graphics','رسومات الأجهزة الملحقة بالحاسب',97,'ابحث في مكتبة الرسومات وأضف لوحة المفاتيح والفأرة والشاشة والطابعة إلى مخطط الأجهزة. رتب الرسومات بجانب الفئات المناسبة كما في المثال.'],
 
  ['custom-canvas','إنشاء تصميم بمقاس مخصص',90,'ابدأ بتصميم فارغ واضبط عرضه على ١٠٢٤ بكسل وارتفاعه على ٧٦٨ بكسل كما في مثال الكتاب.'],
@@ -16,6 +17,11 @@ export const tasks=[
 export const initial=()=>({name:'تصميمي',template:'',background:'#ffffff',items:[],revision:0,pdfRevision:null});
 export function grade(s,task){
  const id=taskId(task),items=Array.isArray(s?.items)?s.items:[],texts=items.filter(o=>['title','text','source'].includes(o.kind)&&typeof o.text==='string'&&o.text.trim()),words=texts.map(o=>o.text).join(' ');
+ if(id==='io-infographic')return result([
+  [Boolean(s?.ioPrompt)&&(s.height||1080)>(s.width||720),'استخدام التوجيه في تصميم رأسي'],
+  [/إدخال|ادخال/.test(words)&&/إخراج|اخراج/.test(words),'تسمية الفئتين'],
+  ...['keyboard','mouse','display','printer'].map(symbol=>[items.some(o=>o.kind==='graphic'&&o.symbol===symbol&&o.opacity>0),'إدراج '+({keyboard:'لوحة المفاتيح',mouse:'الفأرة',display:'الشاشة',printer:'الطابعة'})[symbol]])
+ ]);
  if(id==='peripheral-graphics')return result([['keyboard','لوحة المفاتيح'],['mouse','الفأرة'],['display','الشاشة'],['printer','الطابعة']].map(([symbol,title])=>[items.some(o=>o.kind==='graphic'&&o.symbol===symbol&&o.opacity>0&&o.x<(s.width||720)&&o.y<(s.height||1080)),title]));
  if(id==='custom-canvas')return result([[!s?.template,'البدء دون قالب جاهز'],[s?.width===1024,'العرض ١٠٢٤ بكسل'],[s?.height===768,'الارتفاع ٧٦٨ بكسل']]);
  if(id==='vision-brief')return result([[texts.some(o=>o.kind==='title'&&o.text.trim().length>2),'اسم المشروع'],[/هدف|أهداف|اهداف/.test(words),'الأهداف'],[/زمني|المرحلة|عام|سنة|موعد/.test(words)&&/[0-9٠-٩]/.test(words),'الجدول الزمني'],[/فائدة|فوائد|منفع|وظائف|فرص/.test(words),'الفوائد'],[/تحد|عقبة|صعوب/.test(words),'التحديات']]);

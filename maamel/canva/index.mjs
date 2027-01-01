@@ -44,6 +44,20 @@ export function mount(host,input,change){
  header.append(field('العرض بالبكسل',width),field('الارتفاع بالبكسل',height),applySize);
  header.append(field('اسم التصميم',name),button('تنزيل PDF',()=>download(false)),button('طباعة',()=>download(true)));
  side.append(field('القوالب',picker),field('الخلفية',color),button('إضافة عنوان',()=>add('title')),button('إضافة نص',()=>add('text')),button('إضافة مصدر',()=>add('source')),button('إضافة مستطيل',()=>add('shape',{w:250,h:100})),button('إضافة دائرة',()=>add('shape',{w:120,h:120,round:true})),button('تحميل صورة',()=>upload.click()),upload);
+ const assistant=el('details'),brief=el('textarea');brief.maxLength=300;brief.value=s.ioPrompt||'';
+ assistant.append(el('summary','مساعد التصميم التدريبي'),field('توجيه مخطط أجهزة الإدخال والإخراج',brief),button('إنشاء مخطط رأسي',()=>{
+  if(!/إدخال|ادخال/.test(brief.value)||!/إخراج|اخراج/.test(brief.value)){msg.textContent='اذكر فئتي الإدخال والإخراج في توجيهك.';return;}
+  if(s.items.length&&!window.confirm('استبدال عناصر التصميم بمخطط الأجهزة؟'))return;
+  canvas.width=s.width=720;canvas.height=s.height=1080;width.value=720;height.value=1080;
+  s.ioPrompt=brief.value.trim();s.template='';picker.value='';s.items=[];
+  function put(kind,x,y,values){s.items.push(Object.assign(node(kind,x,y),values));}
+  put('title',50,45,{text:'أجهزة الحاسب',w:620});
+  for(const [i,[category,symbols]] of [['أجهزة الإدخال',['keyboard','mouse']],['أجهزة الإخراج',['display','printer']]].entries()){
+   const y=200+i*400;put('text',55,y,{text:category,size:42,h:75});
+   symbols.forEach((symbol,k)=>{const x=75+k*315;put('graphic',x,y+100,{symbol,w:225,h:125});put('text',x,y+240,{text:peripherals.find(([key])=>key===symbol)[1],w:225,h:65});});
+  }
+  selected=0;save();render();msg.textContent='أُنشئت مسودة محلية. يمكنك تحرير كل عنصر.';
+ }));side.append(assistant);
  const search=el('input'),results=el('div');search.type='search';
  function listSymbols(){
   const matches=peripherals.filter(([,name])=>name.includes(search.value.trim()));

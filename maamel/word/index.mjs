@@ -245,11 +245,26 @@ export function mount(host,input,onChange,task,drive,clipboard={text:''}){
    if(formatSelection(doc,range,span=>{span.style.textDecorationLine='underline';span.style.textDecorationStyle=kind.value;span.style.textDecorationColor=tone.value;})){savedRange=range;sync();}
   }]]);
  }
+ function energyDraft(){
+  const prompt=el('textarea'),draft=el('textarea'),note=el('output');
+  prompt.maxLength=300;draft.maxLength=2000;draft.disabled=true;
+  const make=button('إنشاء المسودة',()=>{
+   if(!/طاق/.test(prompt.value)||!/متجدد|شمس|رياح/.test(prompt.value)){draft.disabled=true;draft.value='';note.textContent='اكتب توجيهًا عن مصادر الطاقة المتجددة لهذا التدريب.';return;}
+   draft.value=/رياح/.test(prompt.value)?'تدفع الرياح شفرات التوربين لتوليد الكهرباء. تختلف كمية الإنتاج بحسب سرعة الرياح.':'تستمد الطاقة المتجددة من مصادر تتجدد طبيعيًا. تحول الألواح الشمسية ضوء الشمس إلى كهرباء، وتستفيد التوربينات من حركة الرياح.';
+   draft.disabled=false;note.textContent='راجع المسودة وعدّلها قبل إضافتها إلى المستند.';
+  });
+  prompt.oninput=()=>{draft.value='';draft.disabled=true;};
+  ui.dialog('مساعد المسودة التدريبي',[el('p','تدريب محلي على مراجعة مسودة عن الطاقة المتجددة.'),field('التوجيه',prompt),make,field('المسودة',draft),note],[['الاحتفاظ بالنص',()=>{
+   if(draft.disabled||!draft.value.trim()){note.textContent='أنشئ المسودة أولًا.';return false;}
+   const p=el('p',draft.value.trim());p.dataset.imported='energy-draft';doc.append(p);state.body.energyPrompt=prompt.value.trim();sync();
+  }]]);
+ }
  function home(){
   const cmd=(label,glyph,action)=>command(label,glyph,action,true);
   const fonts=select('نوع الخط',['Times New Roman','Simplified Arabic','Calibri','Arial','Tahoma','Georgia','serif','monospace'].map(s=>[s,s]),v=>exec('fontName',v));
   const sizes=select('حجم الخط',[4,6,8,10,11,12,13,14,16,18,20,24,32,36,48,72].map(v=>[v,v]),formatSize);sizes.value='14';
   ui.ribbon.append(
+   group('المسودة',button('مساعد المسودة التدريبي',energyDraft)),
    group('الحافظة',command('لصق','▤',()=>{if(clipboard.text)exec('insertText',clipboard.text);else ui.notify('انسخ نصًا أولًا.');}),cmd('قص','✂',()=>copy(true)),cmd('نسخ','▥',()=>copy())),
    group('خط',fonts,sizes,select('تباعد الأحرف بالنقاط',[['','تباعد الأحرف'],...[0,0.5,1.5,...visionSpacing.slice().reverse()].map(n=>[String(n),String(n)+' نقطة'])],v=>{if(!v)return;restore();if(spaceSelection(doc,savedRange,Number(v)))sync();else ui.notify('حدد النص لتغيير تباعد أحرفه.')}),select('مقياس عرض الحرف',[['','عرض الحرف'],...([75,80,100,120,150].map(n=>[String(n),n+'٪']))],v=>{
     if(!v)return;restore();if(formatSelection(doc,savedRange,span=>{span.dataset.fontScale=v;span.style.display='inline-block';span.style.transform='scaleX('+Number(v)/100+')';}))sync();else ui.notify('حدّد الكلمة لتغيير عرضها.');

@@ -231,6 +231,13 @@
       "lesson": "مشروع الوحدة",
       "start": 423,
       "end": 424
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "كتابة لمحة عن مصادر الطاقة المتجددة",
+      "start": 425,
+      "end": 429
     }
   ],
   "activities": [
@@ -1243,6 +1250,16 @@
       "program": "vex",
       "task": "grouped-sensors",
       "page": 418
+    },
+    {
+      "program": "word",
+      "task": "renewable-draft",
+      "page": 428
+    },
+    {
+      "program": "word",
+      "task": "renewable-draft",
+      "page": 429
     }
   ]
 }

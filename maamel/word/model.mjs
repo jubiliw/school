@@ -14,6 +14,7 @@ export const tasks=[...fourthTasks,
  {id:'ai-document-restyle',page:66,title:'إعادة تنسيق مستند الذكاء الاصطناعي',instructions:'احفظ المستند الفارغ باسم الذكاء الاصطناعي، وافتح النص التدريبي من ملف ← فتح. انسخ الفقرات الثلاث ثم افتح مستندك والصق النص فقط. اضبط خط الفقرات وحجمها وميّز كلمة بتباعد الأحرف ومقياس عرضها. اضبط مسافات الفقرات وحدودها وأضف حدود الصفحة ثم احفظ.'},
  {id:'ai-paragraph-survey',page:65,title:'استكشاف تنسيق مستند الذكاء الاصطناعي',instructions:'افحص الفقرات الثلاث في المستند التدريبي البديل. ضع المؤشر في الفقرة أو الكلمة ثم اختر «فحص التنسيق». سجّل خصائص الفقرات والخط والكلمتين المختلفتين في جدول الملاحظات.'},
  {id:'document-format-copies',page:64,title:'تصدير مستند بنسختين',instructions:'اكتب عنوانًا وفقرة قصيرة ثم افتح ملف ← تصدير نسخة. صدّر النص نفسه مرة كصفحة HTML ومرة كملف نص عادي، وافتح النسختين لمقارنة مظهرهما.'},
+ {id:'renewable-draft',title:'مراجعة مسودة عن الطاقة المتجددة',page:429,instructions:'افتح مساعد المسودة التدريبي في الصفحة الرئيسية. اطلب لمحة عن الطاقة المتجددة، وراجع النص وعدّله ثم احتفظ به في المستند. أضف مثالًا من بحثك واحفظ المستند.'},
  {id:'staff-invitation',page:285,title:'كتابة دعوة رسمية للموظفين',instructions:'اكتب مسودة بريد إلكتروني في معالج النصوص. ضع سطر الموضوع والتحية وفقرة تدعو الموظفين إلى مناسبة محددة مع موعدها ومكانها، ثم اختم الرسالة ووقّعها واحفظ المستند باسم واضح.'},
  {id:'environment-poster',title:'ملصق حول مشكلة بيئية',page:227,instructions:'اختر مع مجموعتك مشكلة بيئية وابحث عنها عبر الإنترنت أو في مكتبة المدرسة. اصنع ملصقًا بعنوان وفقرات قصيرة تشرح المشكلة والحلول، وأدرج صورة مناسبة من جهازك. احفظ الملصق واعرضه للمناقشة مع الصف.'},
  {id:'page-ornament',page:61,title:'إطار مزخرف للصفحة',instructions:'اكتب نصًا قصيرًا ثم افتح تخطيط ← حدود الصفحة. اختر نقشًا واضبط لونه وعرضه. تحقق من الإطار في معاينة الطباعة.'},
@@ -85,6 +86,13 @@ function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').repla
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ if(id==='renewable-draft')return result([
+  [typeof state?.body?.energyPrompt==='string'&&state.body.energyPrompt.trim().length>=5,'كتابة التوجيه'],
+  [ps.some(p=>p.imported==='energy-draft'&&plain(p).trim().length>=15),'الاحتفاظ بالمسودة المراجعة'],
+  [/شمس|رياح|مياه|مائية|كهرومائية/.test(text),'ذكر مصدر للطاقة المتجددة'],
+  [named(state),'تسمية المستند وحفظه']
+ ]);
+
  const practice=practiceGrade(id,state?.body?.practice);if(practice)return practice;
  if(id==='ai-document-restyle'){
   const expected=surveyDocument().body.paragraphs.map(plain);

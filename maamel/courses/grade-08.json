@@ -224,6 +224,13 @@
       "lesson": "مشروع الوحدة",
       "start": 391,
       "end": 391
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "تصميم مخطط لأجهزة الإدخال والإخراج",
+      "start": 393,
+      "end": 399
     }
   ],
   "activities": [
@@ -1156,6 +1163,16 @@
       "program": "vex",
       "task": "parameter-square-sizes",
       "page": 376
+    },
+    {
+      "program": "canva",
+      "task": "io-infographic",
+      "page": 397
+    },
+    {
+      "program": "canva",
+      "task": "io-infographic",
+      "page": 399
     }
   ]
 }
