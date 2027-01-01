@@ -1,3 +1,4 @@
+import {sensorPanel} from './sensor-review.mjs';
 import {routePanel} from './route-rules.mjs';
 import {codeView} from './code-view.mjs';
 import {drawCamera} from './camera.mjs';
@@ -19,6 +20,7 @@ export function mount(host,input,onChange,task){
  root.dir='rtl';panels.style.cssText='display:flex;flex-wrap:wrap;gap:1rem';palette.style.cssText='display:grid;align-content:start;gap:.25rem;flex:1 1 9rem';
  script.style.flex='2 1 16rem';board.style.flex='2 1 17rem';canvas.width=500;canvas.height=500;canvas.style.width='100%';canvas.setAttribute('aria-label','ساحة الروبوت');
  routePanel(root,state.routeRules,r=>{state.routeRules=structuredClone(r);onChange(structuredClone(state));},['route-rules','route-counter'].includes(task));
+ sensorPanel(root,state,onChange,task==='sensor-program-review');
  root.append(bar,panels);panels.append(palette,script,board);board.append(canvas,out);host.replaceChildren(root);
  const monitor=el('details'),values=el('pre');monitor.append(el('summary','مراقبة المتغيرات'),values);board.append(monitor);
  const viewer=el('details'),code=el('pre');code.dir='ltr';viewer.append(el('summary','عارض كود بايثون'),code);board.append(viewer);

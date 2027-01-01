@@ -31,6 +31,7 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'conditional-range-review',page:408,title:'تطبيق قواعد التنسيق على نطاق',instructions:'من قواعد تنسيق النطاق طبّق أشرطة البيانات على A2:A6، وميّز القيم الأعلى من المتوسط في B2:B6 والمكررة في C2:C6. عدّل قيمة ولاحظ تحديث الألوان.'},
  {id:'review-text-count',page:169,title:'المسافات في النص المدمج وعدّ الأرقام',instructions:'ادمج نصي A2 وB2 في C2 باستخدام CONCAT وافصل بينهما بمسافة. احسب طول الناتج في D2 باستخدام LEN، ثم عدّ الخلايا الرقمية في A4:A8 باستخدام COUNT في B4.'},
  {id:'if-empty-branch',page:353,title:'حالات المقارنة بدالة IF',instructions:'اكتب في B2 دالة IF متداخلة تقارن القراءة في A2 بالعدد 10. اعرض «أعلى» إذا تجاوزته و«يساوي» إذا ساوته، وأرجع نصًا فارغًا إذا كانت القراءة أصغر. غيّر القراءة لاختبار الحالات الثلاث.'},
  {"id": "country-heat-charts", "page": 250, "title": "مخططات حرارة البلدان", "instructions": "استخدم القراءات التدريبية البديلة. مثّل محرم في البلدان التسعة بأعمدة ثلاثية الأبعاد من A1:B10. أضف عنوانًا وعنواني المحورين، وعدّل لون السلسلة ونمط العنوان. مثّل الأشهر الاثني عشر في المغرب والسعودية وتونس من D1:G13 بمخطط ثانٍ."},
@@ -167,6 +168,9 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='conditional-range-review'){
+  for(const [i,c] of [...'ABC'].entries())[['أشرطة البيانات','أعلى من المتوسط','القيم المكررة'][i],'12','18','12','25','8'].forEach((raw,j)=>cells[c+(j+1)]={raw});
+ }
  if(id==='review-text-count'){
   const samples={A1:'النص الأول',B1:'النص الثاني',C1:'النص المدمج',D1:'عدد الأحرف',A2:'معمل',B2:'الحاسب',A4:'7',A5:'نص',A6:'12',A8:'0'};
   for(const [address,raw] of Object.entries(samples))cells[address]={raw};
@@ -554,6 +558,10 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='conditional-range-review')return result(['bar','above','duplicate'].map((mode,i)=>{
+  const col='ABC'[i],group=cells[col+'2']?.rangeStyle?.group;
+  return [!!group&&[2,3,4,5,6].every(row=>cells[col+row]?.rangeStyle?.mode===mode&&cells[col+row].rangeStyle.group===group&&Number.isFinite(evaluate(cells,col+row))),'قاعدة النطاق '+col+'2:'+col+'6'];
+ }));
  if(id==='review-text-count'){
   const formulas=[['C2','CONCAT'],['D2','LEN'],['B4','COUNT']];
   const samples=[cells,{...cells,A2:{raw:'أب'},B2:{raw:'دار'},A5:{raw:'4'},A8:{raw:'اسم'}},{...cells,A2:{raw:'عين'},B2:{raw:'نجم'},A6:{raw:'نص'}}];

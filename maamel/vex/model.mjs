@@ -1,3 +1,4 @@
+import {sensorChecks} from './sensor-review.mjs';
 import {benchReadings,markers} from './sensor-bench.mjs';
 import {conditionValue} from './conditions.mjs';
 import {routeScore} from './route-rules.mjs';
@@ -17,6 +18,7 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ['sensor-program-review','تتبّع قرارات المستشعرات',437,'اختبر قرارات المقاطع الأربعة بتغيير المسافة وحالة المصد والعينين، ثم اختر وصف كل مقطع.'],
  ['review-three-steps','ثلاث حركات بعدّاد',409,'اضبط Counter على صفر. كرّر حتى يساوي ثلاثة: زِده واحدًا، وتقدّم 200 مم، وانتظر ثانية. شغّل البرنامج وراقب تغير العداد.'],
  ['review-triangle-call','تعريف لبنة المثلث واستدعاؤها',409,'عرّف لبنة باسم triangle تنفّذ ثلاث مرات حركة أمامية 400 مم ثم انعطافًا يمينًا 120 درجة. استدعها مرة واحدة من البرنامج الرئيسي وراقب عودة الروبوت إلى نقطة البدء.'],
  ['alternating-counter-square','رسم مربع بعدّاد للأضلاع',410,'في قماش الفن اضبط Counter على صفر وأنزل القلم. كرّر حتى يصل إلى أربعة. استخدم زوجية العداد لتلوين الضلع الأول والثالث بالأسود والثاني والرابع بالأحمر. تقدم 500 مم وانعطف يمينًا 90 درجة وزد العداد بعد كل ضلع.'],
@@ -282,6 +284,7 @@ export function execute(s){
 }
 const close=(a,b)=>Math.abs(a-b)<.01;
 export function grade(s,task){
+ if(taskId(task)==='sensor-program-review')return result(sensorChecks(s?.sensorAnswers));
  if(taskId(task)==='grouped-sensors'){
   const names=['a','b','c'],blocks=s?.blocks||[];
   const inputs=names.map(name=>blocks.findIndex(b=>b.op==='set'&&b.name===name));

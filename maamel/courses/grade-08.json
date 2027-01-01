@@ -245,6 +245,13 @@
       "lesson": "مراجعة العداد واللبنات المخصصة",
       "start": 409,
       "end": 409
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة قواعد التنسيق الشرطي",
+      "start": 408,
+      "end": 408
     }
   ],
   "activities": [
@@ -1202,6 +1209,11 @@
       "program": "vex",
       "task": "review-triangle-call",
       "page": 409
+    },
+    {
+      "program": "sheets",
+      "task": "conditional-range-review",
+      "page": 408
     }
   ]
 }

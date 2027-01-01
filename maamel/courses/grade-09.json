@@ -245,6 +245,13 @@
       "lesson": "مراجعة كاشف الخطوط",
       "start": 438,
       "end": 438
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة قرارات المستشعرات",
+      "start": 437,
+      "end": 437
     }
   ],
   "activities": [
@@ -1272,6 +1279,11 @@
       "program": "vex",
       "task": "blue-line-counter",
       "page": 438
+    },
+    {
+      "program": "vex",
+      "task": "sensor-program-review",
+      "page": 437
     }
   ]
 }
