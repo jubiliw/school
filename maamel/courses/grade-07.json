@@ -259,6 +259,20 @@
       "lesson": "مراجعة الرسم بالسلحفاة",
       "start": 175,
       "end": 175
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة دوال الجداول",
+      "start": 169,
+      "end": 169
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة أنواع البيانات",
+      "start": 174,
+      "end": 174
     }
   ],
   "activities": [
@@ -941,6 +955,16 @@
       "program": "python",
       "task": "green-smile",
       "page": 175
+    },
+    {
+      "program": "sheets",
+      "task": "review-text-count",
+      "page": 169
+    },
+    {
+      "program": "python",
+      "task": "literal-groups",
+      "page": 174
     }
   ]
 }

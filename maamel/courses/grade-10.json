@@ -308,6 +308,20 @@
       "lesson": "مراجعة برمجة اللوحة",
       "start": 466,
       "end": 466
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة عناصر الصفحة",
+      "start": 210,
+      "end": 210
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة حقول النموذج",
+      "start": 212,
+      "end": 213
     }
   ],
   "activities": [
@@ -1295,6 +1309,16 @@
       "program": "microbit",
       "task": "led-coordinates",
       "page": 466
+    },
+    {
+      "program": "html",
+      "task": "review-page-elements",
+      "page": 210
+    },
+    {
+      "program": "html",
+      "task": "review-form-controls",
+      "page": 212
     }
   ]
 }

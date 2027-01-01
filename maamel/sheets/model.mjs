@@ -31,6 +31,7 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'review-text-count',page:169,title:'المسافات في النص المدمج وعدّ الأرقام',instructions:'ادمج نصي A2 وB2 في C2 باستخدام CONCAT وافصل بينهما بمسافة. احسب طول الناتج في D2 باستخدام LEN، ثم عدّ الخلايا الرقمية في A4:A8 باستخدام COUNT في B4.'},
  {id:'if-empty-branch',page:353,title:'حالات المقارنة بدالة IF',instructions:'اكتب في B2 دالة IF متداخلة تقارن القراءة في A2 بالعدد 10. اعرض «أعلى» إذا تجاوزته و«يساوي» إذا ساوته، وأرجع نصًا فارغًا إذا كانت القراءة أصغر. غيّر القراءة لاختبار الحالات الثلاث.'},
  {"id": "country-heat-charts", "page": 250, "title": "مخططات حرارة البلدان", "instructions": "استخدم القراءات التدريبية البديلة. مثّل محرم في البلدان التسعة بأعمدة ثلاثية الأبعاد من A1:B10. أضف عنوانًا وعنواني المحورين، وعدّل لون السلسلة ونمط العنوان. مثّل الأشهر الاثني عشر في المغرب والسعودية وتونس من D1:G13 بمخطط ثانٍ."},
  {"id": "tunis-weather-if", "page": 244, "title": "شرط الطقس في تونس", "instructions": "استخدم بيانات الورقة التدريبية البديلة. احسب في E2 متوسط الأشهر الثلاثة. اكتب في F2 دالة IF تعرض «طقس جيد» إذا تجاوز المتوسط 19، وتترك الخلية فارغة فيما عدا ذلك. صف الفصل الذي توحي به القيم في G2."},
@@ -166,6 +167,10 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='review-text-count'){
+  const samples={A1:'النص الأول',B1:'النص الثاني',C1:'النص المدمج',D1:'عدد الأحرف',A2:'معمل',B2:'الحاسب',A4:'7',A5:'نص',A6:'12',A8:'0'};
+  for(const [address,raw] of Object.entries(samples))cells[address]={raw};
+ }
  if(id==='if-empty-branch')Object.assign(cells,{A1:{raw:'القراءة'},B1:{raw:'نتيجة المقارنة'},A2:{raw:'10'}});
  if(id==='storage-year'||id==='daily-sensors'){
   const headers=id==='storage-year'?['نوع البيانات','الإضافة الشهرية (MB)','السعة السنوية (MB)','وسيلة التخزين']:['الجهاز','نوع المستشعر','ما يقيسه','استخدام القراءة'];
@@ -549,6 +554,20 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='review-text-count'){
+  const formulas=[['C2','CONCAT'],['D2','LEN'],['B4','COUNT']];
+  const samples=[cells,{...cells,A2:{raw:'أب'},B2:{raw:'دار'},A5:{raw:'4'},A8:{raw:'اسم'}},{...cells,A2:{raw:'عين'},B2:{raw:'نجم'},A6:{raw:'نص'}}];
+  for(const [address,fn] of formulas){
+   const valid=String(cells[address]?.raw||'').trim().startsWith('=')&&new RegExp('\\b'+fn+'\\s*\\(','i').test(cells[address]?.raw);
+   const correct=valid&&samples.every(sample=>{
+    const combined=[sample.A2?.raw,sample.B2?.raw].join(' ');
+    const count=['A4','A5','A6','A7','A8'].filter(key=>typeof evaluate(sample,key)==='number'&&sample[key]?.raw?.trim()).length;
+    return evaluate(sample,address)===(address==='C2'?combined:address==='D2'?combined.length:count);
+   });
+   checks.push([correct,fn+' في '+address]);
+  }
+  return result(checks);
+ }
  if(id==='if-empty-branch'){
   const formula=cells.B2?.raw||'';
   const nested=formula.startsWith('=')&&(formula.match(/\bIF\s*\(/gi)||[]).length>=2;

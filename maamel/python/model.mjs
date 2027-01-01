@@ -95,6 +95,7 @@ export const tasks=[
  ['seven-while','مضاعفات السبعة',152,'استخدم while لعرض أول ثلاثة عشر مضاعفًا موجبًا للعدد سبعة.'],
  ['sum-through','مجموع الأعداد حتى حد معين',152,'اقرأ عددًا صحيحًا موجبًا واحسب مجموع الأعداد من واحد إلى ذلك العدد ثم اطبع الناتج.'],
  ['turtle-rectangle','رسم مستطيل بالسلحفاة',155,'أنشئ سلحفاة وارسم مستطيلًا مغلقًا له طول وعرض مختلفان. استخدم أوامر الحركة والدوران ثم شغّل الرسم.'],
+ ['literal-groups','تصنيف القيم في بايثون',174,'صنّف قيم ص174 في ثلاث قوائم. سمّ قائمة الأعداد الصحيحة integers، والعشرية decimals، والنصوص strings. احتفظ بعلامات الاقتباس عند كتابة القيم النصية، وجرّب طباعة القوائم.'],
  ['green-smile','رسم الوجه المبتسم',175,'ارسم وجهًا أخضر بدائرة نصف قطرها 100، وعينين سوداويين بنصف قطر 15 عند البدء من (−40،100) و(40،100). ارفع القلم بين الأجزاء وارسم الابتسامة من (−40،60) بقوس نصف دائري نصف قطره 40.'],
  ['robot-face-turtle','رسم وجه بالأشكال الهندسية',160,'ارسم إطارًا مربعًا، وعينين دائريتين منفصلتين داخل النصف العلوي، وأنفًا بخط رأسي وفمًا مستطيلًا أسفل الأنف. ارفع القلم عند الانتقال بين الأجزاء. اختر أبعادك بنفسك.'],
  ['turtle-free','رسم هندسي من اختيارك',160,'أنشئ شكلًا خاصًا بك يجمع الحركة والدوران. اجعل الرسم يتضمن خطين على الأقل في اتجاهين مختلفين.'],
@@ -566,6 +567,17 @@ export function grade(s,id){
    if(consumed===input.length&&JSON.stringify(nums)===JSON.stringify(want)&&(id!=='seven-while'||trace.has('while'))&&(id!=='negative-for'||trace.has('for')))passed++;
   }catch{return {score:Math.round(100*passed/examples.length),feedback:'راجع تشغيل البرنامج. يمكن للمعلم مراجعة حلول تستخدم تراكيب إضافية.'}}
   return {score:Math.round(100*passed/examples.length),feedback:passed===examples.length?'طابقت النتائج تسلسل النشاط.':'راجع قيم الإدخال والحدود وترتيب النتائج.'};
+ }
+ if(id==='literal-groups'){
+  try{
+   const {vars}=replay(s?.source,[]);
+   const groups={integers:[5],decimals:[1.23],strings:['email','my name','5']};
+   const matches=Object.entries(groups).filter(([name,expected])=>{
+    const actual=vars.get(name);
+    return Array.isArray(actual)&&actual.length===expected.length&&expected.every(value=>actual.includes(value));
+   });
+   return {score:Math.round(100*matches.length/3),feedback:'راجع نوع كل قيمة، خصوصًا الفرق بين العدد 5 والنص "5".'};
+  }catch{return {score:0,feedback:'اكتب القيم داخل قوائم بايثون ثم شغّل المقطع.'};}
  }
  if(id==='green-smile'){
   const drawing=traceTurtle(s?.source);

@@ -2,6 +2,8 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'review-page-elements',page:210,title:'بناء عناصر صفحة الرياض',instructions:'اكتب رابطًا نصيًا لصفحة وزارة التعليم https://www.moe.gov.sa/ar. أضف صورة من ملفات مشروعك مع وصف بديل، واكتب فقرة تتضمن فاصل سطر، ثم أدرج Riyadh في قائمة غير مرتبة.'},
+ {id:'review-form-controls',page:212,title:'إنشاء نموذج التعليقات',instructions:'أنشئ نموذجًا محليًا وجهته comments.php. أضف حقولًا للاسم والبريد وكلمة المرور بالمسميات Name وemail وPassword، وخياري راديو في مجموعة واحدة بقيمتين مختلفتين وزر إرسال بقيمة «إرسال». عاين النموذج ببيانات تدريبية.'},
  {id:'font-markup',page:207,title:'تجربة خط النص والكتابة فوق السطر وتحته',instructions:'اكتب x مع أس 2 بوسم sup، ثم x مع مؤشر 3 بوسم sub. نسّق عبارة من اختيارك بوسم font مستخدمًا Tahoma ولونًا أزرق. عاين النتيجة.'},
  {id:'marked-edits',page:208,title:'إظهار تعديلات النص وحجمه',instructions:'اكتب موعدًا قديمًا داخل del وموعدًا مختلفًا داخل mark، ثم أضف ملاحظة بوسم small وعنوانًا قصيرًا بوسم big. افتح المعاينة لمقارنة التنسيقات.'},
  {id:'image-alt-border',page:210,title:'صورة المعرض وحدودها والنص البديل',instructions:'أضف صورة من جهازك إلى ملفات المشروع، واربطها بوسم img. اضبط العرض إلى 600 والارتفاع إلى 400 والحد إلى 6. اكتب وصفًا بديلًا يوضح ما تعرضه الصورة.'},
@@ -66,8 +68,8 @@ export function initial(task){
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
-const selectors=['.menu li a','sup','sub','font','big','small','del','mark','ol li a','ol li','a[target="_blank"][href^="https://"] img','a[target="_blank"][href^="http://"] img','table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
-const attrNames=['href','target','type','name','value','src','id','rel','style','class','content','onclick','face','color','border','alt','width','height'];
+const selectors=['form','p br','.menu li a','sup','sub','font','big','small','del','mark','ol li a','ol li','a[target="_blank"][href^="https://"] img','a[target="_blank"][href^="http://"] img','table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const attrNames=['action','href','target','type','name','value','src','id','rel','style','class','content','onclick','face','color','border','alt','width','height'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
  if(!source.trim())return found;
@@ -123,6 +125,15 @@ export async function grade(state,id){
  const paragraphs=tags.p.map(p=>norm(p.text)).filter(Boolean),inputs=tags['form input'],radios=inputs.filter(i=>i.type.toLowerCase()==='radio');
  const submit=inputs.some(i=>i.type.toLowerCase()==='submit')||tags['form button'].some(b=>['','submit'].includes(b.type.toLowerCase()));
  const menu=tags['ul li a'];
+ if(id==='review-page-elements'){
+  const image=tags.img.some(img=>img.alt.trim()&&/^data:image\/(png|jpeg|webp);base64,/i.test(state.assets?.[resolveFile(current||'index.html',img.src)]||''));
+  return result([[tags.a.some(a=>a.text.trim()&&/^https:\/\/www\.moe\.gov\.sa\/ar\/?$/i.test(a.href)),'رابط وزارة التعليم'],[image,'صورة محلية ووصف بديل'],[paragraphs.length&&tags['p br'].length,'فقرة مع فاصل سطر'],[tags['ul li'].some(li=>li.text.trim()==='Riyadh'),'عنصر الرياض في القائمة']]);
+ }
+ if(id==='review-form-controls'){
+  if(tags.form.length!==1)return result([[false,'أنشئ نموذجًا واحدًا للتعليقات']]);
+  const fields=[['text','Name'],['email','email'],['password','Password']];
+  return result([[tags.form[0].action==='comments.php','وجهة النموذج المحلية'],...fields.map(([type,name])=>[inputs.some(i=>i.type.toLowerCase()===type&&i.name===name),'حقل '+name]),[radios.some(a=>a.name&&a.value&&radios.some(b=>b.name===a.name&&b.value&&b.value!==a.value)),'مجموعة اختيار واحدة'],[inputs.some(i=>i.type.toLowerCase()==='submit'&&i.value==='إرسال'),'زر الإرسال']]);
+ }
  if(id==='font-markup')return result([[tags.sup.some(t=>t.text.trim()==='2'),'رفع الأس'],[tags.sub.some(t=>t.text.trim()==='3'),'خفض المؤشر'],[tags.font.some(t=>t.face.toLowerCase()==='tahoma'&&['blue','#0000ff','#00f'].includes(t.color.toLowerCase())&&t.text.trim()),'تنسيق عبارة بالخط واللون المطلوبين']]);
  if(id==='marked-edits')return result([[tags.del.some(t=>t.text.trim())&&tags.mark.some(t=>t.text.trim()&&tags.del.some(old=>old.text.trim()!==t.text.trim())),'شطب الموعد السابق وتمييز موعد مختلف'],...['small','big'].map((k,i)=>[tags[k].some(t=>t.text.trim()),i?'تكبير العنوان':'تصغير الملاحظة'])]);
  if(id==='image-alt-border'){
