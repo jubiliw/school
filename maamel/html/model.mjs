@@ -2,6 +2,11 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'review-device-rules',page:328,title:'معاينة الصفحة عند عرضين مختلفين',instructions:'أضف viewport لعرض الجهاز مع initial-scale=1، وصورة من ملفات المشروع. اجعل عرض الصورة نصف الصفحة وارتفاعها تلقائيًا عند 700px أو أقل، وخلفية الصفحة زرقاء فاتحة عند 600px أو أقل. اكتب القاعدتين داخل style.'},
+ {id:'review-text-effects',page:326,title:'مقارنة خمسة وسوم نصية',instructions:'اكتب خمس عينات نصية في المحرر. استخدم b للتغليظ وu للتسطير وdel للشطب وmark للتمييز وfont لتلوين النص بالأزرق. عاين الفروق.'},
+ {id:'review-internal-style',page:327,title:'تنسيق عنوان وفقرتين بنمط داخلي',instructions:'أنشئ عنوان h1 وفقرتين. اكتب داخل style قاعدة تجعل جميع الفقرات خضراء ومسطرة، وأخرى تجعل العنوان أزرق بخط Tahoma.'},
+ {id:'review-script-outputs',page:328,title:'الكتابة في الصفحة وتغيير النص وعرض التنبيه',instructions:'أنشئ فقرة بمعرف greeting_id ونصها مرحبا. استخدم JavaScript لتكتب مرحبا في الصفحة باستخدام document.write، وتغيّر نص الفقرة إلى انتبه!، وتعرض الرسالة نفسها في مربع تنبيه.'},
+ {id:'review-sports-schedule',page:329,title:'جدول بث القناة الرياضية',instructions:'اضبط viewport لعرض الجهاز. أنشئ جدولًا يربط كل فترة برياضتها: التنس 13:00–15:00، كرة القدم 15:00–17:00، السباحة 17:00–19:00، والكرة الطائرة 19:00–23:00. اجعل لكل فترة صفًا بخليتين.'},
  {id:'review-image-breakpoint',page:330,title:'مضاعفة أبعاد الصورة عند 500 بكسل',instructions:'أرفق صورة باسم picture.jpg. عدّل صفحة الهوايات بنمط داخلي ليصبح عرض الصورة 300px وارتفاعها 200px عند عرض 500px أو أقل. احتفظ بالأبعاد 150×100 في العرض الأكبر. عاين عند 500 و501 بكسل.'},
  {id:'review-link-list',page:209,title:'قائمة وروابط وتعليق في الشيفرة',instructions:'أنشئ قائمة مرقمة من عنصرين. اربط أحد العنصرين بقسم له معرّف في الصفحة نفسها، وأضف تعليق HTML يوضح وظيفة القائمة.'},
  {id:'review-link-targets',page:211,title:'تعيين وجهة فتح الرابط',instructions:'اربط أربعة نصوص بالصفحة المحلية lesson.html المرفقة. سمّ الروابط «تبويب جديد» و«التبويب الحالي» و«الإطار الأب» و«أعلى إطار»، واضبط target في كل رابط ليناسب اسمه.'},
@@ -73,7 +78,7 @@ export function initial(task){
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
-const selectors=['ol li a[href^="#"]','form','p br','.menu li a','sup','sub','font','big','small','del','mark','ol li a','ol li','a[target="_blank"][href^="https://"] img','a[target="_blank"][href^="http://"] img','table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const selectors=['b','u','ol li a[href^="#"]','form','p br','.menu li a','sup','sub','font','big','small','del','mark','ol li a','ol li','a[target="_blank"][href^="https://"] img','a[target="_blank"][href^="http://"] img','table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['action','href','target','type','name','value','src','id','rel','style','class','content','onclick','face','color','border','alt','width','height'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -130,6 +135,22 @@ export async function grade(state,id){
  const paragraphs=tags.p.map(p=>norm(p.text)).filter(Boolean),inputs=tags['form input'],radios=inputs.filter(i=>i.type.toLowerCase()==='radio');
  const submit=inputs.some(i=>i.type.toLowerCase()==='submit')||tags['form button'].some(b=>['','submit'].includes(b.type.toLowerCase()));
  const menu=tags['ul li a'];
+ if(id==='review-text-effects'){
+  const checks=['b','u','del','mark'].map(tag=>[tags[tag].some(node=>node.text.trim()),tag]);
+  checks.push([tags.font.some(node=>node.text.trim()&&['blue','#00f','#0000ff'].includes(node.color.toLowerCase())),'نص أزرق']);
+  return result(checks);
+ }
+ if(id==='review-sports-schedule'){
+  const tables=await tableRows(files[current]??state.source);
+  const schedule=[['13','15','التنس'],['15','17','كرة القدم'],['17','19','السباحة'],['19','23','الكرة الطائرة']];
+  const viewport=tags.meta.some(m=>m.name.toLowerCase()==='viewport'&&/\bwidth\s*=\s*device-width\b/i.test(m.content));
+  const scores=tables.map(rows=>result([[viewport,'عرض الجهاز'],...schedule.map(([start,end,sport],index)=>{
+   const row=rows.filter(r=>r.some(c=>c.tag==='td'))[index]||[];
+   const time=row.map(c=>c.text.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[.]/g,':').replace(/[–—]/g,'-').replace(/\s+/g,''));
+   return [row.length===2&&row.some(c=>norm(c.text)===norm(sport))&&time.includes(start+':00-'+end+':00'),sport];
+  })]));
+  return scores.sort((a,b)=>b.score-a.score)[0]||result([[false,'جدول البرامج الرياضية']]);
+ }
  if(id==='review-link-list'){
   const linked=tags['ol li a[href^="#"]'].some(a=>a.text.trim()&&a.href.length>1&&tags['[id]'].some(e=>e.id===a.href.slice(1)));
   const markup=(files[current]||'').replace(/<(script|style|textarea)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
@@ -192,7 +213,7 @@ export async function grade(state,id){
   });
   return result([[source.length>0&&tags['[id]'].some(t=>t.id==='greeting'),'الملف الخارجي وعنصر التحية'],[values.every(Boolean)&&new Set(values).size===3,'ثلاث تحيات عند ساعات مختلفة']]);
  }
- if(['robot-team-notice','greeting-button','toggle-nav','old-info-alert','page-date','button-date'].includes(id)){
+ if(['review-script-outputs','robot-team-notice','greeting-button','toggle-nav','old-info-alert','page-date','button-date'].includes(id)){
   let moment=new Date('2024-04-02T09:13:17Z'),output='',alerts=[];
   const nodes=new Map(tags['[id]'].map(t=>[t.id,{textContent:t.text,className:t.class}]));
   const execute=pageScript({now:()=>new Date(moment),byId:key=>nodes.get(key),alert:t=>alerts.push(t),write:t=>output+=t});
@@ -200,6 +221,10 @@ export async function grade(state,id){
   const hasTime=()=>[moment.toString(),moment.toLocaleString()].some(t=>visible().includes(t))||visible().includes(moment.toLocaleTimeString())&&visible().includes(moment.toLocaleDateString());
   try{
    for(const script of tags.script){if(script.src){const key=resolveFile(current||'',script.src);if(Object.hasOwn(files,key))execute(files[key]);}else execute(script.text);}
+   if(id==='review-script-outputs'){
+    const plain=t=>norm(t||'').replace(/[ً-ْ]/g,'');
+    return result([[plain(output)==='مرحبا','كتابة التحية في الصفحة'],[tags.p.some(t=>t.id==='greeting_id'&&plain(t.text)==='مرحبا')&&plain(nodes.get('greeting_id')?.textContent)==='انتبه!','تغيير نص الفقرة'],[alerts.some(t=>plain(t)==='انتبه!'),'رسالة التنبيه']]);
+   }
    if(id==='old-info-alert')return result([[alerts.length>0,'تنبيه عند فتح الصفحة'],[alerts.some(t=>norm(t).replace(/[^ء-ي ]/g,'').includes(norm('انتبه معلومات الصفحة قديمة'))),'رسالة التنبيه المطلوبة']]);
    if(id==='page-date')return result([[hasTime(),'تاريخ ووقت فعليان عند الفتح']]);
    const triggers=[...tags.button,...tags.input.filter(e=>e.type==='button')].filter(b=>b.onclick);
@@ -229,9 +254,9 @@ export async function grade(state,id){
  }
  const localCSS=tags.link.filter(l=>l.rel.toLowerCase().split(/\s+/).includes('stylesheet')).map(l=>resolveFile(current||'',l.href)).filter(k=>/\.css$/i.test(k)&&Object.hasOwn(files,k));
  const clean=t=>String(t).replace(/\/\*[\s\S]*?\*\//g,'').toLowerCase(),inside=clean(tags.style.map(t=>t.text).join('\n')),css=inside+'\n'+clean(localCSS.map(k=>files[k]).join('\n'));
- if(['navigation-hover','heading-fonts','three-text-lines'].includes(id)){
+ if(['review-internal-style','navigation-hover','heading-fonts','three-text-lines'].includes(id)){
   const rules=Object.fromEntries(['h1','h2','p','.menu li','.menu li a','.menu li a:hover'].map(selector=>[selector,new Map()]));
-  for(const [,selectors,body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+  for(const [,selectors,body] of (id==='review-internal-style'?inside:css).matchAll(/([^{}]+)\{([^{}]*)\}/g)){
    for(const selector of selectors.split(',').map(s=>s.trim())){
     if(!Object.hasOwn(rules,selector))continue;
     for(const declaration of body.split(';')){
@@ -239,6 +264,10 @@ export async function grade(state,id){
      rules[selector].set(declaration.slice(0,colon).trim(),declaration.slice(colon+1).trim());
     }
    }
+  }
+  if(id==='review-internal-style'){
+   const paragraph=rules.p,heading=rules.h1,hasText=paragraphs.length>=2;
+   return result([[hasText&&['green','#008000'].includes(paragraph.get('color')),'لون الفقرتين'],[hasText&&[paragraph.get('text-decoration'),paragraph.get('text-decoration-line')].includes('underline'),'تسطير الفقرتين'],[tags.h1.some(t=>t.text.trim())&&['blue','#00f','#0000ff'].includes(heading.get('color')),'لون العنوان'],[tags.h1.some(t=>t.text.trim())&&(heading.get('font-family')||'').split(',')[0].trim().replace(/['"]/g,'')==='tahoma','خط العنوان']]);
   }
   if(id==='navigation-hover'){
    const menu=tags['.menu li a'].filter(a=>a.text.trim()&&a.href.trim()),links=rules['.menu li a'];
@@ -364,6 +393,17 @@ export async function grade(state,id){
  if(id==='internal-css')return result([[paragraphs.length>0,'فقرة ذات محتوى'],[/(?:^|})\s*p\s*\{[^{}]*\bcolor\s*:\s*(?:red|#f00|#ff0000)\s*(?:;|})/.test(inside),'قاعدة داخلية للفقرات باللون الأحمر']]);
  if(id==='external-css')return result([[localCSS.includes('mystyle.css'),'ربط ملف mystyle.css'],[tags['[class]'].some(n=>n.class.split(/\s+/).includes('colortext')),'استخدام الفئة في الصفحة'],[localCSS.includes('mystyle.css')&&/\.colortext\s*\{[^{}]*\bcolor\s*:\s*(?:blue|#00f|#0000ff)\s*(?:;|})/.test(clean(files['mystyle.css'])),'لون الفئة في الملف المرتبط']]);
  if(id==='civic-page')return result([[heading.some(h=>h.includes(norm('آداب الذوق العام'))),'العنوان'],[paragraphs.length>0&&['p strong','p em','p i','p b','p mark'].some(k=>tags[k].some(t=>t.text.trim())),'فقرة منسقة'],[tags.img.some(i=>i.src&&(Number(i.border)>0||/border\s*:/i.test(i.style)))||tags.img.length>0&&/img\s*\{[^}]*border\s*:/.test(css),'صورة بحد']]);
+ if(id==='review-device-rules'){
+  const checkedRules=new Map();
+  for(const [,limit,body] of inside.matchAll(/@media\s*(?:only\s+)?(?:screen\s+and\s+)?\(\s*max-width\s*:\s*(\d+)px\s*\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)){
+   for(const [,selector,properties] of body.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+    for(const [,key,value] of properties.matchAll(/(?:^|;)\s*([\w-]+)\s*:\s*([^;}]+)/g))checkedRules.set([limit,selector.trim(),key].join('/'),value.trim());
+   }
+  }
+  const viewport=tags.meta.some(m=>m.name.toLowerCase()==='viewport'&&/\bwidth\s*=\s*device-width\b/i.test(m.content)&&/\binitial-scale\s*=\s*1(?:\.0+)?(?:\s*,|\s*$)/.test(m.content));
+  const image=tags.img.some(img=>/^data:image\//.test(state.assets?.[resolveFile(current,img.src)]||''));
+  return result([[viewport,'ضبط عرض الصفحة ومقياسها'],[image&&checkedRules.get('700/img/width')==='50%'&&checkedRules.get('700/img/height')==='auto','أبعاد الصورة عند 700 بكسل'],[['lightblue','#add8e6'].includes(checkedRules.get('600/body/background-color')||checkedRules.get('600/body/background')),'لون الخلفية عند 600 بكسل']]);
+ }
  if(id==='review-image-breakpoint'){
   const image=tags.img.some(img=>/^data:image\//.test(state.assets?.[resolveFile(current,img.src)]||''));
   const at=width=>{

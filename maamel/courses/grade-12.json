@@ -98,6 +98,13 @@
       "lesson": "مراجعة لبنات تطبيق الهاتف",
       "start": 178,
       "end": 178
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة الجدول الزمني والتبعيات",
+      "start": 174,
+      "end": 174
     }
   ],
   "activities": [
@@ -515,6 +522,11 @@
       "program": "inventor",
       "task": "block-roles",
       "page": 178
+    },
+    {
+      "program": "gantt",
+      "task": "review-schedule-deadline",
+      "page": 174
     }
   ]
 }

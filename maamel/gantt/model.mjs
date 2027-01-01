@@ -2,6 +2,7 @@ import {result,taskId} from '../office-common/model.mjs';
 export const linkTypes=[['FS','نهاية ثم بداية'],['FF','نهايتان'],['SS','بدايتان'],['SF','بداية ثم نهاية']];
 export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'review-schedule-deadline',page:174,title:'متابعة تبعية مهمتين وموعد التسليم',instructions:'خطط لمهمتين مسمّاتين مختلفتين. اجعل الثانية تبدأ بعد نهاية الأولى، وأدخل لها موعدًا نهائيًا يتيح إتمامها. عدّل مدة الأولى ولاحظ أثر ذلك في تاريخ نهاية الثانية.'},
  {id:'schedule-workbook',page:49,title:'تصدير خطة المشروع إلى جدول بيانات',instructions:'سمّ مشروعك وأضف مهمتين بتواريخ صالحة. أسند مهمة إلى عضو فريق ثم صدّر جدول المشروع بصيغة XLSX. افتح المصنف وراجع تاريخي البداية والنهاية وتوزيع الموارد.'},
  {id:'resource-task-list',page:44,title:'استعراض مهام عضو الفريق',instructions:'أضف وليد إلى فريق مشروع المسرحية، وأسند إليه مهمتين مختلفتين. افتح اسمه في مخطط الموارد واقرأ قائمة المهام ونسبة مشاركته في كل مهمة.'},
  {id:'project-calendar',page:26,title:'تقويم خطة المسرحية',instructions:'سمّ المشروع والمؤسسة وحدد تاريخ البدء. اختر الجمعة والسبت عطلة أسبوعية ثم أضف مهمة وراجع تاريخها واحفظ الخطة.'},
@@ -67,6 +68,11 @@ export function grade(s,task){
  let spans;try{spans=schedule(rows,s)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
+ if(id==='review-schedule-deadline'){
+  const work=named.filter(r=>!r.milestone&&r.name.trim()!=='مهمة جديدة');
+  const dependent=work.filter(r=>work.some(previous=>previous.name.trim()!==r.name.trim()&&[r.after,...(r.alsoAfter||[])].includes(previous.id)&&(r.linkTypes?.[previous.id]??'FS')==='FS'&&spans.get(previous.id).end<=spans.get(r.id).start));
+  return result([[new Set(work.map(r=>r.name.trim())).size>=2,'مهمتان مختلفتان'],[dependent.length>0,'تبعية من النهاية إلى البداية'],[dependent.some(r=>day(r.deadline)>=spans.get(r.id).end-1),'موعد نهائي يكفي لإنجاز المهمة التابعة']]);
+ }
  if(id==='schedule-workbook')return result([...checks,[named.some(r=>r.owner||r.resources?.some(a=>a.name&&a.units>0)),'تعيين مسؤول أو مورد'],[named.length>=2&&s.spreadsheet===JSON.stringify(snapshot(s)),'تصدير النسخة الحالية من الخطة']]);
  if(id==='resource-task-list'){
   const assigned=named.filter(r=>r.name!=='مهمة جديدة'&&(r.owner==='وليد'||r.resources?.some(a=>a.name==='وليد'&&a.units>0)));

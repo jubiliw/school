@@ -175,6 +175,13 @@
       "lesson": "مراجعة أبعاد الصورة المستجيبة",
       "start": 330,
       "end": 330
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة تنسيق الصفحة وبرمجتها",
+      "start": 326,
+      "end": 329
     }
   ],
   "activities": [
@@ -677,6 +684,31 @@
       "program": "html",
       "task": "review-image-breakpoint",
       "page": 330
+    },
+    {
+      "program": "html",
+      "task": "review-text-effects",
+      "page": 326
+    },
+    {
+      "program": "html",
+      "task": "review-internal-style",
+      "page": 327
+    },
+    {
+      "program": "html",
+      "task": "review-script-outputs",
+      "page": 328
+    },
+    {
+      "program": "html",
+      "task": "review-sports-schedule",
+      "page": 329
+    },
+    {
+      "program": "html",
+      "task": "review-device-rules",
+      "page": 328
     }
   ]
 }
