@@ -1290,6 +1290,11 @@
       "program": "microbit",
       "task": "three-button-arithmetic",
       "page": 466
+    },
+    {
+      "program": "microbit",
+      "task": "led-coordinates",
+      "page": 466
     }
   ]
 }

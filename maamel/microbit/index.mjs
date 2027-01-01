@@ -1,5 +1,5 @@
 import {el,field,select,button} from '../office-common/ui.mjs';
-import {initial,execute,board,icons} from './model.mjs';
+import {initial,execute,board,icons,coordinateHints,coordinatePair} from './model.mjs';
 import {compilePython} from './python.mjs';
 const events={start:'عند بدء التشغيل',tick:'باستمرار',A:'عند ضغط A',B:'عند ضغط B',AB:'عند ضغط A+B',shake:'عند الاهتزاز'};
 const ops={spriteCreate:'إنشاء كائن (x,y)',spriteMove:'تحريك الكائن أفقيًا',showVariable:'عرض قيمة متغير كنص',assign:'تعيين متغير من تعبير',ifExpression:'إذا تحققت المقارنة',showExpression:'عرض ناتج تعبير',text:'عرض نص',icon:'عرض أيقونة',number:'عرض N',set:'تعيين N',add:'تغيير N بمقدار',ifKey:'إذا كان الزر مضغوطًا',ifN:'إذا كانت قيمة N',ifTemp:'إذا كانت درجة الحرارة',else:'وإلا',end:'نهاية',loop:'كرر بالعداد من 1 إلى N',square:'عرض مربع العداد'};
@@ -23,6 +23,19 @@ export function mount(host,input,change){
  controls.append(field('قيمة N للتجربة',simulationInput),button('تطبيق القيمة',()=>{if(on&&simulationInput.value!==''&&Number.isFinite(simulationInput.valueAsNumber)){device.n=simulationInput.valueAsNumber;notice.textContent='قيمة N = '+device.n;}}));
  controls.append(button('محاكاة الاهتزاز',()=>{if(on){queue=[];run('shake');if(on)next();}}),notice);const opts=obj=>Object.entries(obj),event=select('مجموعة الأوامر',opts(events),v=>{current=v;draw();}),op=select('نوع اللبنة',opts(ops),()=>{});
  function save(){stop();change(structuredClone(s));}
+ const coordinatePanel=el('details'),grid=el('div');
+ coordinatePanel.append(el('summary','شبكة إحداثيات LED'),grid);
+ grid.dir='ltr';grid.style.cssText='display:grid;grid-template-columns:repeat(5,minmax(0,3rem));gap:.2rem';
+ for(let index=0;index<25;index++){
+  const box=el('input');
+  box.style.cssText='width:100%;min-width:0;box-sizing:border-box;text-align:center;margin:0';
+  box.maxLength=12;box.readOnly=coordinateHints.has(index);
+  box.value=box.readOnly?coordinatePair(index):s.coordinates?.[index]||'';
+  box.setAttribute('aria-label','الصف '+(Math.floor(index/5)+1)+'، العمود '+(index%5+1));
+  box.oninput=()=>{s.coordinates??={};s.coordinates[index]=box.value;save();};
+  grid.append(box);
+ }
+ controls.append(coordinatePanel);
  function draw(){list.replaceChildren();const blocks=s.scripts[current]??=[];blocks.forEach((b,i)=>{const row=el('li',ops[b.op]+' ');
   if(['assign','spriteCreate','spriteMove'].includes(b.op)){
    const name=el('input');name.value=b.name||'';name.maxLength=32;name.setAttribute('aria-label','اسم المتغير');name.oninput=()=>{b.name=name.value;save();};row.append(name);

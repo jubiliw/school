@@ -7,7 +7,10 @@ function expressionValue(value,lookup){
  const a=numberValue(parts[1],lookup),b=numberValue(parts[3],lookup);
  return {'<':a<b,'>':a>b,'==':a===b,'!=':a!==b,'<=':a<=b,'>=':a>=b}[parts[2]];
 }
+export const coordinateHints=new Set([0,19,21]);
+export const coordinatePair=index=>(index%5)+','+Math.floor(index/5);
 export const tasks=[
+ ['led-coordinates',466,'إحداثيات مصابيح اللوحة','افتح شبكة إحداثيات LED. اكتب في كل خانة زوج الإحداثيات (x,y)، مستعينًا بالأمثلة الثلاثة. يبدأ العد من الصفر في الزاوية العليا اليسرى.'],
  ['three-button-arithmetic',466,'حساب التعبير عند ضغط الزر','عيّن x إلى 12 وy إلى 8 عند البدء. اعرض x+y بالزر A، و18+x*y بالزر B، ومربع ناتج قسمة x على y عند الضغط على الزرين معًا.'],
  ['led-move-right',436,'تحريك نقطة على شبكة LED','أنشئ الكائن player في الوسط عند (2،2). حرّكه خانة واحدة يمينًا في كل مرة تضغط فيها الزر B. جرّب الضغط ثلاث مرات ولاحظ الحد الأيمن للشاشة.'],
  ['exam-category',450,'تصنيف درجة الاختبار','استخدم مدخل المحاكاة N لدرجة بين 0 و100. عند ضغط A اعرض ممتاز من 90، وجيد من 75، ومقبول من 50، وغير مجتاز لما دون ذلك. اختبر عند الحدود.'],
@@ -98,6 +101,16 @@ export function execute(project,device,event){
 }
 export function grade(project,id){
  try{
+ if(id==='led-coordinates'){
+  const checks=[];
+  for(let index=0;index<25;index++){
+   if(coordinateHints.has(index))continue;
+   const raw=String(project?.coordinates?.[index]??'').trim();
+   const normalized=raw.replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/،/g,',').replace(/\s/g,'').replace(/^\((.*)\)$/,'$1');
+   checks.push([normalized===coordinatePair(index),'الصف '+(Math.floor(index/5)+1)+'، العمود '+(index%5+1)]);
+  }
+  return result(checks);
+ }
  if(project?.mode==='python')project=compilePython(project.python);
  const d=board(),run=e=>execute(project,d,e),last=()=>d.screen||{},start=run('start');let checks=[];
  if(id==='three-button-arithmetic'){
