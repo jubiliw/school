@@ -2,7 +2,7 @@ import {benchReadings,markers} from './sensor-bench.mjs';
 import {conditionValue} from './conditions.mjs';
 import {routeScore} from './route-rules.mjs';
 import {mazeLayout,dynamicStart} from './dynamic-maze.mjs';
-import {distance,towerEye,rayDistance,redDisks,inDepot,floorBit,encodedColumns,marker} from './sensors.mjs';
+import {distance,towerEye,rayDistance,redDisks,inDepot,floorBit,laneBlue,encodedColumns,marker} from './sensors.mjs';
 import {mazeStart,crossesWall} from './maze.mjs';
 import {numberValue,validName} from './values.mjs';
 import {result,taskId} from '../office-common/model.mjs';
@@ -17,6 +17,10 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ['review-three-steps','ثلاث حركات بعدّاد',409,'اضبط Counter على صفر. كرّر حتى يساوي ثلاثة: زِده واحدًا، وتقدّم 200 مم، وانتظر ثانية. شغّل البرنامج وراقب تغير العداد.'],
+ ['review-triangle-call','تعريف لبنة المثلث واستدعاؤها',409,'عرّف لبنة باسم triangle تنفّذ ثلاث مرات حركة أمامية 400 مم ثم انعطافًا يمينًا 120 درجة. استدعها مرة واحدة من البرنامج الرئيسي وراقب عودة الروبوت إلى نقطة البدء.'],
+ ['alternating-counter-square','رسم مربع بعدّاد للأضلاع',410,'في قماش الفن اضبط Counter على صفر وأنزل القلم. كرّر حتى يصل إلى أربعة. استخدم زوجية العداد لتلوين الضلع الأول والثالث بالأسود والثاني والرابع بالأحمر. تقدم 500 مم وانعطف يمينًا 90 درجة وزد العداد بعد كل ضلع.'],
+ ['blue-line-counter','عدّ الخطوط من المسار E',438,'اختر ساحة كاشف الخطوط E واضبط blue_lines_counter على صفر. تقدّم بخطوات قصيرة حتى يصبح wallNear = 1. عندما تكون downBlue = 1 زد العداد مرة واحدة وتقدّم حتى تغادر الخط. اشرح وظيفة كل مستشعر بلبنة تعليق.'],
  ['tower-eye-patrol','دورية القلعة والعين الأمامية',407,'اختر ساحة القلعة. كرر الحركة في خطوات قصيرة. عند رؤية القلعة انعطف يمينًا 90 درجة، وعند رؤية الحافة الحمراء تراجع 260 مم ثم انعطف يمينًا 90 درجة. اختبر الدورية لعدة دورات.'],
  ['grouped-sensors','تركيب شرط من ثلاث قراءات',418,'استخدم متغيرات a وb وc لتمثيل ثلاث قراءات قيمتها صفر أو واحد. اجعل الروبوت يطبع «تحرك» عندما تكون إحدى القراءتين a أو b تساوي 1 وتكون c تساوي 0. استعمل أقواسًا لجمع أول شرطين، واختبر حالة تمنع فيها c الحركة.'],
  ['dynamic-maze-exit','استكشاف متاهة متغيرة بمستشعر المسافة',393,'تحرك في خلايا طولها 250 مم. استعمل قراءة المسافة في القرارات والحلقة. عندما يزيد المدى الأمامي عن 3000 مم يكون الروبوت مواجهًا للمخرج. جرّب توليد متاهة أخرى وشغّل البرنامج نفسه.'],
@@ -90,7 +94,7 @@ export const commands={
  speed:['اضبط سرعة القيادة ٪',50],turnSpeed:['اضبط سرعة الانعطاف ٪',50],
  drive:['قد للأمام (مم)',200],back:['قد للخلف (مم)',200],left:['انعطف يسارًا (درجة)',90],right:['انعطف يمينًا (درجة)',90],
  untilX:['قد حتى يصل موضع X إلى (مم)',0],untilY:['قد حتى يصل موضع Y إلى (مم)',0],heading:['استدر إلى الاتجاه المطلق',0],resetHeading:['اضبط قراءة زاوية المواجهة إلى (درجة)',0],resetRotation:['اضبط قراءة دوران القيادة إلى (درجة)',0],penWidth:['عرض خط القلم','medium'],penDown:['أنزل القلم'],penUp:['ارفع القلم'],color:['لون القلم','#d02a3b'],
- ifX:['إذا كان موضع X يساوي (مم)',0],ifY:['إذا كان موضع Y يساوي (مم)',0],ifAngle:['إذا كانت زاوية المواجهة تساوي (درجة)',0],endif:['نهاية الشرط'],
+ otherwise:['وإلا'],ifX:['إذا كان موضع X يساوي (مم)',0],ifY:['إذا كان موضع Y يساوي (مم)',0],ifAngle:['إذا كانت زاوية المواجهة تساوي (درجة)',0],endif:['نهاية الشرط'],
  print:['اطبع في وحدة العرض',''],ifCompare:['إذا تحقق الشرط','x < 30'],whileCompare:['كرر ما دام الشرط','positionY < 1000'],untilCompare:['كرر حتى يتحقق الشرط','Counter = 4'],repeat:['كرر',4],end:['نهاية التكرار']
 };
 export const initial=()=>({field:'grid',name:'مشروع جديد',blocks:[]});
@@ -98,13 +102,13 @@ export function execute(s){
  const start=['art','bench'].includes(s?.field)?0:-900;
  const dynamic=s?.field==='dynamic'?mazeLayout(s.mazeSeed):null;
  const rangeAt=(x,y,angle)=>dynamic?Math.min(4000,rayDistance(dynamic,x,y,angle)):distance(s.field,x,y,angle);
- let [x,y]=dynamic?dynamicStart:s?.field==='tower'?[0,-450]:s?.field==='maze'?mazeStart:s?.field==='encoded'?[-700,-900]:['transport','disk'].includes(s?.field)?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
+ let [x,y]=dynamic?dynamicStart:s?.field==='tower'?[0,-450]:s?.field==='maze'?mazeStart:s?.field==='lineE'?[700,-900]:s?.field==='encoded'?[-700,-900]:['transport','disk'].includes(s?.field)?[0,-800]:[start,start];let bumper=false;let angle=0,speed=50,turnSpeed=50,pen=false,width='medium',color='#262626',pc=0,steps=0,error='';
  let diskX=0,diskY=200,carrying=false;
  const freight=redDisks.map(pos=>[...pos]);let held=-1;
  let headingOffset=0,rotationOffset=0;
  const headingReading=()=>((angle+headingOffset)%360+360)%360;
  const variables=new Map(),definitions=new Map(),calls=[];let definition=null;
- const changes=[],readings=[],trace=[],loops=[],messages=[],ends=new Map(),open=[],blocks=s?.blocks;
+ const changes=[],readings=[],trace=[],loops=[],messages=[],ends=new Map(),alternatives=new Map(),open=[],blocks=s?.blocks;
  if(!Array.isArray(blocks)||blocks.length>160)return {error:'برنامج غير صالح',trace:[],messages:[]};
  for(const [i,b] of blocks.entries()){
   if(!b||!Object.hasOwn(commands,b.op)){error='لبنة غير معروفة';break}
@@ -117,7 +121,12 @@ export function execute(s){
    definition.end=i;definition=null;
   }
   if(['repeat','whileCompare','untilCompare','ifCompare','ifX','ifY','ifAngle','ifOdd','ifEven','ifNear','ifFront','ifBumper','ifGreen','ifEye'].includes(b.op))open.push(i);
-  if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(['repeat','whileCompare','untilCompare'].includes(blocks[begin].op))!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,i)}
+  if(b.op==='otherwise'){
+   const begin=open.at(-1);
+   if(!blocks[begin]?.op.startsWith('if')||alternatives.has(begin)){error='ضع وإلا مرة واحدة داخل شرط';break;}
+   alternatives.set(begin,i);
+  }
+  if(b.op==='end'||b.op==='endif'){const begin=open.pop();if(begin===undefined||(['repeat','whileCompare','untilCompare'].includes(blocks[begin].op))!==(b.op==='end')){error='تحقق من إغلاق لبنات الشرط والتكرار';break}ends.set(begin,alternatives.get(begin)??i);if(alternatives.has(begin))ends.set(alternatives.get(begin),i)}
  }
  if(definition)error='أكمل تعريف لبنتي';
  if(open.length)error='أكمل حلقة التكرار';
@@ -127,6 +136,7 @@ export function execute(s){
   if(typeof commands[op][1]==='number'){
    try{v=numberValue(value,k=>calls.at(-1)?.param===k?calls.at(-1).arg:variables.get(k));}catch(err){error=err.message;break;}
   }
+  if(op==='otherwise'){pc=ends.get(pc-1)+1;continue;}
   if(op==='define'){pc=definitions.get(name).end+1;continue;}
   if(op==='call'){
    const def=definitions.get(name);
@@ -175,10 +185,10 @@ export function execute(s){
   if(op==='print'){const message=String(value).slice(0,120);messages.push(message);readings.push({op,message,step:trace.length});}
   if(['ifCompare','whileCompare','untilCompare'].includes(op)){
    try{
-    const sensor=s.field==='bench'?benchReadings(x,y,angle):{};
+    const sensor=s.field==='bench'?benchReadings(x,y,angle):s.field==='lineE'?{downBlue:Number(laneBlue(x,y)>=0),wallNear:Number(rangeAt(x,y,angle)<150)}:{};
     const read=key=>Object.hasOwn(sensor,key)?sensor[key]:key==='positionX'?x:key==='positionY'?y:calls.at(-1)?.param===key?calls.at(-1).arg:variables.get(key);
     const hit=conditionValue(value,read);
-    if(op==='whileCompare'||s.field==='bench'&&op==='untilCompare')readings.push({op,x,y,hit,expression:value});
+    if(s.field==='lineE'||op==='whileCompare'||s.field==='bench'&&op==='untilCompare')readings.push({op,x,y,hit,expression:value});
     if(op==='ifCompare'){if(!hit)pc=ends.get(pc-1)+1;}
     else if(op==='whileCompare'?hit:!hit)loops.push({condition:pc-1});
     else pc=ends.get(pc-1)+1;
@@ -294,9 +304,31 @@ export function grade(s,task){
   }));
  }
  if(['route-rules','route-counter'].includes(taskId(task)))return routeScore(s?.routeRules,taskId(task));
- const id=taskId(task),{trace,messages,readings,error}=execute(s);
+ const id=taskId(task),{trace,messages,readings,error,changes,variables,x,y}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='review-three-steps'){
+  const counter=changes.filter(c=>c.name==='Counter');
+  const sequence=trace.map(r=>r.op).join(',')==='drive,wait,drive,wait,drive,wait';
+  return result([[counter.map(c=>c.value).join(',')==='0,1,2,3'&&s.blocks.some(b=>b.op==='untilCompare'&&/Counter/.test(b.value)),'تكرار يتحكم فيه العداد'],[moves.length===3&&moves.every(m=>m.op==='drive'&&close(m.v,200)),'ثلاث حركات أمامية بطول 200 مم'],[sequence&&trace.filter(r=>r.op==='wait').every(r=>r.v===1),'انتظار ثانية بعد كل حركة']]);
+ }
+ if(id==='review-triangle-call'){
+  const sides=moves.length===3&&moves.every(m=>m.op==='drive'&&close(m.v,400)&&m.block==='triangle');
+  const angles=turns.length===3&&turns.every(t=>t.op==='right'&&close(t.v,120));
+  return result([[s.blocks.some(b=>b.op==='define'&&b.name==='triangle')&&s.blocks.filter(b=>b.op==='call'&&b.name==='triangle').length===1,'تعريف المثلث واستدعاؤه'],[sides,'ثلاثة أضلاع من اللبنة'],[sides&&angles&&moves[0].from.every((n,i)=>close(n,moves[2].to[i])),'مثلث مغلق بانعطافات 120 درجة']]);
+ }
+ if(id==='alternating-counter-square'){
+  const art=s.field==='art',counter=changes.filter(c=>c.name==='Counter');
+  const square=art&&moves.length===4&&moves.every(m=>m.op==='drive'&&close(m.v,500))&&turns.length===4&&turns.every(t=>t.op==='right'&&close(t.v,90))&&close(x,0)&&close(y,0);
+  const colors=square&&moves.every((m,i)=>i%2?/^#[a-f0-9]{6}$/i.test(m.ink||'')&&parseInt(m.ink.slice(1,3),16)>2*Math.max(parseInt(m.ink.slice(3,5),16),parseInt(m.ink.slice(5),16)):['#262626','#000000'].includes(m.ink));
+  return result([[square,'أربعة أضلاع طول كل منها 500 مم'],[colors,'تناوب الأسود والأحمر'],[art&&counter.map(c=>c.value).join(',')==='0,1,2,3,4'&&s.blocks.some(b=>b.op==='untilCompare'&&/Counter/.test(b.value)),'عداد يتحكم في التكرار'],[colors&&s.blocks.some(b=>['ifOdd','ifEven','ifCompare'].includes(b.op)&&/Counter/.test(b.value)),'اختيار اللون بحسب العداد']]);
+ }
+ if(id==='blue-line-counter'){
+  const lane=s.field==='lineE',samples=changes.filter(c=>c.name==='blue_lines_counter');
+  const crossings=samples.slice(1).map(c=>{const pos=trace[c.frame-1]?.to;return pos?laneBlue(...pos):-1;});
+  const sensed=lane&&readings.some(r=>r.hit&&/downBlue/.test(r.expression||''));
+  return result([[sensed,'استخدام العين السفلية لرصد الأزرق'],[sensed&&crossings.join(',')==='1,3'&&samples.map(c=>c.value).join(',')==='0,1,2'&&variables.blue_lines_counter===2,'عد كل خط مرة واحدة'],[lane&&close(x,700)&&y>850&&y<1000&&readings.some(r=>r.hit&&/wallNear/.test(r.expression||'')),'التوقف قبل الجدار'],[lane&&new Set(s.blocks.filter(b=>b.op==='comment'&&b.value?.trim().length>=5).map(b=>b.value.trim())).size>=2,'تعليقان عن المستشعرين يراجعهما المعلم']]);
+ }
  if(id==='tower-eye-patrol'){
   const matches=(color,actions)=>{
    const samples=readings.filter(r=>r.op==='ifEye'&&r.hit&&r.color===color);

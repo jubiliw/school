@@ -231,6 +231,20 @@
       "lesson": "تصميم مخطط لأجهزة الإدخال والإخراج",
       "start": 393,
       "end": 399
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة عداد الأضلاع",
+      "start": 410,
+      "end": 410
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة العداد واللبنات المخصصة",
+      "start": 409,
+      "end": 409
     }
   ],
   "activities": [
@@ -1173,6 +1187,21 @@
       "program": "canva",
       "task": "io-infographic",
       "page": 399
+    },
+    {
+      "program": "vex",
+      "task": "alternating-counter-square",
+      "page": 410
+    },
+    {
+      "program": "vex",
+      "task": "review-three-steps",
+      "page": 409
+    },
+    {
+      "program": "vex",
+      "task": "review-triangle-call",
+      "page": 409
     }
   ]
 }

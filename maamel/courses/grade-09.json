@@ -238,6 +238,13 @@
       "lesson": "كتابة لمحة عن مصادر الطاقة المتجددة",
       "start": 425,
       "end": 429
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة كاشف الخطوط",
+      "start": 438,
+      "end": 438
     }
   ],
   "activities": [
@@ -1260,6 +1267,11 @@
       "program": "word",
       "task": "renewable-draft",
       "page": 429
+    },
+    {
+      "program": "vex",
+      "task": "blue-line-counter",
+      "page": 438
     }
   ]
 }

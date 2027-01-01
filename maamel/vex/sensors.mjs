@@ -43,3 +43,10 @@ export function marker(x,y){
  const dx=x-(c*250-875),dy=y-(875-r*250);
  return number&&Math.abs(dx)<=96&&Math.abs(dy)<=96?number:0;
 }
+
+// Training lane E: each strip occupies a band beneath the downward-facing eye.
+export const laneStrips=['green','blue','red','blue','green','red'];
+export function laneBlue(x,y){
+ const index=Math.round((y+650)/260);
+ return Math.abs(x-700)<=120&&Math.abs(y-(-650+260*index))<=42&&laneStrips[index]==='blue'?index:-1;
+}

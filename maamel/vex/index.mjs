@@ -2,7 +2,7 @@ import {routePanel} from './route-rules.mjs';
 import {codeView} from './code-view.mjs';
 import {drawCamera} from './camera.mjs';
 import {benchReadings,markers,referenceMarker} from './sensor-bench.mjs';
-import {drawEncoded,redDisks,transportWalls} from './sensors.mjs';
+import {drawEncoded,laneStrips,redDisks,transportWalls} from './sensors.mjs';
 import {dynamicStart,drawDynamic} from './dynamic-maze.mjs';
 import {mazeStart,drawMaze} from './maze.mjs';
 import {initial,commands,execute,routeDisks} from './model.mjs';
@@ -25,7 +25,7 @@ export function mount(host,input,onChange,task){
  function stop(){clearTimeout(timer);version++}
  function save(){code.textContent=codeView(state.blocks);stop();onChange(structuredClone(state));draw([]);values.textContent=''}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
- const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['bench','منصة المستشعرين'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['disk','متاهة القرص'],['colors','مسار الألوان'],['transport','ساحة نقل القرصين'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة'],['dynamic','متاهة متغيرة']],v=>{state.field=v;save()});playground.value=state.field;
+ const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['bench','منصة المستشعرين'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['lineE','كاشف الخطوط E'],['disk','متاهة القرص'],['colors','مسار الألوان'],['transport','ساحة نقل القرصين'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة'],['dynamic','متاهة متغيرة']],v=>{state.field=v;save()});playground.value=state.field;
  const regenerate=button('متاهة جديدة',()=>{state.mazeSeed=((Number(state.mazeSeed)||0)+1)>>>0;save();});
  bar.append(regenerate);
  bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
@@ -77,11 +77,15 @@ export function mount(host,input,onChange,task){
   if(state.field==='colors')for(const d of routeDisks){ctx.fillStyle=d.color;ctx.beginPath();ctx.arc(px(d.x),py(d.y),12,0,2*Math.PI);ctx.fill();}
   if(state.field==='tower'){ctx.strokeStyle='#bd352d';ctx.lineWidth=4;ctx.strokeRect(2,2,496,496);ctx.fillStyle='#976642';ctx.fillRect(px(-120),py(240),px(120)-px(-120),py(0)-py(240));}
   if(state.field==='disk'){const disk=trace.findLast(m=>m.disk)?.disk||[0,200];ctx.fillStyle='#17743e';ctx.beginPath();ctx.arc(px(disk[0]),py(disk[1]),15,0,2*Math.PI);ctx.fill();}
+  if(state.field==='lineE'){
+   ctx.fillStyle='#263947';ctx.fillText('E',px(700),py(-960));
+   laneStrips.forEach((color,i)=>{ctx.fillStyle=color;ctx.fillRect(px(580),py(-608+260*i),60,21);});
+  }
   if(state.field==='encoded')drawEncoded(ctx,px,py);
   if(state.field==='dynamic')drawDynamic(ctx,px,py,state.mazeSeed);
   if(state.field==='maze')drawMaze(ctx,px,py);
   for(const m of trace)if(m.ink){ctx.strokeStyle=m.ink;ctx.lineWidth=({extraThin:1,thin:2,medium:3,wide:5,extraWide:8})[m.width]||3;ctx.beginPath();ctx.moveTo(px(m.from[0]),py(m.from[1]));ctx.lineTo(px(m.to[0]),py(m.to[1]));ctx.stroke()}
-  const last=trace.at(-1),[x,y]=last?.to||(state.field==='dynamic'?dynamicStart:state.field==='tower'?[0,-450]:state.field==='maze'?mazeStart:state.field==='encoded'?[-700,-900]:['disk','transport'].includes(state.field)?[0,-800]:[origin,origin]),angle=last?.angle||0;
+  const last=trace.at(-1),[x,y]=last?.to||(state.field==='dynamic'?dynamicStart:state.field==='tower'?[0,-450]:state.field==='maze'?mazeStart:state.field==='lineE'?[700,-900]:state.field==='encoded'?[-700,-900]:['disk','transport'].includes(state.field)?[0,-800]:[origin,origin]),angle=last?.angle||0;
   if(camera.value!=='first'){ctx.save();ctx.translate(px(x),py(y));ctx.rotate(angle*Math.PI/180);ctx.fillStyle='#274b57';ctx.fillRect(-9,-9,18,21);ctx.fillStyle='#f4802e';ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(7,-4);ctx.lineTo(-7,-4);ctx.fill();ctx.restore();}
   const display=canvas.getContext('2d');
   if(camera.value==='top')display.drawImage(scene,0,0);
