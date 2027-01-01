@@ -168,6 +168,13 @@
       "lesson": "الرسائل الإخبارية الرقمية",
       "start": 301,
       "end": 314
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة أبعاد الصورة المستجيبة",
+      "start": 330,
+      "end": 330
     }
   ],
   "activities": [
@@ -665,6 +672,11 @@
       "program": "html",
       "task": "image-alt-border",
       "page": 210
+    },
+    {
+      "program": "html",
+      "task": "review-image-breakpoint",
+      "page": 330
     }
   ]
 }

@@ -1,7 +1,12 @@
 import {startGlobals,pickerItems,pick} from './variables.mjs';
 import {assistantEvent} from './assistant.mjs';
 import {result,taskId} from '../office-common/model.mjs';
+export const blockRoles=[
+ ['picker','Foods.AfterPicking','after'],['local','initialize local a to 10','scope'],['global','initialize global name','shared'],['list','make a list','items']
+];
+export const roleLabels=[['scope','إنشاء متغير محلي داخل الحدث'],['after','تنفيذ أوامر بعد اختيار عنصر'],['items','إنشاء قائمة من العناصر'],['shared','تعريف متغير عام للتطبيق']];
 export const tasks=[
+ {id:'block-roles',page:178,title:'وظائف لبنات التطبيق',instructions:'افتح تبويب اللبنات ثم «مراجعة وظائف اللبنات». صِل المقاطع الأربعة بوظائفها. انتبه للفرق بين المتغير المحلي داخل حدث النقر والمتغير العام.'},
  {id:'quiz-sketch',page:160,title:'رسم مخطط تطبيق الاختبار',instructions:'افتح خطة التطبيق وارسم مخططًا يدويًا للشاشات والأسهم التي تمثل مسارات الإجابة. صف فكرة الاختبار في الخطة.'},
  {id:'quiz-apk',page:160,title:'تنزيل تطبيق الاختبار للهاتف',instructions:'بعد تصميم أسئلة الاختبار وربط شاشاته، جرّب أحد مسارات الإجابة في الهاتف الافتراضي ثم ابنِ ملف APK ونزّله.'},
  {id:'build-android',page:157,title:'بناء ملف تطبيق Android',instructions:'سمّ المشروع وأضف مكونات الشاشة، ثم افتح بناء تطبيق Android وجهّز ملف APK ونزّله.'},
@@ -40,6 +45,7 @@ export function destination(project,screenId,componentId,choice='',globals){
 export function grade(p,task){
  const screens=p?.screens||[],home=screens[0],controls=home?.components||[],labels=controls.filter(c=>c.type==='button').map(c=>c.text);
  const id=taskId(task);
+ if(id==='block-roles')return result(blockRoles.map(([key,label,role])=>[p?.blockAnswers?.[key]===role,label]));
  if(id==='quiz-sketch'){
   const lines=(p?.plan?.strokes||[]).filter(line=>line.length>=2&&line.some(([x,y])=>Math.hypot(x-line[0][0],y-line[0][1])>=12));
   return result([[p?.plan?.idea?.trim(),'وصف فكرة الاختبار'],[lines.length>=3,'رسم مخطط متعدد الخطوط يراجعه المعلم']]);

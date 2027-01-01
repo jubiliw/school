@@ -322,6 +322,20 @@
       "lesson": "مراجعة حقول النموذج",
       "start": 212,
       "end": 213
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة القوائم والتعليقات",
+      "start": 209,
+      "end": 209
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة وجهة الروابط",
+      "start": 211,
+      "end": 211
     }
   ],
   "activities": [
@@ -1319,6 +1333,16 @@
       "program": "html",
       "task": "review-form-controls",
       "page": 212
+    },
+    {
+      "program": "html",
+      "task": "review-link-list",
+      "page": 209
+    },
+    {
+      "program": "html",
+      "task": "review-link-targets",
+      "page": 211
     }
   ]
 }

@@ -91,6 +91,13 @@
       "lesson": "إنشاء مساعد صوتي",
       "start": 161,
       "end": 171
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة لبنات تطبيق الهاتف",
+      "start": 178,
+      "end": 178
     }
   ],
   "activities": [
@@ -503,6 +510,11 @@
       "program": "gantt",
       "task": "schedule-workbook",
       "page": 49
+    },
+    {
+      "program": "inventor",
+      "task": "block-roles",
+      "page": 178
     }
   ]
 }

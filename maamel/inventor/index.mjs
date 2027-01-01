@@ -6,7 +6,7 @@ import {phoneView,isContainer,types} from './phone-view.mjs';
 import {playPhone} from './phone-player.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
-import {initial,screen} from './model.mjs';
+import {initial,screen,blockRoles,roleLabels} from './model.mjs';
 export function mount(host,input,change){
  const p=structuredClone(input||initial()),root=el('section'),nav=el('nav'),body=el('div'),msg=el('output');
  root.dir='rtl';root.className='inventor';root.append(nav,body,msg);host.replaceChildren(root);let tab='designer',current=p.screens[0].id,selected='',cleanup=null;
@@ -38,6 +38,12 @@ export function mount(host,input,change){
   function addWidget(type,parent=''){const w={id:crypto.randomUUID(),type,text:types[type],items:[]};if(!isContainer(w)&&parent)w.parent=parent;scr.components.push(w);selected=w.id;save();draw();}
   function dropZone(n,parent){n.ondragover=e=>{if(e.dataTransfer.types.includes('application/x-maamel-widget'))e.preventDefault();};n.ondrop=e=>{const type=e.dataTransfer.getData('application/x-maamel-widget');if(!Object.hasOwn(types,type))return;e.preventDefault();e.stopPropagation();addWidget(type,parent);};}
   if(tab==='blocks'){
+   const review=el('details');review.append(el('summary','مراجعة وظائف اللبنات'));
+   for(const [key,label] of blockRoles){
+    const answer=select(label,[['','اختر الوظيفة'],...roleLabels],value=>{p.blockAnswers??={};p.blockAnswers[key]=value;save();});
+    answer.value=p.blockAnswers?.[key]||'';review.append(field(label,answer));
+   }
+   body.append(review);
    const vars=p.variables??=[];const newName=el('input'),kind=select('نوع القيمة',[['text','نص'],['list','قائمة']],()=>{}),value=el('textarea');
    body.append(field('اسم المتغير العام',newName),field('نوع القيمة الابتدائية',kind),field('القيمة، كل عنصر قائمة في سطر',value),button('تهيئة متغير عام',()=>{const name=newName.value.trim();if(!name||vars.some(v=>v.name===name)){msg.textContent='أدخل اسم متغير مميزًا';return;}vars.push({name,id:crypto.randomUUID(),value:kind.value==='list'?value.value.split('\n').map(v=>v.trim()).filter(Boolean):value.value});save();draw();}));
    for(const v of vars){body.append(field('القيمة الابتدائية · '+v.name,textField(Array.isArray(v.value)?v.value.join('\n'):v.value,t=>v.value=Array.isArray(v.value)?t.split('\n').map(x=>x.trim()).filter(Boolean):t,true)));}

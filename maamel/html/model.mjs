@@ -2,6 +2,9 @@ import {resolveFile} from '../studio/project-path.mjs';
 import {pageScript} from '../studio/page-script.mjs';
 import {result} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'review-image-breakpoint',page:330,title:'مضاعفة أبعاد الصورة عند 500 بكسل',instructions:'أرفق صورة باسم picture.jpg. عدّل صفحة الهوايات بنمط داخلي ليصبح عرض الصورة 300px وارتفاعها 200px عند عرض 500px أو أقل. احتفظ بالأبعاد 150×100 في العرض الأكبر. عاين عند 500 و501 بكسل.'},
+ {id:'review-link-list',page:209,title:'قائمة وروابط وتعليق في الشيفرة',instructions:'أنشئ قائمة مرقمة من عنصرين. اربط أحد العنصرين بقسم له معرّف في الصفحة نفسها، وأضف تعليق HTML يوضح وظيفة القائمة.'},
+ {id:'review-link-targets',page:211,title:'تعيين وجهة فتح الرابط',instructions:'اربط أربعة نصوص بالصفحة المحلية lesson.html المرفقة. سمّ الروابط «تبويب جديد» و«التبويب الحالي» و«الإطار الأب» و«أعلى إطار»، واضبط target في كل رابط ليناسب اسمه.'},
  {id:'review-page-elements',page:210,title:'بناء عناصر صفحة الرياض',instructions:'اكتب رابطًا نصيًا لصفحة وزارة التعليم https://www.moe.gov.sa/ar. أضف صورة من ملفات مشروعك مع وصف بديل، واكتب فقرة تتضمن فاصل سطر، ثم أدرج Riyadh في قائمة غير مرتبة.'},
  {id:'review-form-controls',page:212,title:'إنشاء نموذج التعليقات',instructions:'أنشئ نموذجًا محليًا وجهته comments.php. أضف حقولًا للاسم والبريد وكلمة المرور بالمسميات Name وemail وPassword، وخياري راديو في مجموعة واحدة بقيمتين مختلفتين وزر إرسال بقيمة «إرسال». عاين النموذج ببيانات تدريبية.'},
  {id:'font-markup',page:207,title:'تجربة خط النص والكتابة فوق السطر وتحته',instructions:'اكتب x مع أس 2 بوسم sup، ثم x مع مؤشر 3 بوسم sub. نسّق عبارة من اختيارك بوسم font مستخدمًا Tahoma ولونًا أزرق. عاين النتيجة.'},
@@ -58,6 +61,8 @@ export const tasks=[
  {id:'education-form',title:'استبانة أثر التقنية على التعليم',page:198,instructions:'أنشئ نموذجًا يتيح كتابة المرحلة الدراسية واختيار الجنس وإدخال رسالة عن تأثير التقنية على التعليم، ثم أضف زر إرسال.'}
 ];
 export function initial(task){
+ if((task?.id||task)==='review-image-breakpoint')return {name:'index.html',source:'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>img {width:150px;height:100px}</style></head><body><h1>هواياتي</h1><p>صورة من هوايتي المفضلة.</p><img src="picture.jpg" alt="هوايتي"></body></html>',stdin:''};
+ if((task?.id||task)==='review-link-targets')return {name:'index.html',source:'',stdin:'',pages:{'lesson.html':'<!doctype html><html lang="ar" dir="rtl"><title>الدرس</title><h1>صفحة الدرس</h1></html>'}};
  if(task==='repair-document'||task==='repair-list'){
   const content=task==='repair-list'?'<h1>المواد الدراسية</h1><ul><li>الرياضيات<li><li>اللغة العربية<li><li>التاريخ<li>':'<h1>هذا عنوان<h1><p>هذه فقرة.</p>';
   return {name:'index.html',source:'<DOCTYPE html>\n<html lang="ar" dir="rtl">\n<title>مدرستي</title><meta charset="UTF-8"></head>\n<body>'+content+'\n</html>',stdin:''};
@@ -68,7 +73,7 @@ export function initial(task){
  const source=Object.hasOwn(sections,task)?'<!doctype html>\n<html lang="ar" dir="rtl">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>\n\n</style></head>\n<body>'+sections[task]+'</body>\n</html>':'';
  return {name:'index.html',source,stdin:''};
 }
-const selectors=['form','p br','.menu li a','sup','sub','font','big','small','del','mark','ol li a','ol li','a[target="_blank"][href^="https://"] img','a[target="_blank"][href^="http://"] img','table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
+const selectors=['ol li a[href^="#"]','form','p br','.menu li a','sup','sub','font','big','small','del','mark','ol li a','ol li','a[target="_blank"][href^="https://"] img','a[target="_blank"][href^="http://"] img','table','.gallery img','.footer','ul li b','ul li strong','ul li em','ul li i','ul li u','div.paragraph_2','form fieldset legend','form fieldset input','form fieldset textarea','title','h1','h2','h3','h4','h5','h6','p','ul li a','form input','form textarea','form button','img','video','video source','[id]','style','link','meta','[class]','p strong','p em','p b','p i','p mark','ul li','a','script','button','input'];
 const attrNames=['action','href','target','type','name','value','src','id','rel','style','class','content','onclick','face','color','border','alt','width','height'];
 async function inspect(source){
  const found=Object.fromEntries(selectors.map(key=>[key,[]]));
@@ -118,13 +123,22 @@ export async function grade(state,id){
  }
  if(typeof state?.source!=='string'||state.source.length>160000)return {score:0,feedback:'راجع حجم ملف HTML.'};
  if(['six-list-colors','subject-list-format','heading-fonts','three-text-lines','navigation-hover'].includes(id)&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'نسّق عناصر قائمة المواد في المحرر']]);
- if((id==='responsive-section'||id==='responsive-thumbnail')&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'أضف قواعد التنسيق إلى صفحة التدريب']]);
+ if((['responsive-section','responsive-thumbnail','review-image-breakpoint'].includes(id))&&state.source===initial(id).source&&!Object.keys(state.pages||{}).length)return result([[false,'أضف قواعد التنسيق إلى صفحة التدريب']]);
  const files={...state.pages,[state.name]:state.source};
  const current=/\.(?:css|js)$/i.test(state.name)?Object.keys(files).find(k=>/\.html?$/i.test(k)&&String(files[k]).includes(state.name)):state.name;
  const tags=await inspect(files[current]??state.source),norm=s=>s.trim().replace(/[أإآ]/g,'ا').replace(/\s+/g,' '),heading=['h1','h2','h3','h4','h5','h6'].flatMap(k=>tags[k]).map(x=>norm(x.text)).filter(Boolean);
  const paragraphs=tags.p.map(p=>norm(p.text)).filter(Boolean),inputs=tags['form input'],radios=inputs.filter(i=>i.type.toLowerCase()==='radio');
  const submit=inputs.some(i=>i.type.toLowerCase()==='submit')||tags['form button'].some(b=>['','submit'].includes(b.type.toLowerCase()));
  const menu=tags['ul li a'];
+ if(id==='review-link-list'){
+  const linked=tags['ol li a[href^="#"]'].some(a=>a.text.trim()&&a.href.length>1&&tags['[id]'].some(e=>e.id===a.href.slice(1)));
+  const markup=(files[current]||'').replace(/<(script|style|textarea)\b[^>]*>[\s\S]*?<\/\1>/gi,'');
+  return result([[tags['ol li'].filter(e=>e.text.trim()).length>=2,'قائمة مرقمة بعنصرين'],[linked,'رابط إلى قسم موجود'],[/<!--(?:(?!-->)[\s\S])*?[^\s-](?:(?!-->)[\s\S])*?-->/.test(markup),'تعليق في الشيفرة']]);
+ }
+ if(id==='review-link-targets'){
+  const targets=[['_blank','تبويب جديد'],['_self','التبويب الحالي'],['_parent','الإطار الأب'],['_top','أعلى إطار']];
+  return result(targets.map(([target,label])=>[tags.a.some(a=>norm(a.text)===norm(label)&&a.target.toLowerCase()===target&&resolveFile(current,a.href)==='lesson.html'&&files['lesson.html']?.trim()),label]));
+ }
  if(id==='review-page-elements'){
   const image=tags.img.some(img=>img.alt.trim()&&/^data:image\/(png|jpeg|webp);base64,/i.test(state.assets?.[resolveFile(current||'index.html',img.src)]||''));
   return result([[tags.a.some(a=>a.text.trim()&&/^https:\/\/www\.moe\.gov\.sa\/ar\/?$/i.test(a.href)),'رابط وزارة التعليم'],[image,'صورة محلية ووصف بديل'],[paragraphs.length&&tags['p br'].length,'فقرة مع فاصل سطر'],[tags['ul li'].some(li=>li.text.trim()==='Riyadh'),'عنصر الرياض في القائمة']]);
@@ -350,6 +364,22 @@ export async function grade(state,id){
  if(id==='internal-css')return result([[paragraphs.length>0,'فقرة ذات محتوى'],[/(?:^|})\s*p\s*\{[^{}]*\bcolor\s*:\s*(?:red|#f00|#ff0000)\s*(?:;|})/.test(inside),'قاعدة داخلية للفقرات باللون الأحمر']]);
  if(id==='external-css')return result([[localCSS.includes('mystyle.css'),'ربط ملف mystyle.css'],[tags['[class]'].some(n=>n.class.split(/\s+/).includes('colortext')),'استخدام الفئة في الصفحة'],[localCSS.includes('mystyle.css')&&/\.colortext\s*\{[^{}]*\bcolor\s*:\s*(?:blue|#00f|#0000ff)\s*(?:;|})/.test(clean(files['mystyle.css'])),'لون الفئة في الملف المرتبط']]);
  if(id==='civic-page')return result([[heading.some(h=>h.includes(norm('آداب الذوق العام'))),'العنوان'],[paragraphs.length>0&&['p strong','p em','p i','p b','p mark'].some(k=>tags[k].some(t=>t.text.trim())),'فقرة منسقة'],[tags.img.some(i=>i.src&&(Number(i.border)>0||/border\s*:/i.test(i.style)))||tags.img.length>0&&/img\s*\{[^}]*border\s*:/.test(css),'صورة بحد']]);
+ if(id==='review-image-breakpoint'){
+  const image=tags.img.some(img=>/^data:image\//.test(state.assets?.[resolveFile(current,img.src)]||''));
+  const at=width=>{
+   const dimensions={};
+   const active=inside.replace(/@media\s*([^{}]+)\{((?:[^{}]|\{[^{}]*\})*)\}/g,(_,query,rules)=>{
+    const condition=/^(?:(?:only\s+)?screen\s+and\s+)?\(\s*max-width\s*:\s*(\d+)px\s*\)\s*$/.exec(query.trim());
+    return condition&&width<=Number(condition[1])?rules:'';
+   });
+   for(const [,body] of active.matchAll(/(?:^|(?<=\}))\s*img\s*\{([^{}]*)\}/g)){
+    for(const [,key,n] of body.matchAll(/(?:^|;)\s*(width|height)\s*:\s*(\d+)px\s*(?=;|$)/g))dimensions[key]=Number(n);
+   }
+   return dimensions;
+  };
+  const small=at(500),wide=at(501),changed=small.width===300||small.height===200;
+  return result([[image,'صورة متاحة في المشروع'],[small.width===300,'العرض عند 500 بكسل'],[small.height===200,'الارتفاع عند 500 بكسل'],[changed&&wide.width===150&&wide.height===100,'الأبعاد الأصلية عند 501 بكسل']]);
+ }
  if(id==='responsive-section'||id==='responsive-thumbnail'){
   const section=id==='responsive-section',limit=section?600:500;
   const blocks=[...css.matchAll(/@media\s*(?:only\s+)?(?:screen\s+and\s+)?\(\s*max-width\s*:\s*(\d+)px\s*\)\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)];
