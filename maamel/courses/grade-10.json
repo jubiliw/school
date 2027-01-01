@@ -301,6 +301,13 @@
       "lesson": "التقنيات الناشئة",
       "start": 136,
       "end": 144
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة برمجة اللوحة",
+      "start": 466,
+      "end": 466
     }
   ],
   "activities": [
@@ -1278,6 +1285,11 @@
       "program": "pencil2d",
       "task": "drawing-layers",
       "page": 265
+    },
+    {
+      "program": "microbit",
+      "task": "three-button-arithmetic",
+      "page": 466
     }
   ]
 }

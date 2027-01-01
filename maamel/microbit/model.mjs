@@ -8,6 +8,7 @@ function expressionValue(value,lookup){
  return {'<':a<b,'>':a>b,'==':a===b,'!=':a!==b,'<=':a<=b,'>=':a>=b}[parts[2]];
 }
 export const tasks=[
+ ['three-button-arithmetic',466,'حساب التعبير عند ضغط الزر','عيّن x إلى 12 وy إلى 8 عند البدء. اعرض x+y بالزر A، و18+x*y بالزر B، ومربع ناتج قسمة x على y عند الضغط على الزرين معًا.'],
  ['led-move-right',436,'تحريك نقطة على شبكة LED','أنشئ الكائن player في الوسط عند (2،2). حرّكه خانة واحدة يمينًا في كل مرة تضغط فيها الزر B. جرّب الضغط ثلاث مرات ولاحظ الحد الأيمن للشاشة.'],
  ['exam-category',450,'تصنيف درجة الاختبار','استخدم مدخل المحاكاة N لدرجة بين 0 و100. عند ضغط A اعرض ممتاز من 90، وجيد من 75، ومقبول من 50، وغير مجتاز لما دون ذلك. اختبر عند الحدود.'],
  ['boolean-display',449,'عرض نتائج المقارنة','أنشئ المتغير a من مقارنة 5 > 7 والمتغير b من 8 <= 8. احسب c من مقارنة a == b. اعرض المتغيرات الثلاثة بالترتيب كنصوص على اللوحة.'],
@@ -99,6 +100,17 @@ export function grade(project,id){
  try{
  if(project?.mode==='python')project=compilePython(project.python);
  const d=board(),run=e=>execute(project,d,e),last=()=>d.screen||{},start=run('start');let checks=[];
+ if(id==='three-button-arithmetic'){
+  checks.push([d.variables?.get('x')===12&&d.variables?.get('y')===8,'تهيئة المتغيرين عند البدء']);
+  for(const [x,y] of [[12,8],[6,3]]){
+   for(const [event,expected] of [['A',x+y],['B',18+x*y],['AB',(x/y)**2]]){
+    const sim=board();execute(project,sim,'start');
+    if(x!==12){sim.variables??=new Map();sim.variables.set('x',x);sim.variables.set('y',y);}
+    const frames=execute(project,sim,event);
+    checks.push([frames.length===1&&frames[0].text===String(expected),'الزر '+event+' عند x='+x+' وy='+y]);
+   }
+  }
+ }
  if(id==='led-move-right'){
   checks.push([d.sprites?.get('player')?.join(',')==='2,2','نقطة البدء وسط الشاشة']);
   for(const x of [3,4,4]){

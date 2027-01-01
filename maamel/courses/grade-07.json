@@ -238,6 +238,13 @@
       "lesson": "إنشاء عرض تقديمي حول تغير المناخ",
       "start": 348,
       "end": 349
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة الدالة الشرطية",
+      "start": 353,
+      "end": 353
     }
   ],
   "activities": [
@@ -900,6 +907,11 @@
       "program": "sheets",
       "task": "hijri-clock",
       "page": 109
+    },
+    {
+      "program": "sheets",
+      "task": "if-empty-branch",
+      "page": 353
     }
   ]
 }
