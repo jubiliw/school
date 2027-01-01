@@ -506,7 +506,7 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   }
   function practice(body){
     const qs=h('div',undefined,'wm-settings');const group=h('select');group.setAttribute('aria-label','موضوع التصنيف')
-    for(const [id,name] of [['atm-protection','حماية الصراف الآلي'],['media-terms','مصطلحات الوسائط'],['media-formats','الضغط والترميز'],['von-neumann','معمارية فون نيومان'],['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء'],['uninstall','إزالة برنامج'],['eject','الإخراج الآمن']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
+    for(const [id,name] of [['folder-steps','ترتيب إنشاء المجلد'],['atm-protection','حماية الصراف الآلي'],['media-terms','مصطلحات الوسائط'],['media-formats','الضغط والترميز'],['von-neumann','معمارية فون نيومان'],['hardware','مكونات الحاسب واستخداماتها'],['filetypes','أنواع العناصر والأسماء'],['uninstall','إزالة برنامج'],['eject','الإخراج الآمن']]){const o=h('option',name);o.value=id;group.append(o)}group.value=questionSet;group.onchange=()=>{questionSet=group.value;render()}
     body.append(group,qs)
     for(const q of exercises[questionSet]){
       const l=h('label',q.label),select=h('select');select.append(h('option','اختر إجابة'));select.firstChild.value=''
@@ -710,4 +710,44 @@ export function mount(host,previous,onChange=()=>{},taskId=previous?.task??'anim
   bench.addEventListener('contextmenu',e=>{if(e.target===bench||e.target.className==='wm-shortcuts'){e.preventDefault();popup(e,[['عرض وترتيب الأيقونات',()=>{settingsPane='desktop';launch('settings')}],creationMenu(e,'desktop'),['مجلد جديد',()=>{openDir('desktop');create('folder')}],['إعدادات العرض',()=>{settingsPane='display';launch('settings')}],['تخصيص',()=>{settingsPane='background';launch('settings')}]])}})
   render()
   return ()=>{unmounted=true;clearInterval(timer);audioContext?.close().catch(()=>{});closeModal();host.replaceChildren()}
+}
+
+// Keep the saved desktop visible and allow inspection of files independently of editing.
+export function mountReview(host,state){
+ if(!valid(state)){host.replaceChildren(h('p','تعذّر عرض سطح المكتب المحفوظ.'));return;}
+ const editor=h('div'),files=h('section'),heading=h('h3','ملفات المحاولة المحفوظة');
+ files.dir='rtl';files.append(heading);host.replaceChildren(editor,files);
+ const cleanup=mount(editor,state,()=>{},state.task);
+ editor.inert=true;
+ const byId=new Map(state.nodes.map(node=>[node.id,node]));
+ function inspect(node){
+  const details=h('details'),summary=h('summary',(icons[node.kind]||'')+' '+node.name);
+  details.append(summary);
+  details.ontoggle=()=>{
+   if(!details.open||details.childElementCount>1)return;
+   const panel=h('div');panel.style.paddingInlineStart='1rem';details.append(panel);
+   if(node.kind==='folder'){
+    const items=children(state,node.id);
+    if(!items.length)panel.append(h('p','مجلد فارغ'));
+    for(const item of items)panel.append(inspect(item));
+   }else if(node.kind==='text'){
+    const content=h('p',node.content);content.style.whiteSpace='pre-wrap';panel.append(content);
+   }else if(node.kind==='drawing'){
+    const canvas=h('canvas');canvas.width=600;canvas.height=320;canvas.style.maxWidth='100%';canvas.setAttribute('aria-label',node.name);
+    paintCanvas(canvas,node.strokes);panel.append(canvas);
+   }else if(node.kind==='image'&&isScan(node.asset)){
+    const image=h('img');image.src=node.asset;image.alt=node.name;image.style.maxWidth='100%';panel.append(image);
+   }else if(node.kind==='archive'){
+    const list=h('ul');for(const entry of node.entries)list.append(h('li',entry.name));panel.append(list);
+   }else if(node.kind==='shortcut'){
+    const target=byId.get(node.target);panel.append(h('p',target?pathOf(state,target.id):'الملف الهدف غير موجود'));
+   }else if(node.kind==='image'){
+    const asset=animals.find(item=>item.id===node.asset)||projectImages[node.asset];
+    panel.append(h('p',asset?asset.symbol+' '+asset.name:node.name));
+   }
+  };
+  return details;
+ }
+ for(const id of roots)files.append(inspect(byId.get(id)));
+ return cleanup;
 }

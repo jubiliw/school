@@ -481,3 +481,35 @@ export function mount(host,input,onChange,task){
  function printKey(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();printDialog();}}
  return ()=>host.removeEventListener('keydown',printKey);
 }
+
+export function mountReview(host,snapshot){
+ const state=structuredClone(snapshot),pages=worksheets(state.body);
+ const viewer=el('section'),surface=el('div'),details=el('details'),values=el('div');
+ const picker=select('ورقة العمل المسلّمة',pages.map((page,i)=>[String(i),page.sheetName||'ورقة '+(i+1)]),v=>show(Number(v)));
+ viewer.dir='rtl';surface.inert=true;values.style.overflowX='auto';
+ details.append(el('summary','بيانات الخلايا والصيغ'),values);
+ viewer.append(field('ورقة العمل المسلّمة',picker),details,surface);host.replaceChildren(viewer);
+ let cleanup,index;
+ function show(i){
+  cleanup?.();index=i;picker.value=String(i);details.open=false;values.replaceChildren();
+  cleanup=mount(surface,{...state,body:activate(pages,i)},()=>{});
+ }
+ details.ontoggle=()=>{
+  if(!details.open||values.childElementCount)return;
+  const cells=pages[index].cells,cache=new Map();
+  const addresses=Object.keys(cells).filter(a=>/^[A-Z][1-9]\d*$/.test(a)&&cells[a]?.raw!=='');
+  addresses.sort((a,b)=>Number(a.slice(1))-Number(b.slice(1))||a.charCodeAt(0)-b.charCodeAt(0));
+  if(!addresses.length){values.append(el('p','لا توجد خلايا معبأة.'));return;}
+  const table=el('table'),header=el('tr');
+  for(const label of ['الخلية','القيمة المعروضة','الصيغة']){const th=el('th',label);th.scope='col';header.append(th);}
+  table.append(header);
+  for(const a of addresses){
+   const cell=cells[a],raw=String(cell.raw??''),row=el('tr');
+   row.append(el('td',a),el('td',displayValue(evaluate(cells,a,new Set(),cache),cell)),el('td',raw.trimStart().startsWith('=')?raw:''));
+   table.append(row);
+  }
+  values.append(table);
+ };
+ show(state.body.sheetIndex||0);
+ return ()=>cleanup?.();
+}

@@ -1125,6 +1125,11 @@
       "program": "robot",
       "task": "reopen-program",
       "page": 289
+    },
+    {
+      "program": "windows",
+      "task": "folder-steps",
+      "page": 30
     }
   ]
 }

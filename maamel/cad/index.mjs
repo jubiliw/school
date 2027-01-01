@@ -1,7 +1,13 @@
 import {members} from './assembly.mjs';
 import {views,projection,movement} from './views.mjs';
 import {applyCut,defaultColors,faces,initial,labels,solid} from './model.mjs';
+export function mountReview(host,input){
+ return renderLab(host,input,null,true);
+}
 export function mount(host,input,onChange){
+ return renderLab(host,input,onChange,false);
+}
+function renderLab(host,input,onChange,review){
  const state=structuredClone(input??initial()),root=document.createElement('section');
  root.dir='rtl';root.className='cad-lab';
  root.innerHTML='<style>.cad-lab{background:#eff6f7;color:#16313c;padding:12px}.cad-lab nav,.cad-lab aside{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.cad-lab label{display:grid}.cad-lab input{width:6em}.cad-lab canvas{display:block;width:100%;height:auto;background:#dbf1f5;touch-action:none;margin-block:10px}</style><nav aria-label="الأشكال الأساسية"></nav><canvas width="900" height="500" aria-label="لوحة العمل ثلاثية الأبعاد"></canvas><aside></aside><output role="status"></output>';
@@ -86,6 +92,21 @@ export function mount(host,input,onChange){
   button(panel,'نسخ ومضاعفة',()=>insertCopy(chosen(o),0));
   button(panel,'حذف',()=>{const targets=new Set(chosen(o));state.objects=state.objects.filter(s=>!targets.has(s));selectAll=false;selected=state.objects.at(-1)?.id;save();controls();draw();});
  }
+ const view=document.createElement('select');view.setAttribute('aria-label','زاوية عرض النموذج');
+ for(const [id,[label]] of Object.entries(views))view.add(new Option(label,id));
+ view.value=state.view||'iso';view.onchange=()=>{state.view=view.value;if(!review)save();draw();};nav.append(view);
+ if(review){
+  selected=null;nav.setAttribute('aria-label','فحص النموذج المسلّم');
+  const list=document.createElement('ul');
+  for(const o of state.objects){
+   const item=document.createElement('li');
+   item.textContent=[labels[o.kind],o.hole?'فراغ':'مجسّم',palette[o.color||defaultColors[o.kind]][1]].join(' · ')+
+    '، الطول '+o.length+'، العرض '+o.width+'، الارتفاع '+o.height+' مم';
+   list.append(item);
+  }
+  if(!state.objects.length)root.querySelector('output').textContent='لا توجد مجسّمات في المحاولة.';
+  panel.append(list);draw();return;
+ }
  for(const [kind,label] of Object.entries(labels))button(nav,label,()=>{const o=solid(kind,(state.objects.length%5-2)*26);selectAll=false;selected=o.id;state.objects.push(o);save();controls();draw();});
  function insertCopy(source,offset){
   const copies=structuredClone(source),groups=new Map();
@@ -93,9 +114,7 @@ export function mount(host,input,onChange){
   selectAll=false;state.objects.push(...copies);selected=copies[0].id;save();controls();draw();
  }
  button(nav,'لصق',()=>{if(clipboard)insertCopy(clipboard,4);else root.querySelector('output').textContent='انسخ شكلًا أولًا.';});
- const view=document.createElement('select');view.setAttribute('aria-label','زاوية عرض النموذج');
- for(const [id,[label]] of Object.entries(views))view.add(new Option(label,id));
- view.value=state.view||'iso';view.onchange=()=>{state.view=view.value;save();draw();};nav.append(view);
+
  function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*900/r.width,(e.clientY-r.top)*500/r.height];}
  canvas.onpointerdown=e=>{const [x,y]=point(e),handle=lengthHandle;
   const axis=axisHandles.find(h=>Math.hypot(x-h.x,y-h.y)<=11);

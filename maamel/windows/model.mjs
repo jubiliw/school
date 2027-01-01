@@ -75,6 +75,7 @@ export const tasks = [
   {id:'continent-archives',page:40,title:'استخراج الخرائط وتنظيم أعلام الدول',instructions:'أنشئ اختصارًا لمجلد G7.S1.1.2_Continents على سطح المكتب وافتحه. استخرج Maps بجواره. عاين بطاقات الخرائط، وأعد تسمية كل صورة ثم انقلها إلى قارتها واحذف المجلد الفارغ. استخرج Four_Asian_Countries داخل آسيا وسمّ المجلد «أربع دول آسيوية». اعرض أعمدة العرض والارتفاع وسجّل أبعاد كل علم بالبكسل، وافتح عرض الأعلام ثم انسخ كل علم إلى مجلد دولته.'},
   {id:'hidden-world-map',title:'الكشف عن خريطة مخفية واختيار عارضها',page:49,instructions:'ابحث في التعليمات عن الملفات المخفية ثم افتح G7.S1.1.3_Maps داخل المستندات. أظهر العناصر المخفية من تبويب عرض، وافحص خصائص خريطة العالم. اختر تطبيق الصور لفتح ملفات PNG ثم افتح الصورة.'},
   {id:'accepted-folder-names',title:'اختبار أسماء المجلدات',page:30,instructions:'داخل المستندات أنشئ مجلدات العطلة وجهات الاتصال ومقاطع مضحكة والمنزل والوقت. جرّب اسمًا يحتوي / وآخر يحتوي < ثم صحح الاسم بعد قراءة التنبيه.'},
+  {id:'folder-steps',title:'ترتيب خطوات إنشاء مجلد وتنفيذها',page:30,instructions:'رقّم الخطوات الخمس في نشاط التصنيف. ثم أغلقه وأنشئ مجلدًا باسم «العطلة» على سطح المكتب.'},
   {id:'desktop-folder',title:'إنشاء مجلد على سطح المكتب',page:30,instructions:'من سطح المكتب افتح قائمة الزر الأيمن، ثم اختر جديد ومجلد. اكتب «العطلة» وأكّد الاسم.'},
   {id:'filetypes',title:'الملفات والمجلدات والبرامج',page:'٢٩–٣٠',instructions:'افتح نشاط التصنيف. ميّز بين أنواع العناصر ثم تحقق من صلاحية أسماء المجلدات.'},
   {id:'display',title:'إعدادات جهاز الحاسب',page:'٣٤–٣٨',instructions:'اضبط دقة الشاشة الافتراضية إلى 1920×1200 واحتفظ بها، ثم اختر خلفية جديدة وجرّب تعديل مستوى الصوت.'},
@@ -465,6 +466,7 @@ export function grade(state,task='animals'){
     add('تشخيص وصف مشكلة الطباعة',['confirm','topics','guide'].includes(p.stage));add('تأكيد نوع المشكلة',['topics','guide'].includes(p.stage));add('اختيار دليل الطابعة',p.stage==='guide');add('صفحة اختبار مطبوعة في المعمل',p.testPage==='printed'&&p.online);
   }else if(exercises[task]&&Array.isArray(exercises[task])){
     for(const q of exercises[task])add(q.label,s.answers?.[q.id]===q.answer)
+    if(task==='folder-steps')add('تنفيذ الخطوات على سطح المكتب',sub('desktop','العطلة'));
     if(task==='atm-protection')add('كتابة شرح يراجعه المعلم',typeof s.atmExplanation==='string'&&s.atmExplanation.trim())
   }else if(task==='storage-project'){
     const old=sub('desktop','أجهزة التخزين السابقة'),future=sub('desktop','أجهزة التخزين المستقبلية')
