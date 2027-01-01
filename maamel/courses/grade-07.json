@@ -245,6 +245,20 @@
       "lesson": "مراجعة الدالة الشرطية",
       "start": 353,
       "end": 353
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة الإسناد والإدخال والجمع",
+      "start": 172,
+      "end": 173
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة الرسم بالسلحفاة",
+      "start": 175,
+      "end": 175
     }
   ],
   "activities": [
@@ -912,6 +926,21 @@
       "program": "sheets",
       "task": "if-empty-branch",
       "page": 353
+    },
+    {
+      "program": "python",
+      "task": "reassign-before-sum",
+      "page": 172
+    },
+    {
+      "program": "python",
+      "task": "three-integer-inputs",
+      "page": 173
+    },
+    {
+      "program": "python",
+      "task": "green-smile",
+      "page": 175
     }
   ]
 }

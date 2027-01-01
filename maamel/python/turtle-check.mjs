@@ -21,7 +21,7 @@ export function traceTurtle(source){
   }
  }
  try{block(0,lines.length,0);}catch{return null;}
- const actors=new Map(),segments=[],circles=[],arcs=[],labels=[];
+ const actors=new Map(),segments=[],circles=[],arcs=[],labels=[],filledCircles=[];
  for(const [id,op,args,raw] of commands){
   if(!actors.has(id))actors.set(id,{x:0,y:0,a:0,pen:true});const t=actors.get(id),[n,y]=args;
   if(op==='write'){
@@ -29,7 +29,16 @@ export function traceTurtle(source){
    if(!literal)return null;
    labels.push({text:literal[2],x:t.x,y:t.y});continue;
   }
-  if(['shape','shapesize','pencolor','fillcolor','color','pensize','hideturtle','showturtle'].includes(op))continue;
+  if(op==='begin_fill'){t.fillPath=[];continue;}
+  if(op==='end_fill'){
+   if(t.fillPath?.length===1)filledCircles.push([...t.fillPath[0],t.fill||'black']);
+   t.fillPath=null;continue;
+  }
+  if(op==='color'||op==='fillcolor'){
+   const colors=raw.split(',').map(c=>c.trim().replace(/^['"]|['"]$/g,'').toLowerCase());
+   t.fill=colors.at(-1);continue;
+  }
+  if(['shape','shapesize','pencolor','pensize','hideturtle','showturtle'].includes(op))continue;
   if(op==='penup'||op==='up'){t.pen=false;continue;}if(op==='pendown'){t.pen=true;continue;}
   if(!Number.isFinite(n)||Math.abs(n)>2000)return null;
   if(['left','lt','right','rt'].includes(op)){t.a+=(op==='left'||op==='lt'?n:-n)*Math.PI/180;continue;}
@@ -38,7 +47,7 @@ export function traceTurtle(source){
    if(args.length>2||!Number.isFinite(extent)||Math.abs(extent)>3600)return null;
    const cx=t.x-n*Math.sin(t.a),cy=t.y+n*Math.cos(t.a);
    if(t.pen&&n!==0){
-    if(Math.abs(extent)===360)circles.push([cx,cy,Math.abs(n)]);
+    if(Math.abs(extent)===360){const circle=[cx,cy,Math.abs(n)];circles.push(circle);t.fillPath?.push(circle);}
     else if(extent)arcs.push([cx,cy,Math.abs(n),extent]);
    }
    t.a+=Math.sign(n)*extent*Math.PI/180;
@@ -49,7 +58,7 @@ export function traceTurtle(source){
   if(t.pen&&Math.hypot(t.x-nx,t.y-ny)>.01)segments.push([[t.x,t.y],[nx,ny]]);
   t.x=nx;t.y=ny;
  }
- return {segments,circles,arcs,labels};
+ return {segments,circles,arcs,labels,filledCircles};
 }
 export function rectangle(segments){
  if(segments.length!==4)return false;

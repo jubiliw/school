@@ -95,11 +95,14 @@ export const tasks=[
  ['seven-while','مضاعفات السبعة',152,'استخدم while لعرض أول ثلاثة عشر مضاعفًا موجبًا للعدد سبعة.'],
  ['sum-through','مجموع الأعداد حتى حد معين',152,'اقرأ عددًا صحيحًا موجبًا واحسب مجموع الأعداد من واحد إلى ذلك العدد ثم اطبع الناتج.'],
  ['turtle-rectangle','رسم مستطيل بالسلحفاة',155,'أنشئ سلحفاة وارسم مستطيلًا مغلقًا له طول وعرض مختلفان. استخدم أوامر الحركة والدوران ثم شغّل الرسم.'],
+ ['green-smile','رسم الوجه المبتسم',175,'ارسم وجهًا أخضر بدائرة نصف قطرها 100، وعينين سوداويين بنصف قطر 15 عند البدء من (−40،100) و(40،100). ارفع القلم بين الأجزاء وارسم الابتسامة من (−40،60) بقوس نصف دائري نصف قطره 40.'],
  ['robot-face-turtle','رسم وجه بالأشكال الهندسية',160,'ارسم إطارًا مربعًا، وعينين دائريتين منفصلتين داخل النصف العلوي، وأنفًا بخط رأسي وفمًا مستطيلًا أسفل الأنف. ارفع القلم عند الانتقال بين الأجزاء. اختر أبعادك بنفسك.'],
  ['turtle-free','رسم هندسي من اختيارك',160,'أنشئ شكلًا خاصًا بك يجمع الحركة والدوران. اجعل الرسم يتضمن خطين على الأقل في اتجاهين مختلفين.'],
  ['math-expressions','من التعبير الرياضي إلى بايثون',150,'اقرأ نصف القطر R ثم x باستخدام input. اكتب التعبيرات الثلاثة من تدريب 2 في ص150 واطبع نتائجها بالترتيب في ثلاثة أسطر. استخدم math.pi أو 3.14159، وانتبه إلى الأسس والمقامات.'],
  ['driving-age-code','تنفيذ قرار العمر',128,'حوّل مخطط العمر إلى برنامج يقرأ العمر ويطبع YES عند 18 فأكثر أو NO إذا كان أقل. جرّب القيمتين 17 و18.'],
  ['arithmetic-trace','تتبّع قيم المتغيرات الخمسة',150,'ابدأ بقيمتي a=15 وb=5. اكتب العمليات الثلاث في تدريب 1 ص150 لتحسب c ثم d ثم e. اطبع e واختبر أثر تغيير القيم الابتدائية.'],
+ ['reassign-before-sum','تتبّع الإسناد قبل الجمع',172,'ابدأ بالقيمتين x=20 وy=30. انسخ y إلى x ثم x إلى y. اجمعهما في Total واطبع المجموع.'],
+ ['three-integer-inputs','جمع ثلاثة مدخلات عددية',173,'اقرأ ثلاثة أعداد صحيحة من المستخدم في x وy وn، واحسب مجموعها في Total ثم اطبعه. جرّب أعدادًا سالبة أيضًا.'],
  ['trace-grade-sum','تتبّع جمع قيمتين',139,'احفظ 20 في x و30 في y. اجمع المتغيرين في Total ثم اطبع النتيجة في جملة توضّح أنها مجموعهما. جرّب تعديل العددين.'],
  ['math-mark','متغير درجة الرياضيات',139,'ضع درجة تدريبية في myGrade ثم اطبع قيمتها.'],
  ['day-weather','اليوم ودرجة الحرارة',145,'اقرأ اليوم ودرجة الحرارة باستخدام input ثم اطبعهما في رسالة توضح اليوم ودرجة الحرارة.'],
@@ -148,6 +151,28 @@ export function grade(s,id){
    }catch{return false;}
   });
   return {score:100*passed.length/ages.length,feedback:'اختُبر قرار البرنامج قبل الحد وعنده وبعده.'};
+ }
+ if(id==='reassign-before-sum'){
+  try{
+   const run=replay(s.source,[]);
+   const assignments=s.source.split(/\r?\n/).map(line=>line.split('#')[0].replace(/\s/g,'')).filter(Boolean);
+   let cursor=-1;
+   const ordered=['x=20','y=30','x=y','y=x'].every(step=>{
+    cursor=assignments.indexOf(step,cursor+1);return cursor>=0;
+   });
+   const checks=[ordered,run.vars.get('x')===30&&run.vars.get('y')===30,run.vars.get('Total')===60&&run.lines.at(-1)?.includes(60)];
+   return {score:Math.round(100*checks.filter(Boolean).length/3),feedback:'راجع ترتيب الإسناد وقيمتي المتغيرين قبل طباعة المجموع.'};
+  }catch{return {score:0,feedback:'راجع أوامر الإسناد والطباعة.'};}
+ }
+ if(id==='three-integer-inputs'){
+  const inputs=[[2,3,4],[-6,1,0],[14,-5,3]];
+  const passed=inputs.filter(values=>{
+   try{
+    const run=replay(s.source,values),total=values.reduce((a,b)=>a+b);
+    return run.consumed===3&&['x','y','n'].every((key,i)=>run.vars.get(key)===values[i])&&run.vars.get('Total')===total&&run.lines.at(-1)?.includes(total);
+   }catch{return false;}
+  });
+  return {score:Math.round(100*passed.length/inputs.length),feedback:'اختُبر إدخال الأعداد الثلاثة وجمعها وطباعتها بقيم مختلفة.'};
  }
  if(id==='trace-grade-sum'){
   try{
@@ -541,6 +566,15 @@ export function grade(s,id){
    if(consumed===input.length&&JSON.stringify(nums)===JSON.stringify(want)&&(id!=='seven-while'||trace.has('while'))&&(id!=='negative-for'||trace.has('for')))passed++;
   }catch{return {score:Math.round(100*passed/examples.length),feedback:'راجع تشغيل البرنامج. يمكن للمعلم مراجعة حلول تستخدم تراكيب إضافية.'}}
   return {score:Math.round(100*passed/examples.length),feedback:passed===examples.length?'طابقت النتائج تسلسل النشاط.':'راجع قيم الإدخال والحدود وترتيب النتائج.'};
+ }
+ if(id==='green-smile'){
+  const drawing=traceTurtle(s?.source);
+  if(!drawing)return {score:0,feedback:'راجع أوامر الرسم والتعبئة.'};
+  const near=(a,b)=>Math.abs(a-b)<0.01;
+  const filled=(x,y,r,colors)=>drawing.filledCircles.some(([cx,cy,cr,color])=>near(cx,x)&&near(cy,y)&&near(cr,r)&&colors.includes(color));
+  const black=['black','#000','#000000'];
+  const checks=[filled(0,100,100,['green','forestgreen','#008000','#228b22']),filled(-40,115,15,black),filled(40,115,15,black),drawing.segments.length===0&&drawing.arcs.some(([x,y,r,a])=>near(x,0)&&near(y,60)&&near(r,40)&&near(Math.abs(a),180))];
+  return {score:25*checks.filter(Boolean).length,feedback:'تُفحص تعبئة الوجه والعينين وموضع قوس الفم ورفع القلم أثناء الانتقال.'};
  }
  if(id==='robot-face-turtle'){
   const drawing=traceTurtle(s?.source);
