@@ -2,6 +2,7 @@ import {titleMoves} from '../studio/title-motion.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export {initial} from '../studio/video.mjs';
 export const tasks=[
+ {id:'split-extract',page:156,title:'تقسيم فيديو واستخراج صوته',instructions:'أضف فيديو قصيرًا له صوت إلى المخطط الزمني. حرّك مؤشر التشغيل إلى منتصف المقطع وقسّمه. حدّد أحد الجزأين واستخرج صوته في ملف WAV.'},
  {id:'still-duration',page:31,title:'تغيير مدة عرض الصورة الثابتة',instructions:'أضف صورة ثابتة من جهازك إلى قائمة التشغيل ثم أدرجها في المخطط الزمني. مدّد عرضها إلى ست ثوانٍ باستخدام مقبض المدة أو حقلي البداية والنهاية.'},
  {id:'gain-minus-twenty',page:58,title:'خفض الصوت بمقدار عشرين ديسيبل',instructions:'أدرج ملفًا صوتيًا في مسار الصوت. اضبط الكسب على ‎−20 ديسيبل واستمع إلى النتيجة.'},
  {id:'two-audio-fades',page:60,title:'تلاشي الصوت عند طرفي المقطع',instructions:'أضف مسارًا صوتيًا وحدّد مدة تلاشي البداية ومدة تلاشي النهاية. استمع إلى بداية المقطع ونهايته.'},
@@ -17,6 +18,12 @@ export function grade(state,task){
  const valid=clips.length>0&&clips.every(c=>files.some(f=>f.id===(c.fileId??c.id)&&Number.isFinite(f.duration)&&(f.kind==='image'?Number.isFinite(c.end):c.end<=f.duration+.001))&&c.start>=0&&c.end>c.start);
  const saved=state?.projectName&&state.projects?.some?.(p=>p.name===state.projectName&&JSON.stringify(p.clips)===JSON.stringify(clips));
  const id=taskId(task);
+ if(id==='split-extract'){
+  const record=state?.extractedAudio;
+  const split=clips.some((left,i)=>{const right=clips[i+1];return right&&left.kind!=='image'&&left.fileId===right.fileId&&left.id!==right.id&&Math.abs(left.end-right.start)<.001;});
+  const extracted=record?.samples>0&&clips.some(c=>c.fileId===record.source&&record.start===c.start&&record.end===c.end);
+  return result([[valid&&split,'تقسيم مصدر فيديو إلى جزأين متجاورين'],[valid&&extracted,'استخراج صوت جزء محفوظ في المخطط']]);
+ }
  if(id==='still-duration'){
   const still=clips.filter(c=>files.some(f=>f.kind==='image'&&f.id===(c.fileId??c.id)));
   return result([[valid&&still.length>0,'إضافة صورة إلى المخطط الزمني'],[valid&&still.some(c=>Math.abs(c.end-c.start-6)<.01),'مدة عرض قدرها ست ثوانٍ']]);

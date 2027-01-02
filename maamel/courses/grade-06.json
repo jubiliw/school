@@ -252,6 +252,27 @@
       "lesson": "تدقيق المستند وتباعد الأسطر",
       "start": 210,
       "end": 210
+    },
+    {
+      "unit": "جداول البيانات",
+      "lesson": "معالجة البيانات في Excel للجوال وDocs to Go وCalc",
+      "start": 92,
+      "end": 92,
+      "term": 1
+    },
+    {
+      "unit": "قواعد البيانات",
+      "lesson": "الجداول والمخططات في برامج الجداول البديلة",
+      "start": 128,
+      "end": 128,
+      "term": 1
+    },
+    {
+      "unit": "التصميم المتقدم للمستندات",
+      "lesson": "المستندات في Word للجوال وDocs to Go وWriter",
+      "start": 247,
+      "end": 247,
+      "term": 2
     }
   ],
   "activities": [
@@ -1089,6 +1110,26 @@
       "program": "word",
       "task": "review-proof-spacing",
       "page": 210
+    },
+    {
+      "program": "sheets",
+      "task": "marks-table",
+      "page": 92
+    },
+    {
+      "program": "sheets",
+      "task": "five-marks-chart",
+      "page": 128
+    },
+    {
+      "program": "word",
+      "task": "belonging-table",
+      "page": 247
+    },
+    {
+      "program": "word",
+      "task": "family-hierarchy",
+      "page": 247
     }
   ]
 }

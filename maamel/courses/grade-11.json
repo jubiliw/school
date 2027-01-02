@@ -189,6 +189,20 @@
       "lesson": "مراجعة قياس أداء الحملات التسويقية",
       "start": 325,
       "end": 325
+    },
+    {
+      "unit": "التصميم الرسومي",
+      "lesson": "النشر المكتبي في InDesign والرسوم المتحركة في Moho",
+      "start": 148,
+      "end": 148,
+      "term": 1
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "إدارة المشتريات والمستودعات في SAP وDynamics",
+      "start": 62,
+      "end": 62
     }
   ],
   "activities": [
@@ -721,6 +735,21 @@
       "program": "campaign",
       "task": "review-click-reports",
       "page": 325
+    },
+    {
+      "program": "scribus",
+      "task": "book-publisher",
+      "page": 148
+    },
+    {
+      "program": "pencil2d",
+      "task": "drawing-layers",
+      "page": 148
+    },
+    {
+      "program": "erp",
+      "task": "receive-order",
+      "page": 62
     }
   ]
 }

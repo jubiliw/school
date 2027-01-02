@@ -280,6 +280,41 @@
       "lesson": "شريط التشغيل وساحة الروبوت",
       "start": 338,
       "end": 338
+    },
+    {
+      "unit": "إنتاج مقطع فيديو",
+      "lesson": "القص والتقسيم واستخراج الصوت في AndroVid",
+      "start": 65,
+      "end": 65,
+      "term": 1
+    },
+    {
+      "unit": "مخطط المعلومات البياني",
+      "lesson": "تصميم الإنفوجرافيك في Infogram وPiktochart",
+      "start": 106,
+      "end": 106,
+      "term": 1
+    },
+    {
+      "unit": "جمع المعلومات",
+      "lesson": "تنظيم المجموعات في تطبيقات قواعد البيانات",
+      "start": 228,
+      "end": 228,
+      "term": 2
+    },
+    {
+      "unit": "تحليل البيانات",
+      "lesson": "تحليل البيانات في Excel للجوال وDocs to Go وCalc",
+      "start": 269,
+      "end": 269,
+      "term": 2
+    },
+    {
+      "unit": "المخططات البيانية",
+      "lesson": "المخططات في Excel للجوال وDocs to Go وCalc",
+      "start": 333,
+      "end": 333,
+      "term": 2
     }
   ],
   "activities": [
@@ -1267,6 +1302,31 @@
       "program": "vex",
       "task": "review-step-run",
       "page": 338
+    },
+    {
+      "program": "video",
+      "task": "split-extract",
+      "page": 65
+    },
+    {
+      "program": "canva",
+      "task": "io-infographic",
+      "page": 106
+    },
+    {
+      "program": "access",
+      "task": "olympic-queries",
+      "page": 228
+    },
+    {
+      "program": "sheets",
+      "task": "store-sales",
+      "page": 269
+    },
+    {
+      "program": "sheets",
+      "task": "chart-and-sparklines",
+      "page": 333
     }
   ]
 }

@@ -322,6 +322,34 @@
       "start": 84,
       "end": 84,
       "term": 1
+    },
+    {
+      "unit": "عالمي المتصل",
+      "lesson": "تصفح المواقع في Chrome وFirefox",
+      "start": 115,
+      "end": 115,
+      "term": 1
+    },
+    {
+      "unit": "عرضي التقديمي",
+      "lesson": "العروض في Keynote وImpress",
+      "start": 214,
+      "end": 214,
+      "term": 2
+    },
+    {
+      "unit": "العمل على الأرقام",
+      "lesson": "الجداول في Excel للجوال وDocs to Go وCalc",
+      "start": 240,
+      "end": 240,
+      "term": 2
+    },
+    {
+      "unit": "استخدام الوسائط المتعددة",
+      "lesson": "تحرير الصور في PS Express وPicsArt وpiZap",
+      "start": 271,
+      "end": 271,
+      "term": 2
     }
   ],
   "activities": [
@@ -1169,6 +1197,26 @@
       "program": "word",
       "task": "letter-format",
       "page": 84
+    },
+    {
+      "program": "web",
+      "task": "ien-favorite",
+      "page": 115
+    },
+    {
+      "program": "slides",
+      "task": "introduce",
+      "page": 214
+    },
+    {
+      "program": "sheets",
+      "task": "fruit-operations",
+      "page": 240
+    },
+    {
+      "program": "media",
+      "task": "portrait-repair-crop",
+      "page": 271
     }
   ]
 }

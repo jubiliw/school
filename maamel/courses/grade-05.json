@@ -315,6 +315,27 @@
       "start": 14,
       "end": 14,
       "term": 1
+    },
+    {
+      "unit": "التعامل مع المستندات",
+      "lesson": "المستندات في Writer وPages وDocs to Go",
+      "start": 98,
+      "end": 98,
+      "term": 1
+    },
+    {
+      "unit": "الوسائط المتعددة",
+      "lesson": "تحرير الصوت والفيديو في WavePad وAndroVid",
+      "start": 156,
+      "end": 156,
+      "term": 1
+    },
+    {
+      "unit": "جداول البيانات",
+      "lesson": "الجداول في Excel للجوال وDocs to Go وCalc وGoogle Sheets",
+      "start": 316,
+      "end": 316,
+      "term": 2
     }
   ],
   "activities": [
@@ -1387,6 +1408,36 @@
       "program": "windows",
       "task": "desktop-folder",
       "page": 14
+    },
+    {
+      "program": "word",
+      "task": "illustrated-report",
+      "page": 98
+    },
+    {
+      "program": "word",
+      "task": "belonging-table",
+      "page": 98
+    },
+    {
+      "program": "audacity",
+      "task": "selection-delete",
+      "page": 156
+    },
+    {
+      "program": "audacity",
+      "task": "selection-pitch",
+      "page": 156
+    },
+    {
+      "program": "video",
+      "task": "split-extract",
+      "page": 156
+    },
+    {
+      "program": "sheets",
+      "task": "school-sums",
+      "page": 316
     }
   ]
 }

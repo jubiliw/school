@@ -301,6 +301,41 @@
       "lesson": "إنشاء عرض وتنسيقه وإدراج صورة",
       "start": 257,
       "end": 258
+    },
+    {
+      "unit": "تعلم الأساسيات",
+      "lesson": "تنظيم تطبيقات أندرويد وآيباد",
+      "start": 56,
+      "end": 56,
+      "term": 1
+    },
+    {
+      "unit": "معالجة النصوص المتقدمة",
+      "lesson": "دمج المراسلات في Pages وWriter",
+      "start": 90,
+      "end": 90,
+      "term": 1
+    },
+    {
+      "unit": "الاتصال بالإنترنت",
+      "lesson": "المراسلة في Apple Mail وبريد أندرويد",
+      "start": 229,
+      "end": 229,
+      "term": 2
+    },
+    {
+      "unit": "الدوال المنطقية والمخططات",
+      "lesson": "المخططات في Google Sheets وDocs to Go وCalc",
+      "start": 254,
+      "end": 254,
+      "term": 2
+    },
+    {
+      "unit": "عرض الأفكار من خلال العرض التقديمي",
+      "lesson": "العروض في Keynote وGoogle Slides وImpress",
+      "start": 300,
+      "end": 300,
+      "term": 2
     }
   ],
   "activities": [
@@ -1023,6 +1058,36 @@
       "program": "slides",
       "task": "review-theme-picture",
       "page": 258
+    },
+    {
+      "program": "windows",
+      "task": "ios-home",
+      "page": 56
+    },
+    {
+      "program": "windows",
+      "task": "android-home",
+      "page": 56
+    },
+    {
+      "program": "word",
+      "task": "merged-invitations",
+      "page": 90
+    },
+    {
+      "program": "mail",
+      "task": "environment-invite",
+      "page": 229
+    },
+    {
+      "program": "sheets",
+      "task": "exam-pie",
+      "page": 254
+    },
+    {
+      "program": "slides",
+      "task": "four-layouts",
+      "page": 300
     }
   ]
 }

@@ -1,3 +1,4 @@
+import * as erp from './erp/model.mjs';
 import * as access from './access/model.mjs';
 import * as forms from './forms/model.mjs';
 import * as canva from './canva/model.mjs';
@@ -42,7 +43,7 @@ import * as gantt from "./gantt/model.mjs";
 import * as diagram from "./diagram/model.mjs";
 import * as inventor from "./inventor/model.mjs";
 import * as imagecreator from "./imagecreator/model.mjs";
-export const labs={imagecreator,inventor,diagram,gantt,campaign,inkscape,ml,microbit,network,scribus,pencil2d,gimp,html,notebook,freeplane,logic,gdrive,localwp,access,forms,canva,video,vex,mail,python,kodu,siteslab,cad,clipchamp,blog,cloud,teams,audacity,windows,word,slides,sheets,scratch,robot,web,media,av,ai,review};
+export const labs={erp,imagecreator,inventor,diagram,gantt,campaign,inkscape,ml,microbit,network,scribus,pencil2d,gimp,html,notebook,freeplane,logic,gdrive,localwp,access,forms,canva,video,vex,mail,python,kodu,siteslab,cad,clipchamp,blog,cloud,teams,audacity,windows,word,slides,sheets,scratch,robot,web,media,av,ai,review};
 export function validateLab(lab,task){return Object.hasOwn(labs,lab)&&labs[lab].tasks.some(t=>t.id===task)}
 export function initial(lab,task){if(!Object.hasOwn(labs,lab))throw Error('مختبر غير معروف');return labs[lab].initial(task)}
 export function grade(lab,state,task){if(!validateLab(lab,task))throw Error('نشاط غير معروف');return labs[lab].grade(state,task)}

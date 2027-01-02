@@ -259,6 +259,27 @@
       "lesson": "مراجعة أدوات التطبيقات المكتبية",
       "start": 436,
       "end": 436
+    },
+    {
+      "unit": "قواعد البيانات",
+      "lesson": "إدارة السجلات والتقارير في تطبيقات قواعد البيانات",
+      "start": 96,
+      "end": 96,
+      "term": 1
+    },
+    {
+      "unit": "صيانة أجهزة الحاسب والتخزين السحابي",
+      "lesson": "تخزين الملفات ومشاركتها في iCloud وOneDrive",
+      "start": 310,
+      "end": 310,
+      "term": 2
+    },
+    {
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "العمل في Pages وNumbers وImpress",
+      "start": 369,
+      "end": 369,
+      "term": 2
     }
   ],
   "activities": [
@@ -1311,6 +1332,41 @@
       "program": "slides",
       "task": "review-shared-master",
       "page": 436
+    },
+    {
+      "program": "access",
+      "task": "school-report",
+      "page": 96
+    },
+    {
+      "program": "access",
+      "task": "school-under95",
+      "page": 96
+    },
+    {
+      "program": "cloud",
+      "task": "share-file",
+      "page": 310
+    },
+    {
+      "program": "cloud",
+      "task": "offline-copy",
+      "page": 310
+    },
+    {
+      "program": "word",
+      "task": "makkah-magazine",
+      "page": 369
+    },
+    {
+      "program": "sheets",
+      "task": "field-trip-budget",
+      "page": 369
+    },
+    {
+      "program": "slides",
+      "task": "four-layouts",
+      "page": 369
     }
   ]
 }

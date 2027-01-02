@@ -343,6 +343,27 @@
       "lesson": "مراجعة دقة الطباعة وتفاعل الطبقات",
       "start": 459,
       "end": 460
+    },
+    {
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الخريطة والاجتماع والدفتر في iThoughts وMeet وOneNote",
+      "start": 117,
+      "end": 117,
+      "term": 1
+    },
+    {
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "تركيب الصور وتنقيحها وتحريك الرسوم",
+      "start": 274,
+      "end": 274,
+      "term": 2
+    },
+    {
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "إخراج المنشورات في InDesign وAffinity Publisher",
+      "start": 334,
+      "end": 334,
+      "term": 2
     }
   ],
   "activities": [
@@ -1360,6 +1381,41 @@
       "program": "gimp",
       "task": "review-layer-blend",
       "page": 460
+    },
+    {
+      "program": "freeplane",
+      "task": "computer-map",
+      "page": 117
+    },
+    {
+      "program": "teams",
+      "task": "presentation-session",
+      "page": 117
+    },
+    {
+      "program": "notebook",
+      "task": "organize-notes",
+      "page": 117
+    },
+    {
+      "program": "gimp",
+      "task": "screen-composite",
+      "page": 274
+    },
+    {
+      "program": "gimp",
+      "task": "heal-spot",
+      "page": 274
+    },
+    {
+      "program": "pencil2d",
+      "task": "short-story",
+      "page": 274
+    },
+    {
+      "program": "scribus",
+      "task": "annual-report",
+      "page": 334
     }
   ]
 }
