@@ -10,6 +10,9 @@ import {spellingIssues,vocabulary} from './proofing.mjs';
 import {named,result,taskId} from '../office-common/model.mjs';
 import {practiceGrade} from './practice-panel.mjs';
 export const tasks=[...fourthTasks,
+ {id:'review-proof-spacing',page:210,title:'تدقيق فقرة وضبط تباعد أسطرها',instructions:'افتح محرر التدقيق وصحّح «البيانت» و«الحاسوبب» في الفقرة. اضبط تباعد أسطرها على 1.5 من إعدادات الفقرة واحفظ المستند.'},
+ {id:'review-save-bilingual',page:60,title:'كتابة مستند وتسميته وحفظه',instructions:'اكتب فقرة قصيرة بالعربية تتضمن كلمة إنجليزية ورقمًا. احفظ المستند باسم «تجربتي» ثم افتحه من قائمة الملفات.'},
+ {id:'review-select-style',page:61,title:'تحديد كلمة وتنسيق فقرة',instructions:'احذف كلمة «مؤقتة» من الفقرة التدريبية مع إبقاء بقية النص. اجعل كلمة «المكتبة» وحدها غامقة ووسّط الفقرة.'},
  {id:'belonging-table',page:216,title:'جدول أنواع الانتماء',instructions:'أنشئ جدولًا من عمودين وأربعة صفوف. سمّ العمودين نوع الانتماء والوصف، ثم خصص صفًا لكل من الانتماء الأسري والمدرسي والوطني. اكتب وصفًا لكل نوع من بحثك بإشراف المعلم. يراجع المعلم دقة الأوصاف.'},
  {id:'ai-document-restyle',page:66,title:'إعادة تنسيق مستند الذكاء الاصطناعي',instructions:'احفظ المستند الفارغ باسم الذكاء الاصطناعي، وافتح النص التدريبي من ملف ← فتح. انسخ الفقرات الثلاث ثم افتح مستندك والصق النص فقط. اضبط خط الفقرات وحجمها وميّز كلمة بتباعد الأحرف ومقياس عرضها. اضبط مسافات الفقرات وحدودها وأضف حدود الصفحة ثم احفظ.'},
  {id:'ai-paragraph-survey',page:65,title:'استكشاف تنسيق مستند الذكاء الاصطناعي',instructions:'افحص الفقرات الثلاث في المستند التدريبي البديل. ضع المؤشر في الفقرة أو الكلمة ثم اختر «فحص التنسيق». سجّل خصائص الفقرات والخط والكلمتين المختلفتين في جدول الملاحظات.'},
@@ -64,7 +67,7 @@ export const tasks=[...fourthTasks,
  {id:'city',title:'مقال عن مدينتي',page:83,instructions:'اكتب عنوانًا عن مدينتك واجعله غامقًا، ثم اكتب فقرتين عن مكانين يمكن زيارتهما. أضف إطارًا لكل فقرة وظللهما بلونين مختلفين ثم احفظ المقال. يراجع المعلم صحة المعلومات.'}
 ];
 const paragraph=text=>({runs:[{text}]});
-export function initial(task){const id=taskId(task);if(id==='ai-document-restyle')return {version:1,name:'',files:[{name:'الذكاء الاصطناعي والمجتمع · نص تدريبي',folder:'docs',body:surveyDocument().body}],body:{paragraphs:[paragraph('')]}};
+export function initial(task){const id=taskId(task);if(id==='review-proof-spacing')return {version:1,name:'',files:[],body:{paragraphs:[paragraph('نحفظ البيانت في الحاسوبب.')]}};if(id==='review-select-style')return {version:1,name:'',files:[],body:{paragraphs:[paragraph('زرت المكتبة مؤقتة صباحًا')]}};if(id==='ai-document-restyle')return {version:1,name:'',files:[{name:'الذكاء الاصطناعي والمجتمع · نص تدريبي',folder:'docs',body:surveyDocument().body}],body:{paragraphs:[paragraph('')]}};
  if(id==='ai-paragraph-survey')return surveyDocument();if(['nature-bullets','numbered-start','nature-outline'].includes(id)){
  const lines=id==='nature-outline'?['البيئات','الغابات','الصحارى','المياه']:['الغابات','الصحارى','البحار'];
  return {version:1,name:'',files:[],body:{paragraphs:lines.map(paragraph)}};
@@ -86,6 +89,12 @@ function normalize(t){return t.trim().replace(/[\u064b-\u065f\u0670]/g,'').repla
 function styled(p,prop,predicate=Boolean){const runs=p?.runs?.filter(r=>r?.text?.trim());return !!runs?.length&&runs.every(r=>predicate(r[prop]));}
 export function grade(state,task){
  const ps=Array.isArray(state?.body?.paragraphs)?state.body.paragraphs:[],lines=ps.map(p=>normalize(plain(p))),text=lines.join(' '),id=taskId(task)||'fruit';
+ if(id==='review-proof-spacing')return result([[/البيانات/.test(text)&&/الحاسوب(?!ب)/.test(text)&&!/البيانت|الحاسوبب/.test(text),'تصحيح الكلمتين'],[ps.some(p=>plain(p).includes('البيانات')&&Number(p.layout?.lines)===1.5),'تباعد أسطر الفقرة المصححة'],[named(state),'حفظ المستند']]);
+ if(id==='review-save-bilingual')return result([[/[ء-ي]/.test(text)&&/[A-Za-z]/.test(text)&&/[0-9٠-٩]/.test(text),'فقرة تتضمن العربية والإنجليزية ورقمًا'],[state.name?.trim()==='تجربتي'&&named(state),'حفظ المستند باسم تجربتي']]);
+ if(id==='review-select-style'){
+  const runs=ps[0]?.runs||[],content=normalize(plain(ps[0])).replace(/\s+/g,' ');
+  return result([[content==='زرت المكتبة صباحا','إزالة الكلمة المحددة وإبقاء بقية الفقرة'],[runs.filter(r=>r.bold).map(r=>r.text).join('').trim()==='المكتبة','تغميق الكلمة المطلوبة وحدها'],[ps[0]?.align==='center','توسيط الفقرة']]);
+ }
  if(id==='renewable-draft')return result([
   [typeof state?.body?.energyPrompt==='string'&&state.body.energyPrompt.trim().length>=5,'كتابة التوجيه'],
   [ps.some(p=>p.imported==='energy-draft'&&plain(p).trim().length>=15),'الاحتفاظ بالمسودة المراجعة'],

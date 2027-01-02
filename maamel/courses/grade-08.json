@@ -223,7 +223,7 @@
       "unit": "برمجة الروبوت",
       "lesson": "مشروع الوحدة",
       "start": 391,
-      "end": 391
+      "end": 392
     },
     {
       "term": 2,
@@ -259,6 +259,27 @@
       "lesson": "مراجعة المخططات والمخططات المصغّرة",
       "start": 407,
       "end": 407
+    },
+    {
+      "term": 2,
+      "unit": "هل تذكر؟",
+      "lesson": "دمج الخلايا والتفاف النص",
+      "start": 202,
+      "end": 202
+    },
+    {
+      "term": 2,
+      "unit": "هل تذكر؟",
+      "lesson": "محاذاة البيانات في الجدول",
+      "start": 299,
+      "end": 299
+    },
+    {
+      "term": 2,
+      "unit": "هل تذكر؟",
+      "lesson": "شريط التشغيل وساحة الروبوت",
+      "start": 338,
+      "end": 338
     }
   ],
   "activities": [
@@ -1226,6 +1247,26 @@
       "program": "sheets",
       "task": "chart-and-sparklines",
       "page": 407
+    },
+    {
+      "program": "vex",
+      "task": "flower-garden",
+      "page": 392
+    },
+    {
+      "program": "sheets",
+      "task": "review-merge-wrap",
+      "page": 202
+    },
+    {
+      "program": "sheets",
+      "task": "review-merge-wrap",
+      "page": 299
+    },
+    {
+      "program": "vex",
+      "task": "review-step-run",
+      "page": 338
     }
   ]
 }

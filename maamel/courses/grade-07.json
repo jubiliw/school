@@ -294,6 +294,13 @@
       "lesson": "مراجعة القلم والسرعة والإحداثيات",
       "start": 358,
       "end": 358
+    },
+    {
+      "term": 2,
+      "unit": "هل تذكر؟",
+      "lesson": "إنشاء عرض وتنسيقه وإدراج صورة",
+      "start": 257,
+      "end": 258
     }
   ],
   "activities": [
@@ -1006,6 +1013,16 @@
       "program": "vex",
       "task": "pen-speed-coordinates",
       "page": 358
+    },
+    {
+      "program": "slides",
+      "task": "review-theme-picture",
+      "page": 257
+    },
+    {
+      "program": "slides",
+      "task": "review-theme-picture",
+      "page": 258
     }
   ]
 }

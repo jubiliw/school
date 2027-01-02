@@ -24,8 +24,21 @@ export function mount(host,input,onChange,task){
  root.append(bar,panels);panels.append(palette,script,board);board.append(canvas,out);host.replaceChildren(root);
  const monitor=el('details'),values=el('pre');monitor.append(el('summary','مراقبة المتغيرات'),values);board.append(monitor);
  const viewer=el('details'),code=el('pre');code.dir='ltr';viewer.append(el('summary','عارض كود بايثون'),code);board.append(viewer);
- function stop(){clearTimeout(timer);version++}
- function save(){code.textContent=codeView(state.blocks);stop();onChange(structuredClone(state));draw([]);values.textContent=''}
+ let stepped=null,stepIndex=0;
+ function stop(){clearTimeout(timer);version++;stepped=null;stepIndex=0;}
+ function step(){
+  if(!stepped||stepIndex>=stepped.trace.length){stop();stepped=execute(state);}
+  stepIndex=Math.min(stepIndex+1,stepped.trace.length);
+  const trace=stepped.trace.slice(0,stepIndex),current=new Map();
+  for(const change of stepped.changes||[]){if(change.frame>stepIndex)break;current.set(change.name,change.value);}
+  values.textContent=Array.from(current,([name,value])=>name+' = '+value).join('\n');
+  draw(trace,stepIndex===stepped.trace.length?[...stepped.messages,stepped.error].filter(Boolean).join(' · '):'الحركة '+stepIndex);
+  if(task==='review-step-run'&&stepIndex){
+   state.steppedActions=trace.map(m=>[m.op,m.v]);
+   onChange(structuredClone(state));
+  }
+ }
+ function save(){delete state.steppedActions;code.textContent=codeView(state.blocks);stop();onChange(structuredClone(state));draw([]);values.textContent=''}
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
  const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['bench','منصة المستشعرين'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['lineE','كاشف الخطوط E'],['disk','متاهة القرص'],['colors','مسار الألوان'],['transport','ساحة نقل القرصين'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة'],['dynamic','متاهة متغيرة']],v=>{state.field=v;save()});playground.value=state.field;
  const regenerate=button('متاهة جديدة',()=>{state.mazeSeed=((Number(state.mazeSeed)||0)+1)>>>0;save();});
@@ -43,7 +56,7 @@ export function mount(host,input,onChange,task){
   onChange(structuredClone(state));showReadings();
  });
  showReadings();bar.append(regenerate,recordCamera,readings);
- bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
+ bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('تنفيذ الحركة التالية',step),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
  const custom=el('div');palette.prepend(custom);
  function customPalette(){
   custom.replaceChildren();const names=new Set(state.blocks.filter(b=>b.op==='define'&&b.name).map(b=>b.name));

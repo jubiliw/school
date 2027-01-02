@@ -18,6 +18,7 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ['review-step-run','تشغيل المسار حركةً حركة',338,'على شبكة الخريطة أضف تقدّم 200 مم ثم انعطافًا يمينًا 90 درجة ثم تقدّم 100 مم. اضغط تنفيذ الحركة التالية ثلاث مرات وراقب أثر كل حركة.'],
  ['compare-camera-readings','مقارنة موضع الروبوت بين كاميرتين',357,'اختر قماش الفن وتقدّم 200 مم من المركز. عند نهاية الحركة سجّل القراءة بالكاميرا العلوية ثم بكاميرا الشخص الأول. قارن موضع الروبوت في القراءتين.'],
  ['pen-speed-coordinates','رسم مسار وقراءة إحداثياته',358,'اختر قماش الفن وأنزل القلم. اضبط سرعة القيادة على 60٪ وسرعة الانعطاف على 30٪. تقدّم 200 مم وانعطف يمينًا 90 درجة ثم تقدّم 100 مم. راقب الإحداثيات النهائية.'],
  ['sensor-program-review','تتبّع قرارات المستشعرات',437,'اختبر قرارات المقاطع الأربعة بتغيير المسافة وحالة المصد والعينين، ثم اختر وصف كل مقطع.'],
@@ -312,6 +313,12 @@ export function grade(s,task){
  const id=taskId(task),{trace,messages,readings,error,changes,variables,x,y}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='review-step-run'){
+  const expected=[['drive',200],['right',90],['drive',100]];
+  const matches=(items,i)=>items?.[i]?.[0]===expected[i][0]&&items[i][1]===expected[i][1];
+  const actions=trace.map(m=>[m.op,m.v]);
+  return result(expected.map((_,i)=>[s.field==='grid'&&actions.length===3&&expected.slice(0,i+1).every((_,j)=>matches(actions,j)&&matches(s.steppedActions,j)),'تنفيذ الحركة '+(i+1)+' على حدة']));
+ }
  if(id==='compare-camera-readings'){
   const reached=s.field==='art'&&moves.length>0&&close(x,0)&&close(y,200);
   return result([[reached,'الوصول إلى (0، 200) من مركز القماش'],...['top','first'].map(mode=>{

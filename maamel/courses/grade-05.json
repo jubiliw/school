@@ -273,6 +273,27 @@
       "lesson": "تقويم الفصل الدراسي الثاني",
       "start": 419,
       "end": 426
+    },
+    {
+      "term": 1,
+      "unit": "هل تذكر؟",
+      "lesson": "كتابة مستند وحفظه",
+      "start": 60,
+      "end": 60
+    },
+    {
+      "term": 1,
+      "unit": "هل تذكر؟",
+      "lesson": "تحديد النص وتنسيقه",
+      "start": 61,
+      "end": 61
+    },
+    {
+      "term": 2,
+      "unit": "هل تذكر؟",
+      "lesson": "مراجع الخلايا والحساب",
+      "start": 286,
+      "end": 286
     }
   ],
   "activities": [
@@ -1300,6 +1321,21 @@
       "program": "audacity",
       "task": "balance-two-tracks",
       "page": 121
+    },
+    {
+      "program": "word",
+      "task": "review-save-bilingual",
+      "page": 60
+    },
+    {
+      "program": "word",
+      "task": "review-select-style",
+      "page": 61
+    },
+    {
+      "program": "sheets",
+      "task": "review-cell-references",
+      "page": 286
     }
   ]
 }

@@ -245,6 +245,13 @@
       "lesson": "إنشاء الصور من وصف نصي ومراجعة النتائج",
       "start": 383,
       "end": 385
+    },
+    {
+      "term": 2,
+      "unit": "هل تذكر؟",
+      "lesson": "تدقيق المستند وتباعد الأسطر",
+      "start": 210,
+      "end": 210
     }
   ],
   "activities": [
@@ -1077,6 +1084,11 @@
       "program": "imagecreator",
       "task": "compare-results",
       "page": 385
+    },
+    {
+      "program": "word",
+      "task": "review-proof-spacing",
+      "page": 210
     }
   ]
 }

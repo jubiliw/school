@@ -31,6 +31,8 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'review-merge-wrap',page:202,title:'دمج عنوان الجدول والتفاف الوصف',instructions:'اكتب عنوانًا في A1 وادمج A1:C1 ووسّط العنوان. اكتب جملة في B2 وفعّل التفاف النص فيها ثم اضبط محاذاتها الرأسية لأعلى.'},
+ {id:'review-cell-references',page:286,title:'كتابة قيم وجمعها بمراجع الخلايا',instructions:'اكتب رقمين مختلفين في B2 وC2. اجمعهما بصيغة في D2 تشير إلى الخليتين. اجعل الناتج غامقًا، ثم غيّر أحد الرقمين للتأكد من إعادة الحساب.'},
  {id:'chart-and-sparklines',page:407,title:'مقارنة المخطط العمودي بالمخطط المصغّر',instructions:'في بيانات الزيارات أدرج مخططًا عموديًا من A1:D3، ثم أضف مخططًا مصغّرًا في E2 وE3 من أعمدة B:D. غيّر زيارات الأحد للمكتبة إلى 20 ولاحظ تحديث الرسمين.'},
  {id:'conditional-range-review',page:408,title:'تطبيق قواعد التنسيق على نطاق',instructions:'من قواعد تنسيق النطاق طبّق أشرطة البيانات على A2:A6، وميّز القيم الأعلى من المتوسط في B2:B6 والمكررة في C2:C6. عدّل قيمة ولاحظ تحديث الألوان.'},
  {id:'review-text-count',page:169,title:'المسافات في النص المدمج وعدّ الأرقام',instructions:'ادمج نصي A2 وB2 في C2 باستخدام CONCAT وافصل بينهما بمسافة. احسب طول الناتج في D2 باستخدام LEN، ثم عدّ الخلايا الرقمية في A4:A8 باستخدام COUNT في B4.'},
@@ -562,6 +564,13 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='review-merge-wrap')return result([[Boolean(cells.A1?.raw?.trim())&&state?.body?.merges?.includes('A1:C1')&&cells.A1.align==='center','عنوان مدمج وموسّط'],[cells.B2?.raw?.trim().split(/\s+/).length>=3&&cells.B2.wrap,'التفاف وصف مكتوب داخل الخلية'],[cells.B2?.vertical==='top','المحاذاة الرأسية لأعلى']]);
+ if(id==='review-cell-references'){
+  const numeric=address=>cells[address]?.raw?.trim()&&Number.isFinite(evaluate(cells,address));
+  const formula=String(cells.D2?.raw||'').replace(/\s/g,'').toUpperCase();
+  const linked=['=B2+C2','=C2+B2'].includes(formula)&&[[-2,5],[10,20]].every(([a,b])=>evaluate({...cells,B2:{raw:String(a)},C2:{raw:String(b)}},'D2')===a+b);
+  return result([[numeric('B2')&&numeric('C2')&&evaluate(cells,'B2')!==evaluate(cells,'C2'),'رقمان مختلفان في الخليتين'],[linked,'جمع الخليتين بمراجعهما'],[linked&&cells.D2.bold,'تنسيق خلية الناتج بخط غامق']]);
+ }
  if(id==='chart-and-sparklines'){
   const chart=state?.body?.charts?.some(c=>c.kind==='column'&&c.source==='A1:D3');
   return result([[chart,'مخطط عمودي مرتبط بالجدول'],...[2,3].map(row=>[cells['E'+row]?.spark?.columns==='B:D','مخطط مصغّر للصف '+row]),[evaluate(cells,'B2')===20&&chart&&cells.E2?.spark?.columns==='B:D','تحديث قيمة تظهر في كلا المخططين']]);

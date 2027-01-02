@@ -1,6 +1,7 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 import {safeSource} from '../word/picture.mjs';
 export const tasks=[
+ {id:'review-theme-picture',page:258,title:'تنسيق عرض وإدراج صورة من الجهاز',instructions:'أنشئ عرضًا من شريحتين معنْونتين. اختر نسقًا للعرض وأدرج في الشريحة الثانية صورة من جهازك تعبّر عن موضوعها.'},
  {id:'review-object-trigger',page:355,title:'تشغيل حركة بالضغط على عنصر',instructions:'أدرج صورة أو شكلًا. اختر له تأثيرًا مدته ثانيتان وتأخيره ثانية واحدة. اضبط بدء الحركة عند الضغط على العنصر، ثم شغّل العرض واضغط عليه.'},
  {id:'review-sort-present',page:356,title:'فرز الشرائح وعرضها من البداية',instructions:'رتّب الشرائح في فارز الشرائح لتصبح المقدمة ثم التجربة ثم النتيجة. شغّل العرض من البداية بالزر أو F5.'},
  {id:'audio-icon',page:277,title:'صورة لتشغيل الصوت',instructions:'أدرج مقطعًا صوتيًا من جهازك ثم غيّر صورته من تنسيق العنصر. شغّل العرض واضغط على الصورة لسماع المقطع.'},
@@ -61,6 +62,7 @@ export function initial(task){
  return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='review-theme-picture')return result([[ss.length===2&&ss.every(s=>filled(s.title)),'شريحتان معنْونتان'],[filled(b.theme)&&b.theme!=='plain','اختيار نسق للعرض'],[second.items?.some(o=>o.kind==='image'&&o.asset==='device'&&safeSource(o.src)),'صورة محلية في الشريحة الثانية']]);
  if(id==='review-object-trigger'){
   const animated=media.filter(o=>['image','shape'].includes(o.kind)&&o.animation&&o.animation!=='none');
   return result([[animated.length>0,'تأثير للصورة أو الشكل'],[animated.some(o=>o.motionTrigger==='click'),'التشغيل بالضغط على العنصر'],[animated.some(o=>o.motionTrigger==='click'&&o.motionDuration===2&&o.delay===1),'مدة ثانيتين وتأخير ثانية للعنصر نفسه']]);
