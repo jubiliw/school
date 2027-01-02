@@ -182,6 +182,13 @@
       "lesson": "مراجعة تنسيق الصفحة وبرمجتها",
       "start": 326,
       "end": 329
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة قياس أداء الحملات التسويقية",
+      "start": 325,
+      "end": 325
     }
   ],
   "activities": [
@@ -709,6 +716,11 @@
       "program": "html",
       "task": "review-device-rules",
       "page": 328
+    },
+    {
+      "program": "campaign",
+      "task": "review-click-reports",
+      "page": 325
     }
   ]
 }

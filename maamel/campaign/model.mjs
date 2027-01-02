@@ -1,5 +1,7 @@
+import {report,samples} from './report.mjs';
 import {result,taskId} from '../office-common/model.mjs';
 export const tasks=[
+ {id:'review-click-reports',page:325,title:'قياس التفاعل مع حملتين',instructions:'افتح تقارير التدريب وقارن عدد النقرات بعدد الأشخاص الذين نقروا. سجّل نسبة المستلمين الذين نقروا في كل حملة ثم اختر الحملة ذات النسبة الأعلى.'},
  {id:'import-audience',page:173,title:'استيراد جمهور الحملة',instructions:'افتح جهات الاتصال واختر ملف CSV تدريبيًا. طابق عمودي الاسم والبريد ثم أكمل الاستيراد واعرض السجلات.'},
  {id:'tag-audience',page:176,title:'تنظيم المشتركين في الحملة',instructions:'استورد جهتين من ملف التدريب، واختر حالة مشترك وأدخل وسمًا للمجموعة قبل إكمال الاستيراد. راجع الوسم والحالة في دفتر الجمهور.'},
  {id:'launch-newsletter',page:197,title:'اختيار قالب لإعلان إطلاق منتج',instructions:'اختر قالب النشرة الإخبارية وأدخل موضوعًا ونصًا لإعلان إطلاق منتج تدريبي. اشرح في خانة مبرر اختيار القالب كيف يخدم هدف الرسالة، ثم عاين التصميم.'},
@@ -13,6 +15,10 @@ export const initial=()=>({template:'',subject:'',accent:'#176e68',blocks:[],del
 export function snapshot(s){return {template:s.template,subject:s.subject,accent:s.accent,blocks:structuredClone(s.blocks)};}
 export function grade(s,task){
  const id=taskId(task);
+ if(id==='review-click-reports'){
+  const answers=s?.clickReport||{};
+  return result([...Object.entries(samples).map(([key,sample])=>[answers[key]!==undefined&&answers[key]!==''&&Number(answers[key])===report(sample).rate,'نسبة النقر الفريد في '+sample.name]),[answers.best==='workshop','الحملة ذات نسبة التفاعل الأعلى']]);
+ }
  if(id==='import-audience'||id==='tag-audience'){
   const contacts=s?.contacts||[],distinct=new Set(contacts.filter(c=>c.name?.trim()&&c.email?.includes('@')).map(c=>c.email)).size>=2;
   const checks=[[distinct,'استيراد جهتين باسميهما وعنوانيهما']];

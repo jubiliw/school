@@ -16,6 +16,8 @@ export function adjustPixels(data,settings){
  }
 }
 export const tasks=[
+ {id:'review-layer-blend',page:460,title:'مزج طبقتين وحماية الطلاء',instructions:'افتح صورتين كطبقتين متداخلتين. اضبط مزج الصورة العليا على «ضرب»، ثم اقفل بكسلاتها وجرّب الفرشاة. صدّر النتيجة بصيغة PNG.'},
+ {id:'review-print-size',page:459,title:'مقارنة كثافة الطباعة لنفس الصورة',instructions:'افتح صورة وصدّرها بصيغة TIFF عند 150 ثم 300 نقطة لكل بوصة مع ثبات أبعاد البكسلات. قارن عرض الطباعة المحسوب في سجل التصدير.'},
  {"id": "museum-perspective", "page": 252, "title": "تصحيح منظور صورة المتحف", "instructions": "افتح صورة المبنى. عدّل منظور الحافتين العلوية والسفلية حتى تتوازى الجوانب، ثم اقتص الحواف الزائدة وصدّر الصورة."},
  {"id": "screen-composite", "page": 244, "title": "تركيب منظر داخل شاشة حاسب", "instructions": "افتح صورة الحاسب ثم صورة منظر بحري. قصّ منطقة من المنظر وانسخها إلى طبقة مستقلة. اضبط عرض النسخة وموقعها لتغطي شاشة الحاسب وأخفِ طبقة المنظر الأصلية ثم صدّر PNG. يراجع المعلم محاذاة الصورة مع الشاشة."},
  {"id": "balloon-selections", "page": 233, "title": "نسخ البالونات في الصورة نفسها", "instructions": "افتح صورة بالونات. حدّد كلًا من ثلاثة بالونات بالتحديد الحر أو المستطيل. انسخ كل تحديد إلى طبقة مستقلة وحرّكه بحيث يظهر الأصل والنسخة. صدّر الصورة."},
@@ -53,7 +55,15 @@ export function grade(s,id){
  const images=visible.filter(l=>l.kind==='image'&&/^data:image\/(png|jpeg|webp);base64,/.test(l.src)),texts=visible.filter(l=>l.kind==='text'&&l.name?.trim());
  const exported=fmt=>s?.exports?.[fmt]?.revision===s?.revision&&s.exports[fmt].bytes>0;
  let checks;
- if(id==='print-resolution'){
+ if(id==='review-layer-blend'){
+  const lower=images.at(-2),upper=images.at(-1);
+  const overlap=lower&&upper&&Math.min(lower.x+lower.w,upper.x+upper.w)>Math.max(lower.x,upper.x)&&Math.min(lower.y+lower.h,upper.y+upper.h)>Math.max(lower.y,upper.y);
+  checks=[overlap,overlap&&upper.blend==='multiply',overlap&&upper.lockPixels===true,overlap&&exported('png')];
+ }else if(id==='review-print-size'){
+  const history=s?.printHistory||[];
+  const low=history.filter(row=>row.dpi===150&&row.width>0&&row.height>0&&row.bytes>0);
+  checks=[low.length>0,low.some(first=>history.slice(history.indexOf(first)+1).some(next=>next.dpi===300&&next.width===first.width&&next.height===first.height&&next.imageRevision!=null&&next.imageRevision===first.imageRevision))];
+ }else if(id==='print-resolution'){
   const history=Array.isArray(s?.printHistory)?s.printHistory:[];
   checks=[300,200,110].map(dpi=>history.some(r=>r.dpi===dpi&&r.width>0&&r.height>0&&r.bytes>0));
  }else if(id==='reverse-gif-frames'){

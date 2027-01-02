@@ -1,3 +1,4 @@
+import {samples,report} from './report.mjs';
 import {audience} from './audience.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
 import {pictureFromFile} from '../word/picture.mjs';
@@ -13,8 +14,20 @@ export function mount(host,input,change,task){
   return card;
  }
  function draw(){
-  body.replaceChildren();if(view==='audience'){audience(body,s,save,draw);return;}if(view==='inbox'){if(s.delivery)body.append(el('p','إلى '+s.delivery.to),preview(s.delivery.message));else body.append(el('p','صندوق الاختبار فارغ'));return;}
-  if(view==='preview'){body.append(preview(snapshot(s)));if(['launch-newsletter','catalog-template'].includes(task)){s.previewed=JSON.stringify(snapshot(s));save();}return;}
+  body.replaceChildren();
+  if(view==='reports'){
+   const answers=s.clickReport||={};body.append(el('h3','تقارير حملات تدريبية'));
+   for(const [key,sample] of Object.entries(samples)){
+    const data=report(sample),panel=el('fieldset'),answer=el('input');
+    panel.append(el('legend',sample.name),el('p','رسائل وصلت: '+data.delivered+' · إجمالي النقرات: '+data.events+' · أشخاص نقروا: '+data.people));
+    answer.type='number';answer.min=0;answer.max=100;answer.step='any';answer.value=answers[key]??'';
+    answer.oninput=()=>{answers[key]=answer.value;save();};panel.append(field('نسبة الأشخاص الذين نقروا من المستلمين (%)',answer));body.append(panel);
+   }
+   const best=select('أعلى نسبة نقر',[['','اختر الحملة'],...Object.entries(samples).map(([key,sample])=>[key,sample.name])],v=>{answers.best=v;save();});
+   best.value=answers.best||'';body.append(field('أعلى نسبة نقر',best));return;
+  }
+  if(view==='audience'){audience(body,s,save,draw);return;}if(view==='inbox'){if(s.delivery)body.append(el('p','إلى '+s.delivery.to),preview(s.delivery.message));else body.append(el('p','صندوق الاختبار فارغ'));return;}
+  if(view==='preview'){body.append(preview(snapshot(s)));if(['launch-newsletter','catalog-template','discount-period'].includes(task)){s.previewed=JSON.stringify(snapshot(s));save();}return;}
   const template=select('القالب',[['','اختر قالبًا'],...Object.entries(templates)],v=>{
    s.template=v;if(v&&!s.blocks.length)s.blocks=(v==='news'?['text','poster'] :v==='invite'?['logo','text','poster']:['logo','poster','text']).map(type=>({type,value:''}));save();draw();
   });template.value=s.template;
@@ -34,6 +47,6 @@ export function mount(host,input,change,task){
    s.delivery={to:to.value,message:snapshot(s)};save();view='inbox';draw();
   }));
  }
- for(const [v,title] of [['audience','جهات الاتصال'],['edit','تحرير الحملة'],['preview','معاينة'],['inbox','صندوق الاختبار']])head.append(button(title,()=>{view=v;msg.textContent='';draw();}));
+ for(const [v,title] of [['audience','جهات الاتصال'],['edit','تحرير الحملة'],['preview','معاينة'],['inbox','صندوق الاختبار'],['reports','تقارير التدريب']])head.append(button(title,()=>{view=v;msg.textContent='';draw();}));
  root.append(el('h2','حملات البريد الإلكتروني'),head,body,msg);host.replaceChildren(root);draw();
 }

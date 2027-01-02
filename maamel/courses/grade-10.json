@@ -336,6 +336,13 @@
       "lesson": "مراجعة وجهة الروابط",
       "start": 211,
       "end": 211
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة دقة الطباعة وتفاعل الطبقات",
+      "start": 459,
+      "end": 460
     }
   ],
   "activities": [
@@ -1343,6 +1350,16 @@
       "program": "html",
       "task": "review-link-targets",
       "page": 211
+    },
+    {
+      "program": "gimp",
+      "task": "review-print-size",
+      "page": 459
+    },
+    {
+      "program": "gimp",
+      "task": "review-layer-blend",
+      "page": 460
     }
   ]
 }
