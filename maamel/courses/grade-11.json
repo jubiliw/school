@@ -1,0 +1,755 @@
+{
+  "grade": 11,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "البيانات والمعلومات والمعرفة",
+      "start": 11,
+      "end": 24
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "جمع البيانات والتحقق من صحتها",
+      "start": 25,
+      "end": 44
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "التنبؤ باستخدام إكسل",
+      "start": 45,
+      "end": 60
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "مشروع الوحدة",
+      "start": 61,
+      "end": 61
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "مفاهيم الذكاء الاصطناعي",
+      "start": 65,
+      "end": 74
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "تطبيقات الذكاء الاصطناعي",
+      "start": 75,
+      "end": 85
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "إنشاء نموذج تعلم الآلة",
+      "start": 86,
+      "end": 86
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي باستخدام البرمجة",
+      "start": 87,
+      "end": 92
+    },
+    {
+      "term": 1,
+      "unit": "الذكاء الاصطناعي",
+      "lesson": "مشروع الوحدة",
+      "start": 93,
+      "end": 93
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "التصميم الرسومي",
+      "start": 97,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "تصميم ملصق إعلاني",
+      "start": 117,
+      "end": 133
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "تصميم رسوم متحركة",
+      "start": 134,
+      "end": 146
+    },
+    {
+      "term": 1,
+      "unit": "التصميم الرسومي",
+      "lesson": "مشروع الوحدة",
+      "start": 147,
+      "end": 147
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "مفهوم التسويق الإلكتروني",
+      "start": 151,
+      "end": 164
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "التسويق عبر البريد الإلكتروني",
+      "start": 165,
+      "end": 180
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "حملة التسويق عبر البريد الإلكتروني",
+      "start": 181,
+      "end": 198
+    },
+    {
+      "term": 2,
+      "unit": "التسويق الإلكتروني",
+      "lesson": "مشروع الوحدة",
+      "start": 199,
+      "end": 199
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "التنسيق باستخدام وسوم HTML",
+      "start": 205,
+      "end": 212
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "تصميم صفحات التنسيق النمطية",
+      "start": 213,
+      "end": 231
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "التصميم المستجيب للمواقع الإلكترونية",
+      "start": 252,
+      "end": 274
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "الموقع الإلكتروني التفاعلي",
+      "start": 275,
+      "end": 300
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "تصميم الموقع الإلكتروني",
+      "start": 232,
+      "end": 251
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "مشروع الوحدة",
+      "start": 315,
+      "end": 315
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة المتقدمة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "الرسائل الإخبارية الرقمية",
+      "start": 301,
+      "end": 314
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة أبعاد الصورة المستجيبة",
+      "start": 330,
+      "end": 330
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة تنسيق الصفحة وبرمجتها",
+      "start": 326,
+      "end": 329
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة قياس أداء الحملات التسويقية",
+      "start": 325,
+      "end": 325
+    },
+    {
+      "unit": "التصميم الرسومي",
+      "lesson": "النشر المكتبي في InDesign والرسوم المتحركة في Moho",
+      "start": 148,
+      "end": 148,
+      "term": 1
+    },
+    {
+      "term": 1,
+      "unit": "علم البيانات",
+      "lesson": "إدارة المشتريات والمستودعات في SAP وDynamics",
+      "start": 62,
+      "end": 62
+    }
+  ],
+  "activities": [
+    {
+      "program": "sheets",
+      "task": "weather-alerts",
+      "page": 43
+    },
+    {
+      "program": "sheets",
+      "task": "range-five",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "negative-six",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "year-column",
+      "page": 44
+    },
+    {
+      "program": "sheets",
+      "task": "lodging-forecast",
+      "page": 60
+    },
+    {
+      "program": "sheets",
+      "task": "data-study",
+      "page": 61
+    },
+    {
+      "program": "ml",
+      "task": "transport",
+      "page": 86
+    },
+    {
+      "program": "ml",
+      "task": "wildlife",
+      "page": 93
+    },
+    {
+      "program": "scratch",
+      "task": "count-transport",
+      "page": 92
+    },
+    {
+      "program": "scratch",
+      "task": "ship-train",
+      "page": 92
+    },
+    {
+      "program": "scratch",
+      "task": "sort-wildlife",
+      "page": 93
+    },
+    {
+      "program": "inkscape",
+      "task": "logo",
+      "page": 116
+    },
+    {
+      "program": "inkscape",
+      "task": "school-name",
+      "page": 132
+    },
+    {
+      "program": "inkscape",
+      "task": "letter",
+      "page": 133
+    },
+    {
+      "program": "inkscape",
+      "task": "poster",
+      "page": 133
+    },
+    {
+      "program": "inkscape",
+      "task": "conference",
+      "page": 147
+    },
+    {
+      "program": "gimp",
+      "task": "national-gif",
+      "page": 146
+    },
+    {
+      "program": "gimp",
+      "task": "conference-gif",
+      "page": 147
+    },
+    {
+      "program": "campaign",
+      "task": "computer-shop",
+      "page": 198
+    },
+    {
+      "program": "campaign",
+      "task": "conference",
+      "page": 199
+    },
+    {
+      "program": "html",
+      "task": "civic-page",
+      "page": 212
+    },
+    {
+      "program": "html",
+      "task": "internal-css",
+      "page": 230
+    },
+    {
+      "program": "html",
+      "task": "external-css",
+      "page": 231
+    },
+    {
+      "program": "html",
+      "task": "responsive-image",
+      "page": 269
+    },
+    {
+      "program": "html",
+      "task": "narrow-background",
+      "page": 271
+    },
+    {
+      "program": "html",
+      "task": "responsive-section",
+      "page": 272
+    },
+    {
+      "program": "html",
+      "task": "responsive-thumbnail",
+      "page": 273
+    },
+    {
+      "program": "html",
+      "task": "pink-breakpoint",
+      "page": 274
+    },
+    {
+      "program": "html",
+      "task": "old-info-alert",
+      "page": 298
+    },
+    {
+      "program": "html",
+      "task": "page-date",
+      "page": 299
+    },
+    {
+      "program": "html",
+      "task": "button-date",
+      "page": 300
+    },
+    {
+      "program": "html",
+      "task": "recipe",
+      "page": 250
+    },
+    {
+      "program": "html",
+      "task": "school-newsletter",
+      "page": 315
+    },
+    {
+      "program": "html",
+      "task": "student-marks-table",
+      "page": 303
+    },
+    {
+      "program": "html",
+      "task": "newsletter-header",
+      "page": 305
+    },
+    {
+      "program": "html",
+      "task": "newsletter-photo",
+      "page": 313
+    },
+    {
+      "program": "html",
+      "task": "newsletter-devices",
+      "page": 314
+    },
+    {
+      "program": "html",
+      "task": "newsletter-type",
+      "page": 314
+    },
+    {
+      "program": "html",
+      "task": "verify-school-news",
+      "page": 315
+    },
+    {
+      "program": "html",
+      "task": "greeting-button",
+      "page": 279
+    },
+    {
+      "program": "html",
+      "task": "time-greeting",
+      "page": 282
+    },
+    {
+      "program": "html",
+      "task": "toggle-nav",
+      "page": 285
+    },
+    {
+      "program": "html",
+      "task": "menu-breakpoint",
+      "page": 288
+    },
+    {
+      "program": "campaign",
+      "task": "import-audience",
+      "page": 173
+    },
+    {
+      "program": "campaign",
+      "task": "tag-audience",
+      "page": 176
+    },
+    {
+      "program": "campaign",
+      "task": "festival-invitation",
+      "page": 191
+    },
+    {
+      "program": "web",
+      "task": "sdaia-research",
+      "page": 72
+    },
+    {
+      "program": "web",
+      "task": "product-recommendations",
+      "page": 72
+    },
+    {
+      "program": "notebook",
+      "task": "learning-types",
+      "page": 73
+    },
+    {
+      "program": "ml",
+      "task": "transport-project",
+      "page": 78
+    },
+    {
+      "program": "ml",
+      "task": "cars-planes",
+      "page": 85
+    },
+    {
+      "program": "freeplane",
+      "task": "ml-careers",
+      "page": 74
+    },
+    {
+      "program": "notebook",
+      "task": "future-city",
+      "page": 74
+    },
+    {
+      "program": "ml",
+      "task": "collect-images",
+      "page": 82
+    },
+    {
+      "program": "notebook",
+      "task": "data-to-insight",
+      "page": 24
+    },
+    {
+      "program": "web",
+      "task": "commerce-source",
+      "page": 163
+    },
+    {
+      "program": "notebook",
+      "task": "computer-store-presence",
+      "page": 163
+    },
+    {
+      "program": "localwp",
+      "task": "store-analytics",
+      "page": 164
+    },
+    {
+      "program": "notebook",
+      "task": "store-measurement-setup",
+      "page": 164
+    },
+    {
+      "program": "web",
+      "task": "vision-profile",
+      "page": 164
+    },
+    {
+      "program": "review",
+      "task": "data-quality",
+      "page": 23
+    },
+    {
+      "program": "web",
+      "task": "weather-quality",
+      "page": 24
+    },
+    {
+      "program": "review",
+      "task": "validation-methods",
+      "page": 42
+    },
+    {
+      "program": "review",
+      "task": "forecast-protection",
+      "page": 59
+    },
+    {
+      "program": "notebook",
+      "task": "design-media-examples",
+      "page": 115
+    },
+    {
+      "program": "review",
+      "task": "forecast-interval",
+      "page": 51
+    },
+    {
+      "program": "sheets",
+      "task": "forecast-next-year",
+      "page": 47
+    },
+    {
+      "program": "notebook",
+      "task": "marketing-channels",
+      "page": 179
+    },
+    {
+      "program": "campaign",
+      "task": "launch-newsletter",
+      "page": 197
+    },
+    {
+      "program": "html",
+      "task": "subject-list-format",
+      "page": 211
+    },
+    {
+      "program": "html",
+      "task": "heading-fonts",
+      "page": 226
+    },
+    {
+      "program": "html",
+      "task": "three-text-lines",
+      "page": 228
+    },
+    {
+      "program": "html",
+      "task": "six-list-colors",
+      "page": 229
+    },
+    {
+      "program": "html",
+      "task": "navigation-hover",
+      "page": 245
+    },
+    {
+      "program": "html",
+      "task": "civic-external-style",
+      "page": 251
+    },
+    {
+      "program": "html",
+      "task": "robot-team-notice",
+      "page": 293
+    },
+    {
+      "program": "review",
+      "task": "javascript-elements",
+      "page": 295
+    },
+    {
+      "program": "review",
+      "task": "html-table-tags",
+      "page": 311
+    },
+    {
+      "program": "html",
+      "task": "table-style-rows",
+      "page": 312
+    },
+    {
+      "program": "html",
+      "task": "weekly-meal-table",
+      "page": 312
+    },
+    {
+      "program": "notebook",
+      "task": "newsletter-platform-selection",
+      "page": 180
+    },
+    {
+      "program": "notebook",
+      "task": "sales-analysis-steps",
+      "page": 60
+    },
+    {
+      "program": "notebook",
+      "task": "data-source-origin",
+      "page": 43
+    },
+    {
+      "program": "notebook",
+      "task": "compare-design-tools",
+      "page": 115
+    },
+    {
+      "program": "notebook",
+      "task": "interface-and-experience-examples",
+      "page": 115
+    },
+    {
+      "program": "inkscape",
+      "task": "raster-vector-edges",
+      "page": 116
+    },
+    {
+      "program": "inkscape",
+      "task": "rectangle-to-semicircle",
+      "page": 132
+    },
+    {
+      "program": "notebook",
+      "task": "poster-editor-choice",
+      "page": 133
+    },
+    {
+      "program": "notebook",
+      "task": "animated-ad-format",
+      "page": 146
+    },
+    {
+      "program": "notebook",
+      "task": "website-planning-consequences",
+      "page": 250
+    },
+    {
+      "program": "gimp",
+      "task": "reverse-gif-frames",
+      "page": 146
+    },
+    {
+      "program": "campaign",
+      "task": "discount-period",
+      "page": 198
+    },
+    {
+      "program": "campaign",
+      "task": "catalog-template",
+      "page": 197
+    },
+    {
+      "program": "notebook",
+      "task": "validation-workflow",
+      "page": 43
+    },
+    {
+      "program": "notebook",
+      "task": "model-accuracy-applications",
+      "page": 86
+    },
+    {
+      "program": "notebook",
+      "task": "clone-purpose",
+      "page": 92
+    },
+    {
+      "program": "html",
+      "task": "font-markup",
+      "page": 207
+    },
+    {
+      "program": "html",
+      "task": "marked-edits",
+      "page": 208
+    },
+    {
+      "program": "html",
+      "task": "image-alt-border",
+      "page": 210
+    },
+    {
+      "program": "html",
+      "task": "review-image-breakpoint",
+      "page": 330
+    },
+    {
+      "program": "html",
+      "task": "review-text-effects",
+      "page": 326
+    },
+    {
+      "program": "html",
+      "task": "review-internal-style",
+      "page": 327
+    },
+    {
+      "program": "html",
+      "task": "review-script-outputs",
+      "page": 328
+    },
+    {
+      "program": "html",
+      "task": "review-sports-schedule",
+      "page": 329
+    },
+    {
+      "program": "html",
+      "task": "review-device-rules",
+      "page": 328
+    },
+    {
+      "program": "campaign",
+      "task": "review-click-reports",
+      "page": 325
+    },
+    {
+      "program": "scribus",
+      "task": "book-publisher",
+      "page": 148
+    },
+    {
+      "program": "pencil2d",
+      "task": "drawing-layers",
+      "page": 148
+    },
+    {
+      "program": "erp",
+      "task": "receive-order",
+      "page": 62
+    }
+  ]
+}

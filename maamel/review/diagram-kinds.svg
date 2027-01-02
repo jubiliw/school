@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="115" viewBox="0 0 230 115">
+ <defs><marker id="tip" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 6 3 0 6z" fill="#285869"/></marker></defs>
+ <view id="tree" viewBox="0 0 230 115"/><g fill="#d3f1e9" stroke="#28715e" stroke-width="2">
+ <path d="M115 33v19H48v17m67-17h67v17" fill="none"/><rect x="83" y="10" width="64" height="23" rx="3"/><rect x="14" y="69" width="69" height="23" rx="3"/><rect x="147" y="69" width="69" height="23" rx="3"/></g>
+ <view id="wire" viewBox="230 0 230 115"/><g transform="translate(230)" stroke="#476a80" fill="white" stroke-width="2">
+ <rect x="16" y="6" width="198" height="103" rx="4"/><path d="M16 23h198"/><rect x="25" y="32" width="67" height="50"/><path d="m25 32 67 50m0-50L25 82m79-47h93m-93 13h75m-75 13h81"/><rect x="104" y="75" width="50" height="15" rx="3" fill="#d6e8f6"/></g>
+ <view id="use" viewBox="460 0 230 115"/><g transform="translate(460)" fill="#f4e8c6" stroke="#805f25" stroke-width="2">
+ <circle cx="35" cy="41" r="9"/><path d="M35 50v30m-17-20h34M35 80 22 97m13-17 13 17m15-32 62-36m-62 36 62 23" fill="none"/>
+ <ellipse cx="153" cy="27" rx="32" ry="15"/><ellipse cx="153" cy="86" rx="32" ry="15"/></g>
+ <view id="flow" viewBox="690 0 230 115"/><g transform="translate(690)" stroke="#285869" stroke-width="2" fill="#d8e9ef">
+ <rect x="7" y="42" width="45" height="28" rx="14"/><rect x="90" y="37" width="48" height="38"/><path d="m184 37 27 19-27 19-27-19z"/>
+ <path d="M52 56h33m53 0h15m31 19v20h-68V79" fill="none" marker-end="url(#tip)"/></g>
+</svg>

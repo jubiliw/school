@@ -1,0 +1,544 @@
+{
+  "grade": 12,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "أساسيات تخطيط المشروع",
+      "start": 9,
+      "end": 22
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "بناء وأتمتة خطة المشروع",
+      "start": 23,
+      "end": 36
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "إدارة المهام والموارد",
+      "start": 37,
+      "end": 51
+    },
+    {
+      "term": 1,
+      "unit": "تخطيط المشروعات",
+      "lesson": "مشروع الوحدة",
+      "start": 52,
+      "end": 52
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "دورة حياة النظام",
+      "start": 55,
+      "end": 68
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "إنشاء المخططات",
+      "start": 69,
+      "end": 89
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "الأمن السيبراني",
+      "start": 90,
+      "end": 108
+    },
+    {
+      "term": 1,
+      "unit": "دورة حياة النظام",
+      "lesson": "مشروع الوحدة",
+      "start": 109,
+      "end": 109
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "مقدمة عن تطبيقات الهواتف الذكية",
+      "start": 114,
+      "end": 119
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "تصميم واجهة المستخدم",
+      "start": 120,
+      "end": 138
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "برمجة التطبيق",
+      "start": 139,
+      "end": 159
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "مشروع الوحدة",
+      "start": 160,
+      "end": 160
+    },
+    {
+      "term": 1,
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "إنشاء مساعد صوتي",
+      "start": 161,
+      "end": 171
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة لبنات تطبيق الهاتف",
+      "start": 178,
+      "end": 178
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة الجدول الزمني والتبعيات",
+      "start": 174,
+      "end": 174
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة تخصيص الموارد وتقدير التكلفة",
+      "start": 173,
+      "end": 173
+    }
+  ],
+  "activities": [
+    {
+      "program": "gantt",
+      "task": "project-calendar",
+      "page": 26
+    },
+    {
+      "program": "gantt",
+      "task": "restore-task",
+      "page": 31
+    },
+    {
+      "program": "gantt",
+      "task": "production-date",
+      "page": 30
+    },
+    {
+      "program": "gantt",
+      "task": "production-subtasks",
+      "page": 32
+    },
+    {
+      "program": "gantt",
+      "task": "robot-plan",
+      "page": 35
+    },
+    {
+      "program": "gantt",
+      "task": "website-plan",
+      "page": 36
+    },
+    {
+      "program": "gantt",
+      "task": "recycling-plan",
+      "page": 36
+    },
+    {
+      "program": "gantt",
+      "task": "infrastructure",
+      "page": 52
+    },
+    {
+      "program": "gantt",
+      "task": "robot-finish",
+      "page": 50
+    },
+    {
+      "program": "gantt",
+      "task": "recycling-team",
+      "page": 51
+    },
+    {
+      "program": "diagram",
+      "task": "farm-flow",
+      "page": 88
+    },
+    {
+      "program": "diagram",
+      "task": "nutrition-analysis",
+      "page": 109
+    },
+    {
+      "program": "diagram",
+      "task": "format-shape",
+      "page": 80
+    },
+    {
+      "program": "mail",
+      "task": "send-analysis",
+      "page": 109
+    },
+    {
+      "program": "inventor",
+      "task": "visit-design",
+      "page": 138
+    },
+    {
+      "program": "inventor",
+      "task": "build-android",
+      "page": 157
+    },
+    {
+      "program": "inventor",
+      "task": "visit-apk",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "visit-picker",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "sports",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "food-groups",
+      "page": 159
+    },
+    {
+      "program": "inventor",
+      "task": "quiz-sketch",
+      "page": 160
+    },
+    {
+      "program": "inventor",
+      "task": "quiz-apk",
+      "page": 160
+    },
+    {
+      "program": "inventor",
+      "task": "quiz",
+      "page": 160
+    },
+    {
+      "program": "inventor",
+      "task": "voice-assistant",
+      "page": 171
+    },
+    {
+      "program": "inventor",
+      "task": "name-row",
+      "page": 167
+    },
+    {
+      "program": "inventor",
+      "task": "food-variable",
+      "page": 145
+    },
+    {
+      "program": "inventor",
+      "task": "tips-screen",
+      "page": 132
+    },
+    {
+      "program": "inventor",
+      "task": "food-image",
+      "page": 148
+    },
+    {
+      "program": "gantt",
+      "task": "task-priority",
+      "page": 34
+    },
+    {
+      "program": "gantt",
+      "task": "dependent-milestone",
+      "page": 38
+    },
+    {
+      "program": "gantt",
+      "task": "production-roles",
+      "page": 40
+    },
+    {
+      "program": "gantt",
+      "task": "assign-director",
+      "page": 42
+    },
+    {
+      "program": "gantt",
+      "task": "linked-rehearsals",
+      "page": 45
+    },
+    {
+      "program": "gantt",
+      "task": "update-progress",
+      "page": 47
+    },
+    {
+      "program": "gantt",
+      "task": "premiere-team",
+      "page": 43
+    },
+    {
+      "program": "gantt",
+      "task": "print-project",
+      "page": 49
+    },
+    {
+      "program": "diagram",
+      "task": "save-maintenance",
+      "page": 78
+    },
+    {
+      "program": "diagram",
+      "task": "color-start",
+      "page": 79
+    },
+    {
+      "program": "diagram",
+      "task": "decision-process-document",
+      "page": 81
+    },
+    {
+      "program": "diagram",
+      "task": "connector-types",
+      "page": 82
+    },
+    {
+      "program": "diagram",
+      "task": "decision-paths",
+      "page": 85
+    },
+    {
+      "program": "diagram",
+      "task": "portable-diagram",
+      "page": 86
+    },
+    {
+      "program": "inventor",
+      "task": "plan-prototype",
+      "page": 120
+    },
+    {
+      "program": "inventor",
+      "task": "interface-experience",
+      "page": 118
+    },
+    {
+      "program": "inventor",
+      "task": "design-reflection",
+      "page": 119
+    },
+    {
+      "program": "inventor",
+      "task": "home-appearance",
+      "page": 129
+    },
+    {
+      "program": "inventor",
+      "task": "tip-alignment",
+      "page": 132
+    },
+    {
+      "program": "inventor",
+      "task": "test-tips-navigation",
+      "page": 137
+    },
+    {
+      "program": "inventor",
+      "task": "meat-fish-route",
+      "page": 154
+    },
+    {
+      "program": "inventor",
+      "task": "assistant-images",
+      "page": 168
+    },
+    {
+      "program": "inventor",
+      "task": "assistant-state",
+      "page": 171
+    },
+    {
+      "program": "inventor",
+      "task": "verify-blocks",
+      "page": 158
+    },
+    {
+      "program": "windows",
+      "task": "folder-permissions",
+      "page": 104
+    },
+    {
+      "program": "windows",
+      "task": "local-account",
+      "page": 101
+    },
+    {
+      "program": "forms",
+      "task": "system-requirements",
+      "page": 62
+    },
+    {
+      "program": "sheets",
+      "task": "system-user-roles",
+      "page": 68
+    },
+    {
+      "program": "diagram",
+      "task": "system-use-cases",
+      "page": 70
+    },
+    {
+      "program": "notebook",
+      "task": "robot-project-manager",
+      "page": 20
+    },
+    {
+      "program": "notebook",
+      "task": "recycling-plan",
+      "page": 22
+    },
+    {
+      "program": "review",
+      "task": "project-basics",
+      "page": 21
+    },
+    {
+      "program": "review",
+      "task": "system-life-cycle",
+      "page": 65
+    },
+    {
+      "program": "review",
+      "task": "system-stage-evidence",
+      "page": 67
+    },
+    {
+      "program": "review",
+      "task": "identify-system-diagrams",
+      "page": 89
+    },
+    {
+      "program": "gantt",
+      "task": "resource-task-list",
+      "page": 44
+    },
+    {
+      "program": "review",
+      "task": "system-stage-actions",
+      "page": 66
+    },
+    {
+      "program": "notebook",
+      "task": "digital-footprints",
+      "page": 106
+    },
+    {
+      "program": "notebook",
+      "task": "account-file-transfer",
+      "page": 107
+    },
+    {
+      "program": "notebook",
+      "task": "firewall-filesystem",
+      "page": 108
+    },
+    {
+      "program": "review",
+      "task": "system-stage-work",
+      "page": 66
+    },
+    {
+      "program": "notebook",
+      "task": "planning-management",
+      "page": 20
+    },
+    {
+      "program": "notebook",
+      "task": "robot-project-cycle",
+      "page": 22
+    },
+    {
+      "program": "notebook",
+      "task": "robot-task-order",
+      "page": 35
+    },
+    {
+      "program": "notebook",
+      "task": "construction-milestone",
+      "page": 51
+    },
+    {
+      "program": "review",
+      "task": "diagram-purposes",
+      "page": 88
+    },
+    {
+      "program": "review",
+      "task": "system-software",
+      "page": 118
+    },
+    {
+      "program": "review",
+      "task": "development-stages",
+      "page": 65
+    },
+    {
+      "program": "notebook",
+      "task": "website-release-stages",
+      "page": 68
+    },
+    {
+      "program": "notebook",
+      "task": "vertical-arrangement",
+      "page": 138
+    },
+    {
+      "program": "notebook",
+      "task": "security-software-coordination",
+      "page": 107
+    },
+    {
+      "program": "inventor",
+      "task": "grain-sublist",
+      "page": 156
+    },
+    {
+      "program": "inventor",
+      "task": "image-percent",
+      "page": 148
+    },
+    {
+      "program": "gantt",
+      "task": "schedule-workbook",
+      "page": 49
+    },
+    {
+      "program": "inventor",
+      "task": "block-roles",
+      "page": 178
+    },
+    {
+      "program": "gantt",
+      "task": "review-schedule-deadline",
+      "page": 174
+    },
+    {
+      "program": "gantt",
+      "task": "review-resource-estimate",
+      "page": 173
+    }
+  ]
+}

@@ -1,0 +1,1421 @@
+{
+  "grade": 10,
+  "lessons": [
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "تمثيل البيانات",
+      "start": 13,
+      "end": 25
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "بنية جهاز الحاسب",
+      "start": 26,
+      "end": 34
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "أنظمة التشغيل",
+      "start": 35,
+      "end": 46
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "أساسيات الشبكات",
+      "start": 47,
+      "end": 58
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "تقنية المعلومات والاتصالات والمجتمع",
+      "start": 59,
+      "end": 67
+    },
+    {
+      "term": 1,
+      "unit": "أساسيات علم أجهزة الحاسب",
+      "lesson": "مشروع الوحدة",
+      "start": 68,
+      "end": 68
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "مشروع الوحدة",
+      "start": 115,
+      "end": 116
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "العمل مع المستندات عبر الإنترنت",
+      "start": 71,
+      "end": 78
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الخرائط الذهنية",
+      "start": 106,
+      "end": 114
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الاجتماعات عبر الإنترنت",
+      "start": 79,
+      "end": 91
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "بث العرض التقديمي",
+      "start": 92,
+      "end": 98
+    },
+    {
+      "term": 1,
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "إدارة الملاحظات",
+      "start": 99,
+      "end": 105
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "الذكاء الاصطناعي",
+      "start": 128,
+      "end": 135
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "الصحة والبيئة",
+      "start": 145,
+      "end": 153
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "مشروع الوحدة",
+      "start": 154,
+      "end": 155
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "إنشاء موقع إلكتروني بلغة HTML",
+      "start": 159,
+      "end": 172
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "بنية المحتوى",
+      "start": 173,
+      "end": 187
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "إنشاء نموذج بلغة HTML",
+      "start": 188,
+      "end": 198
+    },
+    {
+      "term": 1,
+      "unit": "البرمجة باستخدام لغة ترميز النص التشعبي",
+      "lesson": "مشروع الوحدة",
+      "start": 199,
+      "end": 199
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "أساسيات تحرير الصور",
+      "start": 221,
+      "end": 234
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "الطبقات",
+      "start": 235,
+      "end": 244
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "تحرير الصور",
+      "start": 245,
+      "end": 253
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "تنقيح الصور",
+      "start": 254,
+      "end": 262
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "مشروع الوحدة",
+      "start": 272,
+      "end": 273
+    },
+    {
+      "term": 2,
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "إنشاء رسومات ثنائية الأبعاد",
+      "start": 263,
+      "end": 271
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "الكتابة في مستندات الأعمال",
+      "start": 277,
+      "end": 285
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "مبادئ تصميم مستندات الأعمال",
+      "start": 286,
+      "end": 298
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "نماذج الأعمال ١",
+      "start": 299,
+      "end": 317
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "نماذج الأعمال ٢",
+      "start": 318,
+      "end": 326
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "تقارير الأعمال",
+      "start": 327,
+      "end": 332
+    },
+    {
+      "term": 2,
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "مشروع الوحدة",
+      "start": 333,
+      "end": 333
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "الشبكات السلكية واللاسلكية",
+      "start": 337,
+      "end": 349
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "شبكات النقال وشبكات الأقمار الصناعية",
+      "start": 350,
+      "end": 361
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "بروتوكول الإنترنت وأداة محاكاة الشبكة",
+      "start": 362,
+      "end": 380
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "إنشاء اتصال إنترنت عبر الكابل",
+      "start": 381,
+      "end": 395
+    },
+    {
+      "term": 2,
+      "unit": "الشبكات",
+      "lesson": "مشروع الوحدة",
+      "start": 396,
+      "end": 396
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "مقدمة إلى المايكروبت",
+      "start": 401,
+      "end": 424
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "المتغيرات والتكرارات",
+      "start": 425,
+      "end": 439
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "اتخاذ القرارات",
+      "start": 440,
+      "end": 453
+    },
+    {
+      "term": 2,
+      "unit": "البرمجة بواسطة المايكروبت",
+      "lesson": "مشروع الوحدة",
+      "start": 454,
+      "end": 454
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "الذكاء الاصطناعي رفيقًا دراسيًا",
+      "start": 455,
+      "end": 457
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "المراقبة والتحكم",
+      "start": 121,
+      "end": 127
+    },
+    {
+      "term": 1,
+      "unit": "التقنية والحياة",
+      "lesson": "التقنيات الناشئة",
+      "start": 136,
+      "end": 144
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة برمجة اللوحة",
+      "start": 466,
+      "end": 466
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة عناصر الصفحة",
+      "start": 210,
+      "end": 210
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة حقول النموذج",
+      "start": 212,
+      "end": 213
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة القوائم والتعليقات",
+      "start": 209,
+      "end": 209
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة وجهة الروابط",
+      "start": 211,
+      "end": 211
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة دقة الطباعة وتفاعل الطبقات",
+      "start": 459,
+      "end": 460
+    },
+    {
+      "unit": "العمل عبر الإنترنت",
+      "lesson": "الخريطة والاجتماع والدفتر في iThoughts وMeet وOneNote",
+      "start": 117,
+      "end": 117,
+      "term": 1
+    },
+    {
+      "unit": "معالجة الصور المتقدمة",
+      "lesson": "تركيب الصور وتنقيحها وتحريك الرسوم",
+      "start": 274,
+      "end": 274,
+      "term": 2
+    },
+    {
+      "unit": "مستندات ونماذج وتقارير الأعمال",
+      "lesson": "إخراج المنشورات في InDesign وAffinity Publisher",
+      "start": 334,
+      "end": 334,
+      "term": 2
+    }
+  ],
+  "activities": [
+    {
+      "program": "media",
+      "task": "bitmap-size",
+      "page": 24
+    },
+    {
+      "program": "sheets",
+      "task": "career-impact",
+      "page": 65
+    },
+    {
+      "program": "slides",
+      "task": "computing-history",
+      "page": 68
+    },
+    {
+      "program": "slides",
+      "task": "solar-projects",
+      "page": 115
+    },
+    {
+      "program": "word",
+      "task": "rgb-rectangle",
+      "page": 24
+    },
+    {
+      "program": "logic",
+      "task": "half-adder",
+      "page": 25
+    },
+    {
+      "program": "gdrive",
+      "task": "national-day-planning",
+      "page": 78
+    },
+    {
+      "program": "freeplane",
+      "task": "computer-map",
+      "page": 114
+    },
+    {
+      "program": "freeplane",
+      "task": "renewable-map",
+      "page": 113
+    },
+    {
+      "program": "teams",
+      "task": "online-meeting",
+      "page": 90
+    },
+    {
+      "program": "teams",
+      "task": "national-day-meeting",
+      "page": 91
+    },
+    {
+      "program": "slides",
+      "task": "broadcast-deck",
+      "page": 97
+    },
+    {
+      "program": "notebook",
+      "task": "school-project",
+      "page": 103
+    },
+    {
+      "program": "notebook",
+      "task": "devices-book",
+      "page": 104
+    },
+    {
+      "program": "notebook",
+      "task": "holiday-book",
+      "page": 105
+    },
+    {
+      "program": "html",
+      "task": "first-sports-page",
+      "page": 172
+    },
+    {
+      "program": "html",
+      "task": "my-page",
+      "page": 172
+    },
+    {
+      "program": "html",
+      "task": "friends-email",
+      "page": 187
+    },
+    {
+      "program": "html",
+      "task": "favorite-sport-form",
+      "page": 198
+    },
+    {
+      "program": "html",
+      "task": "education-form",
+      "page": 198
+    },
+    {
+      "program": "slides",
+      "task": "family-ewaste",
+      "page": 151
+    },
+    {
+      "program": "canva",
+      "task": "ewaste-poster",
+      "page": 153
+    },
+    {
+      "program": "slides",
+      "task": "iot-energy",
+      "page": 154
+    },
+    {
+      "program": "html",
+      "page": 187,
+      "task": "tourism-media"
+    },
+    {
+      "program": "html",
+      "page": 198,
+      "task": "tourism-contact"
+    },
+    {
+      "program": "html",
+      "page": 199,
+      "task": "profile-site"
+    },
+    {
+      "program": "gimp",
+      "page": 234,
+      "task": "mail-print"
+    },
+    {
+      "program": "gimp",
+      "page": 243,
+      "task": "desert-collage"
+    },
+    {
+      "program": "gimp",
+      "page": 272,
+      "task": "school-poster"
+    },
+    {
+      "program": "pencil2d",
+      "page": 270,
+      "task": "short-story"
+    },
+    {
+      "program": "pencil2d",
+      "page": 270,
+      "task": "forest-walk"
+    },
+    {
+      "program": "scribus",
+      "page": 297,
+      "task": "cv-layout"
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-guides",
+      "page": 304
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-guides",
+      "page": 305
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-logo",
+      "page": 306
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-background",
+      "page": 309
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-corners",
+      "page": 310
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-table",
+      "page": 311
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-cell",
+      "page": 312
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-cell",
+      "page": 313
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-caption",
+      "page": 307
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-swatches",
+      "page": 308
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-preview",
+      "page": 315
+    },
+    {
+      "program": "scribus",
+      "task": "invoice-align",
+      "page": 314
+    },
+    {
+      "program": "scribus",
+      "page": 317,
+      "task": "attendance"
+    },
+    {
+      "program": "scribus",
+      "task": "survey-guides-line",
+      "page": 320
+    },
+    {
+      "program": "scribus",
+      "task": "survey-answer-column",
+      "page": 321
+    },
+    {
+      "program": "scribus",
+      "task": "survey-rating",
+      "page": 322
+    },
+    {
+      "program": "scribus",
+      "task": "survey-columns",
+      "page": 324
+    },
+    {
+      "program": "scribus",
+      "page": 326,
+      "task": "school-survey"
+    },
+    {
+      "program": "scribus",
+      "page": 332,
+      "task": "annual-report"
+    },
+    {
+      "program": "scribus",
+      "page": 333,
+      "task": "book-publisher"
+    },
+    {
+      "program": "network",
+      "task": "wired-lan",
+      "page": 380
+    },
+    {
+      "program": "slides",
+      "task": "mobile-coverage",
+      "page": 396
+    },
+    {
+      "program": "network",
+      "task": "dsl-lan",
+      "page": 395
+    },
+    {
+      "program": "microbit",
+      "task": "welcome",
+      "page": 422
+    },
+    {
+      "program": "microbit",
+      "task": "duck",
+      "page": 439
+    },
+    {
+      "program": "microbit",
+      "task": "button-face",
+      "page": 451
+    },
+    {
+      "program": "microbit",
+      "task": "temperature",
+      "page": 452
+    },
+    {
+      "program": "microbit",
+      "task": "squares",
+      "page": 454
+    },
+    {
+      "program": "canva",
+      "task": "vision-brief",
+      "page": 457
+    },
+    {
+      "program": "slides",
+      "task": "vision-bilingual",
+      "page": 457
+    },
+    {
+      "program": "windows",
+      "task": "binary-sum",
+      "page": 20
+    },
+    {
+      "program": "windows",
+      "task": "hex-place",
+      "page": 22
+    },
+    {
+      "program": "windows",
+      "task": "ascii-so",
+      "page": 23
+    },
+    {
+      "program": "logic",
+      "task": "invert-input",
+      "page": 17
+    },
+    {
+      "program": "logic",
+      "task": "and-or",
+      "page": 17
+    },
+    {
+      "program": "logic",
+      "task": "or-xor",
+      "page": 18
+    },
+    {
+      "program": "windows",
+      "task": "cpu-cycle",
+      "page": 31
+    },
+    {
+      "program": "windows",
+      "task": "von-neumann",
+      "page": 34
+    },
+    {
+      "program": "windows",
+      "task": "serial-io",
+      "page": 42
+    },
+    {
+      "program": "windows",
+      "task": "parallel-io",
+      "page": 43
+    },
+    {
+      "program": "windows",
+      "task": "firewall-profiles",
+      "page": 52
+    },
+    {
+      "program": "gdrive",
+      "task": "create-drive-doc",
+      "page": 75
+    },
+    {
+      "program": "gdrive",
+      "task": "review-drive-link",
+      "page": 76
+    },
+    {
+      "program": "teams",
+      "task": "invite-session",
+      "page": 82
+    },
+    {
+      "program": "teams",
+      "task": "share-window",
+      "page": 83
+    },
+    {
+      "program": "teams",
+      "task": "schedule-session",
+      "page": 84
+    },
+    {
+      "program": "notebook",
+      "task": "organize-notes",
+      "page": 100
+    },
+    {
+      "program": "freeplane",
+      "task": "branch-sides",
+      "page": 108
+    },
+    {
+      "program": "freeplane",
+      "task": "repair-map-link",
+      "page": 110
+    },
+    {
+      "program": "freeplane",
+      "task": "fold-energy",
+      "page": 111
+    },
+    {
+      "program": "freeplane",
+      "task": "energy-outline",
+      "page": 112
+    },
+    {
+      "program": "html",
+      "task": "football-menu",
+      "page": 175
+    },
+    {
+      "program": "html",
+      "task": "football-anchors",
+      "page": 180
+    },
+    {
+      "program": "html",
+      "task": "football-contact-link",
+      "page": 181
+    },
+    {
+      "program": "html",
+      "task": "football-resources",
+      "page": 182
+    },
+    {
+      "program": "teams",
+      "task": "present-deck",
+      "page": 95
+    },
+    {
+      "program": "teams",
+      "task": "class-broadcast",
+      "page": 96
+    },
+    {
+      "program": "html",
+      "task": "contact-fieldset",
+      "page": 195
+    },
+    {
+      "program": "cloud",
+      "task": "offline-copy",
+      "page": 73
+    },
+    {
+      "program": "cloud",
+      "task": "share-file",
+      "page": 74
+    },
+    {
+      "program": "windows",
+      "task": "memory-map",
+      "page": 45
+    },
+    {
+      "program": "windows",
+      "task": "directory-tree",
+      "page": 46
+    },
+    {
+      "program": "gimp",
+      "task": "photo-exposure",
+      "page": 245
+    },
+    {
+      "program": "gimp",
+      "task": "museum-tones",
+      "page": 253
+    },
+    {
+      "program": "gimp",
+      "task": "tone-curve",
+      "page": 261
+    },
+    {
+      "program": "gimp",
+      "task": "color-region",
+      "page": 246
+    },
+    {
+      "program": "gimp",
+      "task": "cartoon-filter",
+      "page": 251
+    },
+    {
+      "program": "gimp",
+      "task": "heal-spot",
+      "page": 256
+    },
+    {
+      "program": "gimp",
+      "task": "clone-detail",
+      "page": 257
+    },
+    {
+      "program": "gimp",
+      "task": "correct-perspective",
+      "page": 249
+    },
+    {
+      "program": "gimp",
+      "task": "warp-detail",
+      "page": 259
+    },
+    {
+      "program": "gimp",
+      "task": "level-horizon",
+      "page": 254
+    },
+    {
+      "program": "gimp",
+      "task": "balance-light",
+      "page": 260
+    },
+    {
+      "program": "gimp",
+      "task": "restore-scan",
+      "page": 262
+    },
+    {
+      "program": "network",
+      "task": "configure-printer",
+      "page": 374
+    },
+    {
+      "program": "network",
+      "task": "inspect-host",
+      "page": 375
+    },
+    {
+      "program": "network",
+      "task": "printer-reply",
+      "page": 376
+    },
+    {
+      "program": "network",
+      "task": "address-bits",
+      "page": 363
+    },
+    {
+      "program": "network",
+      "task": "read-octets",
+      "page": 379
+    },
+    {
+      "program": "network",
+      "task": "wire-ring",
+      "page": 344
+    },
+    {
+      "program": "network",
+      "task": "wire-star",
+      "page": 345
+    },
+    {
+      "program": "network",
+      "task": "wire-mesh",
+      "page": 345
+    },
+    {
+      "program": "sheets",
+      "task": "mobile-generations",
+      "page": 358
+    },
+    {
+      "program": "web",
+      "task": "geoportal-survey",
+      "page": 360
+    },
+    {
+      "program": "sheets",
+      "task": "ml-applications",
+      "page": 134
+    },
+    {
+      "program": "sheets",
+      "task": "daily-sensors",
+      "page": 126
+    },
+    {
+      "program": "sheets",
+      "task": "storage-year",
+      "page": 144
+    },
+    {
+      "program": "notebook",
+      "task": "business-writing",
+      "page": 284
+    },
+    {
+      "program": "word",
+      "task": "staff-invitation",
+      "page": 285
+    },
+    {
+      "program": "logic",
+      "task": "convert-bases",
+      "page": 19
+    },
+    {
+      "program": "review",
+      "task": "computer-roles",
+      "page": 29
+    },
+    {
+      "program": "review",
+      "task": "computer-data-paths",
+      "page": 30
+    },
+    {
+      "program": "review",
+      "task": "cpu-fetch-execute",
+      "page": 32
+    },
+    {
+      "program": "review",
+      "task": "disk-timing",
+      "page": 33
+    },
+    {
+      "program": "review",
+      "task": "software-groups",
+      "page": 41
+    },
+    {
+      "program": "notebook",
+      "task": "os-device-control",
+      "page": 44
+    },
+    {
+      "program": "review",
+      "task": "network-protocol-roles",
+      "page": 53
+    },
+    {
+      "program": "review",
+      "task": "protocol-stack",
+      "page": 56
+    },
+    {
+      "program": "network",
+      "task": "packet-routes",
+      "page": 58
+    },
+    {
+      "program": "notebook",
+      "task": "online-course-reflection",
+      "page": 66
+    },
+    {
+      "program": "slides",
+      "task": "digital-divide",
+      "page": 67
+    },
+    {
+      "program": "notebook",
+      "task": "sensor-feedback-systems",
+      "page": 127
+    },
+    {
+      "program": "review",
+      "task": "office-cloud-types",
+      "page": 77
+    },
+    {
+      "program": "teams",
+      "task": "presentation-session",
+      "page": 98
+    },
+    {
+      "program": "notebook",
+      "task": "compare-broadcast",
+      "page": 98
+    },
+    {
+      "program": "notebook",
+      "task": "sensor-examples-list",
+      "page": 125
+    },
+    {
+      "program": "notebook",
+      "task": "ai-application-tradeoffs",
+      "page": 133
+    },
+    {
+      "program": "notebook",
+      "task": "robot-research-cards",
+      "page": 135
+    },
+    {
+      "program": "notebook",
+      "task": "cloud-iot-life",
+      "page": 143
+    },
+    {
+      "program": "notebook",
+      "task": "device-reuse-plan",
+      "page": 152
+    },
+    {
+      "program": "gimp",
+      "task": "print-resolution",
+      "page": 232
+    },
+    {
+      "program": "html",
+      "task": "repair-document",
+      "page": 171
+    },
+    {
+      "program": "html",
+      "task": "repair-list",
+      "page": 186
+    },
+    {
+      "program": "gimp",
+      "task": "falcon-copies",
+      "page": 232
+    },
+    {
+      "program": "gimp",
+      "task": "balloon-selections",
+      "page": 233
+    },
+    {
+      "program": "gimp",
+      "task": "screen-composite",
+      "page": 244
+    },
+    {
+      "program": "gimp",
+      "task": "museum-perspective",
+      "page": 252
+    },
+    {
+      "program": "notebook",
+      "task": "layout-brief",
+      "page": 296
+    },
+    {
+      "program": "notebook",
+      "task": "order-form-design",
+      "page": 316
+    },
+    {
+      "program": "notebook",
+      "task": "client-survey-design",
+      "page": 325
+    },
+    {
+      "program": "review",
+      "task": "report-sections",
+      "page": 331
+    },
+    {
+      "program": "review",
+      "task": "network-categories",
+      "page": 347
+    },
+    {
+      "program": "notebook",
+      "task": "dsl-generations",
+      "page": 348
+    },
+    {
+      "program": "notebook",
+      "task": "ring-star-compare",
+      "page": 349
+    },
+    {
+      "program": "notebook",
+      "task": "personal-data-purpose",
+      "page": 361
+    },
+    {
+      "program": "microbit",
+      "task": "number-sign",
+      "page": 450
+    },
+    {
+      "program": "microbit",
+      "task": "lift-capacity",
+      "page": 453
+    },
+    {
+      "program": "microbit",
+      "task": "arithmetic-order",
+      "page": 436
+    },
+    {
+      "program": "diagram",
+      "task": "lift-flow",
+      "page": 453
+    },
+    {
+      "program": "review",
+      "task": "loop-selection",
+      "page": 437
+    },
+    {
+      "program": "microbit",
+      "task": "three-button-display",
+      "page": 421
+    },
+    {
+      "program": "microbit",
+      "task": "shake-face",
+      "page": 423
+    },
+    {
+      "program": "microbit",
+      "task": "decrement-button",
+      "page": 423
+    },
+    {
+      "program": "microbit",
+      "task": "button-messages",
+      "page": 424
+    },
+    {
+      "program": "network",
+      "task": "router-dhcp-range",
+      "page": 393
+    },
+    {
+      "program": "network",
+      "task": "cable-two-lans",
+      "page": 394
+    },
+    {
+      "program": "microbit",
+      "task": "boolean-display",
+      "page": 449
+    },
+    {
+      "program": "review",
+      "task": "address-and-mask",
+      "page": 378
+    },
+    {
+      "program": "review",
+      "task": "network-services",
+      "page": 392
+    },
+    {
+      "program": "review",
+      "task": "python-reserved",
+      "page": 422
+    },
+    {
+      "program": "microbit",
+      "task": "led-move-right",
+      "page": 436
+    },
+    {
+      "program": "microbit",
+      "task": "exam-category",
+      "page": 450
+    },
+    {
+      "program": "review",
+      "task": "operating-system-terms",
+      "page": 40
+    },
+    {
+      "program": "review",
+      "task": "packet-routing-filters",
+      "page": 54
+    },
+    {
+      "program": "review",
+      "task": "firewall-map",
+      "page": 55
+    },
+    {
+      "program": "review",
+      "task": "tracking-systems",
+      "page": 359
+    },
+    {
+      "program": "logic",
+      "task": "cascade-output",
+      "page": 19
+    },
+    {
+      "program": "notebook",
+      "task": "notebook-experience",
+      "page": 103
+    },
+    {
+      "program": "html",
+      "task": "lists-image-link",
+      "page": 187
+    },
+    {
+      "program": "notebook",
+      "task": "tourism-site-plan",
+      "page": 172
+    },
+    {
+      "program": "gimp",
+      "task": "paint-vegetation",
+      "page": 233
+    },
+    {
+      "program": "gimp",
+      "task": "remove-pole",
+      "page": 234
+    },
+    {
+      "program": "html",
+      "task": "tourism-project-start",
+      "page": 172
+    },
+    {
+      "program": "freeplane",
+      "task": "food-map-format",
+      "page": 113
+    },
+    {
+      "program": "gdrive",
+      "task": "drive-team-formats",
+      "page": 77
+    },
+    {
+      "program": "review",
+      "task": "cloud-file-access",
+      "page": 77
+    },
+    {
+      "program": "review",
+      "task": "meeting-controls",
+      "page": 90
+    },
+    {
+      "program": "notebook",
+      "task": "remote-slides-audience",
+      "page": 96
+    },
+    {
+      "program": "review",
+      "task": "osi-layer-order",
+      "page": 53
+    },
+    {
+      "program": "review",
+      "task": "ai-language-tools",
+      "page": 133
+    },
+    {
+      "program": "gimp",
+      "task": "sign-color",
+      "page": 252
+    },
+    {
+      "program": "gimp",
+      "task": "retouch-field",
+      "page": 262
+    },
+    {
+      "program": "pencil2d",
+      "task": "drawing-layers",
+      "page": 265
+    },
+    {
+      "program": "microbit",
+      "task": "three-button-arithmetic",
+      "page": 466
+    },
+    {
+      "program": "microbit",
+      "task": "led-coordinates",
+      "page": 466
+    },
+    {
+      "program": "html",
+      "task": "review-page-elements",
+      "page": 210
+    },
+    {
+      "program": "html",
+      "task": "review-form-controls",
+      "page": 212
+    },
+    {
+      "program": "html",
+      "task": "review-link-list",
+      "page": 209
+    },
+    {
+      "program": "html",
+      "task": "review-link-targets",
+      "page": 211
+    },
+    {
+      "program": "gimp",
+      "task": "review-print-size",
+      "page": 459
+    },
+    {
+      "program": "gimp",
+      "task": "review-layer-blend",
+      "page": 460
+    },
+    {
+      "program": "freeplane",
+      "task": "computer-map",
+      "page": 117
+    },
+    {
+      "program": "teams",
+      "task": "presentation-session",
+      "page": 117
+    },
+    {
+      "program": "notebook",
+      "task": "organize-notes",
+      "page": 117
+    },
+    {
+      "program": "gimp",
+      "task": "screen-composite",
+      "page": 274
+    },
+    {
+      "program": "gimp",
+      "task": "heal-spot",
+      "page": 274
+    },
+    {
+      "program": "pencil2d",
+      "task": "short-story",
+      "page": 274
+    },
+    {
+      "program": "scribus",
+      "task": "annual-report",
+      "page": 334
+    }
+  ]
+}
