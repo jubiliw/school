@@ -1,6 +1,7 @@
 import {named,result,taskId} from '../office-common/model.mjs';
 import {safeSource} from '../word/picture.mjs';
 export const tasks=[
+ {id:'review-shared-master',page:436,title:'تطبيق الشريحة الرئيسة على العرض',instructions:'أنشئ شريحتين بعنوانين مختلفين. من تبويب عرض افتح الشريحة الرئيسة واكتب تذييلًا مشتركًا. اعرض الشريحتين وتحقق من ظهور التذييل عليهما.'},
  {id:'review-theme-picture',page:258,title:'تنسيق عرض وإدراج صورة من الجهاز',instructions:'أنشئ عرضًا من شريحتين معنْونتين. اختر نسقًا للعرض وأدرج في الشريحة الثانية صورة من جهازك تعبّر عن موضوعها.'},
  {id:'review-object-trigger',page:355,title:'تشغيل حركة بالضغط على عنصر',instructions:'أدرج صورة أو شكلًا. اختر له تأثيرًا مدته ثانيتان وتأخيره ثانية واحدة. اضبط بدء الحركة عند الضغط على العنصر، ثم شغّل العرض واضغط عليه.'},
  {id:'review-sort-present',page:356,title:'فرز الشرائح وعرضها من البداية',instructions:'رتّب الشرائح في فارز الشرائح لتصبح المقدمة ثم التجربة ثم النتيجة. شغّل العرض من البداية بالزر أو F5.'},
@@ -62,6 +63,7 @@ export function initial(task){
  return {version:1,name:'',files:[],body:{theme:'plain',font:'system-ui',slides}};}
 export function grade(state,task){
  const b=state?.body||{},ss=Array.isArray(b.slides)?b.slides:[],first=ss[0]||{},second=ss[1]||{},filled=s=>typeof s==='string'&&!!s.trim(),normalize=t=>String(t||'').trim().replace(/[أإآ]/g,'ا'),id=taskId(task)||'healthy',media=ss.flatMap(s=>s?.items||[]);
+ if(id==='review-shared-master')return result([[new Set(ss.map(x=>x.title?.trim()).filter(Boolean)).size>=2,'شريحتان بعنوانين مختلفين'],[filled(b.master?.caption),'تذييل في الشريحة الرئيسة']]);
  if(id==='review-theme-picture')return result([[ss.length===2&&ss.every(s=>filled(s.title)),'شريحتان معنْونتان'],[filled(b.theme)&&b.theme!=='plain','اختيار نسق للعرض'],[second.items?.some(o=>o.kind==='image'&&o.asset==='device'&&safeSource(o.src)),'صورة محلية في الشريحة الثانية']]);
  if(id==='review-object-trigger'){
   const animated=media.filter(o=>['image','shape'].includes(o.kind)&&o.animation&&o.animation!=='none');

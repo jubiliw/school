@@ -294,6 +294,27 @@
       "lesson": "مراجع الخلايا والحساب",
       "start": 286,
       "end": 286
+    },
+    {
+      "term": 1,
+      "unit": "هل تذكر؟",
+      "lesson": "تسجيل الصوت وإصلاح الصور",
+      "start": 102,
+      "end": 102
+    },
+    {
+      "term": 2,
+      "unit": "الروبوت",
+      "lesson": "فتح برنامج محفوظ في برامجي",
+      "start": 358,
+      "end": 358
+    },
+    {
+      "unit": "تعلم الأساسيات",
+      "lesson": "مراجعة الملفات والمجلدات",
+      "start": 14,
+      "end": 14,
+      "term": 1
     }
   ],
   "activities": [
@@ -1336,6 +1357,36 @@
       "program": "sheets",
       "task": "review-cell-references",
       "page": 286
+    },
+    {
+      "program": "av",
+      "task": "record",
+      "page": 102
+    },
+    {
+      "program": "media",
+      "task": "eyes",
+      "page": 102
+    },
+    {
+      "program": "media",
+      "task": "spot",
+      "page": 102
+    },
+    {
+      "program": "media",
+      "task": "coast",
+      "page": 102
+    },
+    {
+      "program": "robot",
+      "task": "reopen-program",
+      "page": 358
+    },
+    {
+      "program": "windows",
+      "task": "desktop-folder",
+      "page": 14
     }
   ]
 }

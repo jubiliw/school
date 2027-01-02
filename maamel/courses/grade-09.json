@@ -252,6 +252,13 @@
       "lesson": "مراجعة قرارات المستشعرات",
       "start": 437,
       "end": 437
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة أدوات التطبيقات المكتبية",
+      "start": 436,
+      "end": 436
     }
   ],
   "activities": [
@@ -1284,6 +1291,26 @@
       "program": "vex",
       "task": "sensor-program-review",
       "page": 437
+    },
+    {
+      "program": "word",
+      "task": "nature-outline",
+      "page": 436
+    },
+    {
+      "program": "sheets",
+      "task": "link-countries",
+      "page": 436
+    },
+    {
+      "program": "sheets",
+      "task": "paper-preview",
+      "page": 436
+    },
+    {
+      "program": "slides",
+      "task": "review-shared-master",
+      "page": 436
     }
   ]
 }

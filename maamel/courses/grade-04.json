@@ -308,6 +308,20 @@
       "start": 316,
       "end": 317,
       "term": 2
+    },
+    {
+      "unit": "تعلم الأساسيات",
+      "lesson": "إعدادات أجهزة الجوال",
+      "start": 40,
+      "end": 40,
+      "term": 1
+    },
+    {
+      "unit": "العمل على النص",
+      "lesson": "أدوات التنسيق المشتركة بين محررات النصوص",
+      "start": 84,
+      "end": 84,
+      "term": 1
     }
   ],
   "activities": [
@@ -1135,6 +1149,26 @@
       "program": "robot",
       "task": "square",
       "page": 301
+    },
+    {
+      "program": "windows",
+      "task": "ios-home",
+      "page": 40
+    },
+    {
+      "program": "windows",
+      "task": "android-home",
+      "page": 40
+    },
+    {
+      "program": "word",
+      "task": "format-tools",
+      "page": 84
+    },
+    {
+      "program": "word",
+      "task": "letter-format",
+      "page": 84
     }
   ]
 }

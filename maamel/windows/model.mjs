@@ -39,6 +39,8 @@ export const tasks = [
   {id:'firewall-profiles',title:'التحقق من جدار الحماية',page:52,instructions:'افتح جدار الحماية في إعدادات النظام التدريبي. تحقّق من حالة الشبكتين العامة والخاصة وفعّل الحماية لكلتيهما ثم احفظ الإعدادات.'},
   {id:'cpu-cycle',title:'دورة جلب التعليمة وتنفيذها',page:31,instructions:'افتح محاكاة المعالج. نفّذ تعليمة الجمع ثم تعليمة الطرح باختيار مراحل الدورة بالترتيب. تابع سجل التعليمة وقيمة الناتج المكتوبة في الذاكرة.'},
   {id:'von-neumann',title:'تصنيف مكونات معمارية فون نيومان',page:34,instructions:'صنّف وحدتي المعالج وأجهزة التخزين والإدخال والإخراج في مجموعاتها الأربع.'},
+  {id:'ios-home',page:40,title:'تنظيم شاشة آي أو إس وضبط الإعدادات',instructions:'انقل الصور إلى مجلد الدراسة. اختر خلفية الحديقة وخفّض الصوت دون ٥٠ والسطوع دون ٧٥، ثم عيّن تاريخًا ووقتًا للجهاز التدريبي.'},
+  {id:'android-home',page:40,title:'إنشاء اختصارات أندرويد وترتيبها',instructions:'من قائمة التطبيقات أضف اختصار الصور ثم الكاميرا. ارجع إلى الشاشة الرئيسية وقدّم الكاميرا لتصبح أول اختصار.'},
   {id:'memory-map',title:'تعيين العناوين المنطقية',page:45,instructions:'أكمل جدول الذاكرة بتعيين موقع متاح مستقل لكل عنوان من LA 1 إلى LA 9. التعيين الأول LA 0 ← PA 124 جاهز.'},
   {id:'directory-tree',title:'إعادة بناء شجرة المجلدات',page:46,instructions:'أنشئ داخل المستندات مجلد G وبداخله N وQ وC. ضع B وH داخل Q، وضع D وF داخل C. اترك N وD بلا مجلدات فرعية.'},
   {id:'serial-io',title:'جدولة القراءة والطباعة بالتتابع',page:42,instructions:'في محاكي الجدولة اختر التنفيذ المتتابع. حدّد متى يبدأ القرص والطابعة لكل برنامج، على أن ينتهي البرنامج قبل بدء التالي. اعرض المخطط الزمني وراجعه.'},
@@ -378,7 +380,17 @@ export function grade(state,task='animals'){
   const s=valid(state)?state:initial(), criteria=[]
   const add=(label,v)=>criteria.push({label,passed:Boolean(v)})
   const sub=(id,name)=>children(s,id).find(n=>n.kind==='folder'&&norm(n.name)===norm(name))?.id
-  if(task==='scan-and-update'){
+  if(task==='ios-home'){
+    const phone=s.mobile?.ios;
+    add('نقل الصور إلى مجلد الدراسة',phone?.folder?.includes('الصور')&&!phone?.home?.includes('الصور'));
+    add('اختيار خلفية الحديقة',phone?.theme==='حديقة');
+    add('خفض الصوت والسطوع',phone?.volume<50&&phone?.brightness<75);
+    add('ضبط التاريخ والوقت',Number.isFinite(Date.parse(phone?.date)));
+  }else if(task==='android-home'){
+    const home=s.mobile?.android?.home||[];
+    add('إضافة اختصار الصور',home.includes('الصور'));add('إضافة اختصار الكاميرا',home.includes('الكاميرا'));
+    add('وضع الكاميرا قبل الصور',home[0]==='الكاميرا'&&home.indexOf('الصور')>0);
+  }else if(task==='scan-and-update'){
     const scans=Array.isArray(s.protection?.history)?s.protection.history:[];
     const first=scans.findIndex(row=>row.version===1&&row.found?.length===1);
     const second=scans.findIndex((row,i)=>i>first&&row.version===2&&row.found?.length===2);
