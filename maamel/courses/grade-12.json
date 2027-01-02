@@ -112,6 +112,20 @@
       "lesson": "مراجعة تخصيص الموارد وتقدير التكلفة",
       "start": 173,
       "end": 173
+    },
+    {
+      "unit": "تخطيط المشروعات",
+      "lesson": "مراجعة المهام والمعالم والموارد",
+      "start": 53,
+      "end": 53,
+      "term": 1
+    },
+    {
+      "unit": "تطبيقات الهواتف الذكية",
+      "lesson": "مراجعة تصميم تطبيق الهاتف واختباره",
+      "start": 172,
+      "end": 172,
+      "term": 1
     }
   ],
   "activities": [
@@ -539,6 +553,31 @@
       "program": "gantt",
       "task": "review-resource-estimate",
       "page": 173
+    },
+    {
+      "program": "gantt",
+      "task": "dependent-milestone",
+      "page": 53
+    },
+    {
+      "program": "gantt",
+      "task": "assign-director",
+      "page": 53
+    },
+    {
+      "program": "gantt",
+      "task": "review-schedule-deadline",
+      "page": 53
+    },
+    {
+      "program": "inventor",
+      "task": "test-tips-navigation",
+      "page": 172
+    },
+    {
+      "program": "inventor",
+      "task": "quiz-apk",
+      "page": 172
     }
   ]
 }

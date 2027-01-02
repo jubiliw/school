@@ -280,6 +280,20 @@
       "start": 369,
       "end": 369,
       "term": 2
+    },
+    {
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مراجعة تنسيق المستند ودمج المراسلات",
+      "start": 313,
+      "end": 313,
+      "term": 2
+    },
+    {
+      "unit": "مهارات متقدمة في برامج الأوفيس",
+      "lesson": "مراجعة الدوال وتخطيطات الشرائح",
+      "start": 314,
+      "end": 314,
+      "term": 2
     }
   ],
   "activities": [
@@ -1367,6 +1381,31 @@
       "program": "slides",
       "task": "four-layouts",
       "page": 369
+    },
+    {
+      "program": "word",
+      "task": "hanging-paragraph",
+      "page": 313
+    },
+    {
+      "program": "word",
+      "task": "merged-invitations",
+      "page": 313
+    },
+    {
+      "program": "sheets",
+      "task": "marks-summary",
+      "page": 314
+    },
+    {
+      "program": "slides",
+      "task": "four-layouts",
+      "page": 314
+    },
+    {
+      "program": "slides",
+      "task": "audio-options",
+      "page": 314
     }
   ]
 }
