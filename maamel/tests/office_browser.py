@@ -11,8 +11,8 @@ def fixture(route):
     path=urlparse(route.request.url).path.lstrip('/')
     if not path:
         route.fulfill(body=HTML,content_type='text/html; charset=utf-8')
-    elif (ROOT/path).resolve().is_relative_to(ROOT) and path.endswith('.mjs'):
-        route.fulfill(body=(ROOT/path).read_text(), content_type='text/javascript; charset=utf-8')
+    elif (ROOT/path).resolve().is_relative_to(ROOT) and path.endswith(('.mjs','.css')):
+        route.fulfill(body=(ROOT/path).read_text(), content_type='text/css' if path.endswith('.css') else 'text/javascript; charset=utf-8')
     else:
         route.abort()
 def launch_lab(page,lab,task):
@@ -31,10 +31,13 @@ def save(page,name):
     page.get_by_role('dialog').get_by_role('button',name='حفظ',exact=True).click()
 def check(page):
     launch_lab(page,'word','headline')
+    more=page.get_by_role('button',name='أدوات إضافية',exact=True)
+    if more.is_visible():
+        more.click()
     page.get_by_role('textbox',name='صفحة المستند').focus()
     page.evaluate("""()=>{let p=document.querySelector('.paper p'),r=document.createRange();r.selectNodeContents(p);let s=getSelection();s.removeAllRanges();s.addRange(r);p.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));}""")
     for name in ['غامق','مائل','تسطير','تمييز أصفر']:
-        page.get_by_role('button',name=name,exact=True).click()
+        page.get_by_role('region',name='خط',exact=True).get_by_role('button',name=name,exact=True).click()
     page.get_by_label('حجم الخط',exact=True).select_option('16')
     save(page,'مقالي')
     assert page.evaluate('score()')==100,page.evaluate('saved.body')
@@ -73,7 +76,8 @@ def check(page):
     page.get_by_label('محتوى الشريحة',exact=True).fill('يساعدنا الغذاء المتوازن على النشاط.')
     save(page,'غذائي')
     assert page.evaluate('score()')==100
-    page.get_by_role('button',name='تشغيل العرض',exact=True).click()
+    page.get_by_role('button',name='عرض الشرائح',exact=True).click()
+    page.get_by_role('button',name='من البداية • F5',exact=True).click()
     dialog=page.get_by_role('dialog')
     assert 'الأطعمة الصحية' in dialog.inner_text()
     dialog.get_by_role('button',name='التالي',exact=True).click()

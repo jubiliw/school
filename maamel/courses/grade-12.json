@@ -105,6 +105,13 @@
       "lesson": "مراجعة الجدول الزمني والتبعيات",
       "start": 174,
       "end": 174
+    },
+    {
+      "term": 1,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة تخصيص الموارد وتقدير التكلفة",
+      "start": 173,
+      "end": 173
     }
   ],
   "activities": [
@@ -527,6 +534,11 @@
       "program": "gantt",
       "task": "review-schedule-deadline",
       "page": 174
+    },
+    {
+      "program": "gantt",
+      "task": "review-resource-estimate",
+      "page": 173
     }
   ]
 }

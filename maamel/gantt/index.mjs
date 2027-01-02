@@ -2,7 +2,7 @@ import {chartImage} from './chart-image.mjs';
 import {downloadWorkbook} from '../studio/workbook-write.mjs';
 import {projectSheets,projectTables} from './spreadsheet.mjs';
 import {el,button,field,select} from '../office-common/ui.mjs';
-import {initial,snapshot,schedule,nextYear,priorities,linkTypes} from './model.mjs';
+import {memberCosts,initial,snapshot,schedule,nextYear,priorities,linkTypes} from './model.mjs';
 import {encode,decode} from './file.mjs';
 export function mount(host,input,change){
  const s={...initial(),...structuredClone(input||{})},root=el('section'),msg=el('output');
@@ -62,6 +62,18 @@ export function mount(host,input,change){
    const chart=el('details'),assigned=s.rows.filter(r=>r.owner===m.name||r.resources?.some(a=>a.name===m.name));
    chart.open=(s.openResources||[]).includes(m.name);
    chart.append(el('summary','المهام المسندة إلى '+m.name),el('p',assigned.map(r=>r.name+' ('+(r.resources?.find(a=>a.name===m.name)?.units||100)+'٪)').join('، ')||'بلا مهام مسندة'));
+   const rate=el('input');rate.type='number';rate.min=0;rate.max=1000000;rate.step='0.01';rate.value=m.dailyRate??'';
+   rate.onchange=()=>{
+    if(!rate.validity.valid){rate.reportValidity();return;}
+    if(rate.value==='')delete m.dailyRate;else m.dailyRate=rate.valueAsNumber;
+    save();draw();
+   };
+   chart.append(field('التكلفة اليومية بالريال',rate));
+   if(Number.isFinite(m.dailyRate)){
+    const costs=memberCosts(s.rows,m),money=new Intl.NumberFormat('ar-SA',{style:'currency',currency:'SAR'});
+    for(const {row,cost} of costs)chart.append(el('p',row.name+' · '+money.format(cost)));
+    chart.append(el('strong','إجمالي تكلفة العضو '+money.format(costs.reduce((sum,entry)=>sum+entry.cost,0))));
+   }
    chart.ontoggle=()=>{
     if(chart.open===(s.openResources||[]).includes(m.name))return;
     s.openResources=(s.openResources||[]).filter(name=>name!==m.name);

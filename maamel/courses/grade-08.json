@@ -252,6 +252,13 @@
       "lesson": "مراجعة قواعد التنسيق الشرطي",
       "start": 408,
       "end": 408
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة المخططات والمخططات المصغّرة",
+      "start": 407,
+      "end": 407
     }
   ],
   "activities": [
@@ -1214,6 +1221,11 @@
       "program": "sheets",
       "task": "conditional-range-review",
       "page": 408
+    },
+    {
+      "program": "sheets",
+      "task": "chart-and-sparklines",
+      "page": 407
     }
   ]
 }

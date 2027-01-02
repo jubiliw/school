@@ -31,6 +31,7 @@ const birthDates=['13/11/03','26/02/04','12/08/03','23/09/04','25/03/03','27/05/
 const parkItems=[['عشب',1,40],['نافورة',3.14,4000],['أشجار',3.14*1.5**2,400],['زهور',3.14*.025**2,10],['ملعب',500,10000],['ملعب كرة السلة',28*15,9000],['ملعب كرة الطائرة',21*12,9500],['منضدة تنس الطاولة',16*10,8500]];
 const revenue2018=[277,283,296,309,325,340,347,344,336,309,285,272];
 export const tasks=[
+ {id:'chart-and-sparklines',page:407,title:'مقارنة المخطط العمودي بالمخطط المصغّر',instructions:'في بيانات الزيارات أدرج مخططًا عموديًا من A1:D3، ثم أضف مخططًا مصغّرًا في E2 وE3 من أعمدة B:D. غيّر زيارات الأحد للمكتبة إلى 20 ولاحظ تحديث الرسمين.'},
  {id:'conditional-range-review',page:408,title:'تطبيق قواعد التنسيق على نطاق',instructions:'من قواعد تنسيق النطاق طبّق أشرطة البيانات على A2:A6، وميّز القيم الأعلى من المتوسط في B2:B6 والمكررة في C2:C6. عدّل قيمة ولاحظ تحديث الألوان.'},
  {id:'review-text-count',page:169,title:'المسافات في النص المدمج وعدّ الأرقام',instructions:'ادمج نصي A2 وB2 في C2 باستخدام CONCAT وافصل بينهما بمسافة. احسب طول الناتج في D2 باستخدام LEN، ثم عدّ الخلايا الرقمية في A4:A8 باستخدام COUNT في B4.'},
  {id:'if-empty-branch',page:353,title:'حالات المقارنة بدالة IF',instructions:'اكتب في B2 دالة IF متداخلة تقارن القراءة في A2 بالعدد 10. اعرض «أعلى» إذا تجاوزته و«يساوي» إذا ساوته، وأرجع نصًا فارغًا إذا كانت القراءة أصغر. غيّر القراءة لاختبار الحالات الثلاث.'},
@@ -168,6 +169,9 @@ export const tasks=[
 export const trip=[['الوجهة','الفصل أ','الفصل ب','إجمالي عدد الطلبة'],['الحِجر',1,3],['قلعة مارد',9,3],['قصر المصمك',3,7],['الدرعية التاريخية',7,7],['حصن نجران',2,6],['المجموع'],['التكلفة الإجمالية']];
 export function initial(task){
  const id=taskId(task)||'secret', cells={};
+ if(id==='chart-and-sparklines'){
+  [['المكان','الأحد','الاثنين','الثلاثاء'],['المكتبة','12','15','8'],['المختبر','6','10','9']].forEach((row,r)=>row.forEach((raw,c)=>{cells['ABCD'[c]+(r+1)]={raw};}));
+ }
  if(id==='conditional-range-review'){
   for(const [i,c] of [...'ABC'].entries())[['أشرطة البيانات','أعلى من المتوسط','القيم المكررة'][i],'12','18','12','25','8'].forEach((raw,j)=>cells[c+(j+1)]={raw});
  }
@@ -558,6 +562,10 @@ function formulaWorks(cells,address,inputs,expected){
 const sum=xs=>xs.reduce((a,b)=>a+b,0);
 export function grade(state,task){
  const cells=state?.body?.cells||{};const id=taskId(task)||'secret',checks=[];
+ if(id==='chart-and-sparklines'){
+  const chart=state?.body?.charts?.some(c=>c.kind==='column'&&c.source==='A1:D3');
+  return result([[chart,'مخطط عمودي مرتبط بالجدول'],...[2,3].map(row=>[cells['E'+row]?.spark?.columns==='B:D','مخطط مصغّر للصف '+row]),[evaluate(cells,'B2')===20&&chart&&cells.E2?.spark?.columns==='B:D','تحديث قيمة تظهر في كلا المخططين']]);
+ }
  if(id==='conditional-range-review')return result(['bar','above','duplicate'].map((mode,i)=>{
   const col='ABC'[i],group=cells[col+'2']?.rangeStyle?.group;
   return [!!group&&[2,3,4,5,6].every(row=>cells[col+row]?.rangeStyle?.mode===mode&&cells[col+row].rangeStyle.group===group&&Number.isFinite(evaluate(cells,col+row))),'قاعدة النطاق '+col+'2:'+col+'6'];

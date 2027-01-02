@@ -18,6 +18,8 @@ function frontDisk(x,y,angle){
  });
 }
 export const tasks=[
+ ['compare-camera-readings','مقارنة موضع الروبوت بين كاميرتين',357,'اختر قماش الفن وتقدّم 200 مم من المركز. عند نهاية الحركة سجّل القراءة بالكاميرا العلوية ثم بكاميرا الشخص الأول. قارن موضع الروبوت في القراءتين.'],
+ ['pen-speed-coordinates','رسم مسار وقراءة إحداثياته',358,'اختر قماش الفن وأنزل القلم. اضبط سرعة القيادة على 60٪ وسرعة الانعطاف على 30٪. تقدّم 200 مم وانعطف يمينًا 90 درجة ثم تقدّم 100 مم. راقب الإحداثيات النهائية.'],
  ['sensor-program-review','تتبّع قرارات المستشعرات',437,'اختبر قرارات المقاطع الأربعة بتغيير المسافة وحالة المصد والعينين، ثم اختر وصف كل مقطع.'],
  ['review-three-steps','ثلاث حركات بعدّاد',409,'اضبط Counter على صفر. كرّر حتى يساوي ثلاثة: زِده واحدًا، وتقدّم 200 مم، وانتظر ثانية. شغّل البرنامج وراقب تغير العداد.'],
  ['review-triangle-call','تعريف لبنة المثلث واستدعاؤها',409,'عرّف لبنة باسم triangle تنفّذ ثلاث مرات حركة أمامية 400 مم ثم انعطافًا يمينًا 120 درجة. استدعها مرة واحدة من البرنامج الرئيسي وراقب عودة الروبوت إلى نقطة البدء.'],
@@ -310,6 +312,17 @@ export function grade(s,task){
  const id=taskId(task),{trace,messages,readings,error,changes,variables,x,y}=execute(s);
  if(error)return {score:0,feedback:error};
  const moves=trace.filter(v=>['drive','back','untilX','untilY'].includes(v.op)),turns=trace.filter(v=>v.op==='left'||v.op==='right');
+ if(id==='compare-camera-readings'){
+  const reached=s.field==='art'&&moves.length>0&&close(x,0)&&close(y,200);
+  return result([[reached,'الوصول إلى (0، 200) من مركز القماش'],...['top','first'].map(mode=>{
+   const reading=s.cameraReadings?.[mode];
+   return [reached&&reading?.field==='art'&&close(reading.x,x)&&close(reading.y,y),mode==='top'?'قراءة الكاميرا العلوية':'قراءة كاميرا الشخص الأول'];
+  })]);
+ }
+ if(id==='pen-speed-coordinates'){
+  const path=s.field==='art'&&trace.filter(step=>['drive','back','left','right'].includes(step.op)).map(step=>step.op).join(',')==='drive,right,drive'&&close(moves[0].v,200)&&close(turns[0].v,90)&&close(moves[1].v,100);
+  return result([[path&&close(x,100)&&close(y,200),'المسار المطلوب وإحداثيات نهايته'],[path&&moves.every(m=>m.ink),'رسم جزأي المسار بالقلم'],[path&&moves.every(m=>m.speed===60)&&turns[0].turnSpeed===30,'سرعتا القيادة والانعطاف']]);
+ }
  if(id==='review-three-steps'){
   const counter=changes.filter(c=>c.name==='Counter');
   const sequence=trace.map(r=>r.op).join(',')==='drive,wait,drive,wait,drive,wait';

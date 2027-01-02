@@ -238,6 +238,13 @@
       "lesson": "التنسيق المتقدم",
       "start": 228,
       "end": 245
+    },
+    {
+      "term": 2,
+      "unit": "قسم الذكاء الاصطناعي",
+      "lesson": "إنشاء الصور من وصف نصي ومراجعة النتائج",
+      "start": 383,
+      "end": 385
     }
   ],
   "activities": [
@@ -1055,6 +1062,21 @@
       "program": "sheets",
       "task": "landscape-selection",
       "page": 88
+    },
+    {
+      "program": "imagecreator",
+      "task": "prompt-result",
+      "page": 383
+    },
+    {
+      "program": "imagecreator",
+      "task": "prompt-result",
+      "page": 384
+    },
+    {
+      "program": "imagecreator",
+      "task": "compare-results",
+      "page": 385
     }
   ]
 }

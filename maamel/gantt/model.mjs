@@ -2,6 +2,7 @@ import {result,taskId} from '../office-common/model.mjs';
 export const linkTypes=[['FS','نهاية ثم بداية'],['FF','نهايتان'],['SS','بدايتان'],['SF','بداية ثم نهاية']];
 export const priorities=[['lowest','الأدنى'],['low','منخفضة'],['normal','عادية'],['high','مرتفعة'],['highest','الأعلى']];
 export const tasks=[
+ {id:'review-resource-estimate',page:173,title:'تقدير تكلفة مورد بشري',instructions:'تدرّب على تقدير تكلفة العمل بالريال. أضف عضوًا بدور مسمّى وتكلفة يومية 400 ريال. أسنده إلى مهمة مدتها ثلاثة أيام بنسبة 50٪. راجع تكلفة مساهمته في مخطط الموارد.'},
  {id:'review-schedule-deadline',page:174,title:'متابعة تبعية مهمتين وموعد التسليم',instructions:'خطط لمهمتين مسمّاتين مختلفتين. اجعل الثانية تبدأ بعد نهاية الأولى، وأدخل لها موعدًا نهائيًا يتيح إتمامها. عدّل مدة الأولى ولاحظ أثر ذلك في تاريخ نهاية الثانية.'},
  {id:'schedule-workbook',page:49,title:'تصدير خطة المشروع إلى جدول بيانات',instructions:'سمّ مشروعك وأضف مهمتين بتواريخ صالحة. أسند مهمة إلى عضو فريق ثم صدّر جدول المشروع بصيغة XLSX. افتح المصنف وراجع تاريخي البداية والنهاية وتوزيع الموارد.'},
  {id:'resource-task-list',page:44,title:'استعراض مهام عضو الفريق',instructions:'أضف وليد إلى فريق مشروع المسرحية، وأسند إليه مهمتين مختلفتين. افتح اسمه في مخطط الموارد واقرأ قائمة المهام ونسبة مشاركته في كل مهمة.'},
@@ -63,11 +64,28 @@ export function schedule(rows,project={}){
  }
  for(const r of rows)visit(r,new Set());return dates;
 }
+export function memberCosts(rows,member){
+ const parents=new Set(rows.map(row=>row.parent).filter(Boolean));
+ const assignments=[];
+ for(const row of rows){
+  if(row.milestone||parents.has(row.id))continue;
+  const units=row.resources?.find(a=>a.name===member.name)?.units??(row.owner===member.name?100:0);
+  if(!units||!Number.isFinite(row.days)||row.days<=0)continue;
+  const cost=Math.round(row.days*units*(member.dailyRate||0))/100;
+  assignments.push({row,units,cost});
+ }
+ return assignments;
+}
 export function grade(s,task){
  const rows=Array.isArray(s?.rows)?s.rows:[],id=taskId(task);
  let spans;try{spans=schedule(rows,s)}catch{spans=new Map()}
  const named=rows.filter(r=>r.name?.trim()&&spans.has(r.id)),parents=named.filter(r=>!r.parent),sub=parents.filter(p=>named.some(r=>r.parent===p.id)),title=s?.name||'';
  const checks=[[!!title.trim(),'تسمية المشروع'],[named.length>=2,'جدولة المهام']];
+ if(id==='review-resource-estimate'){
+  const team=(s?.members||[]).filter(m=>m.name?.trim()&&m.role?.trim()&&m.dailyRate===400);
+  const matched=team.filter(m=>memberCosts(named,m).some(({row,units,cost})=>row.name.trim()!=='مهمة جديدة'&&row.days===3&&units===50&&cost===600));
+  return result([[team.length>0,'التكلفة اليومية للعضو'],[matched.length>0,'توزيع نصف الوقت لمدة ثلاثة أيام'],[matched.some(m=>s.openResources?.includes(m.name)),'مراجعة التكلفة المحسوبة في مخطط الموارد']]);
+ }
  if(id==='review-schedule-deadline'){
   const work=named.filter(r=>!r.milestone&&r.name.trim()!=='مهمة جديدة');
   const dependent=work.filter(r=>work.some(previous=>previous.name.trim()!==r.name.trim()&&[r.after,...(r.alsoAfter||[])].includes(previous.id)&&(r.linkTypes?.[previous.id]??'FS')==='FS'&&spans.get(previous.id).end<=spans.get(r.id).start));

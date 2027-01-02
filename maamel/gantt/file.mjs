@@ -6,6 +6,7 @@ export function decode(source){
  const {format,version,project:p}=JSON.parse(source);
  if(format!=='maamel-schedule'||version!==1||!p||!text(p.name,500)||!text(p.requirements,10000)||!Array.isArray(p.rows)||p.rows.length>250||!Array.isArray(p.members)||p.members.length>250)throw Error('ملف مشروع غير صالح');
  if(p.roles!==undefined&&(!Array.isArray(p.roles)||p.roles.length>250||p.roles.some(r=>!text(r,500)||!r.trim())||new Set(p.roles).size!==p.roles.length))throw Error('أدوار غير صالحة');
+ if(p.members.some(m=>m?.dailyRate!==undefined&&(!Number.isFinite(m.dailyRate)||m.dailyRate<0||m.dailyRate>1000000)))throw Error('تكلفة يومية غير صالحة');
  const ids=new Set(p.rows.map(r=>r.id));
  if(ids.size!==p.rows.length||p.members.some(m=>!text(m.name,500)||!text(m.role,500)))throw Error('بيانات الفريق أو المهام غير صالحة');
  for(const r of p.rows){

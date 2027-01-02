@@ -280,6 +280,20 @@
       "lesson": "مراجعة الحركات وفرز الشرائح",
       "start": 355,
       "end": 356
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة كاميرات الروبوت",
+      "start": 357,
+      "end": 357
+    },
+    {
+      "term": 2,
+      "unit": "اختبر نفسك",
+      "lesson": "مراجعة القلم والسرعة والإحداثيات",
+      "start": 358,
+      "end": 358
     }
   ],
   "activities": [
@@ -982,6 +996,16 @@
       "program": "slides",
       "task": "review-sort-present",
       "page": 356
+    },
+    {
+      "program": "vex",
+      "task": "compare-camera-readings",
+      "page": 357
+    },
+    {
+      "program": "vex",
+      "task": "pen-speed-coordinates",
+      "page": 358
     }
   ]
 }

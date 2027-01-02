@@ -29,7 +29,20 @@ export function mount(host,input,onChange,task){
  const name=el('input');name.maxLength=80;name.value=state.name;name.oninput=()=>{state.name=name.value;save()};
  const playground=select('ساحة اللعب',[['grid','شبكة خريطة'],['bench','منصة المستشعرين'],['art','قماش الفن'],['encoded','رسالة مشفرة'],['lineE','كاشف الخطوط E'],['disk','متاهة القرص'],['colors','مسار الألوان'],['transport','ساحة نقل القرصين'],['tower','ساحة القلعة التدريبية'],['maze','جدار المتاهة'],['dynamic','متاهة متغيرة']],v=>{state.field=v;save()});playground.value=state.field;
  const regenerate=button('متاهة جديدة',()=>{state.mazeSeed=((Number(state.mazeSeed)||0)+1)>>>0;save();});
- bar.append(regenerate);
+ const readings=el('output');
+ function showReadings(){
+  readings.textContent=Array.from(camera.options).flatMap(option=>{
+   const reading=state.cameraReadings?.[option.value];
+   return reading?[option.text+' (X '+reading.x+'، Y '+reading.y+')']:[];
+  }).join(' · ');
+ }
+ const recordCamera=button('سجّل قراءة الكاميرا',()=>{
+  const point=lastTrace.at(-1)?.to;
+  if(!point){readings.textContent='شغّل مسار الروبوت أولًا.';return;}
+  state.cameraReadings={...state.cameraReadings,[camera.value]:{field:state.field,x:Math.round(point[0]),y:Math.round(point[1])}};
+  onChange(structuredClone(state));showReadings();
+ });
+ showReadings();bar.append(regenerate,recordCamera,readings);
  bar.append(field('الكاميرا',camera),field('اسم المشروع',name),field('ساحة اللعب',playground),button('تشغيل',play),button('إيقاف',stop),button('إعادة ضبط',()=>{stop();draw([]);values.textContent=''}));
  const custom=el('div');palette.prepend(custom);
  function customPalette(){

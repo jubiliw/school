@@ -243,7 +243,7 @@
       "unit": "مقدمة في علم الروبوت",
       "lesson": "مشروع الوحدة",
       "start": 300,
-      "end": 300,
+      "end": 301,
       "term": 2
     },
     {
@@ -1130,6 +1130,11 @@
       "program": "windows",
       "task": "folder-steps",
       "page": 30
+    },
+    {
+      "program": "robot",
+      "task": "square",
+      "page": 301
     }
   ]
 }
